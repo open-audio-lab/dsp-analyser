@@ -1660,11 +1660,24 @@ oder Ablehnungsregel.
 
 #### LH-FA-152.a — Zustands-Snapshot und Wiederaufnahme · Soll
 
-Am Ende des vereinbarten Frames friert die Ausführung den gemeinsamen Stand einschließlich ausstehender
+An der vereinbarten Framegrenze friert die Ausführung den gemeinsamen Stand einschließlich ausstehender
 Ereignisse, Stimmen, Filterhistorie, Oszillatorphase, Puffer und Seeds ein. Die Fortsetzung beginnt am
 ersten unverarbeiteten Frame. Der Import prüft Ressourcen und Version vor Aktivierung. Fehlende optionale
 Gerätezustände führen zum ausgewiesenen Teilstart. Der Vergleich mit dem durchgehenden Lauf prüft PCM und
 Ereignispositionen getrennt.
+
+Die Grenze b bezeichnet den ersten offenen Frame. Alle Beiträge vor b sind verarbeitet, alle Ereignisse
+bei b noch ausstehend. Der Snapshot speichert je Zeitraster die nächste Position, die Restphase vor
+Rundung und den Lesestand der Ereignisquelle. Bereits gepufferte Ereignisse besitzen genau einen Besitzer.
+Der Import lädt zuerst in einen isolierten Zustand. Bei falscher Prüfsumme oder inkompatibler Version
+meldet er SPEC-016 und lässt den laufenden Plan samt Ereigniswarteschlange weiterlaufen.
+Ein fehlender optionaler Adapter erhält einen eigenen Neustartstatus mit der betroffenen Zeitgrenze.
+
+**Abnahme nach LH-QA-74.** Bei 48 kHz auf 24 kHz und b = 63 sind 32 Zielframes abgeschlossen.
+Ein Ereignis auf Quellframe 63 liegt bei Zielgrenze 32. Das folgende Intervall [63,64) erzeugt
+keinen Zielframe. Erst [64,65) liefert Frame 32 und wendet das Ereignis genau einmal vor dessen
+Verarbeitung an. Bei identischem Build und gleichen Ressourcen muss die maximale absolute Sampleabweichung
+gegenüber dem durchgehenden Lauf je Kanal höchstens 10⁻⁶ betragen. Ereignispositionen stimmen exakt überein.
 
 Die Zustandsprüfung wertet die Ressourcenfingerabdrücke vor einer Wiederaufnahme aus und verwirft nicht
 kompatible Pflichtressourcen atomar. Der gespeicherte Zustand enthält nur deklarative Werte und

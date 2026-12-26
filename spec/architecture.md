@@ -532,6 +532,31 @@ Kornindex und aktive Fenster. Der Konverter hält Filterhistorie und Lesepositio
 gehören diese Zustände zur selben Grenze aus LH-FA-152. Ein Ereignis am rechten Rand fällt in das folgende
 Intervall. Ein leerer Zielbereich verbraucht keine ausstehenden Steuerereignisse.
 
+### LH-FA-152 — Zustand an einer gemeinsamen Framegrenze übernehmen
+
+```mermaid
+sequenceDiagram
+    participant L as Auftragssteuerung
+    participant R as Renderer
+    participant S as Zustandsspeicher
+    participant V as Ressourcenprüfung
+    L->>R: Grenze b vereinbaren
+    R->>S: Konsistenter Zustand vor Frame b samt offenen Ereignissen
+    S->>V: Version, Profil und Ressourcenfingerabdrücke
+    alt Pflichtprüfung erfolgreich
+        V-->>L: Geprüfter Zustand und Status optionaler Adapter
+        L->>R: Zustand atomar übernehmen
+        R-->>L: Erste offene Position je Raster
+    else Pflichtprüfung fehlgeschlagen
+        V-->>L: Importfehler mit betroffener Ressource
+        L-->>R: Aktiven Plan weiterführen
+    end
+```
+
+Der Zustandsspeicher liest eine abgeschlossene Kopie. Die Auftragssteuerung aktiviert den geprüften
+Zustand als Einheit. Die Zeitaufbereitung hält fällige Ereignisse bei leerem Zielintervall zurück.
+Der Renderer quittiert ihre Übernahme am ersten verfügbaren Zielframe gemäß LH-FA-152.a.
+
 ### LH-FA-153 — Verarbeitung auf mehreren Zeitrastern
 
 ```mermaid
