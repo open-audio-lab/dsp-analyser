@@ -1726,7 +1726,7 @@ und Verzerrung entsprechend den Toleranzen des jeweiligen Prüfgegenstands ausge
 
 ### SPEC-001 — Modulprofil und Auftrag
 
-Das Modulprofil benennt Kennung, Version, Eingangs- und Ausgangsports, Einheiten, gültige Parameterbereiche,
+Das Modulprofil benennt Kennung, Version, Signalanschlüsse mit Richtung, Einheiten, gültige Parameterbereiche,
 Kanalbelegungen, Raten, Block- und Samplefähigkeit, Beobachtungsbedarf, Latenz und Abhängigkeiten.
 Der Auftrag bindet diese Profile an Eingaben, effektive Konfiguration, Seeds, Budgets und Ausgabeziele.
 Dateibasierte Auswertungen erhalten abgeschlossene Abschnitte. Laufende Module halten begrenzte Fenster
@@ -2106,6 +2106,251 @@ als nicht verfügbar. Lokale Dateiläufe benötigen während der Ausführung kei
 Die Abnahme von LH-RB-01, LH-RB-02, LH-RB-03 und LH-RB-04 umfasst den getrennten Build, den jeweiligen
 Integrationstest und einen netzisolierten lokalen Durchlauf auf der Pflichtplattform. Der Bericht weist
 die Ergebnisse der gelieferten zusätzlichen Plattformen separat aus.
+
+### SPEC-044 — Hexagonale Portverträge für Analyse und Rendering
+
+Der Driving Adapter ruft einen Driving Port des Kerns auf. Der Kern ruft einen Driven Port auf,
+dessen Vertrag ein Driven Adapter implementiert. Alle Ports verwenden die gemeinsamen
+Zeit-, Block- und Ereignistypen aus SPEC-001 bis SPEC-004. Ein Auftrag besitzt je Lauf eine eigene Kennung.
+Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kann.
+
+| Portrolle | Operation | Vertrag |
+|---|---|---|
+| Driving | Auftrag planen | Modulwahl, Parameter und Quellprofil ergeben Plan oder Diagnose vor Start |
+| Driving | Lauf steuern | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037 |
+| Driving | PCM übergeben | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch |
+| Driven | Audio lesen | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler |
+| Driven | Ressourcen auflösen | Kennung, Version und Fingerabdruck ergeben geprüfte lokale Daten oder Diagnose |
+| Driven | Ergebnis veröffentlichen | Das Ziel bestätigt die Übernahme eines Ereignisses oder meldet Rückstau oder Fehler |
+| Driven | Audio schreiben | Das Ziel bestätigt die übernommene Framezahl und den Abschluss des Mediums |
+
+**Eingabehoheit.** Beim Planen bindet der Dienst je Eingabespur genau eine Betriebsart.
+Bei direkter Übergabe ruft der Driving Adapter den Driving Port für PCM auf. Im Lesebetrieb fordert der Dienst über
+den Driven Port für Quellen Blöcke an. Gleichzeitige Einspeisung auf derselben Spur scheitert mit SPEC-011.
+Ein Adapter für Gerätedaten kann intern einen Puffer verwenden. Verluste folgen SPEC-013 und LH-FA-02.a.
+
+**Ausgabehoheit.** Der Dienst weist die Revision vor dem Versand zu. Bei Rückstau bleibt dasselbe Ereignis
+mit demselben Schlüssel aus SPEC-003 offen. Ein Ziel bestätigt die vollständige Übernahme oder signalisiert
+Rückstau vor der ersten Übernahme. Nach einem teilweisen Schreibfehler meldet es SPEC-015. Der Dienst
+beendet die Ausgabe auf diesem Ziel, damit kein zweiter Versuch eine beschädigte Zeile verlängert.
+Der Driving Adapter erhält den Fehler über den Rückgabekanal auch bei ausgefallenem Ergebnisziel.
+
+**Vertragsprobe.** Ein Speicheradapter liefert 1025 Frames als 1024 und 1, danach EOF. Der zweite Lauf
+übergibt dieselben Frames direkt. Beide Aufträge verwenden dieselben Analysefenster und liefern nach
+SPEC-025 äquivalente Ergebnisse. Das Testziel weist die erste Revision einmal mit Rückstau zurück.
+Es bestätigt anschließend genau eine Kopie dieser Revision. Eine zweite Variante simuliert einen
+Schreibfehler mitten im Abschluss und erwartet SPEC-015 sowie einen unvollständigen Ergebnisstrom.
+
+### SPEC-045 — Entscheidungen bei mehrdeutiger Evidenz
+
+Ein ausgeführtes Modul meldet bei konkurrierenden, fachlich untrennbaren Erklärungen `unbestimmt` gemäß
+SPEC-003. Jeder Kandidat behält Kennung, Intervall, Evidenz und Gegenhypothese. Bei einer ausgelassenen
+Prüfung bleibt der Ausführungsgrund sichtbar. Für gelieferte Module gelten folgende Entscheidungsfälle.
+
+| LH-FA | Auslöser | Entscheidung und Kontrollfall |
+|---|---|---|
+| 14 | Gleichfrequente Quellen ohne trennende räumliche oder zeitliche Evidenz | Gemeinsame Energie als ungeklärt ausweisen. Ohne Quellenmerkmale bleibt die Liste sicherer Zuordnungen leer. |
+| 17–21 | Vibrato gegen Tonwechsel, Tremolo gegen Anschläge, Delay gegen Rhythmus, Reverb gegen Quellenausklang oder Distortion gegen Eigenobertöne | Bei fehlender Trennbarkeit erhält der betroffene Detektor das Urteil unbestimmt. Das Urteil anderer Detektoren bleibt erhalten. |
+| 22–23 | Überlagerte Effekte oder unaufgelöste Kopien | Alle plausiblen Erklärungen mit eigener Kennung erhalten. Jeder nicht identifizierbare Einzelparameter trägt null und den Grund. Ein gesicherter Gruppenbefund bleibt gültig. |
+| 25 | Instrumentalstück mit gleich plausiblen Wiederholungsgruppen | Die Gruppen erhalten Alternativstatus. Fehlt tragfähige Struktur, bleibt die Refrainentscheidung unbestimmt. |
+| 40 | Ziel und Begleitspur teilen einen untrennbaren Anteil | Für den Anteil unbestimmt melden und im Standardlauf die Originalsamples erhalten. |
+| 48 | Keine geprüfte Struktur erklärt die Beobachtung im vereinbarten Fehlerbereich | Bei ausgeschöpftem Modellraum Modellabweichung melden, bei unvollständiger Suche unbestimmt samt Abdeckung. |
+| 75 | Zwei verschiedene renderbare Patches sind gemäß LH-QA-26 gleichwertig | Beide Patchkennungen als Alternativen ausgeben. Die Sortierung wählt ausschließlich die Darstellungsfolge. |
+| 97 | Kreuzung mit gleichwertigen Spurfortsetzungen | Gesicherte Identitäten am letzten eindeutigen Fenster beenden und beide Anschlüsse als Kandidaten führen. Stille erzeugt keine gesicherten Partials. |
+| 128 | Ähnliche Abschnitte oder gleichzeitig aktive Instrumente | Überlappende Labels mit eigener Evidenz führen. Bei fehlender Trennbarkeit bleibt die Einzelzuordnung offen. |
+
+**Prüfpaar.** Zwei identische Kopien mit identischer Kanalposition liefern dieselbe Mischung wie eine
+einzelne Kopie doppelten Pegels. Die Analyse darf daraus keine gesicherte Stimmenzahl ableiten.
+Beim Export und erneuten Einlesen bleiben Alternativen, fehlende Werte und ihre Gründe erhalten.
+
+### SPEC-046 — Zeitauflösung, Medien und Zustandsgrenzen
+
+**LH-FA-13.** Der Export rundet absolute Positionen auf den nächsten Tick, halbe Ticks nach oben.
+Jede Note behält ihre eigene Endposition auch bei überlappender gleicher Tonhöhe. Für positive Solldauer
+darf das Ende frühestens einen Tick nach dem Beginn liegen. Der Export prüft nach dieser Korrektur
+Beginn und Dauer separat gegen die 10-ms-Grenze. Bei Überschreitung stoppt die Freigabe mit SPEC-015.
+Bei 120 BPM und 960 Ticks je Viertel liefern [0, 0,1 ms) und [0, 125 ms) auf getrennten Kanälen
+die Tickintervalle [0,1) und [0,240). Die unabhängige Rücklesung muss beide Enden getrennt erkennen.
+
+**LH-FA-28 und LH-FA-153.** Ein ungültiges Format oder eine Blocklänge außerhalb der im Plan erlaubten
+Kapazität scheitert vor dem ersten Zugriff mit SPEC-012. Ein gültiger Restblock mit einem Frame ist zulässig.
+Ein Verbindungsfehler bricht den Lesepfad mit technischer Diagnose am ersten offenen Frame ab.
+Die letzte bestätigte Revision bleibt erhalten. Bei erreichbarem Ergebnisziel folgt ein fehlerhafter
+Abschluss mit der letzten bestätigten Position. Bei ausgefallenem Ziel greift SPEC-015.
+Eine bekannte, überbrückbare Lücke folgt SPEC-013. Ein Verbindungsverlust gilt nicht als reguläres EOF.
+
+**LH-FA-33, LH-FA-34 und LH-FA-149.** Vor dem Rendern prüft die Planung je Komponente die bekannte Einheit,
+0 ≤ Beginn < Ende ≤ Auftragslänge und eine eindeutige Kanalabbildung. Verschiedene Komponenten dürfen sich
+überlappen. Widersprüchliche Intervalle derselben Revision und unbekannte Einheiten scheitern mit SPEC-016
+beim Modellimport oder SPEC-011 bei direkter Vorgabe. Ein fehlender Versatzausgleich, zwei verschiedene
+Positionen für denselben Zeitanker oder Uhren ohne gültige Abbildung verhindern Vergleich und Subtraktion.
+Die Diagnose nennt Pfad und beide Zeitbasen. Die Ablehnung erfolgt vor Änderung der Ausgangsdaten.
+
+**LH-FA-42 und LH-FA-50.** Vor der Freigabe prüft der Dienst alle Pflichtressourcen, Einheiten und endlichen
+Zahlen. Ein Schätzwert ohne Evidenz erhält den definierten Fehlstatus. Ein nicht darstellbarer Parameter
+stoppt den Export vor Veröffentlichung. Eine unzulässige Annahme oder Lücke außerhalb des Quellintervalls
+stoppt die Reparatur vor dem ersten Schreibzugriff. Die Quelle bleibt als unveränderliche Referenz verfügbar.
+
+### SPEC-047 — Annahme von Suchschritten und Bewertungsfehler
+
+| LH-FA | Regel vor Übernahme einer Revision |
+|---|---|
+| 36 | Liefert ein vollständig ausgewerteter Durchgang keine zulässige zusätzliche Komponente mit ausreichender Verbesserung gemäß LH-FA-38.a, endet die Erweiterung mit dem bisherigen Modell und dem Grund „keine zusätzliche Evidenz“. |
+| 46 | Fehlt der vereinbarte Vergleichsausschnitt oder ist der Score ungültig, bleiben Rang und Score null mit Grund. Ein ausdrücklich geplantes In-Sample-Profil behält eine eigene Vergleichsgruppe. |
+| 52 | Die Planung zählt freie Kennungen nach der Bindung erneut. Ein abweichender Zähler oder ein unzulässiges Komplexitätsgewicht macht den Kandidaten ungültig und schließt ihn aus der Rangbildung aus. |
+| 53 | Eine unzulässige Störung oder undefinierte Zielfunktion liefert den Status „nicht auswertbar“ samt Parameter und Richtung. Die Probe ändert die Ausgangsrevision nicht. |
+| 88 | Fehlende Anregung lässt das Ergebnis unsicher. Unzulässige Annahmen stoppen die Planung mit SPEC-011. Beim Budgetende liefert SPEC-014 die beste gültige Hypothese mit Teilstatus oder ausdrücklich keinen Kandidaten. |
+| 109 | Im Paarmodus ist die zeitlich passende Referenz Pflicht. Fehlt sie, folgt SPEC-012 vor der Schätzung. Blindanalyse setzt einen eigenen Auftrag voraus. |
+
+**LH-FA-141.** Die Planung prüft jedes Gewicht auf Endlichkeit und einen Wert ≥0. Für jedes positive
+Gewicht ist eine endliche Skala größer null Pflicht. Ein Verstoß ergibt SPEC-011 mit Schlüssel und Term
+vor dem ersten Rendering. Eine fehlende Skala bei Gewicht null ist zulässig. Harte Bedingungen gelten weiter.
+Bei Teilwert 6, Skala 3 und Gewicht 0,5 beträgt der Beitrag 1. Bei gleicher Konfiguration mit Skala null
+entsteht kein Score. Ein verworfener Versuch ersetzt niemals die beste gültige Revision.
+
+### SPEC-048 — Referenzzustände und Grenzen des Synthesegraphen
+
+Die folgenden Regeln präzisieren die Referenzprofile. Abweichende gelieferte Profile deklarieren ihre
+Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenzen.
+
+| LH-FA | Randbedingung und erwartete Zustandsänderung |
+|---|---|
+| 58 | Das Referenzprofil prüft 0,1 und 0,9 als eingeschlossene Grenzen. Der positive Bereich ist [0, Pulsweite). Reset setzt die normierte Startphase vor der Samplebildung. Bei 100 Positionen j/100 sind 10 bzw. 90 Positionen positiv. |
+| 63 | Bei Nullzustand und Nullanregung bleibt jede Verzögerungsleitung still. Bei positiver Dämpfung sinkt die Energie einer frei ausklingenden Referenzsaite je vollständigem Umlauf. |
+| 64 | Auch am oberen Resonanzrand gelten die vor Aktivierung gebundene Amplitudengrenze und LH-QA-37. Vor Freigabe eines Frames prüft der Schutzpfad Endlichkeit und den kleineren Wert aus Profilgrenze und Standardgrenze 16 im Standardprofil. |
+| 67 | Ein offener optionaler Audioeingang liefert Stille, ein additiver Steuerport null, ein multiplikativer Faktor eins. Bei Feedbackgain null wird der Rückführungsbeitrag null. Die Zyklusprüfung bleibt aktiv. |
+| 68 | Noten außerhalb 0–127 und unbekannte Freigabekennungen erzeugen eine Diagnose. Eine veraltete Kennung kann keine Ersatzstimme beenden. Am Abschnittsende werden alle noch zugeordneten Stimmen freigegeben. |
+| 78 | Ohne Vorgabe startet jede Kanalhistorie bei null. Für den Tiefpass mit Anfangswert v und Eingang null ist der erste Wert Pol mal v bei vorherigem Eingang null. Das Profil verlangt 0 < fc < fs/2 einschließlich gültiger innerer Profilgrenzen. |
+| 131 | Der autonome Zweig führt die Folge aus dem gespeicherten Startwert auch bei Nullanregung fort. Bei x₀=0 bleibt die Folge null. Ein externer Anregungszweig mit Nullzustand und Eingang null bleibt still. |
+| 133 | Der Plan zählt alle gleichzeitig benötigten Unterstimmen und Module vor der Aktivierung. Überschreitet die Summe das Budget, meldet er SPEC-014 mit Bedarf und Limit und verwirft den neuen Plan. |
+
+### SPEC-049 — Messgültigkeit und Schutz bei Signalbearbeitung
+
+| LH-FA | Prüfung und Ergebnis |
+|---|---|
+| 91 | Bei zu kurzer Eingabe nennt der Bericht je Band die fehlende Fensterlänge. Ohne gültiges duales Fenster bleibt die Analyse verfügbar und der inverse Pfad gesperrt. |
+| 92 | Bei Betrag null sind Phase und alle angrenzenden Frequenzdifferenzen unbestimmt. Nicht endliche Eingaben ergeben SPEC-012. Nicht ganzzahlige, vertauschte oder außerhalb [1−N, M−1] konfigurierte Laggrenzen ergeben SPEC-011 vor der Suche. |
+| 94 | Eine nicht perfekt rekonstruierende Bank trägt den Profilstatus eingeschränkt. Der Bericht enthält nach Laufzeitausgleich maximale absolute Sampleabweichung, Testsignal und gültigen Bereich. |
+| 100 | Jeder Leistungsbin muss endlich und ≥0 sein. Ein negativer oder nicht endlicher Bin liefert SPEC-012 mit Kanal, Fenster und Bin vor jeder Normierung. |
+| 106 | Bei deaktivierter Dynamik eines Bandes durchläuft das Teilband den Latenzausgleich mit Gain eins. Der Vergleich gegen dieselbe neutrale Filterbank prüft die Summe gemäß LH-QA-60. |
+| 112 | Reicht der gültige Abfall für das gebundene Fitintervall nicht aus, bleibt die jeweilige Größe RT60 oder EDT unbestimmt. Eine erlaubte Hochrechnung trägt Messbereich und Status Extrapolation. |
+| 113 | Eine instabile inverse Hypothese beendet den Renderlauf vor Ausgabe der betroffenen Samples. Die Diagnose nennt die letzte stabile Position. Das Original bleibt erhalten. |
+| 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Widersprüchliche Markierungen desselben Samples ergeben SPEC-012 vor Bearbeitung. |
+| 147 | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung. |
+| 155 | Fehlende Pflichtreferenz, ungültige Anregungsdefinition oder unvereinbares Sollraster führen vor der Messung zum technischen Fehler SPEC-011. Ein gültiges Profil mit zu schwacher tatsächlicher Anregung liefert fachlich unbestimmt. |
+
+Für LH-FA-155 prüft ein Kontrollpaar denselben stummen Eingang. Mit gültiger Referenz bleibt die Messung
+unbestimmt. Ohne Pflichtreferenz scheitert bereits die Planung. Der Ergebnisvergleich prüft Ausführungsstatus
+und Zahlenwert getrennt.
+
+### SPEC-050 — Referenzauftrag für WAV, Pegelmessung und JSONL
+
+Der Auftrag verbindet LH-FA-01, LH-FA-03, LH-FA-04, LH-FA-08, LH-FA-26, LH-FA-27 und LH-FA-29.
+Die folgende Aufrufform legt die Argumente des CLI-Referenzprofils fest.
+
+```text
+dsp-analyser analyze --input probe.wav --module level --window-frames 1024 --hop-frames 1024 --format jsonl
+```
+
+Der Driving Adapter übergibt den Pfad als lokale Quellreferenz. Das Profil bindet den Driven Adapter für
+WAV und den Driven Adapter für JSONL auf stdout. Die Bibliotheksprobe bindet dieselbe Modulkennung
+`level`, dieselben Fenster und ein Speicherziel. Sie liefert die dekodierten Werte über den Driving Port
+für PCM. Ein interner Spektrumpfad erzeugt bei dieser Modulwahl keine zusätzlichen öffentlichen Ereignisse.
+
+**Referenzdatei.** RIFF/WAVE mit genau einem fmt- und einem data-Chunk, PCM-Formatcode 1, mono,
+48 000 Hz, 16 Bit signed Little Endian, zwei Bytes je Frame, 96 000 Bytes/s. Der fmt-Chunk trägt 16 Bytes,
+der data-Chunk 2050 Bytes. Das RIFF-Größenfeld beträgt 2086, die gesamte Datei umfasst 2094 Bytes.
+Die ersten 1024 Frames enthalten 256 Wiederholungen von (−16384, 0, 16384, 0). Frame 1024 enthält null.
+
+**Fenster.** Der Auftrag verwendet je Kanal ein rechteckiges Pegelfenster. Das erste beginnt bei Frame 0.
+Der Hop bestimmt den nächsten Beginn. Die Blockaufteilung des Decoders beeinflusst keine Fenstergrenze.
+Bei EOF entsteht je angefangenem Fenster mit mindestens einem echten Frame eine endgültige Messung.
+Die Ausgabe ordnet zuerst nach Fensterbeginn und dann nach Kanalindex ab null. Für diesen Auftrag entstehen
+genau zwei Messungen und ein Abschluss. Ein WAV mit leerem Datenbereich liefert nur den Abschluss [0,0).
+
+| Intervall | Gültige Frames | Quadratsumme | RMS in FS | Peak in FS | RMS in dBFS |
+|---|---:|---:|---:|---:|---:|
+| [0,1024) | 1024 | 128 | √(1/8) | 0,5 | −9,030899869919436 |
+| [1024,1025) | 1 | 0 | 0 | 0 | null mit Grund Stille |
+
+Die Kontrolle berechnet die Quadratsumme aus den Integercodes dividiert durch 32768².
+Der Vergleich verlangt exakte Positionen, Kanalindizes, Status und Ereigniszahlen. Für diese Probe gelten
+absolute Fehlergrenzen von 10⁻⁶ FS und 10⁻⁵ dB. Strengere Grenzen des Lastenhefts behalten Vorrang.
+Als Gegenprobe teilt die Bibliothek die Eingabe in 63, 961 und 1 Frames und danach in 1025 einzelne Frames.
+Beide Aufteilungen liefern dieselben Zeitbereiche und Messwerte gemäß SPEC-025.
+
+### SPEC-051 — Ereignisfelder im JSONL-Referenzauftrag
+
+Der Driven Adapter schreibt je bestätigtem Datensatz ein UTF-8-Objekt mit abschließendem LF.
+Die Schlüsselreihenfolge ist für den Vergleich unerheblich. Die nachstehenden Schreibweisen binden die
+Feldwerte des Referenzauftrags für Schema 1.0 gemäß SPEC-003 und SPEC-027.
+
+| Feld | Typ und Regel |
+|---|---|
+| schema_version | Zeichenkette „1.0“ |
+| analysis_id, module_id, event_id, section_id | Nicht leere Zeichenketten. Die Analysekennung ist je Lauf neu. |
+| revision, start_frame, end_frame | Nichtnegative Ganzzahlen mit start_frame ≤ end_frame |
+| rate_hz | Positive ganze Zahl der ursprünglichen Zeitbasis |
+| kind | Für diesen Auftrag „measurement“ oder „completion“ |
+| execution | „executed“, „not_executed“ oder „technical_error“ |
+| detection, confidence | Bei Pegelmessung und Auftragsabschluss jeweils JSON-null |
+| final | Boolescher Wert, bei beiden Messungen und beim Abschluss wahr |
+| values | Objekt mit eindeutigen Feldnamen. Jeder Messwert enthält value, unit, status und reason. |
+| completion_status | Bei Messungen null, beim Abschluss „complete“, „incomplete“, „cancelled“ oder „failed“ |
+
+**Lesebeispiel.** Die Tabelle stellt drei aufeinanderfolgende Zeilen mit der Beispielkennung „A“ dar.
+Alle tragen section_id „0“, rate_hz 48000, revision 0 und execution „executed“.
+
+| module_id | event_id | kind | start_frame | end_frame | completion_status |
+|---|---|---|---:|---:|---|
+| level | 0:0 | measurement | 0 | 1024 | null |
+| level | 1024:0 | measurement | 1024 | 1025 | null |
+| analysis | end | completion | 0 | 1025 | complete |
+
+Die Kennung einer Pegelmessung kombiniert Fensterbeginn und Kanalindex als Dezimalzahlen mit Doppelpunkt.
+Das Profil verwendet einen durchgehenden Abschnitt. Das Abschlussereignis enthält ein leeres Werteobjekt.
+Für die zweite Messung lautet das vollständige Feld `values` in lesbarer Darstellung wie folgt.
+
+```json
+{
+  "rms": {"value": 0, "unit": "FS", "status": "valid", "reason": null},
+  "peak": {"value": 0, "unit": "FS", "status": "valid", "reason": null},
+  "rms_dbfs": {"value": null, "unit": "dBFS", "status": "undefined", "reason": "silence"}
+}
+```
+
+Ein Leser weist ein inkompatibles Hauptschema vor der ersten fachlichen Übernahme zurück. Eine ungültige
+Zeile nach bestätigten Ereignissen kennzeichnet den Empfang als fehlerhaft. Bereits bestätigte Revisionen
+bleiben verfügbar. Ein abgeschnittenes letztes Objekt zählt weder als Ereignis noch als Abschluss.
+
+### SPEC-052 — Rückstau, Abschluss und Abbruch am Driving Port
+
+Der Driving Port gibt je Aufruf die verbrauchte Framezahl, den Folgezustand und eine optionale Diagnose
+zurück. Die Verbrauchsbestätigung bezieht sich auf den angebotenen Eingabeblock. Die Bestätigung am
+Driven Port für Ergebnisse bezieht sich auf die betreffende Revision. Beide Fortschrittsangaben gelten
+unabhängig voneinander. Der Dienst übernimmt ausstehende Resultate gemäß SPEC-037 in eigenen Speicher.
+
+| Zustand und Aufruf | Wirkung | Rückgabe |
+|---|---|---|
+| Aktiv, Ziel meldet Rückstau nach 1024 verbrauchten Frames | Revision 0 zurückhalten und weitere Leseanforderungen pausieren | 1024 verbraucht, Ziel blockiert |
+| Ziel blockiert, Verarbeitung fortsetzen | Zuerst dieselbe Revision erneut anbieten | Bei erneutem Rückstau null weitere Frames verbraucht |
+| Aktiv, reguläres Ende | Restfenster einmal bilden, danach Abschluss anbieten | Nach Bestätigung abgeschlossen |
+| Abschluss blockiert, erneut abschließen | Nur ausstehende Ausgaben zustellen | Keine erneute Fensterbildung |
+| Abgeschlossen, erneut abschließen | Gespeicherten Abschluss zurückgeben | Keine weitere Ausgabe |
+| Aktiv, Benutzerabbruch | Einlesen stoppen, vorläufige Befunde als Teilstand erhalten | Abgebrochen bei erreichbarem Ziel |
+| Terminaler Zustand, weitere PCM-Übergabe | Block unverändert zurückweisen | Null Verbrauch und SPEC-011 |
+| Terminaler Zustand, Reset | Historie leeren und neue Analysekennung vergeben | Bereit gemäß SPEC-033 |
+
+Ein technischer Zielausfall hat Vorrang vor einem noch unbestätigten Abschluss. Die Bibliothek gibt SPEC-015
+an den Aufrufer zurück. Die CLI schreibt die Diagnose auf stderr. Bei vollständig bestätigtem Erfolg gilt
+Exitcode 0, auch bei fachlich unbestimmten Werten. Das Analyseprofil verwendet 2 für ungültige Argumente
+oder Konfiguration, 1 für technische Ein- und Ausgabefehler, 3 für einen unvollständigen Budgetabschluss
+und 4 für einen bestätigten Benutzerabbruch.
+
+**Fehlerprobe.** Der Schreiber übernimmt zunächst nur einen Teil einer Zeile und scheitert anschließend.
+Der Dienst beendet den Versand genau dort. Die Rückgabe meldet SPEC-015 und Exitcode 1 an der CLI.
+Eine zweite Probe weist vor dem ersten Byte dieselbe Revision zweimal wegen Rückstau zurück und bestätigt
+den dritten Versuch. Der Ergebnisstrom enthält die Revision genau einmal und endet regulär.
 
 ## 7. Festlegungen der Harness-Werkzeuge
 

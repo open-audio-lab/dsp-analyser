@@ -53,8 +53,8 @@ Rückführungen innerhalb eines Patches liegen vollständig im Renderer.
 | ARC-008 | Renderer | Berechnet Stimmen, Filter, Effektketten und Bearbeitungen aus dem Signalgraphen |
 | ARC-009 | Modellsuche | Erzeugt, bewertet und verfeinert Hypothesen unter gemeinsamen Grenzen |
 | ARC-010 | Vergleich | Richtet Referenz und Modell aus, bildet Residuen und berechnet Fehlerterme |
-| ARC-011 | Ergebnisse | Ordnet Revisionen zu und serialisiert Befunde, Modelle, Spuren und Abschlüsse |
-| ARC-012 | Adapterbindung | Verbindet verfügbare Quellen und Ziele mit dem gewählten Betriebsprofil |
+| ARC-011 | Ergebnisse | Bildet fachliche Revisionen, Status und Abschlüsse vor der Ausgabe |
+| ARC-012 | Adapterbindung | Verdrahtet beim Start Dienste, Portimplementierungen und Zugangspunkte |
 | ARC-018 | Prüfsteuerung | Bindet die Referenzfälle des Messlabors an Aufträge und unabhängige Sollwerte |
 
 Die Verträge aus SPEC-001 bis SPEC-004 verbinden die Komponenten. Der lokale Kern umfasst die
@@ -83,26 +83,89 @@ stellt die gemeinsamen Rechenoperationen bereit. Die unabhängige Sollberechnung
 
 ## 2. Schichten und Abhängigkeitsregeln
 
-Die Tabelle zeigt zulässige direkte Abhängigkeiten innerhalb des Systems. Die Auftragssteuerung reicht
-Eingaben und Ergebnisse über gebundene Schnittstellen weiter. Die fachlichen Module kennen dadurch
-weder Geräte noch Ausgabepfade.
+### Hexagonale Architektur
 
-| Komponente | Schicht | Direkte Abhängigkeiten |
+Die Rolle eines Ports folgt dem Aufrufer. Bei direkter PCM-Übergabe ruft der Client den Kern über
+einen Driving Port auf. Beim Lesen einer Datei ruft der Kern den Decoder über einen Driven Port auf.
+In beiden Fällen fließen Samples zum Kern.
+
+Der Kern besitzt beide Portverträge. Ein Driving Adapter ruft einen Driving Port auf.
+Ein Dienst implementiert den Anwendungsfall und nutzt Driven Ports für externe Leistungen.
+Ein Driven Adapter implementiert jeweils die benötigte Leistung. Die Pfeile in diesem Diagramm
+bezeichnen statische Abhängigkeiten. Die Abläufe in Abschnitt 4 zeigen dagegen den Nachrichtenfluss.
+
+```mermaid
+flowchart LR
+    D["Driving Adapters: CLI, Bibliotheksfassade, Messlabor"] --> I
+    subgraph Kern["Hexagon"]
+        I["Driving Ports"] --> M["Fachmodell"]
+        S["Dienste: planen und ausführen"] -->|implementieren| I
+        S --> M
+        S --> O["Driven Ports"]
+        O --> M
+    end
+    A["Driven Adapters: Medien, Geräte, Ressourcen, Ergebnisziele"] -->|implementieren| O
+    W["Bootstrap"] --> D
+    W --> S
+    W --> A
+```
+
+| Bereich | Verantwortung | Zulässige direkte Abhängigkeiten im Projekt |
 |---|---|---|
-| ARC-001 | Fachtypen | keine |
-| ARC-006 | Grundoperationen | ARC-001 |
-| ARC-005, ARC-007, ARC-008, ARC-010 | Signalverarbeitung | ARC-001, ARC-006 |
-| ARC-009 | Modellvergleich | ARC-001, ARC-007, ARC-008, ARC-010 |
-| ARC-003 | Planung | ARC-001 einschließlich Modulprofilen |
-| ARC-004 | Ausführung | ARC-001, ARC-003, ARC-005, ARC-007, ARC-008, ARC-009, ARC-010 |
-| ARC-011 | Darstellung | ARC-001 |
-| ARC-012 | Integration | ARC-001, ARC-003, ARC-004, ARC-011 und gewählte Adapter |
-| ARC-002 | Zugang | ARC-001, ARC-012 |
-| ARC-018 | Prüfsteuerung | ARC-001, ARC-002, ARC-010, ARC-011 |
+| `src/hexagon/model` | ARC-001 und fachliche Zustandswerte | keine äußere Schicht |
+| `src/hexagon/ports/driving` | Aufträge steuern gemäß SPEC-044 | Modell |
+| `src/hexagon/ports/driven` | Quellen, Ziele und Ressourcen gemäß SPEC-044 | Modell |
+| `src/hexagon/services` | ARC-003 bis ARC-011 | Modell, beide Portgruppen und unten genannte Dienste |
+| `src/adapters/driving` | ARC-002 und ARC-018 | Driving Ports und Modell |
+| `src/adapters/driven` | ARC-013 bis ARC-017 einschließlich Berichtsexport | Driven Ports und Modell |
+| `src/bootstrap` | ARC-012 als einziger Ort der konkreten Verdrahtung | Dienste, Ports, Modell und beide Adaptergruppen |
+
+Innerhalb der Dienste gelten folgende direkte Abhängigkeiten zusätzlich zum Modell.
+
+| Komponente | Fachliche Abhängigkeiten |
+|---|---|
+| ARC-006 | keine |
+| ARC-005, ARC-007, ARC-008, ARC-010 | ARC-006 |
+| ARC-009 | ARC-007, ARC-008, ARC-010 |
+| ARC-003 | Profilbeschreibungen über den Ressourcenport |
+| ARC-004 | ARC-003, ARC-005, ARC-007 bis ARC-011 sowie erforderliche Auftragsports |
+| ARC-011 | Ergebnisport für die Veröffentlichung |
+
+ARC-012 erzeugt die konkreten Adapter und injiziert die benötigten Ports vor dem ersten Auftrag.
+ARC-003 entscheidet anhand der angebotenen Fähigkeiten über die fachliche Zulässigkeit.
+ARC-004 hält die Bindungen für die Auftragsdauer. In den Sequenzdiagrammen bezeichnet „Adapterbindung“
+die gebundene Laufzeitschnittstelle. Der Aufbau selbst ist mit dem Start abgeschlossen.
+
+Ein Driving Adapter nimmt Aufträge über das Netz entgegen. Liest der Auftrag über denselben Transport
+PCM oder schreibt er Ergebnisse, übernimmt ein getrennter Driven Adapter diese Rolle.
+Die Ressource kann gemeinsam genutzt werden. Der Kern erhält ausschließlich die Portverträge.
+Das Messlabor ruft denselben Eingang wie die CLI auf und verwendet unabhängige Sollwerte.
 
 Die Planung liest die Modulprofile aus dem gebundenen Angebot. Ein interner Detektor kann als Vorleistung
 dienen, ohne eigene Ergebnisse zu veröffentlichen. Die Ausführung besitzt den veränderlichen Zustand je
 Auftrag. Zwei Aufträge können dieselbe unveränderliche Profildarstellung verwenden.
+
+### Port und Adapter je Anwendungsfall
+
+| Portrolle | Port im Kern | Adapter außerhalb des Kerns | Aufrufer |
+|---|---|---|---|
+| Driving | Auftrag planen und Lauf steuern | Driving Adapter für CLI, Bibliothek oder Messlabor | ARC-002 oder ARC-018 |
+| Driving | PCM direkt übergeben | Driving Adapter für Bibliotheksaufrufe | ARC-002 |
+| Driven | Audio lesen oder schreiben | Driven Adapter für Datei, Gerät oder Netzwerk | ARC-004 |
+| Driven | Ressourcen auflösen | Driven Adapter für lokale Profile und Sollreferenzen | ARC-003 |
+| Driven | Ergebnis veröffentlichen | Driven Adapter für Speicher, Datei oder Ergebnisstrom | ARC-011 |
+
+Eine CLI, die JSONL auf stdout schreibt, aktiviert zwei Rollen. Der Driving Adapter startet den Auftrag.
+Der Driven Adapter für Ergebnisse besitzt den Schreiber. Die Verdrahtung über ARC-012 stellt sicher,
+dass nur dieser Schreiber den Ergebnisstrom bedient. Der Driving Adapter erhält die Abschlussdiagnose
+über den Rückgabewert. Das verhindert eine zweite Ausgabe desselben Abschlusses.
+
+Für LH-FA-155 liefert der Driving Adapter des Messlabors die Referenzkennung. ARC-003 prüft die Bindung
+über den Driven Port für Ressourcen. Fehlt die Sollreferenz, erreicht SPEC-011 den Aufrufer vor dem Start.
+Bei gültiger Referenz bewertet ARC-010 die Anregung. ARC-011 veröffentlicht auch unbestimmte Messungen
+über denselben Driven Port wie reguläre Messwerte. Für LH-FA-141 prüft ARC-003 vorab Gewichte und Skalen.
+Bei LH-FA-13 bestimmt der Dienst die Tickintervalle und Kanalbelegung. Der Driven Adapter für MIDI
+schreibt diese Ereignisse in das Zielformat und meldet das Ergebnis der Rückleseprüfung.
 
 ## 3. Externe Abhängigkeiten
 
@@ -112,9 +175,9 @@ Auftrag. Zwei Aufträge können dieselbe unveränderliche Profildarstellung verw
 | ARC-014 | Geräte | Live-Audio und zeitgestempelte Steuerereignisse | Aufnahme- und Ereignisadapter |
 | ARC-015 | Lokale Ressourcen | Patches, Modelle, Sampledaten, Profile und Prüfsummen | Lokale Leser je Dokumentart |
 | ARC-016 | Netzwerk | Optionale Übertragung von Dateien, PCM und Ergebnissen | Explizit aktivierter Transport |
-| ARC-017 | Modelladapter | Auswertung lokal verfügbarer Modelle | Je nach ausgewiesenem Modulprofil |
+| ARC-017 | Driven Adapter für Modelle | Auswertung lokal verfügbarer Modelle | Je nach ausgewiesenem Modulprofil |
 
-Die Adapterbindung wählt für jeden Auftrag die passenden Schnittstellen. Bei direkter PCM-Übergabe
+Der Plan wählt für jeden Auftrag die benötigten gebundenen Ports. Bei direkter PCM-Übergabe
 läuft die Verarbeitung vollständig innerhalb des aufrufenden Prozesses. Die lokale Ablage verwendet
 Dateien für persistente Artefakte und temporäre Daten gemäß SPEC-024.
 
@@ -142,11 +205,98 @@ Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
 | LH-FA-142 bis LH-FA-147 | Störungen erkennen und behandeln | Reparaturmaske und Schutzstatus |
 | LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
 
+### LH-FA-01, LH-FA-08 und LH-FA-28 — Dateianalyse über Driving und Driven Adapters
+
+```mermaid
+sequenceDiagram
+    participant D as Driving Adapter · CLI
+    participant I as Driving Port · Analyseauftrag
+    participant S as Auftragsdienst
+    participant Q as Driven Adapter · WAV
+    participant Z as Driven Adapter · JSONL
+    D->>I: Analyse anfordern
+    I->>S: Auftrag an gebundenen Dienst übergeben
+    loop Bis Ende oder Fehler
+        S->>Q: Über Driven Port nächsten Block lesen
+        Q-->>S: PCM, Ende oder Lesefehler
+        alt Gültiger Block
+            S->>S: Merkmale und fachliche Revision bilden
+            S->>Z: Über Driven Port Ereignis veröffentlichen
+            Z-->>S: Übernahme, Rückstau oder Schreibfehler
+        else Reguläres Ende
+            S->>S: Restfenster einmal auswerten
+            S->>Z: Restereignisse und Abschluss über Ergebnisport
+        else Lesefehler
+            S->>Z: Fehlerabschluss bei verfügbarem Ziel
+        end
+    end
+    S-->>I: Abschlussstatus und Diagnose
+    I-->>D: Auftragsresultat
+```
+
+Der Driving Adapter übersetzt Argumente und setzt den Exitcode gemäß SPEC-052. Der Driven Adapter für WAV
+dekodiert Frames. Der Driven Adapter für JSONL serialisiert die bereits zugeordneten Revisionen.
+Bei Rückstau pausiert die Dateiquelle bis zur Bestätigung. Bei Schreibfehler endet der Versand gemäß SPEC-044.
+Die Diagnose erreicht die CLI über den Driving Port auch bei ausgefallenem Ziel.
+
+### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
+
+Der Vertrag aus SPEC-050 bis SPEC-052 hat zwei Bestätigungspunkte. ARC-004 quittiert dem Driving Adapter
+die verbrauchten Frames. ARC-011 erhält über den Driven Port die Bestätigung des Ergebnisziels.
+Der Analysezustand bleibt beim Dienst, die bereits geschriebenen Bytes verwaltet der Driven Adapter.
+
+```mermaid
+sequenceDiagram
+    participant D as Driving Adapter · PCM
+    participant L as Auftragssteuerung
+    participant A as Pegelmessung
+    participant E as Ergebnisdienst
+    participant Z as Driven Adapter · Speicherziel
+    D->>L: Driving Port · Frames 0 bis 1023
+    L->>A: Fenster mit 1024 Frames
+    A-->>L: RMS und Peak
+    L->>E: Ereignis für Kanal 0 bilden
+    E->>Z: Driven Port · Ereignis 0:0, Revision 0
+    Z-->>E: Rückstau vor Übernahme
+    E-->>L: Revision gepuffert
+    L-->>D: 1024 Frames verbraucht, Ziel blockiert
+    D->>L: Fortsetzen ohne neue Frames
+    L->>E: Offene Revision zustellen
+    E->>Z: Ereignis 0:0, Revision 0
+    alt Übernahme bestätigt
+        Z-->>E: Vollständig übernommen
+        E-->>L: Revision freigeben
+        L-->>D: Bereit für Frame 1024
+    else Technischer Schreibfehler
+        Z-->>E: SPEC-015
+        E-->>L: Ziel geschlossen
+        L-->>D: Fehler und bestätigter Verbrauch
+    end
+```
+
+Der Driving Adapter darf seinen ersten Block nach der Verbrauchsbestätigung freigeben. ARC-011 hält den
+Messwert mit seinem Schlüssel unabhängig vom PCM-Puffer. Bei erneutem Rückstau bleibt die Revision offen.
+Bei Ausgabe über eine Datei gilt derselbe Ablauf für den Driven Adapter der Quelle. ARC-004 verschiebt den
+nächsten Leseaufruf bis zur Freigabe. Die Zeitaufbereitung erhält jeden Quellframe genau einmal.
+
+| Vertragsprobe | Beobachtung am Driving Port | Beobachtung am Driven Port |
+|---|---|---|
+| SPEC-050 mit regulärem EOF | 1025 Frames verarbeitet und vollständig abgeschlossen | Zwei Messungen gefolgt von einem Abschluss |
+| Leere WAV mit gültigem Profil | Null Frames und vollständiger Abschluss | Ein Abschluss ohne Messung |
+| Zweimaliger Rückstau | Verbrauch bleibt bis zur Freigabe bei 1024 | Drei Angebote derselben Revision und eine Übernahme |
+| Ausfall während der Abschlusszeile | Diagnose SPEC-015 und technischer Fehler | Kein weiterer Schreibversuch auf diesem Ziel |
+
+Die Vertragsprüfung variiert Quelle und Ziel unabhängig. Ein Driving Adapter für die Bibliothek speist
+die Frames direkt ein. Ein Driving Adapter für die CLI übergibt die lokale Referenz. Die Gegenprobe
+vergleicht die Ereignisse aus dem Speicherziel mit unabhängig eingelesenen JSONL-Zeilen gemäß SPEC-025.
+
 ### LH-FA-03 — Module auswählen und Auftrag binden
 
 ```mermaid
 flowchart TD
-    Entry["Auftragseingang: Quellen und Konfiguration"] --> Bind["Adapterbindung: verfügbare Profile"]
+    Entry["Driving Adapter: Konfiguration"] --> UseCase["Driving Port: Auftrag planen"]
+    UseCase --> Plan
+    Bind["Driven Port: verfügbare Profile"]
     Bind --> Plan["Planung: interne Abhängigkeiten auflösen"]
     Plan --> Check{"Ports, Raten und Grenzen gültig?"}
     Check -->|Nein| Fail["Diagnose mit Modul und Port vor dem Start"]
@@ -217,7 +367,7 @@ flowchart LR
     T --> A["Analyse: Merkmale und Masken"]
     A --> Tracks["Anonyme, zeitgleiche Spuren"]
     A --> Unknown["Unklare Zuordnung und Rest"]
-    Tracks --> Out["Ergebnisadapter"]
+    Tracks --> Out["Driven Adapter für Ergebnisse"]
     Unknown --> Out
     Tracks --> Test["Prüfsteuerung: Spuren zuordnen"]
     Mix --> Test
@@ -233,7 +383,7 @@ flowchart LR
     Fail --> Report
 ```
 
-Die Sollspuren kreuzen ausschließlich die Grenze der Auswertung. Der Produktionspfad endet am Ergebnisadapter.
+Nur die Auswertung erhält Sollspuren. Der Produktionspfad endet am Driven Adapter für Ergebnisse.
 Gleiche Klassen können getrennte Quellen liefern. Das Prüfprofil ordnet sie gemäß LH-QA-09 einzeln zu.
 
 ### LH-FA-22 — Dry-Status aus einzelnen Urteilen ableiten
@@ -481,7 +631,7 @@ sequenceDiagram
     participant Z as Ergebnisziel
     M->>M: Prüffall und unabhängige Sollwerte binden
     M->>E: Konfiguration, Anregung und Zeitbasis
-    E->>L: Geprüfter Auftrag über Adapterbindung
+    E->>L: Auftrag über Driving Port
     L-->>M: Messergebnisse und Abschlussstatus
     alt Vollständiger Lauf mit ausreichender Evidenz
         M->>V: Soll und Ist auf gemeinsamer Zeitachse
@@ -590,10 +740,10 @@ aus SPEC-037 ordnet auch bei überlappender Bearbeitung jedes Ereignis der richt
 | Fehlerquelle | Behandlung | Sichtbares Ergebnis |
 |---|---|---|
 | Konfiguration oder Patch | Planung vor Aktivierung | Betroffener Schlüssel oder Port gemäß SPEC-011 |
-| Beschädigte Daten | Eingangsadapter und Zeitaufbereitung | Kontrollierte Ablehnung gemäß SPEC-012 |
+| Beschädigte Daten | Driven Adapter für Medien und Zeitaufbereitung | Kontrollierte Ablehnung gemäß SPEC-012 |
 | Aufnahmeverlust | Auftragssteuerung und Analyse | Getrennte Ereignisse und Lückenmeldung gemäß SPEC-013 |
 | Erschöpftes Suchbudget | Modellsuche und Auftragssteuerung | Teilstand oder kein Ergebnis gemäß SPEC-014 |
-| Schreibfehler | Ergebnisadapter | Unvollständige Ausgabe und Diagnose gemäß SPEC-015 |
+| Schreibfehler | Driven Adapter für Ergebnisse | Unvollständige Ausgabe und Diagnose gemäß SPEC-015 |
 | Ressourcenabweichung | Modellimport | Ablehnung gemäß SPEC-016 vor Zustandsübernahme |
 
 ### Auftragszustand und Ressourcen
@@ -616,11 +766,11 @@ Dateien frei. Der Ausführungszustand bleibt vom fachlichen Urteil des Detektors
 | Grenze | Außen | Innen | Was kreuzt |
 |---|---|---|---|
 | ARC-002 | Aufrufende Anwendung oder Nutzer | Auftragseingang | Auftrag, PCM, Abbruch und Ergebnisse |
-| ARC-013 | Dateisystem und Pipes | Medienadapter | Containerdaten, RAW-Metadaten, PCM und Exportdaten |
+| ARC-013 | Dateisystem und Pipes | Driven Adapter für Medien | Containerdaten, RAW-Metadaten, PCM und Exportdaten |
 | ARC-014 | Lokale Geräte | Zeitaufbereitung über Adapterbindung | Samples, Steuerereignisse und Gerätezeit |
 | ARC-015 | Fremde Dokumente und Ressourcen | Import und Planung | Profile, Graphen, Seeds und Ressourcen |
-| ARC-016 | Optionaler Kommunikationspartner | Transportadapter | Authentisierung, Metadaten, Audio und Ergebnisstrom |
-| ARC-017 | Externes Modellpaket | Modelladapter | Modellressourcen, Eingabefenster und geschätzte Ausgaben |
+| ARC-016 | Optionaler Kommunikationspartner | Driving Adapter für Aufträge und Driven Adapter für Daten | Authentisierung, Metadaten, Audio und Ergebnisstrom |
+| ARC-017 | Externes Modellpaket | Driven Adapter für Modelle | Modellressourcen, Eingabefenster und geschätzte Ausgaben |
 
 Die Netzwerkgrenze folgt SPEC-023. Lokale Aufträge benötigen ausschließlich die ausgewählten lokalen Eingänge.
 Diagnosen verlassen den Auftrag über den getrennten Diagnosekanal gemäß SPEC-017.
