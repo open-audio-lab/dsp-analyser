@@ -8409,9 +8409,9 @@ Vergleich von Spektralbildung, Partialzuordnung und zeitlicher Verfolgung. Der Q
 verwendet ausschließlich die publizierten Tonereignisse. Die internen Kandidaten bleiben bei der Analyse.
 
 **Fenster und Stützpunkte.** Der Plan hält Originalrate, Fensterlänge N, Hop H, Transformationslänge K ≥ N
-und Fenstersumme fest. Die Binfrequenz ist $k f_s/K$. Für $K=N$ gilt die Formel aus LH-FA-04.a.
-Eine Vergrößerung von K verdichtet die Frequenzstützstellen. Die Beobachtungsdauer bleibt $N/f_s$.
-Bei 48 kHz, $N=2048$ und $K=4096$ liegen zwei benachbarte Bins 11,71875 Hz auseinander.
+und Fenstersumme fest. Die Binfrequenz ist k · fₛ / K. Für K=N gilt die Formel aus LH-FA-04.a.
+Eine Vergrößerung von K verdichtet die Frequenzstützstellen. Die Beobachtungsdauer bleibt N/fₛ.
+Bei 48 kHz, N=2048 und K=4096 liegen zwei benachbarte Bins 11,71875 Hz auseinander.
 Die gültige volle Beobachtung umfasst weiterhin 2048/48000 Sekunden.
 
 Das Vergleichsprofil markiert ein inneres Maximum, wenn der Wert links streng kleiner und der Wert rechts
@@ -8420,16 +8420,17 @@ ohne positive Prominenz erzeugt keine gesicherte Frequenz. Die Ränder besitzen 
 Eine leere Fenstersumme ist bei der Profilprüfung unzulässig.
 
 Für drei positive Amplituden um ein isoliertes Maximum k setzt der Schätzer a, b und c auf die natürlichen
-Logarithmen der Amplituden links, in der Mitte und rechts. Bei negativer Krümmung $d=a-2b+c$ ergibt sich
-für den Versatz $\delta$ und die verfeinerte Frequenz bei $|\delta|\le 0{,}5$
+Logarithmen der Amplituden links, in der Mitte und rechts. Bei negativer Krümmung d = a − 2b + c ergibt sich
+für den Versatz δ und die verfeinerte Frequenz bei |δ| ≤ 0,5
 
-```math
-\delta=\frac{a-c}{2d}, \qquad \hat f=\frac{(k+\delta)f_s}{K}.
-```
+| Größe | Berechnung |
+|---|---|
+| Versatz in Bins | δ = (a − c) / (2 · d) |
+| Verfeinerte Frequenz in Hz | f̂ = (k + δ) · fₛ / K |
 
 Bei ungültiger Krümmung, Nullamplitude eines
 Nachbarn oder Randlage bleibt die ganzzahlige Binposition mit ausgewiesenem Verfeinerungsstatus erhalten.
-Für (a,b,c)=(−3,−1,−2) ergeben sich $d=-3$ und δ=1/6. Ein Austausch der Nachbarn kehrt das Vorzeichen um.
+Für (a,b,c)=(−3,−1,−2) ergeben sich d = −3 und δ=1/6. Ein Austausch der Nachbarn kehrt das Vorzeichen um.
 
 **Harmonische Zuordnung.** Jeder Peak besitzt Kennung, Frequenz, Energie und Gültigkeitsintervall.
 Das Profil deklariert die höchste geprüfte Ordnung und die zulässige Frequenzabweichung je Ordnung.
@@ -8461,11 +8462,9 @@ Lag 1680 lediglich 368 Paare. Das unterschreitet die Standardgrenze von 1024 Paa
 Ein Fenster mit 4096 Frames liefert am selben Lag 2416 Paare und erfüllt die Grenze von 2048.
 Die Planung prüft das Verhältnis bei jeder Quellrate neu.
 
-Für gleich lange Fenster mit $N\ge 4$ und maximalem positivem Lag $k$ gilt bei Standardüberdeckung
+Für gleich lange Fenster mit N ≥ 4 und maximalem positivem Lag k gilt bei Standardüberdeckung
 
-```math
-N-k\ge\left\lceil\frac{N}{2}\right\rceil \quad\Longleftrightarrow\quad N\ge 2k.
-```
+**N − k ≥ ⌈N / 2⌉**. Das entspricht **N ≥ 2 · k**.
 
 Bei 48 kHz ist 3360 die kleinste gültige Länge
 für den genannten Suchbereich. Für 3360 Frames bleiben genau 1680 Paare, bei 3359 Frames nur 1679.
@@ -8475,21 +8474,15 @@ Beobachtung den Status unbestimmt mit der tatsächlich verfügbaren Paarzahl.
 
 ##### Periodenfit für die Verzögerungsspur
 
-```math
-\hat{d}(t) = b + u\sin(2\pi rt) + v\cos(2\pi rt)
-```
+**Geschätzte Verzögerung** = b + u · sin(2π · r · t) + v · cos(2π · r · t)
 
-```math
-D = \sqrt{u^2+v^2}
-```
+**Tiefe** D = √(u² + v²)
 
-```math
-\varphi = \mathrm{atan2}(v,u) \quad (D>0)
-```
+**Phase** φ = atan2(v, u) für D > 0
 
-Für eine vorgegebene Rate $r$ in Hz und Zeitpunkte $t$ in Sekunden minimiert die lineare Anpassung die
+Für eine vorgegebene Rate r in Hz und Zeitpunkte t in Sekunden minimiert die lineare Anpassung die
 Summe der quadrierten Abweichungen zwischen beobachteter und geschätzter Verzögerung.
-Die Grundverzögerung $b$ und die Tiefe $D$ stehen in ms, die Phase $\varphi$ in Radiant.
+Die Grundverzögerung b und die Tiefe D stehen in ms, die Phase φ in Radiant.
 
 Für jede getestete Rate verwendet der Vergleich dieselben gültigen Beobachtungen. Ein rangdefizientes
 Gleichungssystem erhält einen eigenen Grund. Beispielsweise liefern Abtastungen immer an derselben
@@ -8497,8 +8490,8 @@ Modulationsphase identische Zeilen. Auch viele Wiederholungen dieser Zeile besti
 Der Bericht trennt die Zahl gültiger Punkte von der tatsächlich beobachteten Phasenabdeckung.
 Das Profil hält Ratenraster, Verfeinerung, Energiegrenze und Abstand zu konkurrierenden Modellen fest.
 
-**Kontrollwerte.** Bei $r=1$ Hz und den vier Phasenpositionen 0, ¼, ½ und ¾ einer Periode seien die beobachteten
-Verzögerungen 20, 23, 20 und 17 ms. Die Lösung lautet $b=20$, $u=3$ und $v=0$. Bei 48 kHz entsprechen die vier
+**Kontrollwerte.** Bei r=1 Hz und den vier Phasenpositionen 0, ¼, ½ und ¾ einer Periode seien die beobachteten
+Verzögerungen 20, 23, 20 und 17 ms. Die Lösung lautet b=20, u=3 und v=0. Bei 48 kHz entsprechen die vier
 Positionen 960, 1104, 960 und 816 Frames. Die vier Werte prüfen die Koeffizienten bei gegebener Rate.
 Der Effektbefund setzt zusätzlich die vollständige Beobachtungsdauer von drei Perioden voraus.
 
