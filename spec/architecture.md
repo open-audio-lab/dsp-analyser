@@ -118,7 +118,47 @@ Die Adapterbindung wählt für jeden Auftrag die passenden Schnittstellen. Bei d
 läuft die Verarbeitung vollständig innerhalb des aufrufenden Prozesses. Die lokale Ablage verwendet
 Dateien für persistente Artefakte und temporäre Daten gemäß SPEC-024.
 
-## 4. Sequenz-Diagramme
+## 4. Abläufe und Entscheidungen
+
+Die Übersicht ordnet jede Funktion ihrem Hauptablauf zu. Die Bereiche umfassen beide Endpunkte.
+Für Detektoren und Signaloperatoren mit gleichem Ablauf beschreibt die Spezifikation die jeweilige Rechnung.
+Eigene Diagramme zeigen Entscheidungen, die mehrere Komponenten oder unabhängige Zustände betreffen.
+Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
+
+| Kennungen | Hauptablauf | Ergänzende Sicht |
+|---|---|---|
+| LH-FA-01 bis LH-FA-10 | Auftrag vorbereiten und PCM analysieren | Planung, Strom und Ergebnisse |
+| LH-FA-11 bis LH-FA-25 | Befunde auswerten | Quellentrennung und Dry-Status |
+| LH-FA-26 bis LH-FA-31 | Medien und Berichte austauschen | Adapter, Zeitbasis und Abschluss |
+| LH-FA-32 bis LH-FA-43 | Modell rendern und bearbeiten | Konvergenz, Abbruch und Modellimport |
+| LH-FA-44 bis LH-FA-55 | Hypothesen vergleichen | Inverse Suche und gemeinsames Budget |
+| LH-FA-56 bis LH-FA-72 | Stimmen und Patches ausführen | Routing und Ereignisse |
+| LH-FA-73 bis LH-FA-89 | Synthese und Filter rekonstruieren | Vorwärtsmodell und Suchschleife |
+| LH-FA-90 bis LH-FA-103 | Signal und Merkmale transformieren | Rasterwechsel und Ergebniszeit |
+| LH-FA-104 bis LH-FA-116 | Dynamik und Raumantwort untersuchen | Signalweg und Paarvergleich |
+| LH-FA-117 bis LH-FA-128 | Zeit und musikalische Ereignisse abbilden | Ereigniszeit und Revisionen |
+| LH-FA-129 bis LH-FA-135 | Spielweisen und Quellen rendern | Stimmenbindung und Patch |
+| LH-FA-136 bis LH-FA-141 | Modellgüte bewerten | Unabhängige Messung und Bewertung |
+| LH-FA-142 bis LH-FA-147 | Störungen erkennen und behandeln | Reparaturmaske und Schutzstatus |
+| LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
+
+### LH-FA-03 — Module auswählen und Auftrag binden
+
+```mermaid
+flowchart TD
+    Entry["Auftragseingang: Quellen und Konfiguration"] --> Bind["Adapterbindung: verfügbare Profile"]
+    Bind --> Plan["Planung: interne Abhängigkeiten auflösen"]
+    Plan --> Check{"Ports, Raten und Grenzen gültig?"}
+    Check -->|Nein| Fail["Diagnose mit Modul und Port vor dem Start"]
+    Check -->|Ja| Run["Auftragssteuerung: eigene Zustände anlegen"]
+    Run --> Internal["Interne Vorleistung"]
+    Internal --> Module["Gewähltes Modul"]
+    Run --> Module
+    Module --> Output["Nur angeforderte Ergebnisarten veröffentlichen"]
+```
+
+Der direkte Weg gilt für eigenständige Module. Der zweite Weg stellt auch intern benötigte Berechnungen
+bereit, wenn der eigenständige öffentliche Detektor fehlt. Die Registrierung folgt SPEC-033.
 
 ### LH-FA-02 — Analyse eines PCM-Stroms
 
@@ -151,6 +191,100 @@ sequenceDiagram
     L->>Z: Ergebnisse und Abschluss
 ```
 
+### LH-FA-08 — Vorläufige Ergebnisse und Abschluss
+
+```mermaid
+stateDiagram-v2
+    [*] --> Offen: Erste Revision
+    Offen --> Offen: Gleiche Ereigniskennung, höhere Revision
+    Offen --> Finalisiert: Letzte Revision des Ereignisses
+    Offen --> Verworfen: Reset vor Abschluss
+    Offen --> Teilstand: Abbruch vor Abschluss
+    Finalisiert --> [*]
+    Verworfen --> [*]
+    Teilstand --> [*]
+```
+
+Die Zustände gelten je Ereignis. Die Auftragssteuerung beendet den gesamten Ergebnisstrom gesondert.
+Ein endgültiges Ereignis kann deshalb auch in einem später abgebrochenen Auftrag vorkommen.
+Beim Reset aus LH-FA-09.a trennt die Analysekennung die beiden Aufträge gemäß SPEC-003.
+
+### LH-FA-14 — Quellen trennen und anonym bewerten
+
+```mermaid
+flowchart LR
+    Mix["Mischung"] --> T["Zeitaufbereitung"]
+    T --> A["Analyse: Merkmale und Masken"]
+    A --> Tracks["Anonyme, zeitgleiche Spuren"]
+    A --> Unknown["Unklare Zuordnung und Rest"]
+    Tracks --> Out["Ergebnisadapter"]
+    Unknown --> Out
+    Tracks --> Test["Prüfsteuerung: Spuren zuordnen"]
+    Mix --> Test
+    Gold["Isolierte Referenzen im Prüflauf"] --> Test
+    Test --> Report["Abdeckung und Verbesserung je Quelle"]
+```
+
+Die Sollspuren kreuzen ausschließlich die Grenze der Auswertung. Der Produktionspfad endet am Ergebnisadapter.
+Gleiche Klassen können getrennte Quellen liefern. Das Prüfprofil ordnet sie gemäß LH-QA-09 einzeln zu.
+
+### LH-FA-22 — Dry-Status aus einzelnen Urteilen ableiten
+
+```mermaid
+flowchart TD
+    Start["Einzelurteile für dasselbe Intervall erhalten"] --> Missing{"Pflichturteil fehlt oder ist unbestimmt?"}
+    Missing -->|Ja| Unsure["Dry unbestimmt"]
+    Missing -->|Nein| Found{"Anwendbarer positiver Befund?"}
+    Found -->|Ja| Wet["Dry ausgeschlossen"]
+    Found -->|Nein| All{"Mindestens ein anwendbarer Detektor und alle anwendbaren Urteile negativ?"}
+    All -->|Ja| Dry["Dry im unterstützten Vokabular"]
+    All -->|Nein| Unsure
+```
+
+Die Kombination in ARC-007 erhält den Ausführungszustand jedes Detektors. Ein unbestimmter Gesamtstatus
+lässt gesicherte Einzelbefunde sichtbar. ARC-011 veröffentlicht die Urteile mit demselben Zeitbezug.
+
+### LH-FA-38 — Konvergenz und kontrollierter Abbruch
+
+Die Auftragssteuerung (ARC-004) überwacht die Grenzen während der gesamten Berechnung.
+Die Modellsuche (ARC-009) hält das beste gültige Modell mit seinem Residuum getrennt vom laufenden Versuch.
+Die Entscheidungen beziehen sich auf LH-FA-36.a bis LH-FA-38.a sowie SPEC-007, SPEC-009 und SPEC-036.
+
+```mermaid
+flowchart TD
+    Init["Ausgangsstand prüfen, gültigen Stand sichern"] --> Guard
+    Guard{"Nutzerabbruch oder Limit?"} -->|Ja| Abort
+    Guard -->|Nein| Zero{"Reiner Fehlermodus und E = 0?"}
+    Zero -->|Ja| Done["Reguläres Ende mit Grund"]
+    Zero -->|Nein| More{"Zulässiger Vorschlag vorhanden?"}
+    More -->|Nein| Done
+    More -->|Ja| Reserve["Schritt und gemeinsames Budget reservieren"]
+    Reserve --> Trial["Separat rendern und bewerten"]
+    Trial -->|Abbruch oder Limit während der Probe| Abort
+    Trial -->|Bewertung beendet| Valid{"Endlich und zulässig?"}
+    Valid -->|Nein| Drop["Probe verwerfen, Fehlschläge hochzählen"]
+    Valid -->|Ja| Score["Aktives Ziel prüfen, besten gültigen Stand sichern"]
+    Score --> Improved{"Mindestverbesserung erreicht?"}
+    Improved -->|Ja| Reset["Erfolgslose Serie auf null setzen"]
+    Reset --> Guard
+    Improved -->|Nein| Count["Erfolglose Serie um eins erhöhen"]
+    Drop --> Stop{"Drei Fehlschläge in Folge?"}
+    Count --> Stop
+    Stop -->|Nein| Guard
+    Stop -->|Ja| Done
+    Abort["Offene Arbeit stoppen und Teilstatus setzen"] --> Output
+    Done --> Output["Grund, Zähler und besten gültigen Stand oder explizit kein Ergebnis ausgeben"]
+```
+
+Im Standardprofil sind pro Abschnitt höchstens 32 bewertete Schritte möglich. Bei der Hypothesensuche
+gilt diese Grenze je Kandidat und Abschnitt innerhalb des gemeinsamen Auftragsbudgets aus LH-QA-27.
+Der Nullfehlerzweig gilt ausschließlich für die reine Fehleroptimierung. Im regularisierten Modus bleiben
+Komplexität, Nebenbedingungen und konkurrierende Hypothesen Teil der Entscheidung.
+
+Bei Benutzerabbruch oder Zeitlimit endet der Lauf gemäß LH-QA-18 spätestens nach zwei Sekunden.
+Ein abgebrochener Versuch verändert den gesicherten Stand nicht. Der Abschluss weist auch dann den
+Abbruch aus, wenn eine fachlich gültige Revision verfügbar ist.
+
 ### LH-FA-47 — Rekonstruktion aus einer Beobachtung
 
 ```mermaid
@@ -173,6 +307,60 @@ sequenceDiagram
     L->>Z: Modellstand mit Vollständigkeitsstatus
 ```
 
+### LH-FA-67 — Routing und kausale Rückführung
+
+```mermaid
+flowchart LR
+    Input["Signal"] --> Split["Verzweigung"]
+    Split --> Dry["Direkter Pfad mit Laufzeitausgleich"]
+    Split --> Add["Eingangssumme"]
+    Add --> Filter["Filterzustand je Stimme"]
+    Filter --> Gain["Rückführungspegel"]
+    Gain --> Delay["Deklarierte Verzögerung von mindestens einem Sample"]
+    Delay -->|Gespeicherter Wert| Add
+    Filter --> Mix["Gewichtete Mischung"]
+    Dry --> Mix
+    Mix --> Output["Ausgang"]
+```
+
+Die Planung aus ARC-003 prüft den Graphen nach dem Auftrennen der verzögerten Kante. Ein verbleibender
+Zyklus verhindert die Aktivierung. ARC-008 hält die Rückführung innerhalb des Patches. Der Laufzeitausgleich
+der parallelen Wege liegt vor dem Mixer und außerhalb der Rückführung. Diese Trennung gilt auch für die
+Filterzweige aus LH-FA-86 und die Sidechain aus LH-FA-108.
+
+### LH-FA-69 — Noten und Steuerdaten einer Stimme zuordnen
+
+```mermaid
+sequenceDiagram
+    participant Q as Ereignisquelle
+    participant T as Zeitaufbereitung
+    participant R as Renderer
+    participant Z as Ergebnisziel
+    Q->>T: Kanal, Zeitstempel und Ereignis
+    T->>R: Zielframe und stabile Reihenfolge
+    alt Note mit positiver Velocity
+        R->>R: Stimme reservieren oder Überlastregel ausführen
+        R-->>Z: Zuordnung oder Überlastmeldung
+    else Note-off oder Note-on mit Velocity null
+        R->>R: Älteste passende gedrückte Stimme finden
+        alt Sustain aktiv
+            R->>R: Freigabe bis zum Pedalende vormerken
+        else Sustain inaktiv
+            R->>R: Release starten
+        end
+    else All Notes Off
+        R->>R: Reguläre Freigabe des Kanals mit Sustain-Regel
+    else All Sound Off
+        R->>R: Betroffene Stimmen innerhalb eines Blocks stummschalten
+    else Steuerdaten
+        R->>R: Kanalzustand oder zugeordnetes Automationsziel aktualisieren
+    end
+```
+
+Die Ereigniszeit bestimmt die Zuordnung vor der Verarbeitung des Zielframes. Die Stimmkennung aus
+LH-FA-68.a trennt wiederholte Noten gleicher Höhe. Bei Lieferung von LH-FA-134 bindet derselbe Pfad
+den Ausdruck je Note an den zugehörigen Mitgliedskanal.
+
 ### LH-FA-72 — Patch wiedergeben
 
 ```mermaid
@@ -192,6 +380,56 @@ sequenceDiagram
         L->>Z: PCM und Abschluss
     else Validierung fehlgeschlagen
         P-->>B: Fehlerort und Grund
+    end
+```
+
+### LH-FA-151 — Dynamischer Patchwechsel und Wiederaufnahme
+
+Der obere Ablauf beschreibt den Wechsel während des Betriebs. Der untere Ablauf beschreibt die gesondert
+lieferbare Wiederaufnahme nach LH-FA-152. Ein gespeichertes Patch aus LH-FA-72 beschreibt die Struktur.
+Ein Snapshot umfasst zusätzlich den laufenden Zustand gemäß SPEC-024.
+
+```mermaid
+sequenceDiagram
+    participant B as Adapterbindung
+    participant P as Planung
+    participant L as Auftragssteuerung
+    participant R as Renderer
+    B->>P: Geänderte Struktur und Parameter
+    P->>P: Ports, Zyklen, Laufzeit und Übergangsbedarf prüfen
+    alt Plan ungültig
+        P-->>B: Diagnose, laufender Graph bleibt aktiv
+    else Plan zulässig
+        P-->>B: Geprüfter Folgeplan
+        B->>L: Folgeplan und Zielgrenze
+        L->>R: Migration an der Grenze prüfen
+        alt Übergang zulässig
+            R->>R: Zustand übernehmen oder vereinbart neu starten
+            R->>R: Atomar aktivieren, ggf. ausgerichtet überblenden
+            R-->>L: Aktive Revision und erster betroffener Frame
+        else Zustandsübernahme abgelehnt
+            R-->>L: Bisherige Revision bleibt aktiv
+        end
+    end
+```
+
+```mermaid
+sequenceDiagram
+    participant L as Auftragssteuerung
+    participant R as Renderer
+    participant B as Adapterbindung
+    participant D as Lokale Ressourcen
+    L->>R: Gemeinsame Framegrenze erreichen
+    R-->>L: Zustände, Puffer, Zufallszustände und offene Ereignisse
+    L->>B: Konsistenter Stand und nächste Position
+    B->>D: Snapshot mit Version und Ressourcenprüfsumme
+    D-->>B: Lokaler Stand für Wiederaufnahme
+    B->>B: Version, Ressourcen und Prüfsumme prüfen
+    alt Kompatibel
+        B->>L: Geprüfter Zustand und Profil
+        L->>R: Ab erstem unverarbeiteten Frame fortsetzen
+    else Pflichtressource fehlt oder ist inkompatibel
+        B-->>B: Import ablehnen, laufenden Zustand bewahren
     end
 ```
 

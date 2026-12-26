@@ -219,9 +219,25 @@ Mischkorpus misst die Prüfung die Verbesserung der SI-SDR relativ zur Eingangsm
 Referenz. Fehlende Spuren zählen als Fehlschläge. Die Zeitbasis bleibt über alle Kanäle identisch.
 
 Zur Abnahme erzeugt die Auswertung eine Kostenmatrix zwischen allen anonymen Spuren und den gültigen
-Referenzen. Sie wählt die permutationsoffene Zuordnung mit maximaler summierter endlicher SI-SDR. Für
+Referenzen. Jede Spur und jede Referenz darf höchstens einmal vorkommen. Die Auswertung schließt
+Nullreferenzen vor der Zuordnung aus und protokolliert deren Kennungen. Sie maximiert lexikografisch
+die Zahl zugeordneter gültiger Referenzen, die Zahl perfekter Paare, die negative Zahl der Paare mit
+verschwindender Projektion und zuletzt die Summe der endlichen SI-SDR-Werte in dB. Bei Gleichstand
+entscheidet die kleinste Folge von Spurkennungen in aufsteigender Referenzreihenfolge.
+Eine stumme Ausgabe für eine aktive Referenz zählt als Fehlschlag und bleibt im Abdeckungsnenner. Für
 nicht gelieferte Referenzen führt sie separate Fehlschläge und prüft vor der Medianwertung die
 Mindestabdeckung von 90 %.
+
+Für jede bediente Referenz zieht die Auswertung den Mischungswert vom zugeordneten SI-SDR ab.
+Bei endlicher Basis steht perfekte Rekonstruktion oberhalb und orthogonale Ausgabe unterhalb
+aller endlichen Verbesserungen. Gleiche unendliche Grenzfälle auf beiden Seiten ergeben eine
+unbestimmte Differenz und zählen als Fehlschlag. Bei gerader Anzahl mittelt die Auswertung die beiden
+mittleren Werte. Entgegengesetzte unendliche Grenzen in diesem Paar liefern keinen Abnahmenachweis.
+Alle Sonderfälle verwenden die Statusdarstellung aus LH-FA-140.a.
+
+**Abnahmefall.** Für a = (1, −1, 0, 0), b = (1, 0, −1, 0) und Mischung a+b ergeben sich je Referenz
+10·log₁₀(3) dB für die Mischung und −10·log₁₀(3) dB für die falsche Spur.
+Sowohl (a, b) als auch (b, a) liefern zwei perfekte Treffer und bestehen die 3-dB-Schwelle.
 
 ### Effektbefunde
 
@@ -338,6 +354,10 @@ keine Messwerte.
 #### LH-FA-27.a — Einheitlicher Audio-Datenvertrag
 
 Der Decoder skaliert vorzeichenbehaftete Integerwerte mit B Bit durch Division durch 2^(B−1).
+Vor der Rundung auf Float32 bewahrt der Decoder für unveränderten Integerexport die signierten
+Originalwerte mit Bittiefe, Kanal und absolutem Frameindex. Die Analyse erhält eine separate Float32-Sicht.
+Der Exportauftrag besitzt die Originaldaten bis zum Abschluss oder Abbruch, auch nach Rückgabe des
+Analyseblocks. Bei Streaming reicht die Aufbewahrung bis zur bestätigten Übernahme durch den Export.
 Endliche Float32-Werte bleiben beim Einlesen einschließlich Spitzen außerhalb von [−1, +1] erhalten.
 Der Eingang weist nicht endliche Werte vor der Übergabe an ein Modul zurück. Kanalgetrennte Puffer teilen
 sich eine Frameposition. Ein Downmix ist eine explizite Operation mit ausgewiesener Kanalmatrix.
@@ -395,8 +415,18 @@ den Import vor der optionalen Klangerzeugung.
 
 Der Export zählt gültige Frames je Kanal und schließt Container erst nach dem letzten Teilblock ab. WAV und
 RAW übernehmen Float32 im unveränderten Pfad bitgenau. Für B-Bit-PCM wird mit 2^(B−1) skaliert und auf die
-nächste darstellbare Stufe gerundet. Eine Überschreitung wird gemeldet. FLAC erhält die gewählte
-Integerbreite. RAW trägt ein separates Formatprofil mit Rate, Kanälen, Sampletyp und Zeitursprung.
+nächste darstellbare Stufe gerundet, bei gleichem Abstand zur geraden Zahl.
+
+**Wahl des Exportpfads.** Ohne Dither bei gleicher Bittiefe, Rate und unveränderten Kanalwerten
+schreibt der Export die Originalcodes aus LH-FA-27.a in der Bytefolge des Zielformats.
+Eine reine Blockteilung ändert die Zuordnung nicht. Bearbeitung, Resampling oder Mischung entwerten
+die Originalzuordnung der betroffenen Samples auch dann, wenn der Float32-Wert gleich erscheint.
+Fehlen erforderliche Originalcodes, schlägt der angeforderte verlustfreie Export vor Freigabe fehl.
+Für konvertierte Werte prüft der Export den gerundeten Code gegen [−2^(B−1), 2^(B−1)−1].
+Eine Überschreitung wird gemeldet. FLAC erhält die gewählte
+Integerbreite. Beim unveränderten PCM32-Export müssen 1 073 741 824 und 1 073 741 888 trotz identischer
+Float32-Sicht getrennt erhalten bleiben. Dasselbe gilt für −2³¹ und 2³¹−1 als Randwerte.
+RAW trägt ein separates Formatprofil mit Rate, Kanälen, Sampletyp und Zeitursprung.
 
 Im Integerprofil ist der kleinste Wert −1, der größte 1−2^(1−B). Das obere Ende wird vor der Rundung auf
 Darstellbarkeit geprüft. Der Vergleich ohne Dither erlaubt bei nicht übersteuerten Werten höchstens eine
@@ -576,7 +606,16 @@ Komplexität und weiche Vorgaben. Die reine Fehleroptimierung bewertet E separat
 Die Suche erzeugt zulässige Strukturen, rendert und bewertet Kandidaten, verfeinert freie Parameter und
 speichert die beste gültige Revision. Alle Kandidaten teilen ein Auftragsbudget einschließlich Sensitivitätsproben.
 Vergleichbare Ergebnisse tragen denselben Ausschnitt, dieselbe Normierung und dieselben Gewichte.
-Bei Gleichwertigkeit gemäß LH-QA-26 ordnet die kanonische Kennung die Ausgabe. Die Mehrdeutigkeit bleibt erhalten.
+**Rangbildung.** Innerhalb einer vergleichbaren Menge sortiert die Suche gültige endliche Kosten J
+aufsteigend. Die kleinste verbleibende Zahl A eröffnet eine Gruppe. Jeder weitere Wert J gehört genau dann
+dazu, wenn |J−A| ≤ max(10⁻⁶, 0,01·max(|J|,|A|)). Beim ersten Überschreiten beginnt die nächste Gruppe.
+Der Anker bleibt bis zum Gruppenwechsel fest. Innerhalb der Gruppe gilt die aufsteigende kanonische
+Kennung in byteweiser UTF-8-Reihenfolge. Die beste numerische Revision bleibt der Kostenminimumspunkt.
+Paarweise Gleichwertigkeit nach LH-QA-26 bleibt auch über Gruppengrenzen als Evidenz erhalten.
+Aus der Reihenfolge folgt keine eindeutige physische Identifikation.
+
+Für Z = 0,01000, Y = 0,01009 und X = 0,01018 entstehen die Gruppen {Z,Y} und {X}.
+Jede Eingabereihenfolge ergibt Y, Z, X. Z bleibt das Minimum. Y und X bleiben paarweise gleichwertig.
 Für Blindfälle steht die trockene Sollspur ausschließlich der unabhängigen Auswertung zur Verfügung.
 
 Das Profil gibt für R und P pro weicher Annahme eine dimensionslose Abweichung an. Im quadratischen Profil
@@ -612,7 +651,7 @@ jeweilige Basislinie aus LH-QA-29. Fehlende Evidenz erlaubt nur explizit gewähl
 
 #### LH-FA-51.a — Adaptive Auswahl und Verfeinerung von Hypothesen
 
-Die Suche führt eine nach Score und kanonischer Kennung sortierte Liste gültiger Revisionen. Neue Evidenz
+Die Suche führt eine gemäß LH-FA-47.a nach Ankergruppen und Kennung sortierte Liste gültiger Revisionen. Neue Evidenz
 erzeugt eine Kindrevision mit Herkunft, Annahmen und Entscheidungsgrund. Jede Neubewertung belastet dasselbe
 Budget. Auf Anfrage erscheinen der beste gültige Stand und bis zu vier Alternativen. Bei Erschöpfung bleibt
 die zuletzt abgeschlossene Bewertung mit Teilstatus verfügbar.
@@ -1004,7 +1043,21 @@ ungerade Restlänge wird je Ebene festgehalten und beim Rückweg wiederhergestel
 Die Hilbert-Referenz verdoppelt positive Frequenzbins und löscht negative, DC und ein vorhandener
 Nyquist-Bin bleiben einfach. Betrag und Argument liefern Hüllkurve und Phase, entfaltete Phasendifferenzen
 die Momentanfrequenz in Hz. Bei Nullamplitude sind beteiligte Phasendifferenzen maskiert. Die normierte
-Korrelation summiert x[n]·y[n+k] über gültige Paare und teilt durch das Produkt ihrer Normen. Das reelle
+Korrelation summiert x[n]·y[n+k] über gültige Paare und teilt durch das Produkt ihrer Normen.
+Für N und M Samples umfasst ein Lag k genau die ganzzahligen n mit 0 ≤ n < N und 0 ≤ n+k < M.
+Beide Normen verwenden ausschließlich diese Paare. Das Ergebnis je Lag trägt k, Paarzahl und Status.
+
+| Bedingung in Prüfpriorität | Status | Wert |
+|---|---|---|
+| Keine Paare | keine Überdeckung | null (JSON) |
+| Mindestens eine Norm ist null | Nullnorm | null (JSON) |
+| Beide Normen positiv | gültig | Quotient, auf [−1, 1] begrenzt |
+
+Nur gültige Lags nehmen an der Maximumsuche teil. Bei Gleichstand gewinnt der kleinste Betrag von k,
+danach das kleinere k. Ohne gültigen Lag fehlt die Verzögerung. (0, 0) gegen (1, 0) liefert bei k = 0
+zwei Paare und Nullnorm. (1, 0) gegen (0, 1) liefert bei k = 0 den gültigen Wert 0 und bei k = 1 den Wert 1.
+
+Das reelle
 Cepstrum invertiert den logarithmierten Betrag mit Profiluntergrenze, Quefrenz ist n/fs in Sekunden.
 
 #### LH-FA-93.a — Faltung und lange Impulsantworten · Muss
@@ -1391,10 +1444,25 @@ Zufallszustand zurück. Bei leerer Liste entstehen keine neuen Trigger.
 Das Referenzprofil nutzt periodische Hann-Fenster der Längen 512, 1024 und 2048 mit Hop N/4 und gleicher
 Randregel wie im Fourier-Profil aus Abschnitt 1. Je Raster vergleicht es Beträge über die mittlere absolute
 Differenz und Logpegel über die RMS-Differenz von 20·log₁₀(max(Betrag,1e−8)) nach Fensternormierung.
-Der mehrskalige Verlust
-mittelt die Betragsdistanzen gleichgewichtet. Die Mel-Distanz verwendet Dreiecksgewichte auf den Leistungen
-beider Signale und die mittlere absolute Banddifferenz. Identische Eingaben einschließlich Stille ergeben
-null.
+Der mehrskalige Verlust mittelt die drei Betragsdistanzen gleichgewichtet.
+
+**Mel-Referenzprofil.** Für gleiche Rate fs, Kanalzahl und Länge verwendet die Auswertung das
+1024er Raster mit Hop 256 aus diesem Abschnitt. Ungleiche Raster erfordern vorab eine dokumentierte
+Angleichung. Ein leerer Vergleich liefert den Status „keine Frames“. Für jeden Kanal und Frame gilt:
+
+1. Bilde für k = 0 bis 512 die Leistung P[k] = (|DFT[k]| / 512)² aus der unskalierten Vorwärts-DFT.
+   Die Fenstersumme beträgt 512. Innere Bins erhalten keinen zusätzlichen Faktor zwei.
+2. Setze m(f) = 2595·log₁₀(1+f/700). Für i = 0 bis 41 gilt
+   fᵢ = 700·(10^(i·m(fs/2)/(41·2595))−1). Die beiden Randpunkte sind exakt 0 und fs/2.
+3. Für Band i = 1 bis 40 steigt das Gewicht linear in Hz von 0 bei fᵢ₋₁ auf 1 bei fᵢ und fällt
+   linear auf 0 bei fᵢ₊₁. Außerhalb gilt 0. Werte die Flanken direkt bei k·fs/1024 aus.
+   Die Spitze hat Höhe eins. Es erfolgt weder Flächen- noch Summennormierung.
+4. Summiere Gewicht mal P[k] je Band. Bilde den Betrag der Differenz beider Bandsummen vor der Mittelung.
+   Dividiere die Gesamtsumme durch 40 mal Framezahl mal Kanalzahl. Der Log-Floor gilt nur für Logpegel.
+
+**Kontrollwerte.** Identische Signale einschließlich Stille ergeben 0. Bei einem Frame und Kanal
+gegen Stille ergibt eine isolierte Leistung 1 zwischen zwei inneren Bandspitzen 1/40 = 0,025,
+da sich die beiden Gewichte zu eins ergänzen. Ein isolierter DC-Bin liefert 0.
 
 #### LH-FA-137.a — Lautheits- und True-Peak-Messung · Muss
 
@@ -1430,6 +1498,13 @@ Energieform mit expliziter Störspur als Nennerbasis. Für SI-SDR ersetzt die Pr
 Referenz in Zähler und Differenz. Der Gesamtwert verwendet verkettete Kanalvektoren, Einzelkanäle werden
 separat ausgewiesen. Nullreferenz, perfekte Rekonstruktion und verschwindende Projektion erhalten eigene
 Zustände. JSON enthält dabei einen fehlenden Zahlenwert.
+
+Die Auswertung prüft zuerst die Referenzenergie und danach die Ausgabeenergie. Bei Nullreferenz
+ist das Paar ausgeschlossen, bei stummer Ausgabe und aktiver Referenz fehlgeschlagen.
+Für die übrigen Paare gilt bei Residualenergie null der obere Grenzwert, bei Projektionsenergie null
+der untere Grenzwert. Sonst liefert 10·log₁₀(⟨p,p⟩/⟨y−p,y−p⟩) den endlichen Wert.
+Die Zuordnung aus LH-FA-14.a verwendet diese Zustände direkt. Für s = (1, −1) gilt bei y = 2s
+perfekte skalierungsinvariante Rekonstruktion und bei y = (1, 1) verschwindende Projektion.
 
 #### LH-FA-141.a — Wahrnehmungsorientierte kombinierte Optimierung · Muss
 
@@ -1602,6 +1677,7 @@ und Zustände. Die Ausgabe kann fortlaufend abgeholt werden.
 | start_frame, frame_count | Erste Position und gültige Länge in Frames der angegebenen Rate |
 | rate_hz, channels | Positive Abtastrate und geordnete Kanalbezeichnungen |
 | samples | Ein gleich langer Float32-Puffer je Kanal, gültig bis zur Rückgabe des Blocks |
+| Originalcodes | Der Export hält Integerwerte gemäß LH-FA-27.a unabhängig von der Blocklebensdauer |
 | origin, mapping | Zeitursprung und Abbildung auf die Quellzeit einschließlich Laufzeitkorrektur |
 
 Wer Daten über die Blockübergabe hinaus benötigt, übernimmt sie in eigenen Speicher.
