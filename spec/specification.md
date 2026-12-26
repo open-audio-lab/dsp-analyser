@@ -30,6 +30,7 @@ Die statistischen Nachweise erfordern die vollständigen Referenzgruppen des Las
 | Rekonstruktion | [Fehlerenergie](#normierter-rekonstruktionsfehler) · [Zielfunktion](#regularisierte-zielfunktion) |
 | Filter | [Differenzengleichung](#differenzengleichung-des-normierten-filters) |
 | Signalqualität | [SDR und SNR](#sdr-und-snr-in-db) · [SI-SDR](#skalierungsinvariante-rekonstruktion-si-sdr) |
+| Synthesesteuerung | [Oszillatorphase](#phasenfortschritt-und-reset) · [ADSR](#adsr-segmentverlauf-und-freigabe) |
 | Modulation | [Periodenfit und Tiefe](#periodenfit-für-die-verzögerungsspur) |
 | Abnahme | [Frequenz- und Pegelfehler](#relativer-frequenzfehler-und-absoluter-pegelfehler) |
 | Digitalsignal | [PCM](#pcm-skalierung-und-codegrenzen) · [Zeitachse](#zeitstempel-und-eingabeposition) · [Ratenwechsel](#rundung-und-zielgrenze-beim-ratenwechsel) |
@@ -40,6 +41,13 @@ Die statistischen Nachweise erfordern die vollständigen Referenzgruppen des Las
 | Detektion | [Sensitivität und Spezifität](#sensitivität-und-spezifität) · [Micro-F1](#micro-f1) |
 | Tonhöhensteuerung | [Keytracking](#keytracking-in-oktaven) · [Verstimmung](#verstimmung-in-cent) |
 | Zeitvergleich | [Korrelation](#normierte-korrelation) · [Mindestüberdeckung](#mindestüberdeckung) |
+| Hilbert-Analyse | [Binmaske](#analytisches-signal-und-hilbert-maske) · [Phase](#phase-und-momentanfrequenz) · [Hüllkurve](#hüllkurve-und-amplitudenmodulation) |
+| Kontrollsignale | [DFT-Vektoren](#fourier-prüfwerte-für-vorzeichen-und-skalierung) · [Schwebung](#tremolo-und-schwebung) |
+
+**Fachlicher Bezug.** Die Fourier- und Hilbert-Beispiele folgen den Themen des Kurses
+*Euler-Formel, Fourier-Transformation und Hilbert-Transformation* von pt9912, Einheiten 6 und 7
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Die Prüfvektoren und Sollwerte sind für
+dieses Referenzprofil eigenständig berechnet.
 
 ## 1. Algorithmen und Datenflüsse
 
@@ -385,6 +393,36 @@ Das Modul bewertet die periodische Änderung der linearen Amplitudenhüllkurve �
 ergibt sich aus der Differenz der Extremwerte geteilt durch ihre Summe im sinusförmigen Referenzprofil. Bei
 verschwindender Summe ist die Tiefe unbestimmt. Wiederholte einzelne Anschläge dienen als konkurrierende
 Erklärung.
+
+##### Tremolo und Schwebung
+
+Der Referenzvergleich verwendet eine Sekunde bei 48 kHz ohne zusätzliche Fenstergewichtung.
+Die Zeit $t$ steht in Sekunden. Das erste Signal besitzt eine nichtnegative Modulation mit 6 Hz.
+Das zweite überlagert zwei konstante Frequenzen mit 6 Hz Abstand.
+
+$$
+\begin{aligned}
+x_{\mathrm{AM}}(t) &= \bigl(0{,}5+0{,}25\cos(2\pi\cdot 6t)\bigr)\cos(2\pi\cdot 400t) \\
+x_{\mathrm{Paar}}(t) &= 0{,}25\cos(2\pi\cdot397t)+0{,}25\cos(2\pi\cdot403t)
+\end{aligned}
+$$
+
+Bei der ersten Eingabe liegen die Spektrallinien bei 394, 400 und 406 Hz. Die Hüllkurve schwankt zwischen
+0,25 und 0,75 FS. Die Referenztiefe beträgt 50 %. Bei der zweiten Eingabe liegen zwei gleich starke Linien
+bei 397 und 403 Hz. Gemäß LH-FA-92.a ergeben sich die folgenden Beträge der analytischen Signale.
+
+$$
+\begin{aligned}
+A_{\mathrm{AM}}(t)&=0{,}5+0{,}25\cos(2\pi\cdot6t) \\
+A_{\mathrm{Paar}}(t)&=0{,}5\,|\cos(2\pi\cdot3t)|
+\end{aligned}
+$$
+
+Beide Beträge erreichen sechs Maxima pro Sekunde. Der Detektor prüft deshalb zusätzlich die Lage des
+Trägers, die Seitenbänder und die Modulation in getrennt beobachtbaren Bändern. Im zweiten Fall erklärt
+das stationäre Frequenzpaar die Schwankung vollständig. Allein aus dem Hüllkurvenverlauf darf kein
+gesichertes Tremolo entstehen. Bleiben die Erklärungen gleich plausibel, gilt SPEC-045.
+Der Negativfall bleibt im Nenner der Spezifität gemäß SPEC-055.
 
 #### LH-FA-19.a — Delay erkennen
 
@@ -907,6 +945,44 @@ Reset auf die auslösende Flanke aus. Eine als niederfrequente Steuerung verbund
 ausschließlich über eine explizite Verbindung auf einen Audioport. Die Ausgabe trennt regulären Betrieb und
 Aliasbegrenzung.
 
+##### Phasenfortschritt und Reset
+
+Das digitale Referenzprofil verwendet die Phase in Perioden. Der Renderer verarbeitet zuerst die Ereignisse
+des Frames, liest dann den Wellenformwert und schreibt zuletzt die Phase für den nächsten Frame fort.
+Ein Reset setzt die konfigurierte Startphase vor dem Lesen. Ohne Reset gilt die gespeicherte Phase.
+
+$$
+\begin{aligned}
+y[n] &= A[n]\sin(2\pi p[n]) \\
+p[n+1] &= \left(p[n]+\frac{f[n]}{f_s}\right)\bmod 1
+\end{aligned}
+$$
+
+$p[n]$ liegt in $[0,1)$, $A[n]$ ist die lineare Amplitude, $f[n]$ und $f_s$ stehen in Hz.
+Ein Frequenzwechsel verändert den nächsten Phasenschritt. Eine zweite Stimme besitzt ihren eigenen Zustand.
+Bei gleichzeitigem Sync und explizitem Reset auf denselben Zielwert erfolgt genau ein Neustart der Phase.
+
+**Sinusprobe.** Bei 48 kHz, 1000 Hz, Amplitude eins und Startphase null dauert eine Periode 48 Frames.
+Ein Reset auf null an Frame 18 unterbricht die erste Periode. Die beiden Spalten verwenden dieselbe Zeitachse.
+
+| Frame | Sinus ohne Reset | Sinus mit Reset bei 18 |
+|---:|---:|---:|
+| 0 | 0 | 0 |
+| 12 | 1 | 1 |
+| 18 | $\sqrt{2}/2$ | 0 |
+| 30 | $-\sqrt{2}/2$ | 1 |
+| 42 | $-\sqrt{2}/2$ | 0 |
+| 48 | 0 | $-\sqrt{2}/2$ |
+
+Ein zweiter Lauf teilt den Block unmittelbar vor Frame 18. Die Folge muss gemäß LH-FA-153.a mit dem
+durchgehenden Lauf übereinstimmen. Eine Sync-Flanke auf Frame 18 mit identischem Resetwert liefert
+denselben Verlauf wie die explizite Rücksetzung. Die Vergleichsprobe nutzt den Sinus ohne zusätzliche Drift.
+
+**Pulsprobe.** Der ideale Schaltzustand ist für $0\le p<w$ positiv und ab $p=w$ negativ.
+Bei 480 Hz und 48 kHz umfasst eine Periode genau 100 Frames. Für $w=0{,}1$ sind die Frames 0 bis 9 positiv,
+für $w=0{,}9$ die Frames 0 bis 89. Die Prüfung misst die Pulsweite des bandbegrenzten Ausgangs nach LH-QA-31.
+Für die Spektralprüfung gilt zusätzlich LH-FA-71.a. Der interne Schaltzustand dient der Flankenprüfung.
+
 #### LH-FA-59.a — AM, FM, PM und Ringmodulation
 
 ##### Amplituden-, Ring-, Frequenz- und Phasenmodulation
@@ -986,6 +1062,75 @@ Eine Hüllkurve verwaltet Segment, Startpegel, Zielframe und Zielpegel. Nullzeit
 Triggerframe. Retrigger startet im Referenzprofil am aktuellen Pegel, Note-off öffnet die Freigabephase. Der
 LFO integriert seine Phase kontinuierlich. Step-Sequencer und Sample-and-Hold ändern ihren Wert am
 vereinbarten Rasterpunkt. Eine reine Nullzeit-Schleife ist unzulässig.
+
+##### ADSR-Segmentverlauf und Freigabe
+
+Im linearen Referenzprofil bezeichnet jede Zeit die Dauer bis zum Erreichen des Zielpegels.
+Für Attack, Decay und Release gelten jeweils 0 bis 10 Sekunden einschließlich. Der Sustain-Pegel liegt
+zwischen null und eins. Die Planung lehnt negative Zeiten, nicht endliche Werte und Bereichsverletzungen
+gemäß SPEC-011 vor der Aktivierung ab. Ein fehlerhaftes Ersatzprofil lässt die aktive Hüllkurve weiterlaufen.
+
+Die Ausführung ermittelt am Ereignisframe $n_0$ zunächst den Wert des bisherigen Verlaufs an dieser Position.
+Dieser Wert $a$ ist der Anfangspegel des neuen Segments. Der Zielpegel ist $b$. Aus Zeit $T$ in Sekunden und
+Abtastrate $f_s$ in Hz folgt die Dauer $D$ in Frames mit der Rundung aus LH-FA-95.a.
+
+$$
+\begin{aligned}
+D &= R(T f_s) \\
+g[n_0+j] &=
+\begin{cases}
+b & D=0,\ j=0 \\
+a+(b-a)\dfrac{j}{D} & D>0,\ 0\le j\le D
+\end{cases}
+\end{aligned}
+$$
+
+Der Zielframe gehört zugleich zum Beginn des nächsten Segments. Die Ausführung verarbeitet alle unmittelbar
+folgenden Nullzeitsegmente vor der Ausgabe desselben Frames. Pro Frame wird genau ein Pegel veröffentlicht.
+Bei Attack und Decay null gilt deshalb bereits am Triggerframe der Sustain-Pegel.
+
+| Ereignis | Übergang im Referenzprofil |
+|---|---|
+| Note-on aus Ruhe | Attack beginnt bei null und führt zum Pegel eins. |
+| Ende Attack bei offenem Gate | Decay führt von eins zum Sustain-Pegel. |
+| Ende Decay bei offenem Gate | Sustain hält den Zielpegel, auch wenn dieser null ist. |
+| Wirksames Note-off während Attack, Decay oder Sustain | Release beginnt am erreichten Pegel. Die Pedalbindung folgt LH-FA-68.a. |
+| Retrigger derselben Stimme während Release | Der Renderer verwirft das bisherige Segmentende und startet Attack am aktuellen Pegel. |
+| Neue Release-Dauer während Release | Ab dem Änderungsframe führt die neue volle Dauer vom aktuellen Pegel nach null. |
+| Ende Release | Der Pegel ist exakt null. Die Hüllkurve wechselt in Ruhe. |
+
+Ein Sustain-Pegel null bei gehaltenem Gate und eine abgeschlossene Freigabe besitzen verschiedene Zustände.
+Ein Reset löscht Gate, Segmenthistorie und offene Zielposition. Der Wiedereinstieg aus einem Snapshot
+übernimmt Segment und Position gemäß LH-FA-152.a. Der Test vergleicht den normierten Steuerwert vor dem
+Verstärker, damit ein Nulldurchgang des Trägers den Fehler der Hüllkurve nicht verdeckt.
+
+**Referenzlauf bei 48 kHz.** Attack und Decay dauern jeweils 5 ms, Release dauert 10 ms.
+Der Sustain-Pegel ist 0,75. Die Freigabe beginnt an Frame 960 bei inaktivem Haltepedal.
+Jede Variante startet mit demselben Verlauf bis unmittelbar vor dem zweiten Ereignis an Frame 1056.
+
+| Variante | Frame | Sollpegel | Begründung |
+|---|---:|---:|---|
+| Gemeinsam | 0 | 0 | Beginn der Attack-Phase |
+| Gemeinsam | 120 | 0,5 | Halbe Attack-Dauer |
+| Gemeinsam | 240 | 1 | Übergang zum Decay |
+| Gemeinsam | 480 | 0,75 | Beginn Sustain |
+| Gemeinsam | 960 | 0,75 | Beginn Release |
+| Gemeinsam | 1056 | 0,6 | 96 von 480 Release-Frames verstrichen |
+| Ohne Änderung | 1440 | 0 | Ende der ursprünglichen Freigabe |
+| Retrigger bei 1056 | 1176 | 0,8 | Hälfte des Wegs von 0,6 nach eins |
+| Retrigger bei 1056 | 1296 | 1 | Erneuter Attack abgeschlossen |
+| Neue Release-Dauer 5 ms bei 1056 | 1176 | 0,3 | Hälfte des Wegs von 0,6 nach null |
+| Neue Release-Dauer 5 ms bei 1056 | 1296 | 0 | Ende der verkürzten Freigabe |
+
+**Gegenproben nach LH-QA-36.** Bei einem Note-off auf Frame 120 startet Release am Pegel 0,5.
+Nach 240 weiteren Frames beträgt er 0,25. Bei Release null fällt er bereits auf Frame 120 auf null.
+Bei Attack null und positivem Decay beginnt der Triggerframe bei eins. Bei Sustain null erreicht der
+Verlauf an Frame 480 den Wert null und hält ihn bis zum nächsten Ereignis.
+
+Der Prüfer wiederholt alle Varianten mit 128, 1024 und 8192 Frames je Block und einer zusätzlichen Teilung
+direkt vor Frame 1056. Er vergleicht die Segmentgrenzen und den maximalen absoluten Pegelfehler getrennt
+nach LH-QA-36. Der Ereignisverlauf muss blockunabhängig bleiben. Die Gegenproben ergänzen die geforderten
+Referenzgruppen für Modulationsgeneratoren und Matrix.
 
 #### LH-FA-66.a — Modulationsmatrix
 
@@ -1280,6 +1425,23 @@ Für reelle Eingabe übernimmt die komplexe Rücktransformation die konjugiert e
 reelle Ausgabe setzt ein hermitesches Spektrum voraus. Ein ungültiges Raster mit Hop null oder ein nicht
 invertierbares Fensterprofil liefert vor der inversen Verarbeitung eine Konfigurationsdiagnose.
 
+##### Fourier-Prüfwerte für Vorzeichen und Skalierung
+
+Die folgenden Eingaben verwenden vier Frames ohne Fenstergewichtung oder Auffüllung. Der Vergleich prüft
+die komplexen Werte vor der einseitigen Amplitudenskalierung aus LH-FA-04.a.
+
+| Eingabe in Framefolge | Erwartete DFT in Binfolge | Geprüfte Eigenschaft |
+|---|---|---|
+| $(1,0,0,0)$ | $(1,1,1,1)$ | Unskalierte Vorwärtstransformation |
+| $(0,1,0,0)$ | $(1,-i,-1,i)$ | Negatives Vorzeichen im Exponenten |
+| $(1,1,1,1)$ | $(4,0,0,0)$ | Gleichanteil und Fenstersumme |
+| $(1,-1,1,-1)$ | $(0,0,4,0)$ | Nyquist-Komponente bei gerader Länge |
+
+Die inverse Transformation jedes Sollspektrums liefert die ursprüngliche Eingabe. Ein bloßer Roundtrip
+könnte zwei vertauschte Vorzeichen oder zwei sich aufhebende Skalierungsfehler verdecken.
+Bei der zweiten Probe besitzt der erste positive Bin die Phase von $-\pi/2$. Eine reine Betragsprüfung
+kann die Position des Einheitsimpulses nicht unterscheiden.
+
 #### LH-FA-91.a — Musikalische und mehrskalige Transformationen · Soll
 
 Das CQT-Profil verwendet $B$ Bänder je Oktave. Die Bandmitten ab der unteren Frequenz $f_{\min}$ sind
@@ -1295,9 +1457,100 @@ ungerade Restlänge wird je Ebene festgehalten und beim Rückweg wiederhergestel
 
 #### LH-FA-92.a — Hilbert-, Korrelations- und Cepstrumanalyse · Muss
 
-Die Hilbert-Referenz verdoppelt positive Frequenzbins und löscht negative, DC und ein vorhandener
-Nyquist-Bin bleiben einfach. Betrag und Argument liefern Hüllkurve und Phase, entfaltete Phasendifferenzen
-die Momentanfrequenz in Hz. Bei Nullamplitude sind beteiligte Phasendifferenzen maskiert.
+##### Analytisches Signal und Hilbert-Maske
+
+Die Blockreferenz verwendet die DFT-Konvention aus LH-FA-90.a für $N>0$ reelle Samples.
+Die Maske $H_N$ wirkt auf das vollständige komplexe Spektrum $X$ in natürlicher Binreihenfolge.
+
+$$
+H_N[k]=
+\begin{cases}
+1 & k=0 \\
+2 & 1\le k\le \lfloor(N-1)/2\rfloor \\
+1 & N\text{ gerade und }k=N/2 \\
+0 & \text{sonst}
+\end{cases}
+$$
+
+$$
+z[n]=\operatorname{IDFT}\!\left(H_N X\right)[n],
+\qquad x[n]=\operatorname{Re}z[n],
+\qquad \mathcal H\{x\}[n]=\operatorname{Im}z[n].
+$$
+
+Die Multiplikation erfolgt binweise. Die Inverse liefert komplexe Samples. Die Maske bezieht sich auf die
+Transformationslänge des Referenzausschnitts. Bei Wechsel der Übergabeblockgröße bleibt der Ausschnitt gleich.
+Eine leere Eingabe liefert leere Werte und Masken.
+
+| Länge | Gewichte ab Bin 0 | Kontrollpunkt |
+|---:|---|---|
+| 1 | (1) | Nur Gleichanteil |
+| 2 | (1, 1) | Gleichanteil und Nyquist |
+| 8 | (1, 2, 2, 2, 1, 0, 0, 0) | Bin 4 bleibt einfach |
+| 9 | (1, 2, 2, 2, 2, 0, 0, 0, 0) | Bin 4 erhält den Faktor zwei |
+
+**Vorzeichenprobe.** Für den reellen Vektor $(1,0,-1,0)$ ist $z=(1,i,-1,-i)$.
+Die Imaginärteile bilden die positiv orientierte Sinusfolge. Die Hüllkurve ist an allen vier Stellen eins.
+Die Folge $(1,-1,1,-1)$ bleibt dagegen rein reell und unverändert. Eine Verdopplung von Nyquist
+würde ihren Betrag fälschlich auf zwei anheben.
+
+##### Phase und Momentanfrequenz
+
+$$
+\begin{aligned}
+A[n] &= |z[n]| \\
+\varphi[n] &= \arg z[n] \\
+\Delta\varphi[n] &= \arg\!\left(z[n]\,\overline{z[n-1]}\right) \\
+f_{\mathrm{inst}}[n] &= \frac{f_s}{2\pi}\Delta\varphi[n]
+\end{aligned}
+$$
+
+Die Phase steht in Radiant im Hauptintervall $(-\pi,\pi]$. Die Frequenz in Hz gehört zum rechten Frame
+des Paares. Für die entfaltete Phase summiert die Auswertung die gültigen Schritte ab dem ersten gültigen
+Phasenwert eines zusammenhängenden Abschnitts. Ein Übergang von 179° nach −179° liefert einen Schritt von +2°.
+Bei 48 kHz entspricht dieser Schritt rund 266,67 Hz.
+
+| Zustand am Frame n | Hüllkurve | Phase | Momentanfrequenz |
+|---|---|---|---|
+| Analytischer Betrag null | Gültige Null | Unbestimmt | Unbestimmt |
+| Erster gültiger Wert nach Start, Lücke oder Nullbetrag | Betrag | Neuer Hauptwert | Unbestimmt |
+| Zwei benachbarte gültige Werte im selben Abschnitt | Betrag | Gültig | Aus der Phasendifferenz |
+| Ende eines Übergabeblocks mit gültigem Anschluss | Betrag | Fortlaufend | Vorwert aus demselben Abschnitt verwenden |
+
+Die Referenz prüft den Betrag des komplexen Signals. Ein Nulldurchgang des reellen Eingangs kann mit
+einem gültigen Imaginärteil zusammenfallen. Die Maskierung erfolgt vor jeder Phasenauswertung.
+Fehlende Phase und Frequenz erhalten getrennte Gültigkeitsfelder gemäß SPEC-003. Das Modul erhält die
+zuletzt gültige komplexe Probe nur bis zur nächsten Unterbrechung der Evidenz.
+
+**Maskenprobe.** Die Eingabe $(2,0,0,0)$ ergibt $z=(2,i,0,-i)$. Die folgende Tabelle gilt bei 48 kHz.
+
+| Frame | Betrag in FS | Phase in Radiant | Momentanfrequenz in Hz |
+|---:|---:|---:|---:|
+| 0 | 2 | 0 | unbestimmt |
+| 1 | 1 | $\pi/2$ | 12 000 |
+| 2 | 0 | unbestimmt | unbestimmt |
+| 3 | 1 | $-\pi/2$ | unbestimmt |
+
+Der letzte Frame beginnt einen neuen Phasenverlauf. Eine Differenz zwischen Frame 1 und Frame 3 würde
+die Nullstelle überbrücken. Bei vollständiger Stille bleiben alle Beträge null und beide Masken zeigen
+an jeder Position ungültig. Der Abnahmevergleich prüft die Masken getrennt vom RMS-Fehler aus LH-QA-56.
+
+##### Hüllkurve und Amplitudenmodulation
+
+Für einen reinen Kosinusträger und eine reelle Amplitudenfunktion $a(t)$ gilt bei strikter spektraler
+Trennung nach Bedrosian die folgende Identität. Das Spektrum von $a$ liegt vollständig unterhalb der
+Trägerfrequenz $f_c$ im Betrag. Im diskreten Kontrollfall bleiben alle Seitenbänder unter Nyquist.
+
+$$
+x(t)=a(t)\cos(2\pi f_c t)
+\quad\Longrightarrow\quad
+z(t)=a(t)e^{2\pi i f_c t},
+\qquad |z(t)|=|a(t)|.
+$$
+
+Für eine nichtnegative Modulation stimmt der Betrag mit $a(t)$ überein. Bei einem Vorzeichenwechsel verliert
+der Betrag das Vorzeichen. Bei überlappenden Spektren kann schon die Trennung von Modulator und Träger
+scheitern. Die Anwendung als Effektmerkmal folgt der Gegenprobe aus LH-FA-18.a.
 
 ##### Normierte Korrelation
 
