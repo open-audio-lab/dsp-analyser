@@ -5759,25 +5759,30 @@ Der mehrskalige Verlust mittelt die drei Betragsdistanzen gleichgewichtet.
 1024er Raster mit Hop 256 aus diesem Abschnitt. Ungleiche Raster erfordern vorab eine dokumentierte
 Angleichung. Ein leerer Vergleich liefert den Status „keine Frames“. Für jeden Kanal und Frame gilt:
 
-1. Bilde für $0\le k\le512$ die Leistung aus der unskalierten Vorwärts-DFT.
+**1. Leistung.** Bilde für $0\le k\le512$ die Leistung aus der unskalierten Vorwärts-DFT.
 
-   ```math
-   P[k]=\left(\frac{|X[k]|}{512}\right)^2
-   ```
+```math
+P[k]=\left(\frac{|X[k]|}{512}\right)^2
+```
 
-   Die Fenstersumme beträgt 512. Innere Bins erhalten keinen zusätzlichen Faktor zwei.
+Die Fenstersumme beträgt 51
+**2. Mel-Stützstellen.** Innere Bins erhalten keinen zusätzlichen Faktor zwei.
 2. Berechne die 42 Stützstellen aus der Mel-Abbildung gemäß LH-FA-99.a für $0\le i\le41$.
 
-   ```math
-   f_i=700\left(10^{\frac{i\,m(f_s/2)}{41\cdot2595}}-1\right)
-   ```
+```math
+f_i=700\left(10^{\frac{i\,m(f_s/2)}{41\cdot2595}}-1\right)
+```
 
-   Die beiden Randpunkte sind exakt 0 und $f_s/2$.
-3. Für Band $i=1$ bis $40$ steigt das Gewicht linear in Hz von 0 bei $f_{i-1}$ auf 1 bei $f_i$ und fällt
-   linear auf 0 bei $f_{i+1}$. Außerhalb gilt 0. Werte die Flanken direkt bei $k f_s/1024$ aus.
-   Die Spitze hat Höhe eins. Es erfolgt weder Flächen- noch Summennormierung.
-4. Summiere Gewicht mal $P[k]$ je Band. Bilde den Betrag der Differenz beider Bandsummen vor der Mittelung.
-   Dividiere die Gesamtsumme durch 40 mal Framezahl mal Kanalzahl. Der Log-Floor gilt nur für Logpegel.
+Die beiden Randpunkte sind exakt 0 und $f_s/2$.
+
+**3. Bandgewichte.**
+Für Band $i=1$ bis $40$ steigt das Gewicht linear in Hz von 0 bei $f_{i-1}$ auf 1 bei $f_i$ und fällt
+linear auf 0 bei $f_{i+1}$. Außerhalb gilt 0. Werte die Flanken direkt bei $k f_s/1024$ aus.
+Die Spitze hat Höhe eins. Es erfolgt weder Flächen- noch Summennormierung.
+
+**4. Mittlere Abweichung.**
+Summiere Gewicht mal $P[k]$ je Band. Bilde den Betrag der Differenz beider Bandsummen vor der Mittelung.
+Dividiere die Gesamtsumme durch 40 mal Framezahl mal Kanalzahl. Der Log-Floor gilt nur für Logpegel.
 
 **Kontrollwerte.** Identische Signale einschließlich Stille ergeben 0. Bei einem Frame und Kanal
 gegen Stille ergibt eine isolierte Leistung 1 zwischen zwei inneren Bandspitzen $1/40=0{,}025$,
@@ -6886,7 +6891,7 @@ nach der deklarierten Einschwingstrecke. Für die analytischen Vektoren startet 
 Die Gewichtung ist rechteckig, die Binweite beträgt 1 Hz. Die Auswertung reicht von 20 Hz bis 20 000 Hz
 einschließlich. DC, der Nyquistwert und alle außerhalb liegenden Linien erhalten eigene Diagnosefelder.
 
-Das Einzeltongitter verlangt $f_0=1000$ Hz. Das Pflichtprofil der Kontrollrechnung bindet die Ordnungen
+Das Einzeltongitter verlangt eine Grundfrequenz von 1000 Hz. Das Pflichtprofil der Kontrollrechnung bindet die Ordnungen
 zwei bis einschließlich 20. Das Zweitongitter verwendet 5000 und 7000 Hz.
 Der Zweitonlauf verwendet folgende vorab festgelegten Mischprodukte mit tatsächlichen positiven Frequenzen.
 
@@ -6909,7 +6914,7 @@ Bei Überlappung eines angeforderten Mischprodukts mit einem Grundton oder einer
 das betreffende Prüfprofil mit SPEC-011. Das Profil 1000 und 2000 Hz mit Differenzmessung erzeugt beispielsweise
 wieder 1000 Hz und kann den gesuchten Anteil im Referenzpfad nicht isolieren.
 
-**Rastertreue.** Die Sollposition $Nf/f_s$ jeder Pflichtlinie muss im kohärenten Profil eine ganze Zahl sein.
+**Rastertreue.** Die Sollposition N · f / fₛ jeder Pflichtlinie muss im kohärenten Profil eine ganze Zahl sein.
 Eine angeforderte Linie bei 1000,5 Hz auf dem 1-Hz-Raster scheitert vor dem Lauf. Für fremde Messdaten meldet
 der Prüfer die fehlende Synchronität als „Profil nicht anwendbar“, falls der gemeinsame Zeitbezug fehlt.
 Eine getrennte nichtkohärente Messung dokumentiert ihr eigenes Verfahren, ihre Bandintegration und Kalibrierung.
@@ -6918,63 +6923,56 @@ Die Abnahme hält diese Fälle von den analytischen Kontrollwerten auseinander.
 ##### Einseitige RMS-Leistung und Pegelbezug
 
 Der Prüfer verarbeitet exakt den gültigen Messabschnitt mit der Vorwärts-DFT aus LH-FA-90.a.
-Der Koeffizient $X[k]$ enthält die unskalierte komplexe Summe. Für die einseitige Energie je Bin gilt
+Der Koeffizient X[k] enthält die unskalierte komplexe Summe. Für die einseitige Energie je Bin gilt
 
-```math
-P[k]=\begin{cases}
-|X[k]|^2/N^2 & k=0\ \text{oder}\ 2k=N \\
-2|X[k]|^2/N^2 & 0<2k\lt N.
-\end{cases}
-```
+| Position | Leistung P[k] |
+|---|---|
+| DC und bei geradem N auch Nyquist | Betrag von X[k] zum Quadrat geteilt durch N² |
+| Innere Bins mit 0 < 2k < N | Zweifaches Betragsquadrat von X[k] geteilt durch N² |
 
 Bei einem Sinus mit Spitzenamplitude 0,4 FS in einem inneren Bin entstehen Leistung 0,08 FS² und
-RMS $0{,}4/\sqrt{2}$ FS. Der Faktor zwei ergänzt den konjugierten Anteil in der Leistung.
+RMS 0,4 / √2 FS. Der Faktor zwei ergänzt den konjugierten Anteil in der Leistung.
 Die komplexen Spektralwerte bleiben für die Kontrolle erhalten. Eine zusätzliche Verdopplung der Amplitude
 würde das Leistungsmaß verfälschen.
 
-Für eine Menge $U$ einseitiger Bins bildet das Labor den Gesamt-RMS $A(U)$. Die vollständige Summe
+Für eine Menge U einseitiger Bins bildet das Labor den Gesamt-RMS A(U). Die vollständige Summe
 aller einseitigen Leistungen stimmt gemäß Parseval mit dem quadratischen Zeitmittel des Messblocks überein.
 
-```math
-A(U)=\sqrt{\sum_{k\in U}P[k]},\qquad
-\sum_{k=0}^{\lfloor N/2\rfloor}P[k]=\frac{1}{N}\sum_{n=0}^{N-1}x[n]^2.
-```
+- **A(U)** = √(Summe der Leistungen P[k] aller Bins in U)
+- **Parseval-Probe** für N Samples mit Indizes 0 bis N − 1 ergibt Σ P[k] über alle einseitigen Bins = Σ x[n]² / N.
 
 Die Gegenprüfung vergleicht den Zeitpfad vor Abzug des DC-Anteils mit dem gesamten Halbspektrum.
-Das Messband $B$ für die Verzerrungsquotienten schließt DC aus. Die Messbank protokolliert je Kanal
+Das Messband B für die Verzerrungsquotienten schließt DC aus. Die Messbank protokolliert je Kanal
 Fensterbeginn, längenbezogene Skalierung, tatsächliche Trägerbins und die in die Summe eingehenden Positionen.
 
 ##### THD, THD+N und IMD
 
-Im Einzeltonfall bezeichnet $F$ den Grundtonbin als Menge und $H$ die Menge der gültigen Harmonischen
-ab Ordnung zwei. Im Zweitonfall enthält $F_2$ beide Träger und $I$ die ausgewählten eindeutigen Mischprodukte.
+Im Einzeltonfall bezeichnet F den Grundtonbin als Menge und H die Menge der gültigen Harmonischen
+ab Ordnung zwei. Im Zweitonfall enthält F₂ beide Träger und I die ausgewählten eindeutigen Mischprodukte.
 Die drei Kennzahlen sind lineare Verhältnisse der jeweiligen RMS-Werte.
 
-```math
-\mathrm{THD} = \frac{A(H)}{A(F)}
-```
+**THD** = A(H) / A(F)
 
-```math
-\mathrm{THD{+}N} = \frac{A(B\setminus F)}{A(F)}
-```
+**THD+N** = A(B ohne F) / A(F)
 
-```math
-\mathrm{IMD} = \frac{A(I)}{A(F_2)}
-```
+**IMD** = A(I) / A(F₂)
 
 Die Harmonischen verbleiben in THD+N. Der reine Rauschvergleich des Eintonprofils entfernt zusätzlich
 die harmonischen Bins. Die IMD-Referenz nutzt die gemeinsame RMS-Energie beider Träger. Ein arithmetisches
 Mittel der Trägeramplituden würde die Paarmessung anders skalieren.
 Die Summe der Produktschwingungen wird je Stützstelle vor der Leistungsbildung als tatsächlicher Messwert erfasst.
 
-Für ein lineares Verhältnis $q>0$ berechnet das Labor den Prozentwert und den Pegel in dB gemäß LH-FA-147.
+Für ein lineares Verhältnis q > 0 berechnet das Labor den Prozentwert und den Pegel in dB gemäß LH-FA-147.
 
-```math
-q_{\mathrm{pct}}=100q,\qquad L_{\mathrm{dB}}=20\log_{10}(q),\qquad
-100\,|q_{\mathrm{ist}}-q_{\mathrm{soll}}|\le0{,}5.
-```
+**Prozentwert** = 100 · q
 
-Die letzte Grenze steht in Prozentpunkten. Bei 5 % Soll sind 5,5 % noch zulässig. Bei 5,51 % ist die
+**Pegel in dB** = 20 · log₁₀(q)
+
+Die zulässige Abweichung beträgt 0,5 Prozentpunkte.
+
+**Abnahmegrenze** für den Betrag der Differenz zwischen Ist- und Sollquotient ≤ 0,005.
+
+Bei 5 % Soll sind 5,5 % noch zulässig. Bei 5,51 % ist die
 Grenze überschritten. Der Vergleich benutzt den linearen Wert vor jeder Anzeigeformatierung.
 Ein gültiger Quotient null bleibt numerisch null. Sein Logpegel erhält einen fehlenden Zahlenwert und
 den Grund „Verhältnis null“. Für eine unbestimmte Messung fehlen beide Zahlen mit dem jeweiligen Grund.
@@ -6989,7 +6987,7 @@ den Grund „Verhältnis null“. Für eine unbestimmte Messung fehlen beide Zah
 | Gültiger Träger und Energie null an sämtlichen Sollprodukten | Linearer Quotient null bei konfigurierten, gemessenen Produktpositionen |
 | Bekannte Kollision einer Pflichtlinie mit einer Aliaslinie im Eingang | Betroffene Zuordnung unbestimmt mit beiden Ursprungsfrequenzen |
 
-Der technische Kontrolllauf verlangt je benötigtem Träger einen RMS größer als $10^{-8}$ FS.
+Der technische Kontrolllauf verlangt je benötigtem Träger einen RMS größer als 0,00000001 FS.
 Exakt null und positive Werte bis einschließlich dieser Grenze erhalten unterscheidbare Ursachen.
 Bei Stereo bewertet das Labor beide Kanäle einzeln. Der Test eines stummen rechten Kanals darf weder den
 linken Kanal ungültig machen noch einen gemessenen Nullquotienten auf dem rechten Kanal erzeugen.
@@ -7001,17 +6999,19 @@ Bei B-Bit-Integer-PCM gelten die beiden tatsächlichen Endcodes. Bei normalisier
 das digitale Testprofil den vereinbarten Betrag eins einschließlich und zählt Werte darüber ebenfalls.
 Die Quote verwendet als Nenner die Zahl aller gültigen Samples des betreffenden Kanals.
 
-```math
-\mathrm{DC}=\frac{1}{N}\sum_{n=0}^{N-1}x[n],\qquad \mathrm{Peak}=\max_{0\le n\lt N}\lvert x[n]\rvert
-```
+Für die N gültigen Samples mit Index n von 0 bis N − 1 gelten folgende Rechenregeln.
+Die Funktion I(v) liefert 1, wenn v den unteren Anschlag erreicht oder unterschreitet oder den oberen
+Anschlag erreicht oder überschreitet. Für alle Werte dazwischen liefert sie 0.
 
-```math
-C =\sum_{n=0}^{N-1}I(x[n]),\qquad q_{\mathrm{clip}}=C/N.
-```
+| Messgröße | Berechnung je Kanal |
+|---|---|
+| Gleichanteil (DC) | Summe aller x[n] geteilt durch N |
+| Samplepeak | Größter Betrag aller x[n] |
+| Clippingzahl C | Summe aller I(x[n]) |
+| Clippingquote | C / N |
 
-Die Funktion $I(v)$ liefert eins für $v\le l$ oder $v\ge u$ und sonst null.
-$l$ und $u$ bezeichnen den unteren und oberen Anschlag. Der Bericht enthält positive und negative Zähler,
-ihre Summe und die Zahl der zusammenhängenden Läufe je Polarität. Peak ist der größte Samplebetrag.
+Bei N = 0 gilt der Status „Keine Messframes“. Der Bericht enthält positive und negative Zähler,
+ihre Summe und die Zahl der zusammenhängenden Läufe je Polarität.
 Der interpolierte True Peak läuft als getrennte Messung gemäß LH-FA-137.a.
 
 | Digitaler Vektor | Erwartete Auswertung vor Formatkonvertierung |
@@ -7027,14 +7027,15 @@ Schrittweite, belegten Codes und den Anteil an den verfügbaren Codes. Bei 16 Bi
 Codes eine Belegung von 5/65536. Das Quantisierungsfehler-RMS setzt einen bekannten unquantisierten Bezug voraus.
 Ein Floatblock ohne Metadaten über vorherige Wandlungen liefert keine gesicherte ursprüngliche Bittiefe.
 
-**Rauschboden.** Im Eintonprofil ist die Restmenge $U=B\setminus(F\cup H)$.
-Das Labor berichtet den Gesamt-RMS $A(U)$ in FS sowie die mittlere spektrale Leistungsdichte für das
-Rechteckfenster mit Binbreite $\Delta f=f_s/N$.
+**Rauschboden.** Im Eintonprofil ist die Restmenge U das Messband B ohne Grundton und Harmonische.
+Das Labor berichtet den Gesamt-RMS A(U) in FS sowie die mittlere spektrale Leistungsdichte für das
+Rechteckfenster mit Binbreite Δf = fₛ / N.
 
-```math
-D_{\mathrm{Rest}}=\frac{\sum_{k\in U}P[k]}{|U|\,\Delta f}
-\quad\left[\mathrm{FS}^2/\mathrm{Hz}\right].
-```
+| Größe | Rechenweg |
+|---|---|
+| Restleistung | Summe der Leistungen P[k] aller Bins in U |
+| Ausgewertete Bandbreite | Anzahl der Bins in U mal Δf |
+| Mittlere spektrale Leistungsdichte | Restleistung geteilt durch ausgewertete Bandbreite in FS²/Hz |
 
 Der Zweitonpfad entfernt zusätzlich beide Träger, die reinen Harmonischen im Auswerteband und alle deklarierten
 Mischprodukte. Der Bericht nennt die ausgeschlossenen Linien und die verbleibende Bandbreite.
@@ -7054,25 +7055,21 @@ Sekunde hält alle aufgeführten Komponenten exakt auf dem Raster.
 | 3000 Hz | 0,016 | Dritte Harmonische |
 | 3750 Hz | 0,015 | Nicht harmonische Störlinie im Restband |
 
-```math
-\mathrm{THD}=\frac{\sqrt{0{,}012^2+0{,}016^2}}{0{,}4}=0{,}05,
-\qquad
-\mathrm{THD{+}N}=\frac{\sqrt{0{,}012^2+0{,}016^2+0{,}015^2}}{0{,}4}=0{,}0625.
-```
+| Messgröße | Rechnung | Linearer Sollwert |
+|---|---|---|
+| THD | √(0,012² + 0,016²) / 0,4 | 0,05 |
+| THD+N | √(0,012² + 0,016² + 0,015²) / 0,4 | 0,0625 |
 
 Die Sollwerte betragen 5 % und 6,25 % oder rund −26,0206 dB und −24,0824 dB.
 Der gemeinsame RMS-Faktor kürzt sich. Der Samplepeak beträgt 0,443 FS bei Frame null.
-Das Restband nach Abzug der gesamten harmonischen Reihe besitzt die Leistung $0{,}015^2/2$ FS².
+Das Restband nach Abzug der gesamten harmonischen Reihe besitzt die Leistung 0,015² / 2 = 0,0001125 FS².
 Beim Kontrolllauf ohne die Linie bei 3750 Hz bleiben beide Verzerrungsquotienten gleich 5 %.
 
 **Zweiton mit bekannten Mischprodukten.** Für 5000 und 7000 Hz verwendet das Messlabor die
 Spitzenamplituden 0,3 und 0,4 FS. Die beobachteten Mischprodukte bei 3000 und 9000 Hz besitzen
 Spitzenamplituden 0,003 und 0,004 FS. Die übrigen Sollprodukte bei 2000 und 12 000 Hz sind exakt null.
 
-```math
-\mathrm{IMD}=\frac{\sqrt{0{,}003^2+0{,}004^2}}{\sqrt{0{,}3^2+0{,}4^2}}
-=0{,}01.
-```
+**IMD** = √(0,003² + 0,004²) / √(0,3² + 0,4²) = 0,005 / 0,5 = 0,01.
 
 Damit sind 1 % oder −40 dB zu erwarten. Eine zusätzliche, für dieses Profil nicht ausgewählte Störlinie bei
 3500 Hz verändert den Restpegel des Zweitonfalls. Der IMD-Zähler bleibt hier
