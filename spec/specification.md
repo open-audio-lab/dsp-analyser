@@ -30,6 +30,12 @@ Die statistischen Nachweise erfordern die vollständigen Referenzgruppen des Las
 | Rekonstruktion | [Fehlerenergie](#normierter-rekonstruktionsfehler) · [Zielfunktion](#regularisierte-zielfunktion) |
 | Filter | [Differenzengleichung](#differenzengleichung-des-normierten-filters) |
 | Signalqualität | [SDR und SNR](#sdr-und-snr-in-db) · [SI-SDR](#skalierungsinvariante-rekonstruktion-si-sdr) |
+| Klangerzeugung | [Teiltöne](#teiltonplan-und-abgleich-der-stimmen) · [Tabellen](#wavetable-adresse-und-tabellenübergang) |
+| Bandbegrenzung | [Harmonische](#bandbegrenzung-der-periodischen-referenzquellen) · [Laufzeit](#interne-frames-und-filterlaufzeit) |
+| Filtermodelle | [Integratorpaar](#zustandsvariablenfilter-mit-gemeinsamem-integratorpaar) · [Stufen](#nichtlineare-stufen-und-rückkopplung) · [Newton-Verfahren](#newton-schritt-und-schutz-bei-fehlender-konvergenz) |
+| Filterentwurf | [FIR](#fir-entwurf-mit-gewichteter-fehlerenergie) · [IIR](#butterworth-entwurf-aus-zwei-bandkanten) · [Sektionen](#sektionen-import-und-wiederaufnahme) |
+| Steuerpfad | [Stimmenersatz](#ereignisbindung-bei-stimmenersatz) · [Matrix](#modulationspfad-vom-trigger-bis-zum-filter) · [Cutoff](#gesamtgrenzfrequenz-und-stufenfrequenz) |
+| Resonanzmessung | [Rückwärtsauflösung](#unabhängige-referenz-durch-rückwärtsauflösung) · [Selbstoszillation](#selbstoszillation-bei-48-khz) |
 | Synthesesteuerung | [Oszillatorphase](#phasenfortschritt-und-reset) · [ADSR](#adsr-segmentverlauf-und-freigabe) |
 | Modulation | [Periodenfit und Tiefe](#periodenfit-für-die-verzögerungsspur) |
 | Abnahme | [Frequenz- und Pegelfehler](#relativer-frequenzfehler-und-absoluter-pegelfehler) |
@@ -1006,12 +1012,62 @@ Referenzprofil blendet oberhalb des nutzbaren Bands liegende Komponenten aus und
 Begrenzung. Eine leere Summe ist null. Der subtraktive Weg hält Filter- und Verstärkerzustand getrennt. Bei
 Überschreitung der Kapazität erfolgt eine Meldung vor jeder Begrenzung.
 
+##### Teiltonplan und Abgleich der Stimmen
+
+Das additive Referenzprofil bindet für jede Komponente $j$ eine stabile Kennung, das Frequenzverhältnis
+$r_j$, die Startphase in Perioden, den Pegel $A_j$ und das Panninggewicht $w_{j,c}$ je Kanal $c$.
+Die Grundfrequenz $f_0[n]$ folgt dem Ereignisraster. Die Phasenposition jeder aktiven Komponente ist getrennt.
+Ein fester Centversatz $d_j$ multipliziert ihr Verhältnis. Der additive Signalwert vor dem Filter lautet
+
+$$
+\begin{aligned}
+f_j[n] &= f_0[n] r_j 2^{d_j/1200} \\
+x_c[n] &= \sum_j w_{j,c} A_j[n]\sin(2\pi p_j[n]).
+\end{aligned}
+$$
+
+Die Phase folgt LH-FA-58.a mit der jeweiligen Teiltonfrequenz. Ein stumm geschalteter laufender Teilton
+führt die Phase weiter. Das Entfernen und erneute Anlegen einer Komponente startet eine neue Instanz.
+Das Profil meldet für unterdrückte Teiltöne ihre Kennung, Sollfrequenz und aktive Bandgrenze.
+
+**Summenprobe.** Eine Stimme bei 48 kHz hat Grundfrequenz 1000 Hz, Verhältnisse eins und zwei,
+Startphasen null, Amplituden 0,5 und 0,25, Kanalgewichte eins sowie Centversatz null.
+Bei Frame 6 ist die Summe $\sqrt{2}/4+1/4$, also rund 0,60355339. Bei Frame 12 beträgt sie 0,5.
+Der Kontrolllauf mit nur dem zweiten Teilton ergibt bei Frame 6 genau 0,25 und bei Frame 12 null.
+Der Vergleich erfolgt vor der subtraktiven Stufe. Die nachgeschaltete Prüfung verwendet denselben Block
+als Eingang des separat initialisierten Filters aus LH-FA-64.a.
+
 #### LH-FA-61.a — Wavetable-Synthese
 
 Die Tabellenbank prüft 1–64 gleich lange Monotabellen mit je 256–4096 endlichen Werten. Die normierte Phase
 adressiert benachbarte Samples zyklisch, die Tabellenposition interpoliert linear zwischen zwei Tabellen. An
 der letzten Position gilt ausschließlich die letzte Tabelle. Bei einer einzigen Tabelle entfällt die zweite
 Interpolation. Ungleiche Längen verhindern die Aktivierung.
+
+##### Wavetable-Adresse und Tabellenübergang
+
+Für die zyklische Phase $p$ in Perioden verwendet die Referenz eine Tabelle mit $L$ Einträgen ohne
+zusätzlichen Abschlusswert. Die kontinuierliche Position $u$ der Tabellenwahl liegt bei $K$ Tabellen
+zwischen null und $K-1$. Die Planung bindet die Samplefolge jeder Tabelle vor der ersten Modulation.
+Bei laufender Automation gilt der Wert am aktuellen Frame vor dem Phasenfortschritt aus LH-FA-58.a.
+
+$$
+\begin{aligned}
+q &= L(p-\lfloor p\rfloor), & j &=\lfloor q\rfloor, & a &= q-j \\
+i &= \lfloor u\rfloor, & i' &=\min(i+1,K-1), & b &=u-i \\
+v_i &= (1-a)T_i[j]+aT_i[(j+1)\bmod L] \\
+y &= (1-b)v_i+bv_{i'}
+\end{aligned}
+$$
+
+Beide Tabellen verwenden für $v_i$ und $v_{i'}$ dieselbe Phase. Nur die Sampleadresse läuft zyklisch.
+Bei der Tabellenwahl endet der Weg an der letzten Tabelle. Der Renderer prüft die Adressen vor dem Zugriff.
+Jeder Kanal verarbeitet die vom Patch deklarierte Zuordnung der Monotabellen.
+
+**Randprobe.** Zwei Tabellen der Länge 256 enthalten an Index 255 und 0 die Paare (−1, 1) und (0,5, 0).
+Bei Phase 255,5/256 liefert die erste Tabelle null und die zweite 0,25. Bei Tabellenposition 0,25
+beträgt das Ergebnis 0,0625. Bei Position eins liefert der Pfad exakt 0,25. Ein Phasenwechsel auf eins
+führt zurück zu Index null. Die Probe vergleicht den Tabellenleser vor der nachgeschalteten Bandbegrenzung.
 
 #### LH-FA-62.a — Sample-basierte und granulare Synthese
 
@@ -1175,6 +1231,50 @@ gehaltene Stimme. Die aufsteigende Voice-ID bricht Gleichstände. Ein ersetztes 
 Zuordnung entfernt und gemeldet. Eine spätere Freigabe mit seiner alten Kennung beendet keine andere
 Stimme.
 
+##### Ereignisbindung bei Stimmenersatz
+
+Der Poly-Modus trennt den physischen Slot von der monoton vergebenen Voice-ID und der Kennung des Note-on.
+Eine direkte Freigabe mit Ereigniskennung adressiert ausschließlich die damalige Bindung.
+Für MIDI ohne zusätzliche Kennung besitzt jedes Paar aus Kanal und Notennummer eine geordnete Liste der
+noch gedrückten Anschläge. Ein bei Stimmenersatz verlorener, noch gedrückter Anschlag behält in dieser
+Liste einen stummen Platzhalter bis zur zugehörigen Freigabe. Sein Audiospeicher wird sofort frei.
+
+| Zustand vor dem Ereignis | Ereignis | Wirkung auf Bindung und Klang |
+|---|---|---|
+| Frei | Note-on mit Velocity größer null | Kleinster freier Slot, neue Voice-ID, neue Gate- und Filterzustände |
+| Taste gedrückt | Note-off bei Pedal unten | Anschlag aus der Tastenliste nehmen und Stimme als pedalgehalten markieren |
+| Pedalgehalten | Pedal oben | Alle betroffenen freigegebenen Tasten nach aufsteigender Voice-ID in Release versetzen |
+| Release | Ende der Freigabe ohne weitere deklarierte Nachlaufzeit | Slot und private Historien freigeben, gemeinsame Effektzustände fortführen |
+| Ersetzte gedrückte Taste | Note-off ohne Kennung für den vordersten Platzhalter | Platzhalter verbrauchen und den schon gemeldeten Ersatz zuordnen |
+| Unbekannte Taste | Note-off ohne Eintrag | Diagnose mit Zeit, Kanal und Ton ausgeben, fremde aktive Stimmen erhalten |
+
+Die Auswahl innerhalb der Release-Gruppe vergleicht den Beginn der Freigabe. Innerhalb der gehaltenen
+Gruppe zählt der ursprüngliche Triggerframe einschließlich pedalgehaltener Stimmen. Ein freier Slot besitzt
+keinen Anspruch auf Wiederverwendung einer alten Voice-ID. Die Blockgröße beeinflusst weder das Alter
+noch den Tie-Break. Die Anzahl offener Anschläge einschließlich Platzhalter unterliegt dem Ereignisbudget.
+Bei Ausschöpfung beendet die Steuerung die Aufnahme weiterer Noten kontrolliert gemäß SPEC-014.
+Reset und All Sound Off leeren die betroffenen Zuordnungen zusammen mit den Stimmen.
+
+**Doppelte Note bei voller Belegung.** Das Prüfpatch enthält 16 Slots, deaktiviertes Pedal und eine
+Release-Zeit von zehn Millisekunden. Bei 48 kHz ergibt sich folgende auftragslokale Folge.
+
+| Frame | Eingabe auf Kanal 1 | Kontrolle nach dem Ereignis |
+|---:|---|---|
+| 0 | Note-on 60, Anschlag A | Voice-ID 1 im ersten Slot |
+| 1 | Note-on 60, Anschlag B | Voice-ID 2 im zweiten Slot |
+| 2 bis 15 | Je ein Note-on für 61 bis 74 | Alle 16 Slots belegt |
+| 16 | Note-on 75 | Voice-ID 17 übernimmt Slot eins. Der alte Eintrag A bleibt als Platzhalter. |
+| 17 | Note-off 60 ohne Kennung | Nur der Platzhalter A verschwindet. B bleibt gedrückt. |
+| 18 | Note-off 60 ohne Kennung | B beginnt Release. Die Stimme für 75 bleibt aktiv. |
+| 19 | Note-on 76 | Die freigegebene Stimme B weicht Voice-ID 18. Ihre frühere Freigabe endet hier. |
+| 20 | Freigabe mit expliziter alter Kennung B | Keine Veränderung der Stimmen 17 und 18 |
+
+Bei einem zweiten Lauf mit Pedal unten an Frame 18 bleibt B pedalgehalten. Die Ersatzentscheidung an
+Frame 19 folgt deshalb der Altersregel für gehaltene Stimmen. Eine eigene Gegenprobe setzt einen anderen
+Slot bereits vor Frame 18 in Release. Dieser Slot hat dann Vorrang vor B.
+Die Wiederaufnahme nach einem Snapshot direkt vor Frame 17 muss die Platzhalter und die nächste Voice-ID
+erhalten. Ohne diese Historie würde derselbe erste Note-off nach dem Import die falsche Stimme freigeben.
+
 #### LH-FA-69.a — MIDI-Steuerung und Parameterautomation
 
 Der Import integriert die Abschnitte der Tempokarte bis zum Ereignis und rundet erst die Gesamtposition auf
@@ -1209,6 +1309,47 @@ Das Profil bindet den Faktor 1, 2, 4 oder 8 an eine interne Rate und die zugehö
 Dezimationsfilter. Die Bandbegrenzung erfolgt vor der Rückkehr zur externen Rate. Die gemeldete Latenz
 enthält beide Filterwege. Ungültige Kombinationen aus Rate und Faktor scheitern bei der Planung. Isolierbare
 Aliasbins und Ersatzfehler werden nach LH-QA-40 getrennt ausgewertet.
+
+##### Bandbegrenzung der periodischen Referenzquellen
+
+Das Kontrollprofil für einen stationären Sägezahn und einen bipolaren Puls summiert nur darstellbare
+Harmonische. Der Phasenursprung stimmt mit LH-FA-58.a überein. Für $f>0$ ist $K$ die größte ganzzahlige
+Ordnung mit $Kf<f_s/2$. Bei exakter Nyquistlage entfällt die betroffene Komponente.
+Die folgenden Summen definieren die Vergleichswerte vor der Pegelskalierung.
+
+$$
+\begin{aligned}
+x_{\mathrm{Säge}}(p) &=-\frac{2}{\pi}\sum_{j=1}^{K}\frac{\sin(2\pi jp)}{j} \\
+x_{\mathrm{Puls}}(p) &= 2w-1+\frac{4}{\pi}\sum_{j=1}^{K}
+\frac{\sin(\pi jw)}{j}\cos\!\left(2\pi j(p-w/2)\right)
+\end{aligned}
+$$
+
+Bei Pulsweite $w=0{,}5$ verschwinden Gleichanteil und alle geraden Ordnungen. Bei 48 kHz und 1000 Hz
+endet die Summe bei Ordnung 23. Ein Puls mit Breite 0,1 besitzt den Gleichanteil −0,8.
+Die Prüfung trennt den konstanten Anteil vom Energienachweis der spektralen Faltungsprodukte.
+An Sprungstellen vergleicht der Prüfer mit der endlichen Summe. Die Kontrollformel definiert das stationäre
+Profil. Bei schnellem Sync oder zeitabhängiger Pulsweite greift der separate Prüfweg gemäß LH-QA-40.
+
+##### Interne Frames und Filterlaufzeit
+
+Bei Faktor $P$ verarbeitet der Graph für jeden externen Frame $n$ genau die internen Positionen
+$Pn$ bis $Pn+P-1$. Ein diskretes Ereignis an Position $n$ greift vor dem ersten dieser Schritte.
+Pro internem Schritt berechnet der Dienst die aktuelle Steuerung, die Quelle und die nichtlineare Stufe.
+Der Ausgangsfilter übernimmt jeden internen Wert einschließlich der später verworfenen Dezimationspositionen.
+
+Die Referenzinterpolation fügt zwischen zwei Quellwerten $P-1$ Nullen ein. Der Rekonstruktionsfilter besitzt
+DC-Gain $P$, der Ausgangsfilter DC-Gain eins. Bei Dezimationsphase null und symmetrischen FIR-Längen
+$L_1$ und $L_2$ an der internen Rate ergibt sich die folgende Verzögerung in externen Frames.
+
+$$
+D_{\mathrm{extern}}=\frac{L_1-1+L_2-1}{2P}.
+$$
+
+Zwei Filter mit je 65 Taps bei Faktor vier ergeben zusammen 64 interne und damit 16 externe Frames.
+Dieses Beispiel prüft die Laufzeitrechnung. Für die Spektralabnahme muss der Plan zusätzlich beide
+Filterantworten und das wirksame Nutzband ausweisen. Bei Faktor eins entfallen beide Ratenübergänge.
+Eine direkt mit interner Rate erzeugte Quelle trägt ausschließlich die tatsächlich durchlaufenen Filterwege.
 
 #### LH-FA-72.a — Synthesizer-Presets und Patch-Import/-Export
 
@@ -1329,6 +1470,260 @@ Transistor-Ladder und OTA getrennt. Ohne Anregung bleibt der deaktivierte Nullzu
 Grenzverletzung stoppt den Lauf oder aktiviert die explizit gewählte und gemeldete Begrenzung. Nach dem
 Einschwingen zählen RMS und Frequenz gemäß LH-QA-48.
 
+##### Zustandsvariablenfilter mit gemeinsamem Integratorpaar
+
+Das lineare Zweipolprofil aus LH-FA-83.a bindet die Güte $Q>0$, die interne Rate $f_s$ und den Cutoff
+$0<f_c<f_s/2$. Bei jedem Frame liegen die beiden alten Integratorzustände $s_1,s_2$ je Kanal vor.
+Die Eingabe $x$ und alle Ausgänge verwenden dieselbe Frameposition. Die Planung prüft das Profil vor
+der ersten Berechnung. Die Ausführung speichert je Stimme und Kanal genau ein Zustandspaar pro Abschnitt.
+
+$$
+\begin{aligned}
+g &= \tan(\pi f_c/f_s), \qquad k=1/Q \\
+B &= \frac{s_1+g(x-s_2)}{1+g(k+g)} \\
+L &= s_2+gB, \qquad H=x-kB-L \\
+s'_1 &= 2B-s_1, \qquad s'_2=2L-s_2
+\end{aligned}
+$$
+
+$B$ bezeichnet den unskalierten Bandpass, $L$ den Tiefpass und $H$ den Hochpass. Notch liefert $H+L$,
+Allpass liefert $H+L-kB$. Der normierte Bandpass am Mittenpunkt verwendet $kB$.
+Das Zielprofil nennt die gewählte Bandpassskalierung. Die Summen verwenden die alten Zustände bis zur
+gemeinsamen Freigabe. Ein zweiter Abgriff desselben Frames liest die schon berechneten Ausgänge.
+
+**Kontrollfall.** Bei 48 kHz, Cutoff 12 kHz, Güte eins, Nullzustand und Eingang eins ist $g=k=1$.
+Alle drei Ausgänge betragen im ersten Frame ein Drittel, Notch zwei Drittel und Allpass ein Drittel.
+Beide Folgezustände sind zwei Drittel. Bei Eingang null im nächsten Frame folgt $B=0$ und $L=2/3$.
+Ein Wechsel der Ausgabereihenfolge muss dieselben beiden Folgezustände erzeugen.
+
+##### Nichtlineare Stufen und Rückkopplung
+
+Das dimensionslose Vergleichsprofil für LH-FA-80.a bis LH-FA-82.a beschreibt die Spannungen $v_1$ bis $v_m$.
+Die Transistor- und Diodenleitern verwenden vier Stufen. Das OTA-Profil verwendet zwei oder vier Stufen.
+Der Drive $d$ wirkt nur auf die Eingabe $x$. Die Resonanz $k$ wirkt auf die letzte Stufe desselben Zeitschritts.
+Die Rate $f_i$ ist die tatsächliche interne Rate nach LH-FA-71.a. Der Parameter $f_p$ bezeichnet die Frequenz
+der einzelnen Integratorstufe. Das Profil speichert diese Größe getrennt vom gemessenen Gesamtcutoff.
+
+$$
+v_0=d\,x-kv_m, \qquad
+g=\tan\!\left(\frac{\pi f_p}{f_i}\right), \qquad 0<f_p<f_i/2.
+$$
+
+Die folgenden Bilanzterme $F_j$ sind je Modell getrennt aus derselben vollständigen Zustandsprobe zu bilden.
+Das Prüfprofil verwendet normierte Spannungen und eine thermische Bezugsspannung von einer Modelleinheit.
+
+$$
+\begin{aligned}
+F_j^{\mathrm{Transistor}} &= \tanh(v_{j-1})-\tanh(v_j) \\
+F_j^{\mathrm{OTA}} &= \gamma_j\tanh(v_{j-1}-v_j) \\
+I_j^{\mathrm{Diode}} &= \sinh(v_{j-1}-v_j), \qquad I_{m+1}^{\mathrm{Diode}}=0 \\
+F_j^{\mathrm{Diode}} &= I_j^{\mathrm{Diode}}-I_{j+1}^{\mathrm{Diode}}
+\end{aligned}
+$$
+
+Der positive Faktor $\gamma_j$ beschreibt die relative Transkonduktanz und beträgt im Kontrolllauf eins.
+Die Diodenbilanz belastet die vorgeschaltete Stufe mit dem Strom der nächsten Stufe. Die letzte Stufe hat
+einen offenen Abschluss. Der OTA-Vergleich mit vier Stufen bindet zwei Zweiergruppen in eine gemeinsame
+Rückführung. Zwei unabhängig rückgekoppelte Zweiergruppen erhalten eigene Profilkennungen.
+
+**Zeitschritt.** Der Speicher $s$ enthält den Integratorzustand vor dem internen Frame. Die Ausführung
+bestimmt den Spannungsvektor $v$ implizit und berechnet danach den neuen Speicher $s'$.
+
+$$
+\begin{aligned}
+R(v)&=v-s-g F(v) \\
+R(v)&=0 \\
+s'&=2v-s
+\end{aligned}
+$$
+
+Der Tiefpass liefert $v_m$. Beim ersten Start sind alle Speicher und die letzte gültige Lösung null.
+Beim nächsten Frame verwendet die Suche die vorige Lösung als Startpunkt. Bei einem Snapshot werden sowohl
+$s$ als auch die letzte Lösung und die Position im Oversamplingraster gesichert.
+
+##### Newton-Schritt und Schutz bei fehlender Konvergenz
+
+Für die Iteration $q$ löst der Renderer ein reelles lineares System mit partieller Pivotisierung.
+Die Identität $I$ hat die Dimension der Stufenzahl. Die Ableitung umfasst den Rückkopplungsterm
+$\partial v_0/\partial v_m=-k$ und beim Diodenmodell beide Stromrichtungen.
+
+$$
+\begin{aligned}
+\left(I-g\,\frac{\partial F}{\partial v}(v_q)\right)\Delta_q &=-R(v_q) \\
+v_{q+1}&=v_q+\alpha\Delta_q
+\end{aligned}
+$$
+
+Die Ableitung von tanh ist eins minus dem Quadrat des Funktionswerts. Die Ableitung von sinh ist cosh.
+Die Prüfung der Referenz verwendet binäre Gleitkommazahlen mit 53 Bit Mantissenpräzision einschließlich
+des führenden Bits. Der Renderer trifft folgende Entscheidungen je internem Frame.
+
+1. Prüfe Startwert, Anregung, Koeffizienten und Residuum auf Endlichkeit. Ist die Maximumsnorm des Residuums
+   höchstens $10^{-10}$, ist der aktuelle Kandidat numerisch gelöst. Das gilt auch für den Nullzustand.
+2. Wähle je Spalte das betragsgrößte verbleibende Pivotelement. Bei Gleichstand gewinnt der kleinere Zeilenindex.
+   Ein Betrag bis einschließlich $10^{-12}$ beendet die Lösung mit dem Grund „singuläres Gleichungssystem“.
+3. Probiere der Reihe nach $\alpha=1,1/2,1/4,1/8,1/16,1/32,1/64$. Übernimm die erste endliche Probe mit
+   streng kleinerer Residualnorm. Ohne eine solche Probe endet der Versuch mit dem Grund „kein Fortschritt“.
+4. Prüfe nach jeder Übernahme erneut das Residuum. Höchstens zwölf Newton-Schritte sind zulässig.
+   Nach dem zwölften Schritt zählt zuerst die erreichte Genauigkeit und dann das ausgeschöpfte Budget.
+5. Prüfe die Lösung, den Folgespeicher und den Ausgang vor ihrer gemeinsamen Freigabe gemäß LH-QA-37.
+   Ein Fehler verwirft den gesamten betroffenen internen Schritt. Die letzte gültige Revision bleibt erhalten.
+
+Der technische Fehler enthält Modellkennung, Stimme, Kanal, externen Frame, internen Schritt, Iterationszahl
+und letzten gültigen Residualbetrag, soweit vorhanden. Der Referenzlauf endet vor Ausgabe des betroffenen
+externen Frames. Bei einem ausdrücklich konfigurierten Schutzprofil gilt dessen gemeldete Reaktion.
+Eine rechnerisch konvergierte Lösung muss zusätzlich die Stabilitätsprüfung bestehen.
+
+**Differenzierungsprobe für LH-QA-46.** Bei Nullzustand, Eingang 0,5, Drive eins, Rückführung zwei,
+vier Stufen und $g=1/4$ liefert die folgende Tabelle die Spannungen des ersten internen Frames.
+Die Stufenfrequenz ist dazu $f_p=f_i\arctan(1/4)/\pi$. Die isolierte Rechenprobe vergleicht jeden Eintrag
+mit absoluter Toleranz $10^{-9}$ vor der Konvertierung in das Ausgabeformat.
+
+| Kennlinie | Stufe 1 | Stufe 2 | Stufe 3 | Stufe 4 |
+|---|---:|---:|---:|---:|
+| Transistor | 0,092243956973 | 0,018397057326 | 0,003678999740 | 0,000735796655 |
+| Diode | 0,087607082047 | 0,015044052223 | 0,002593857359 | 0,000518771770 |
+| OTA | 0,095600908988 | 0,019090392763 | 0,003817841086 | 0,000763566318 |
+
+Das unabhängige Prüfverfahren setzt die ausgegebenen Spannungen direkt in die jeweilige Bilanz ein.
+Es prüft zusätzlich den Folgespeicher gegen den doppelten Tabellenwert bei Start aus Ruhe.
+Eine zweite Probe setzt Eingang und Speicher auf null und erwartet eine Lösung ohne Newton-Schritt.
+Der Langzeitvergleich prüft zusätzlich Frequenz, Pegel, THD und Schutzgrenzen nach LH-QA-46 und LH-QA-48.
+
+##### Anregung und Nachweis der Selbstoszillation
+
+Für die vierstufige Transistor- und OTA-Referenz mit Einheitssteigung im Ursprung ist die Kleinsignalantwort
+der offenen Kette im normierten analogen Frequenzraster $(1+i\Omega)^{-4}$. Bei $\Omega=1$ ergibt sich
+der reelle Wert $-1/4$. Negative Rückführung mit $k=4$ markiert daher die lineare Schwinggrenze.
+Die tatsächliche Oszillation wird nach dem Einschwingen des nichtlinearen Modells gemessen.
+Für das gekoppelte Diodenmodell bestimmt die unabhängige Linearisierung die Grenze aus seiner eigenen Bilanz.
+
+Das Prüfprofil bindet vorab Startimpuls, Pegel, Beginn und Länge der stationären Messstrecke, Sollfrequenz
+und zulässigen Amplitudenbereich. Nach dem einzelnen Startimpuls folgt ausschließlich Nullanregung.
+Der Prüfer zählt positive Nulldurchgänge mit linear interpolierten Durchgangspositionen und verwendet
+die Zeit zwischen erstem und letztem Durchgang geteilt durch die Anzahl vollständiger Perioden.
+Weniger als zwei gültige Durchgänge liefern keinen Frequenznachweis. Ein stummer aktiver Pflichtfall
+erreicht die Selbstoszillationsabnahme nicht. Das deaktivierte Profil startet separat mit Nullzustand.
+
+##### Unabhängige Referenz durch Rückwärtsauflösung
+
+Die folgenden Rechenfälle gelten für die vierstufigen Profile mit gemeinsamer Rückführung aus LH-FA-84.a.
+Die Referenz nutzt die Monotonie der Stufenkennlinien. Sie wählt eine mögliche Endspannung $u=v_4$ und
+ermittelt daraus die benötigte Anregung der vorherigen Stufe. Die Reihenfolge ist 4, 3, 2, 1.
+Bei festem altem Speicher $s$ gelten je Stufe die Rückwärtsgleichungen
+
+$$
+\begin{aligned}
+q_j &= \frac{v_j-s_j}{g} \\
+v_{j-1}^{\mathrm{Transistor}} &= \operatorname{artanh}\!\left(q_j+\tanh(v_j)\right) \\
+v_{j-1}^{\mathrm{OTA}} &= v_j+\operatorname{artanh}\!\left(\frac{q_j}{\gamma_j}\right).
+\end{aligned}
+$$
+
+Für die Probe ist $\gamma_j=1$. Das aus der Kette berechnete $v_0$ muss mit der externen Anregung und
+der Rückführung übereinstimmen. Der unabhängige Prüfer sucht deshalb die Nullstelle von
+
+$$
+B(u)=v_0(u)+k_{\mathrm{Res}}u-d x.
+$$
+
+Im Kontrollauftrag entspricht $k_{\mathrm{Res}}$ dem Rückführungsfaktor $k$ aus LH-FA-84.a.
+Bei positivem $g$ und nichtnegativer Rückführung ist jeder gültige Rückwärtsschritt streng steigend.
+Auch die Summe mit $k_{\mathrm{Res}}u$ ist streng steigend.
+
+Beim OTA-Profil ist der Betrag des Stroms höchstens eins, im Transistorprofil als Differenz zweier
+Sättigungswerte höchstens zwei.
+Für das OTA-Profil verwendet der Prüfer die Grenzen $s_4-g$ und $s_4+g$. Beim Transistorprofil verwendet
+er das sichere äußere Intervall $[s_4-2g,s_4+2g]$. In beiden Fällen liegt ein zulässiger Wert im Inneren.
+Die Referenz halbiert das Intervall 50-mal. Ein Argument von artanh ab eins verschiebt die rechte Grenze
+zur Mitte, ein Argument bis minus eins die linke Grenze. Diese Entscheidung fällt vor der Auswertung
+der betreffenden Umkehrfunktion. Bei gültigen Argumenten verschiebt ein positiver Rest die obere Grenze,
+sonst die untere. Aus der letzten Mitte entstehen die vier Stufenspannungen und der Speicher für den Folgeframe.
+
+Der Prüfer bildet das Residuum der vollständigen Vorwärtsbilanz für jede zurückgerechnete Lösung.
+Eine numerisch unzulässige Rückrechnung sperrt den betreffenden Sollvektor. Die Referenz benötigt keine
+Ableitung, Pivotisierung oder Schrittweitenauswahl des Renderers. Die Diodenleiter erfordert wegen der
+benachbarten Lastströme eine eigene Rückwärtsbilanz.
+
+##### Selbstoszillation bei 48 kHz
+
+Der Kontrollauftrag verwendet je Familie einen frisch initialisierten vierstufigen Tiefpass mit Drive eins,
+Rückführung 4,4 und Stufenfrequenz 1000 Hz. Der Oversamplingfaktor ist eins. Alle Toleranz-, Drift- und
+Rauschzweige sind deaktiviert. Der Eingang beträgt 0,5 auf Frame null und exakt null auf allen Folgeframes.
+Gemessen wird der vierte Stufenausgang vor Pegelanpassung und Dateikonvertierung.
+
+Das erste Intervall [0,48000) dient dem Einschwingen. Das zweite Intervall [48000,96000) liefert die
+Sollwerte. Der erste Vergleich zerlegt den Auftrag nach 128, 1024 und 8192 Frames mit passendem Rest.
+Der Prüfer führt die Auswertung auf der fortlaufenden Achse je Variante durch.
+
+$$
+\begin{aligned}
+c_n &= n-1-\frac{y[n-1]}{y[n]-y[n-1]}, \qquad y[n-1]<0\le y[n] \\
+f_{\mathrm{mess}} &= f_s\,\frac{J-1}{c_{\mathrm{letzte}}-c_{\mathrm{erste}}} \\
+\Delta L &=20\log_{10}\!\left(\frac{\mathrm{RMS}(y)}{\mathrm{RMS}_{\mathrm{Soll}}}\right)
+\end{aligned}
+$$
+
+$J$ zählt die positiven Durchgänge, deren beide beteiligte Frames innerhalb des Messintervalls liegen.
+Die Interpolation liefert die Durchgangsposition $c_n$ in Frames. Eine stumme Messung erhält den Status
+„keine Oszillation“. Das Pegelverhältnis setzt positive Soll- und Istwerte voraus.
+
+| Modell | Sollfrequenz in Hz | Soll-RMS vor VCA | Maximalbetrag im Kontrolllauf |
+|---|---:|---:|---:|
+| Transistor-Ladder | 979,599845 | 0,105586853 | rund 0,658587 |
+| OTA mit gemeinsamer Rückführung | 803,747745 | 0,395575505 | rund 2,465331 |
+
+Die Sollwerte beschreiben genau den angegebenen Arbeitspunkt. Die letzte Spalte dient der Fehlersuche.
+Für die Abnahme gelten die Frequenz- und Pegeltoleranzen aus LH-QA-48 und der Schutz aus LH-QA-37.
+Ein Vergleich mit 1000 Hz allein würde das zweite Modell trotz korrekter nichtlinearer Antwort zurückweisen.
+Die Auswertung vergleicht jeden Lauf gegen die Kennung seiner eigenen Modellfamilie.
+
+**Dauerprobe.** Der Auftrag läuft aus demselben Start weiter bis Framegrenze 2 880 000.
+Das Messlabor erfasst nach der ersten Sekunde 59 aufeinanderfolgende Sekundenfenster je Familie.
+Jedes Fenster meldet Frequenz, RMS, internen Spitzenbetrag und Anzahl aller Schutzereignisse.
+Die Freigabe erfordert gültige Messungen über die gesamte stationäre Strecke. Ein späterer Stillstand
+bleibt auch bei zuvor korrektem Median ein Fehler. Das Nullprofil mit ausgeschalteter Resonanz startet
+als eigener Auftrag ohne Impuls und prüft die Stillegrenze aus LH-QA-48.
+
+**Dauerprobe.** Der Auftrag läuft aus demselben Start weiter bis Framegrenze 2 880 000.
+Das Messlabor erfasst nach der ersten Sekunde 59 aufeinanderfolgende Sekundenfenster je Familie.
+Jedes Fenster meldet Frequenz, RMS, internen Spitzenbetrag und Anzahl aller Schutzereignisse.
+Die Freigabe erfordert gültige Messungen über die gesamte stationäre Strecke. Ein späterer Stillstand
+bleibt auch bei zuvor korrektem Median ein Fehler. Das Nullprofil mit ausgeschalteter Resonanz startet
+als eigener Auftrag ohne Impuls und prüft die Stillegrenze aus LH-QA-48.
+
+**Numerische Vergleichswerte für die Dauerprobe.** Die folgenden nach außen gerundeten Intervalle
+beziehen sich auf die numerische Referenzrechnung im Kontrollauftrag. Sie dienen als Diagnose vor der
+Abnahme. Der abgeleitete Frequenzfehler und die Pegeldifferenz verwenden weiterhin LH-QA-48.
+
+| Familie | Frequenz über die 59 Fenster in Hz | RMS über die 59 Fenster | Maximalbetrag im Gesamtverlauf |
+|---|---:|---:|---:|
+| Transistor | 979,59983 bis 979,59986 | 0,105577 bis 0,105588 | <0,659 |
+| OTA | 803,74773 bis 803,74777 | 0,395575 bis 0,395651 | <2,466 |
+
+Die Frequenzgrenzen in der Tabelle beziehen sich auf abgeschlossene Perioden je Sekundenfenster.
+Eine andere Lage des Fensters relativ zur laufenden Phase verändert die einbezogenen Teilperioden im RMS.
+Das Messlabor meldet deshalb Fensterposition und Zahl der vollständigen Perioden zusammen mit dem Pegel.
+
+**Fallbildung.** Die unabhängige Fallliste kreuzt je Familie die Stufenfrequenzen 500 und 1000 Hz,
+Rückführungen 4,2 und 4,4, Faktoren eins und vier sowie Startimpulse 0,125, 0,25 und 0,5.
+Das ergibt 24 Kandidaten je Familie. Die Prüfung fixiert vor der Abnahme diejenigen Fälle mit stabiler
+Referenzantwort. Sie ergänzt bei Bedarf weitere dokumentierte Arbeitspunkte bis zum Pflichtumfang.
+Für Faktor vier erfolgt die Anregung mit genau einem Impuls am internen Eingang. Die Kontrolle
+des externen Pegels berücksichtigt das festgelegte Dezimationsfilter und dessen eingeschwungenen Zustand.
+Für alle Fälle sind Nullzustand, Seed, Zeitgrenze, Rate und Messpunkt vor dem Vergleich gebunden.
+
+**Schutzproben.** Der Messadapter für den Testaufbau kann einen vorbereiteten Zustand genau an einer
+Schrittgrenze übergeben. Er kontrolliert die folgenden Reaktionen vor einer Veröffentlichung.
+
+| Anregung oder Zustand | Erwartete Entscheidung |
+|---|---|
+| Selbstoszillation deaktiviert und Rückführung 4,4 im stabilen Kleinsignalprofil der vier Einheitsstufen | Planung verweigert die Aktivierung vor dem ersten Frame. |
+| Endlicher interner Zustand 16,125 im Standardprofil | Schutzdiagnose gemäß LH-QA-37 vor Freigabe des Frames |
+| Ungültige gespeicherte Zahl beim Import | Snapshot gemäß SPEC-016 vor Aktivierung verwerfen |
+| Kein akzeptabler Newton-Schritt im vorgegebenen Suchraster | Technische Diagnose mit letztem gültigem Frame und Grund |
+| Nullzustand und Nullanregung ohne Selbstoszillation | Kein künstlicher Startimpuls und RMS höchstens $10^{-6}$ |
+
 #### LH-FA-85.a — Filter-Keytracking und Filterhüllkurven
 
 ##### Keytracking in Oktaven
@@ -1342,6 +1737,145 @@ und Matrix in Oktaven zusammen. Die Bereichsprüfung folgt nach der Rückumrechn
 Bei $k=1$ und zwölf Halbtönen Abstand verdoppelt sich die nominale Frequenz ohne Begrenzung.
 Der Bericht trennt nominale und begrenzte Steuerwerte
 von der gemessenen Antwort.
+
+##### Modulationspfad vom Trigger bis zum Filter
+
+Für LH-FA-65.a, LH-FA-66.a und LH-FA-85.a bindet das Referenzpatch alle Cutoff-Beiträge in Oktaven.
+Eine Verbindung in Halbtonschritten teilt ihren Beitrag durch zwölf. Den Trackingfaktor der Note bezeichnet
+dieser Abschnitt mit $k_{\mathrm{Note}}$, den Resonanzwert der Stufenschaltung getrennt mit $k_{\mathrm{Res}}$.
+Die Verbindungskennung und Reihenfolge stammen aus der gebundenen Patchrevision.
+
+| Quelltyp | Ausgangswerte | Wert bei invertierter Polarität |
+|---|---|---|
+| Unipolar | $0\le u\le1$ | $1-u$ |
+| Bipolar | $-1\le u\le1$ | $-u$ |
+| MIDI-Velocity eines aktiven Note-on | $u=v/127$ | $1-u$ |
+
+Die Planung prüft jede Verbindung des vorliegenden Patches auch bei Tiefe null.
+Eine Bindung speichert die Transformation, die Rasterrate, die Phasenlage des Rasters und den Zielbereich.
+Für die Quelle nach Polaritätswahl $p_j$, die Skalierung $s_j$, den Offset $o_j$ und die Tiefe $a_j$ gilt
+mit der Basisfrequenz $f_{\mathrm{ref}}>0$ und der Notennummer $n$
+
+$$
+\begin{aligned}
+m_j &= a_j(s_j p_j+o_j) \\
+b &= k_{\mathrm{Note}}\frac{n-69}{12}+\sum_j m_j \\
+f_{\mathrm{nom}} &= f_{\mathrm{ref}}\,2^b \\
+f_{\mathrm{wirksam}} &= \min\left(f_{\max},\max(f_{\min},f_{\mathrm{nom}})\right).
+\end{aligned}
+$$
+
+Alle $m_j$ stehen vor der Addition in Oktaven. Den Grundwert, eine direkt gebundene Hüllkurve und den
+entsprechenden Matrixweg zählt die Planung jeweils genau einmal. Eine identische Verbindung mit derselben
+Kennung ist ein Konfigurationsfehler. Zwei bewusst getrennte Kennungen dürfen auf dasselbe Ziel wirken.
+Der Renderer prüft auf Endlichkeit vor der Bereichsbegrenzung. Nur der endliche, zulässig begrenzte Wert
+erreicht die Koeffizientenbildung. Die Diagnose enthält die ursprüngliche Position, Voice-ID, Sollwert,
+verwendeten Wert und Modellkennung.
+
+**Schrittfolge pro Frame.** Das Audiozeitprofil hat einen Hop von eins. Das Kontrollprofil für Steuerraten
+hat einen Hop von 48 externen Frames bei 48 kHz. Die Rastergrenzen beziehen sich auf den Abschnittsbeginn.
+Ein verbindlicher Ereignisframe trennt das laufende Intervall auch außerhalb des Steuerrasters.
+
+1. Wende fällige Ereignisse in der Reihenfolge von LH-FA-69.a an und bestimme die betroffenen Voice-IDs.
+2. Ermittle Hüllkurve und LFO an der fachlichen Position. Bei einer verspäteten Abfrage verwendet der Dienst
+   den seit dem letzten Stützpunkt tatsächlich verstrichenen Abstand.
+3. Übernimm die fälligen Quellen. Das Halteprofil bewahrt den Wert bis zum nächsten Rasterpunkt oder einem
+   direkten Ereignis dieser Quelle. Andere Quellen bleiben an ihrem eigenen Raster gebunden.
+4. Bilde die Beiträge, summiere und begrenze je Ziel. Ein Parameterereignis mit Rampe verwendet LH-FA-150.a.
+   Die ungeglättete Referenz setzt den Zielwert am selben Frame vor Verarbeitung des Eingangssamples.
+5. Berechne die Stufenparameter gemäß gewählter Frequenzsemantik und führe den Filter mit seiner bisherigen
+   Historie fort. Die Ausgangsauswahl folgt erst nach der gemeinsamen Zustandsberechnung.
+
+Bei Ereignis an Frame 70 und Raster 0, 48, 96 nimmt der direkte Steuerpfad den neuen Wert bei 70 an.
+Der nächste reguläre Rasterpunkt bleibt 96. Eine freie Steuerquelle, die erst bei 96 erneut abgetastet
+wird, kann eine Änderung ab 70 mit einer Verzögerung von 26 Frames melden. Das Referenzprofil für
+die Ereignisgenauigkeit verwendet den direkten Weg. Eine externe Blockteilung bei 70 ändert keine Position.
+
+**Steuerprobe.** Bei 1000 Hz Basisfrequenz und Note 81 ohne weitere Modulation gelten diese Werte.
+
+| Trackingfaktor | Frequenz in Hz |
+|---:|---:|
+| −1 | 500 |
+| 0 | 1000 |
+| 0,5 | 1414,213562 |
+| 1 | 2000 |
+| 2 | 4000 |
+
+Eine zweite Probe bei Faktor eins addiert eine Hüllkurve mit Wert 0,75 und Tiefe zwei Oktaven,
+einen bipolaren LFO mit Wert −0,5 und Tiefe eine Oktave sowie −12 Halbtöne Offset auf einem eigenen
+Einheitspfad. Daraus folgen $1+1{,}5-0{,}5-1=1$ Oktave und 2000 Hz. Der Prüfer vertauscht die beiden
+ersten Modulationswege. Eine Begrenzung nach jedem einzelnen Beitrag könnte einen anderen Wert liefern.
+
+Die Rampenprobe für 1000 bis 2000 Hz in vier Frames verwendet lineare Schritte auf der Oktavachse.
+Die Sollfrequenzen lauten 1000, 1189,207115, 1414,213562, 1681,792831 und 2000 Hz einschließlich beider Grenzen.
+Bei einer oberen Grenze von 1600 Hz begrenzt das Profil die letzten beiden Werte und weist die Begrenzung
+an beiden betroffenen Positionen aus. Die Referenz misst den nominalen Steuerwert vor der Begrenzung und
+den tatsächlich verwendeten Verlauf getrennt. Der Signalvergleich nach LH-QA-49 verwendet den wirksamen Verlauf.
+
+##### Gesamtgrenzfrequenz und Stufenfrequenz
+
+Zwei Frequenzmodi bestimmen die Bindung der vierstufigen Transistor- und OTA-Modelle mit Einheitssteigung.
+Im Stufenmodus liefert die Matrix direkt $f_p$. Im Modus Gesamtcutoff bezieht sich die Angabe auf den
+Kleinsignalpegel relativ zum Gleichanteil. Die Profilkennung enthält den Modus, den Resonanzwert und
+die aktive interne Rate. Die Anhebung durch Drive bleibt im Vergleich über die DC-Normierung getrennt.
+
+Für $m$ identische, ungeladene Stufen ohne Rückführung ergibt die Multiplikation der Beträge die Beziehung
+zwischen Gesamtgrenze $f_c$ und Stufenfrequenz $f_p$. Die Vorverzerrung bezieht sich auf die Rate $f_i$.
+
+$$
+\begin{aligned}
+u_c &= \tan(\pi f_c/f_i) \\
+g &= \frac{u_c}{\sqrt{2^{1/m}-1}} \\
+f_p &= \frac{f_i}{\pi}\arctan(g).
+\end{aligned}
+$$
+
+Bei 1000 Hz Gesamtgrenze und vier Stufen ergibt sich für 48 kHz intern eine Stufenfrequenz von
+2285,056946 Hz. Bei 96 kHz intern sind es 2295,452887 Hz. Der Wechsel der internen Rate erfordert somit
+eine erneute Berechnung. Ein unverändert kopierter digitaler Pol würde den Frequenzbezug verschieben.
+
+**Resonanzkorrektur.** Für die vier Einheitsstufen mit $0\le k_{\mathrm{Res}}<4$ bildet der Prüfer die
+normierte geschlossene Antwort für die dimensionslose Frequenz $u$. Er setzt die abfallende Flanke nach
+dem Resonanzmaximum als Gesamtgrenze fest.
+
+$$
+\begin{aligned}
+H_{\mathrm{rel}}(u)&=\frac{1+k_{\mathrm{Res}}}{(1+i u)^4+k_{\mathrm{Res}}} \\
+P(z)&=(1-6z+z^2+k_{\mathrm{Res}})^2+16z(1-z)^2-2(1+k_{\mathrm{Res}})^2,
+\qquad z=u^2.
+\end{aligned}
+$$
+
+Die Planung bestimmt die positive Nullstelle $z$ mit Vorzeichenwechsel von negativ nach positiv.
+Zur Bestimmung der monotonen Abschnitte sortiert sie die positiven reellen Nullstellen der Ableitung
+von $P$ und ergänzt null sowie die obere Grenze 16. Sie halbiert das letzte passende Intervall 48-mal.
+Ein exakter Treffer beendet die Halbierung sofort. Fehlt eine gültige Klammer, scheitert die Planung.
+Mit $g=u_c/\sqrt{z}$ ergibt sich die Stufenbindung vor dem Rendering. Für Resonanz null stimmen beide
+Rechenwege überein. Das Profil speichert die Lösung je konstanter Resonanz und prüft beim Ratenwechsel
+die neue Zuordnung. Für schnelle Resonanzmodulation dient die direkte Auswertung als unabhängige Kontrolle
+der verwendeten Tabelle. Ihre maximal zulässige Frequenzabweichung folgt LH-QA-49.
+
+**Prüfraster bei 48 kHz.** Für eine vorgegebene Gesamtgrenze von 1000 Hz und vier Stufen ergibt
+die direkte Lösung der Betragsgleichung die folgenden Werte. Die Messung erfolgt in der Linearisierung
+am Ursprung. Die letzte Spalte enthält die tatsächlich zu bindende Stufenfrequenz.
+
+| Rückführung | Normierte Frequenz an der abfallenden Grenze | Stufenfrequenz in Hz |
+|---:|---:|---:|
+| 0 | 0,434979442 | 2285,056946 |
+| 1 | 0,977901512 | 1022,531193 |
+| 2 | 1,207353780 | 828,628972 |
+| 3,8 | 1,428388298 | 700,599674 |
+
+Der unabhängige Prüfer setzt die aus der letzten Spalte zurückgerechnete Stufenfrequenz in die komplexe
+Antwort ein. Am Sollpunkt muss das Quadrat des normierten Betrags 0,5 betragen. Er misst die beiden
+Nachbarn mit einer Frequenzabstufung von einem Hz. Unterhalb liegt der Betrag höher, oberhalb niedriger.
+Damit erkennt die Kontrolle auch eine Verwechslung der beiden Flanken eines Resonanzmaximums.
+
+Bei gewollter Selbstoszillation bezeichnet die Frequenz des Kontrollprofils ausdrücklich $f_p$.
+Eine stationäre DC-Normierung des instabilen linearen Ursprungs wäre dort fachlich unzulässig.
+Für die Diodenleiter mit Nachbarlasten berechnet die Prüfroutine die Kleinsignalantwort aus der vollständigen
+Stufenbilanz bei derselben digitalen Frequenz. Die vereinfachte Produktgleichung gilt nur für die oben
+benannten Profile. Das Prüfprotokoll nennt Frequenzmodus und Arbeitsbereich für jeden Vergleich.
 
 #### LH-FA-86.a — Serielle und parallele Filtertopologien
 
@@ -1633,6 +2167,166 @@ stehen in aufsteigender Verzögerungsordnung. Nach Normierung gilt $a_0=1$.
 
 Die Koeffizientenprüfung erfasst auch
 nicht endliche Werte und den Fall $a_0=0$ vor der Normierung.
+
+##### Entwurfsauftrag und Frequenzgrenzen
+
+Das lineare Tiefpass-Vergleichsprofil hat eine Rate von 48 kHz, eine Durchlasskante $f_p=4000$ Hz und
+eine Sperrkante $f_b=8000$ Hz. Das Übergangsband ist offen. Beide Kanten selbst zählen zum jeweiligen
+Messband. Der Entwurf verwendet die Kreisfrequenz $\omega=2\pi f/f_s$ in Radiant je Frame.
+Das Profil nennt Durchlasswelligkeit 0,5 dB und Sperrdämpfung 60 dB relativ zu eins.
+Der Nenngain bei DC ist eins. Für die Freigabe gelten beide Prüfungen gleichzeitig.
+
+$$
+\begin{aligned}
+A_p &=20\log_{10}\!\left(
+\frac{\max_{0\le f\le f_p}|H(f)|}{\min_{0\le f\le f_p}|H(f)|}\right) \le 0{,}5\,\mathrm{dB} \\
+A_b &=-20\log_{10}\!\left(\max_{f_b\le f\le f_s/2}|H(f)|\right) \ge 60\,\mathrm{dB}
+\end{aligned}
+$$
+
+Ein Durchlassminimum null verletzt die erste Grenze. Bei exakt verschwindendem Sperrmaximum trägt das
+Protokoll den Status „vollständig unterdrückt“. Die Prüfung vergleicht direkt mit der linearen Grenze
+$10^{-3}$. Laufzeitdiagnosen speichern hierfür keine unendliche Zahl.
+
+Die Planung prüft $0<f_p<f_b<f_s/2$, positive endliche Toleranzen und die maximal zulässige Länge oder
+Ordnung. Das Prüfprofil bindet alle Werte vor dem Lauf. Eine unzulässige Eingabe liefert SPEC-011.
+Ein erschöpftes Entwurfsbudget liefert SPEC-014 samt zuletzt geprüfter Länge und verfehlter Messgröße.
+
+##### FIR-Entwurf mit gewichteter Fehlerenergie
+
+Die Referenz prüft ungerade Längen $L=2M+1$ aufsteigend ab drei bis einschließlich 255.
+Die Impulsantwort ist symmetrisch. Das lineare Phasenglied enthält $M$ Frames Gruppenlaufzeit.
+Die reelle Amplitudenfunktion $A$ besitzt pro Ordnung genau einen freien Kosinuskoeffizienten.
+
+$$
+\begin{aligned}
+H(e^{i\omega}) &= e^{-iM\omega} A(\omega) \\
+A(\omega) &= \sum_{j=0}^{M} c_j \cos(j\omega) \\
+h[M] &= c_0, \qquad h[M-j]=h[M+j]=\frac{c_j}{2},\quad 1\le j\le M
+\end{aligned}
+$$
+
+Das Profil gewichtet den Fehler im Sperrband vor dem Quadrieren mit 25 und den im Durchlassband mit eins.
+Die Zielfunktion integriert beide Bereiche unabhängig vom Raster der nachfolgenden Abnahme.
+Für die beiden Kreisfrequenzen $\omega_p$ und $\omega_b$ gilt
+
+$$
+J_{\mathrm{FIR}} =
+\int_0^{\omega_p}(A(\omega)-1)^2\,\mathrm d\omega
++625\int_{\omega_b}^{\pi}A(\omega)^2\,\mathrm d\omega.
+$$
+
+**Koeffizientenbildung.** Die Hilfsfunktion $U_j$ integriert die jeweilige Kosinusfunktion von null bis $w$.
+Die gerade Symmetrie des Kosinus erlaubt negative Differenzindizes.
+Für Zeilen und Spalten $0\le i,j\le M$ entsteht das System $Gc=b$.
+
+$$
+\begin{aligned}
+U_j(w)&=\begin{cases}w & j=0 \\ \sin(jw)/j & j\ne 0\end{cases} \\
+V_j&=U_j(\omega_p)+625\left(U_j(\pi)-U_j(\omega_b)\right) \\
+G_{ij}&=\frac{V_{i-j}+V_{i+j}}{2}, \qquad b_i=U_i(\omega_p)
+\end{aligned}
+$$
+
+Der Referenzentwurf löst das symmetrische System durch Cholesky-Zerlegung und zwei Dreieckslösungen.
+Bei nichtpositivem Pivot oder nicht endlichen Zwischenergebnissen scheitert die numerische Prüfung.
+Anschließend normiert er alle $c_j$ durch ihre gemeinsame Summe für DC-Gain eins. Eine verschwindende
+oder nicht endliche Summe verhindert die Freigabe. Die Auswahl übernimmt die erste bestandene Länge.
+
+**Unabhängige Messung.** Die Kontrolle wertet die tatsächlich exportierten Taps durch direkte komplexe
+Summation bei $f_j=j f_s/49152$ für $0\le j\le24576$ aus. Das entspricht einer Schrittweite von
+0,9765625 Hz. Beide Kanten sind enthalten. Bei anderen Profilraten ergänzt die Kontrolle beide Bandkanten
+explizit. Für die Prüfung eines kontinuierlichen Maximums ergänzt sie alle inneren Extrema aus den Nullstellen
+der Ableitung der reellen Amplitudenfunktion. Im Durchlass prüft sie zusätzlich Nullstellen von $A$.
+Der Bericht unterscheidet Rasterwerte und die abschließende Prüfung der Extrema.
+
+| Kontrollgröße bei 48 kHz | Erwarteter Wert im Referenzentwurf |
+|---|---:|
+| Erste geeignete Länge | 37 Taps |
+| Ordnung und Gruppenlaufzeit | 36 und 18 Frames bzw. 0,375 ms |
+| Mittlerer Tap | 0,233358601613 |
+| Je erster Nachbar der Mitte | 0,211816426905 |
+| Je zweiter Nachbar der Mitte | 0,154853774343 |
+| Durchlasswelligkeit auf dem Prüfraster | rund 0,252512 dB |
+| Sperrdämpfung auf dem Prüfraster | rund 61,652335 dB |
+
+Die gerundeten Kontrollwerte dienen der Diagnose. Für die Berechnung des Gesamtgangs verwendet der Prüfer
+alle exportierten Koeffizienten mit ihrer tatsächlichen Präzision.
+Ein Impuls ab Frame null liefert zuerst $h[0]$, den mittleren Tap an Frame 18 und den letzten an Frame 36.
+
+##### Butterworth-Entwurf aus zwei Bandkanten
+
+Der freie IIR-Entwurf nach LH-FA-94.a bestimmt die erforderliche Ordnung aus den beiden Pegelgrenzen.
+Die Syntheseprofile LH-FA-79.a mit fest bestellter Ordnung zwei bis vier behalten ihre eigene Vorgabe.
+Für die Durchlassgrenze $A_p$ und die Sperrdämpfung $A_b$ in dB rechnet der Entwurf beide Frequenzen vor.
+
+$$
+\begin{aligned}
+u_p&=\tan(\pi f_p/f_s), \qquad u_b=\tan(\pi f_b/f_s) \\
+N&=\left\lceil
+\frac{\ln\!\left((10^{A_b/10}-1)/(10^{A_p/10}-1)\right)}
+{2\ln(u_b/u_p)}
+\right\rceil \\
+u_c&=\frac{u_p}{(10^{A_p/10}-1)^{1/(2N)}}, \qquad
+f_c=\frac{f_s}{\pi}\arctan(u_c)
+\end{aligned}
+$$
+
+Die Referenz verwendet die niedrigste positive Ordnung, die die Vorgaben erfüllt.
+Eine zu niedrige freigegebene Maximalordnung verhindert die Bindung. Der Entwurf kontrolliert die Grenzen
+nochmals am fertigen Filter. Für die konjugierten Pole der linken Halbebene gilt
+
+$$
+p_j=u_c\exp\!\left(i\pi\frac{2j+N+1}{2N}\right),
+\qquad z_j=\frac{1+p_j}{1-p_j}, \qquad 0\le j<N.
+$$
+
+Ein konjugiertes Paar mit digitalem Pol $z_j$ bildet den Nenner $(1,-2\operatorname{Re}z_j,|z_j|^2)$
+und den Zähler $(1,2,1)$. Ein verbleibender reeller Pol bildet den Nenner $(1,-z_j)$ und den Zähler $(1,1)$.
+Jede Sektion multipliziert ihren Zähler mit dem Quotienten aus Nennersumme und Zählersumme.
+Die Sektionen laufen in aufsteigender Folge der Polradien. Bei gleichen Radien entscheidet der positive Polwinkel.
+
+**Kontrollfall.** Das 4-/8-kHz-Profil bei 48 kHz liefert Ordnung 11, fünf Zweiersektionen und eine Einzelstufe.
+Die gemeinsame Grenzfrequenz beträgt rund 4380,6253 Hz. Die unabhängige Kontrolle verwendet anstelle der
+rekursiven Ausführung die direkte Dämpfung in dB.
+
+$$
+A(f)=10\log_{10}\!\left(1+\left(\frac{\tan(\pi f/f_s)}{u_c}\right)^{2N}\right).
+$$
+
+Bei 4 kHz ergeben sich 0,5 dB, bei 8 kHz rund 64,20938 dB. Bei Nyquist gilt der Grenzwert der Übertragung null.
+Im Gegensatz zum symmetrischen FIR trägt der IIR-Export eine frequenzabhängige Gruppenlaufzeit.
+Der Bericht nennt Referenzfrequenz und Laufzeit je Messpunkt in Frames.
+
+##### Sektionen, Import und Wiederaufnahme
+
+Pro Zweiersektion führt die transponierte Direktform II zwei getrennte Zustände $s_1,s_2$ je Kanal.
+Der Renderer bildet die beiden neuen Werte aus demselben alten Zustand. Die folgende Sektion erhält den
+aktuellen Ausgang der vorigen Sektion.
+
+$$
+\begin{aligned}
+y &= b_0 x+s_1 \\
+s'_1 &= b_1x-a_1 y+s_2 \\
+s'_2 &= b_2x-a_2 y
+\end{aligned}
+$$
+
+Bei einer Einzelstufe entfallen der zweite Zustand und die Koeffizienten zweiter Ordnung.
+Der Import teilt sämtliche Koeffizienten einer Sektion durch ihren ursprünglichen führenden Nennerwert.
+Die Stabilitätsprüfung verwendet die tatsächlich im Zielprofil gespeicherten Koeffizienten.
+Jeder Pol benötigt Betrag kleiner eins. Auch ein Pol auf dem Einheitskreis verhindert die Aktivierung.
+
+**Rückleseprobe.** Der Import erhält Zähler (1,1) und Nenner (2,−1). Nach der Normierung lauten die Vektoren
+(0,5 und 0,5) sowie (1 und −0,5). Für eine Impulsanregung aus Ruhe sind die ersten vier Ausgaben
+0,5, 0,75, 0,375 und 0,1875. Eine Blockteilung nach dem zweiten Frame muss mit dem gespeicherten Zustand
+0,375 fortsetzen. Der Gegenfall (2,−2) im Nenner erzeugt einen Pol bei eins und scheitert vor dem Zustandswechsel.
+
+**Filterbankprobe.** Für drei Bänder mit identisch verzögerten Tiefpässen wählt die Probe als Impulsantworten
+$(1,2,1)/4$ und $(0,1,0)$. Die gemeinsame Verzögerung beträgt einen Frame. Der erste Zweig liefert
+$(1,2,1)/4$, der zweite $(-1,2,-1)/4$ und der dritte null. Die Summe ist $(0,1,0)$.
+Die Probe prüft die Summenregel aus LH-FA-94.a auch mit einem stummen Zweig.
+Für die Abnahme kommen die getrennten realen Bandprofile mit zwei bis acht Bändern gemäß LH-QA-56 hinzu.
 
 #### LH-FA-95.a — Resampling und Fractional Delay · Muss
 

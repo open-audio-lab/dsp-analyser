@@ -486,6 +486,51 @@ Zyklus verhindert die Aktivierung. ARC-008 hält die Rückführung innerhalb des
 der parallelen Wege liegt vor dem Mixer und außerhalb der Rückführung. Diese Trennung gilt auch für die
 Filterzweige aus LH-FA-86 und die Sidechain aus LH-FA-108.
 
+### LH-FA-66, LH-FA-68 und LH-FA-85 — Stimmenwechsel und Filtersteuerung
+
+ARC-005 ordnet Steuerereignisse der ursprünglichen Zeitposition zu. ARC-008 verwaltet Anschläge,
+Stimmen und deren lokale Matrixbeiträge. ARC-006 berechnet den Filterschritt für den übergebenen Zustand.
+ARC-004 stellt die Grenzen des verarbeitbaren Intervalls bereit und nimmt die Freigabe des Frames entgegen.
+
+```mermaid
+flowchart TD
+    Time["Zeitaufbereitung: absolute Position und Ereignisfolge"] --> Match{"Anschlag zugeordnet?"}
+    Match -->|Ersetzter Anschlag| Retire["Platzhalter entfernen"]
+    Match -->|Aktive Stimme| Voice["Gate und Pedal je Voice-ID aktualisieren"]
+    Match -->|Unbekannte Freigabe| Warn["Diagnose mit Zeit und Kanal"]
+    Retire --> Raster["Stimmen am aktuellen Raster auswerten"]
+    Voice --> Raster
+    Warn --> Raster
+    Raster --> Matrix["Beiträge in Oktaven je Stimme addieren"]
+    Matrix --> Target["Nominalwert und begrenzten Wert trennen"]
+    Target --> Coeff["Profil und interne Rate auf Stufen abbilden"]
+    Coeff --> Calc["Privaten Folgezustand je Kanal berechnen"]
+    Calc --> Check{"Alle Teilpfade gültig?"}
+    Check -->|Ja| Sum["Gültige Stimmen in fester Reihenfolge mischen"]
+    Sum --> Global["Gemeinsamen Summenpfad berechnen und prüfen"]
+    Global --> Commit{"Gesamter Frame gültig?"}
+    Commit -->|Ja| Publish["Zustand und Ausgabe gemeinsam freigeben"]
+    Commit -->|Nein| Stop["Letzte gültige Grenze an Auftragssteuerung melden"]
+    Check -->|Nein| Stop
+```
+
+**Bindungsgrenze.** Die zeitliche Hüllkurve einer Stimme darf nur die Filterinstanz derselben Voice-ID
+direkt steuern. Ein gemeinsam genutztes Summenfilter benötigt einen explizit gebundenen Aggregator für
+stimmbezogene Quellen. Der Planer weist eine direkte mehrdeutige Verbindung vor der Aktivierung zurück.
+Die Summenstufe besitzt einen eigenen Speicher unabhängig von der Anzahl belegter Stimmen.
+
+**Wiederaufnahme.** Ein Snapshot erfasst Tastenlisten einschließlich stummer Platzhalter, Pedalzustand,
+nächste Voice-ID, offene Freigaben, laufende Rampen, gehaltene Steuerwerte und die nächste Rasterposition.
+Die Zustandsprüfung bindet jede Historie an die zugehörige Graphrevision. Eine Teilung direkt zwischen
+Ersatz und verspätetem Note-off verwendet den Kontrollfall aus LH-FA-68.a. Ein zweiter Vergleich setzt
+die Grenze zwischen Parameterereignis und nächstem Steuerraster gemäß LH-FA-85.a.
+
+**Fehlerposition.** Bei einem fehlgeschlagenen Filterschritt auf Stimme 7 im internen Teilframe 2 von 4
+meldet der Renderer den ursprünglichen externen Frame und den nullbasierten Teilindex 2. Die Steuerung
+beendet den Referenzlauf an der letzten vollständig gültigen externen Grenze. Das Ziel erhält die bis
+dahin freigegebenen Frames und den technischen Status. Das Messlabor bindet die unabhängige Rückrechnung
+aus LH-FA-84.a über seinen eigenen Prüflauf. Der aktive Stimmengraph besitzt keinen Zugriff auf die Sollspur.
+
 ### LH-FA-69 — Noten und Steuerdaten einer Stimme zuordnen
 
 ```mermaid
@@ -540,6 +585,58 @@ sequenceDiagram
         P-->>B: Fehlerort und Grund
     end
 ```
+
+### LH-FA-64, LH-FA-71 und LH-FA-94 — Filter entwerfen und an Stimmen binden
+
+Die Planung übergibt den Entwurfsauftrag über gemeinsame Modelltypen. Die Auftragssteuerung lässt ihn
+vor dem Start oder parallel zum aktiven Renderpfad durch ARC-006 auswerten. Ein importiertes Profil
+durchläuft dieselbe Prüfung der Zielpräzision wie ein lokal berechneter Entwurf.
+Die gemeinsame Modellbeschreibung enthält Koeffizienten und Zeitbezug. Die veränderliche Historie gehört
+dem jeweiligen Verarbeitungspfad.
+
+```mermaid
+sequenceDiagram
+    participant A as Driving Adapter für Patch oder Filterauftrag
+    participant L as Auftragssteuerung
+    participant P as Planung
+    participant F as Signaloperatoren
+    participant R as Renderer
+    A->>L: Driving Port · Profil und Zielrate
+    L->>P: Ressourcen, Porttypen und Raten prüfen
+    P-->>L: Geprüfte Entwurfsparameter oder Ablehnung
+    opt Plan zulässig
+        L->>F: Filter entwerfen oder Koeffizienten importieren
+        F->>F: Zielpräzision, Stabilität, Antwort und Laufzeit prüfen
+        alt Prüfung erfolgreich
+            F-->>L: Unveränderliches Filterprofil mit Kennung und Laufzeit
+            L->>R: Profil und vorbereiteten Zustand an Zeitgrenze aktivieren
+            R->>F: Je Kanal und Stimme einen Schritt berechnen
+            F-->>R: Ausgänge und gültiger Folgezustand
+            R-->>L: Aktivierte Revision und Frameposition
+        else Entwurfsfehler
+            F-->>L: Fehler mit Sektion und verletzter Grenze
+            L-->>A: Ablehnung mit aktiver Revisionskennung, sofern vorhanden
+        end
+    end
+```
+
+| Eigentümer | Gemeinsame Daten | Veränderlicher Zustand |
+|---|---|---|
+| ARC-003 Planung | Zielrate, Bandgrenzen, Profilkennung und Ressourcenlimit | Bindung des geprüften Angebots je Plan |
+| ARC-006 Signaloperatoren | Impulsantwort, Polpaare, Stufenbilanz und Normierung | Arbeitsbereich der aktuellen Berechnung |
+| ARC-008 Renderer | Aktivierte Graphrevision und unveränderliche Filterdaten | Phasen, Stimmen, Filterhistorien und Ratenphasen je Instanz |
+| ARC-004 Auftragssteuerung | Freigegebene Revision und deklarierte Laufzeiten | Wechselgrenze, Reservierung und Abbruchgrund |
+
+**Beispiel mit zwei Stimmen.** Die Stimmen teilen sich einen geprüften Butterworth-Entwurf.
+Ein Impuls auf der ersten Stimme darf bei stummer zweiter Stimme deren Anfangszustand nicht verändern.
+Ein separater Summenfilter erhält erst den gemischten Block und führt seine eigene Historie. Die
+Steuerung berücksichtigt bei einem Crossfade gemäß LH-FA-151.a den Bedarf beider gleichzeitig aktiven Pläne.
+
+**Trennung der Fehlerpfade.** Ein instabiler Pol beim Import verhindert die Bindung der neuen Revision.
+Der aktive Renderer setzt den alten Plan fort. Eine fehlgeschlagene Newton-Iteration im aktiven Graphen
+betrifft die Berechnung eines bereits laufenden Frames. ARC-008 meldet den letzten gültigen Stand an ARC-004.
+ARC-011 veröffentlicht den technischen Zustand über den Driven Port für Ergebnisse gemäß SPEC-044.
+Der Driving Adapter erhält die Diagnose auch bei ausgefallenem Ergebnisziel.
 
 ### LH-FA-151 — Dynamischer Patchwechsel und Wiederaufnahme
 
