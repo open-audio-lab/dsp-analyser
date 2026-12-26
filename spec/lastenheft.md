@@ -29,8 +29,8 @@ DSP-Infrastruktur. Das unveränderte Eingangssignal bleibt Referenz; Bearbeitung
 Muss-Anforderungen gelten für die Gesamtabnahme. Weitere Analyse- und Synthesemodule sollen unabhängig ergänzt werden
 können. Muss-Funktionen dürfen keine ausgelassene Soll-/Kann-Funktion voraussetzen; benötigte rechnerische
 Teilfähigkeiten werden als interner Mindestumfang der Muss-Funktion bereitgestellt, ohne dadurch die optionale
-eigenständige Produktfunktion zu erzwingen (z. B. Mel-Bandberechnung für DSP-FA-136 ohne öffentliche MFCC-Analyse nach
-DSP-FA-99). Ergebnisse müssen zeitlich zuordenbar sein und Unsicherheit ausdrücklich ausweisen.
+eigenständige Produktfunktion zu erzwingen (z. B. Mel-Bandberechnung für LH-FA-136 ohne öffentliche MFCC-Analyse nach
+LH-FA-99). Ergebnisse müssen zeitlich zuordenbar sein und Unsicherheit ausdrücklich ausweisen.
 
 ## 2. Stakeholder
 
@@ -43,10 +43,10 @@ DSP-FA-99). Ergebnisse müssen zeitlich zuordenbar sein und Unsicherheit ausdrü
 
 ## 3. Funktionale Anforderungen
 
-### DSP-FA-01 — Audiodateien analysieren
+### LH-FA-01 — Audiodateien analysieren
 
-**Beschreibung:** Das System muss Audiodateien gemäß DSP-FA-26 verarbeiten können. Für WAV sind mindestens PCM mit 16
-und 24 Bit bei 44,1 und 48 kHz verpflichtend. Weitere Abtastraten und Kanalzahlen siehe DSP-FA-27.
+**Beschreibung:** Das System muss Audiodateien gemäß LH-FA-26 verarbeiten können. Für WAV sind mindestens PCM mit 16
+und 24 Bit bei 44,1 und 48 kHz verpflichtend. Weitere Abtastraten und Kanalzahlen siehe LH-FA-27.
 
 **Akzeptanzkriterien:**
 
@@ -59,7 +59,7 @@ und 24 Bit bei 44,1 und 48 kHz verpflichtend. Weitere Abtastraten und Kanalzahle
 
 **Out-of-Scope:** Nicht dokumentierte Dateiformate.
 
-### DSP-FA-02 — Fortlaufende Audiodaten analysieren
+### LH-FA-02 — Fortlaufende Audiodaten analysieren
 
 **Beschreibung:** Die Bibliothek muss fortlaufend bereitgestellte PCM-Daten mit bekannter Abtastrate und Kanalzahl
 verarbeiten und Zwischenergebnisse liefern können.
@@ -78,14 +78,14 @@ ist Rückstau oder expliziter Abbruch/Lückenmeldung erforderlich; stiller Daten
 - **Negative:** Given widersprüchliche Kanal- oder Formatangaben, when ein Block übergeben wird, then wird er mit Fehler
   zurückgewiesen.
 
-**Out-of-Scope:** Herstellerspezifische Hardwaresteuerung; Mikrofonaufnahme siehe DSP-FA-10.
+**Out-of-Scope:** Herstellerspezifische Hardwaresteuerung; Mikrofonaufnahme siehe LH-FA-10.
 
-### DSP-FA-03 — Analysemodule auswählen und erweitern
+### LH-FA-03 — Analysemodule auswählen und erweitern
 
 **Beschreibung:** Analysemodule müssen einzeln und kombiniert nutzbar sein. Neue Module müssen über eine dokumentierte
 Schnittstelle integrierbar sein, ohne bestehende Detektoren zu ändern.
 
-Alle bisherigen DSP-FA-01–89 sind Muss, soweit einzelne Teilleistungen ausdrücklich Soll oder Kann sind. DSP-FA-90–155
+Alle bisherigen LH-FA-01–89 sind Muss, soweit einzelne Teilleistungen ausdrücklich Soll oder Kann sind. LH-FA-90–155
 besitzen jeweils eine ausdrücklich angegebene Priorität. Muss bedeutet verpflichtend; Soll bedeutet erwarteter
 Lieferumfang mit dokumentierter Zustimmung des Auftraggebers bei Abweichung; Kann ist freiwillig. Eine als Soll/Kann
 bewertete zusätzliche Funktion senkt nie ein bestehendes Muss ab. Wird ein Soll-/Kann-Modul geliefert, gelten seine
@@ -106,7 +106,7 @@ zusätzliche Ergebnisarten ungefragt auszugeben.
 
 **Out-of-Scope:** Dynamisches Laden beliebiger nativer Plugins zur Laufzeit.
 
-### DSP-FA-04 — Akustische Grundmerkmale bestimmen
+### LH-FA-04 — Akustische Grundmerkmale bestimmen
 
 **Beschreibung:** Das System muss RMS-Pegel, Spitzenpegel und ein Frequenzspektrum mit dokumentierter Einheit und
 Zeitzuordnung liefern.
@@ -125,9 +125,9 @@ Infinity.
 - **Negative:** Given nicht endliche Samplewerte, when sie übergeben werden, then werden sie mit Fehler zurückgewiesen.
 
 **Out-of-Scope:** Physikalische Schalldruckmessung ohne Kalibrierung; normbezogene Lautheitsmessung und psychoakustische
-Bewertung sind gesondert in DSP-FA-137/138 spezifiziert.
+Bewertung sind gesondert in LH-FA-137/138 spezifiziert.
 
-### DSP-FA-05 — Mehrstimmige Töne erkennen
+### LH-FA-05 — Mehrstimmige Töne erkennen
 
 **Beschreibung:** Das System muss mehrere gleichzeitig erklingende Grundtöne erkennen und Frequenz, musikalische Note,
 Zeitbereich und Konfidenz je erkanntem Ton liefern. Die initiale Zielgröße beträgt bis zu vier unterschiedliche Töne
@@ -136,7 +136,7 @@ zwischen 82,4 und 2093 Hz bei A4 = 440 Hz.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein definiertes dreistimmiges Referenzsignal, when es analysiert wird, then werden die drei
-  Grundtöne gemäß DSP-QA-02 erkannt.
+  Grundtöne gemäß LH-QA-02 erkannt.
 - **Boundary:** Given vier gleichzeitige Töne im Zielbereich, when sie analysiert werden, then liefert das System eine
   begrenzte Menge bewerteter Tonkandidaten; nicht auflösbare Kandidaten werden als unsicher gekennzeichnet.
 - **Negative:** Given Stille oder ein Signal ohne belastbare Toninformation, when es analysiert wird, then werden keine
@@ -145,7 +145,7 @@ zwischen 82,4 und 2093 Hz bei A4 = 440 Hz.
 **Out-of-Scope:** Garantierte Trennung gleichfrequenter Stimmen; Instrumentenzuordnung und Transkription siehe weitere
 Anforderungen.
 
-### DSP-FA-06 — Chorus-Effekt erkennen
+### LH-FA-06 — Chorus-Effekt erkennen
 
 **Beschreibung:** Das System muss Hinweise auf einen Chorus-Effekt in Mono- und Stereo-Audio erkennen und zwischen
 erkannt, nicht erkannt und unbestimmt unterscheiden. Der initiale Zielbereich umfasst periodisch modulierte
@@ -158,17 +158,17 @@ mindestens drei vollständige Modulationsperioden.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein definiertes Referenzsignal mit Chorus im Zielbereich, when ausreichend Audio analysiert
-  wird, then wird Chorus gemäß DSP-QA-03 erkannt.
+  wird, then wird Chorus gemäß LH-QA-03 erkannt.
 - **Boundary:** Given ein Signal mit weniger als drei Perioden der langsamsten zu prüfenden Modulation, when die Evidenz
   nicht ausreicht, then wird unbestimmt ausgegeben.
 - **Negative:** Given ein trockenes Referenzsignal oder ein definiertes Signal mit ausschließlich Vibrato, Tremolo oder
   statischem Delay, when es analysiert wird, then wird Chorus nicht fälschlich als gesichert ausgegeben, gemäß
-  DSP-QA-03.
+  LH-QA-03.
 
 **Out-of-Scope:** Garantierte Identifikation jedes Chorus-Presets, Herstellers oder Effektgeräts; sichere Unterscheidung
 von jeder natürlichen Schwebung.
 
-### DSP-FA-07 — Chorus-Parameter schätzen
+### LH-FA-07 — Chorus-Parameter schätzen
 
 **Beschreibung:** Bei hinreichender Evidenz muss das System Modulationsrate, Grundverzögerung und Modulationstiefe als
 Schätzwerte mit Einheit und Konfidenz ausgeben können.
@@ -181,24 +181,24 @@ dieses Referenzsignal.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein definiertes Signal mit einer Chorus-Stimme und bekannten Parametern, when es analysiert
-  wird, then liegen die Schätzwerte innerhalb der Toleranzen aus DSP-QA-04.
+  wird, then liegen die Schätzwerte innerhalb der Toleranzen aus LH-QA-04.
 - **Boundary:** Given mehrere unterschiedlich modulierte Chorus-Stimmen, when keine eindeutige Parameterschätzung
   möglich ist, then werden betroffene Werte als unbestimmt gekennzeichnet.
 - **Negative:** Given ein Signal ohne nachweisbare Modulation, when Parameter abgefragt werden, then werden keine
   erfundenen Messwerte ausgegeben.
 
-**Out-of-Scope:** Rekonstruktion vollständiger Effekt-Presets; Wet/Dry-Schätzung siehe DSP-FA-23.
+**Out-of-Scope:** Rekonstruktion vollständiger Effekt-Presets; Wet/Dry-Schätzung siehe LH-FA-23.
 
-### DSP-FA-08 — Ergebnisse bereitstellen
+### LH-FA-08 — Ergebnisse bereitstellen
 
 **Beschreibung:** Ergebnisse müssen über die Go-Bibliothek und die CLI maschinenlesbar verfügbar sein. Die CLI muss
-JSON, JSONL und CSV gemäß DSP-FA-29 ausgeben können. Ergebnisse enthalten Modulkennung, Zeitbereich, Messwerte,
+JSON, JSONL und CSV gemäß LH-FA-29 ausgeben können. Ergebnisse enthalten Modulkennung, Zeitbereich, Messwerte,
 Einheiten, Status und gegebenenfalls Konfidenz.
 
 Ergebniszustände für Detektoren sind erkannt, nicht erkannt, unbestimmt; nicht ausgeführt und technischer Fehler sind
 separate Ausführungszustände. Konfidenz ist ein endlicher Wert in [0,1], keine garantierte Wahrscheinlichkeit. Fehlende
 Messwerte werden explizit als fehlend gekennzeichnet. Hypothesen und modellbasierte Schätzungen müssen eigene
-Ergebnisarten mit Annahmen-, Modell- und Rangkennungen gemäß DSP-FA-46/53/54 besitzen. Zeitintervalle sind halboffen
+Ergebnisarten mit Annahmen-, Modell- und Rangkennungen gemäß LH-FA-46/53/54 besitzen. Zeitintervalle sind halboffen
 [Start, Ende) auf der ursprünglichen Audiozeitachse; Ergebnisse besitzen Analyse- und Modulkennung sowie eine stabile
 Ereigniskennung für vorläufige Aktualisierungen. Ein Abschluss kennzeichnet vollständige Ergebnisse; Fehlerdiagnosen
 dürfen maschinenlesbare Standardausgabe nicht verunreinigen.
@@ -213,9 +213,9 @@ dürfen maschinenlesbare Standardausgabe nicht verunreinigen.
   und liefert einen von null verschiedenen Exitcode.
 
 **Out-of-Scope:** Datenbank und allgemeiner Webservice außerhalb der expliziten Streaming-Adapter; Visualisierung siehe
-DSP-FA-24.
+LH-FA-24.
 
-### DSP-FA-09 — Analyse konfigurieren und zurücksetzen
+### LH-FA-09 — Analyse konfigurieren und zurücksetzen
 
 **Beschreibung:** Nutzer müssen Module und deren dokumentierte Analyseparameter per YAML-Datei und CLI konfigurieren
 sowie eine neue unabhängige Analyse beginnen können. CLI-Werte überschreiben YAML-Werte, diese überschreiben
@@ -235,10 +235,10 @@ Analysekennung. Konfigurationsfehler dürfen keine teilweise gestartete Analyse 
 
 **Out-of-Scope:** Automatische Optimierung sämtlicher Parameter während der Analyse.
 
-### DSP-FA-10 — Live-Audioaufnahme
+### LH-FA-10 — Live-Audioaufnahme
 
 **Beschreibung:** Mono- und Stereo-Audio von Mikrofonen und USB-Audiointerfaces live erfassen. ALSA ist Muss; PipeWire,
-PulseAudio und JACK sind Soll. Die Geräteauswahl muss explizit möglich sein. Weitere Streaming-Eingänge siehe DSP-FA-28.
+PulseAudio und JACK sind Soll. Die Geräteauswahl muss explizit möglich sein. Weitere Streaming-Eingänge siehe LH-FA-28.
 
 **Akzeptanzkriterien:**
 
@@ -253,7 +253,7 @@ PulseAudio und JACK sind Soll. Die Geräteauswahl muss explizit möglich sein. W
 
 ---
 
-### DSP-FA-11 — Tonverlauf und Lautstärke
+### LH-FA-11 — Tonverlauf und Lautstärke
 
 **Beschreibung:** Frequenz, relative Lautstärke, Beginn, Ende und Tonhöhenverlauf je erkanntem Ton ausgeben.
 
@@ -272,7 +272,7 @@ auf die Originalzeitachse; offene Ereignisse werden als vorläufig markiert.
 
 ---
 
-### DSP-FA-12 — Akkorderkennung
+### LH-FA-12 — Akkorderkennung
 
 **Beschreibung:** Gleichzeitig erkannte Töne musikalischen Akkorden zuordnen.
 
@@ -290,10 +290,10 @@ Akkordtypen sind Soll. Kein Akkord und unbestimmt sind unterschiedliche Zuständ
 
 ---
 
-### DSP-FA-13 — MIDI und Notentranskription
+### LH-FA-13 — MIDI und Notentranskription
 
 **Beschreibung:** Erkannte Noten mit Beginn, Dauer und geschätzter Anschlagstärke als Standard MIDI File (SMF, Muss) und
-lesbare Notenereignisse exportieren. MusicXML ist Soll. MIDI-Referenzeingabe siehe DSP-FA-30.
+lesbare Notenereignisse exportieren. MusicXML ist Soll. MIDI-Referenzeingabe siehe LH-FA-30.
 
 SMF Typ 0 oder 1 muss durch einen unabhängigen Parser lesbar sein; MIDI-Notennummer, Onset und Dauer werden erhalten,
 Zeitquantisierung höchstens 10 ms. Geschätzte Velocity liegt bei 1–127; sie ist keine gemessene Anschlagkraft.
@@ -309,10 +309,10 @@ Zeitquantisierung höchstens 10 ms. Geschätzte Velocity liegt bei 1–127; sie 
 
 ---
 
-### DSP-FA-14 — Mehrstimmiger Gesang und Instrumente
+### LH-FA-14 — Mehrstimmiger Gesang und Instrumente
 
 **Beschreibung:** Gleichzeitige Tonverläufe bei Gesang, Gitarre und Klavier erkennen; unterscheidbare Quellen zuordnen
-und bei aktivierter Quellentrennung getrennte Audiosignale liefern (Formate gemäß DSP-FA-31).
+und bei aktivierter Quellentrennung getrennte Audiosignale liefern (Formate gemäß LH-FA-31).
 
 Verpflichtende Referenzklassen sind Gesang, Gitarre und Klavier. Quellentrennung liefert je unterscheidbarer Quelle eine
 zeitlich ausgerichtete Audiospur in ursprünglicher Abtastrate und Kanalzahl; Quellen dürfen anonym nummeriert sein.
@@ -331,115 +331,115 @@ Referenzkorpus getrennt bewertet, soweit isolierte Sollspuren vorliegen.
 
 ---
 
-### DSP-FA-15 — Flanger erkennen
+### LH-FA-15 — Flanger erkennen
 
 **Beschreibung:** Flanger anhand charakteristischer Merkmale (kurze modulierte Verzögerung und Kammfilter) erkennen und
 Status, Zeitbereich und Konfidenz ausgeben.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Given ein beschriftetes Flanger-Referenzsignal, when es analysiert wird, then Flanger gemäß DSP-QA-08
+- **Happy Path:** Given ein beschriftetes Flanger-Referenzsignal, when es analysiert wird, then Flanger gemäß LH-QA-08
   erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-16 — Phaser erkennen
+### LH-FA-16 — Phaser erkennen
 
 **Beschreibung:** Phaser anhand charakteristischer Merkmale (wandernde spektrale Auslöschungen) erkennen und Status,
 Zeitbereich und Konfidenz ausgeben.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Given ein beschriftetes Phaser-Referenzsignal, when es analysiert wird, then Phaser gemäß DSP-QA-08
+- **Happy Path:** Given ein beschriftetes Phaser-Referenzsignal, when es analysiert wird, then Phaser gemäß LH-QA-08
   erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-17 — Vibrato erkennen
+### LH-FA-17 — Vibrato erkennen
 
 **Beschreibung:** Vibrato anhand charakteristischer Merkmale (periodische Tonhöhenänderung) erkennen und Status,
 Zeitbereich und Konfidenz ausgeben.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Given ein beschriftetes Vibrato-Referenzsignal, when es analysiert wird, then Vibrato gemäß DSP-QA-08
+- **Happy Path:** Given ein beschriftetes Vibrato-Referenzsignal, when es analysiert wird, then Vibrato gemäß LH-QA-08
   erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-18 — Tremolo erkennen
+### LH-FA-18 — Tremolo erkennen
 
 **Beschreibung:** Tremolo anhand charakteristischer Merkmale (periodische Amplitudenänderung) erkennen und Status,
 Zeitbereich und Konfidenz ausgeben.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Given ein beschriftetes Tremolo-Referenzsignal, when es analysiert wird, then Tremolo gemäß DSP-QA-08
+- **Happy Path:** Given ein beschriftetes Tremolo-Referenzsignal, when es analysiert wird, then Tremolo gemäß LH-QA-08
   erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-19 — Delay erkennen
+### LH-FA-19 — Delay erkennen
 
 **Beschreibung:** Delay anhand charakteristischer Merkmale (wiederkehrende verzögerte Signalkopien) erkennen und Status,
 Zeitbereich und Konfidenz ausgeben.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Given ein beschriftetes Delay-Referenzsignal, when es analysiert wird, then Delay gemäß DSP-QA-08
+- **Happy Path:** Given ein beschriftetes Delay-Referenzsignal, when es analysiert wird, then Delay gemäß LH-QA-08
   erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-20 — Reverb erkennen
+### LH-FA-20 — Reverb erkennen
 
 **Beschreibung:** Reverb anhand charakteristischer Merkmale (Nachhall und Abklingverhalten) erkennen und Status,
 Zeitbereich und Konfidenz ausgeben.
 
 **Akzeptanzkriterien:**
 
-- **Happy Path:** Given ein beschriftetes Reverb-Referenzsignal, when es analysiert wird, then Reverb gemäß DSP-QA-08
+- **Happy Path:** Given ein beschriftetes Reverb-Referenzsignal, when es analysiert wird, then Reverb gemäß LH-QA-08
   erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-21 — Distortion erkennen
+### LH-FA-21 — Distortion erkennen
 
 **Beschreibung:** Distortion anhand charakteristischer Merkmale (nichtlineare Verzerrung und zusätzliche harmonische
 Komponenten) erkennen und Status, Zeitbereich und Konfidenz ausgeben.
@@ -447,17 +447,17 @@ Komponenten) erkennen und Status, Zeitbereich und Konfidenz ausgeben.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein beschriftetes Distortion-Referenzsignal, when es analysiert wird, then Distortion gemäß
-  DSP-QA-08 erkannt wird.
+  LH-QA-08 erkannt wird.
 - **Boundary:** Given ein Signal mit konkurrierenden Effekten, when die Evidenz mehrdeutig ist, then unbestimmt
   ausgegeben wird.
-- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß DSP-QA-08
+- **Negative:** Given ein trockenes Negativreferenzsignal, when es analysiert wird, then der Effekt gemäß LH-QA-08
   nicht fälschlich erkannt wird.
 
 **Out-of-Scope:** Garantierte Identifikation konkreter Effektgeräte.
 
 ---
 
-### DSP-FA-22 — Kombinierte Effekterkennung
+### LH-FA-22 — Kombinierte Effekterkennung
 
 **Beschreibung:** Mehrere gleichzeitig vorhandene Effekte unabhängig bewerten; Dry nur ausweisen, wenn alle aktivierten,
 für das Signal anwendbaren Effektdetektoren ausdrücklich nicht erkannt melden; bei mindestens einem unbestimmten oder
@@ -472,11 +472,11 @@ unterstützte Effektvokabular.
 - **Negative:** Given Stille, when sie analysiert wird, then kein Effekt als gesichert behauptet wird.
 
 **Out-of-Scope:** Garantierte eindeutige Rekonstruktion beliebiger Effektketten; bedingte Rekonstruktion und alternative
-Reihenfolgen siehe DSP-FA-48.
+Reihenfolgen siehe LH-FA-48.
 
 ---
 
-### DSP-FA-23 — Erweiterte Chorus-Parameter und Stereobreite
+### LH-FA-23 — Erweiterte Chorus-Parameter und Stereobreite
 
 **Beschreibung:** Wet/Dry-Anteil, Anzahl unterscheidbarer Chorus-Stimmen, Stereobreite und zeitliche Modulation
 zusätzlich schätzen; Zielbereich Wet/Dry 10–50 %, ein bis vier Stimmen oder mehr als vier als Sammelkategorie.
@@ -497,11 +497,11 @@ unbestimmt, bei Mono nicht anwendbar. Stimmenzahl bezeichnet unterscheidbare mod
 
 ---
 
-### DSP-FA-24 — Visualisierung
+### LH-FA-24 — Visualisierung
 
 **Beschreibung:** Spektrum, erkannte Noten, Pegel, Effektstatus und zeitliche Modulation grafisch darstellen;
 Chorus-Parameter in einer visuellen Simulation veränderbar machen. SVG, PNG und interaktive HTML-Berichte sind
-Soll-Ausgabeformate gemäß DSP-FA-29.
+Soll-Ausgabeformate gemäß LH-FA-29.
 
 Verpflichtend ist eine grafische Darstellung einschließlich veränderbarer Chorus-Simulation in mindestens einem der
 genannten Ausgabeformate; die Wahl des konkreten Formats ist frei. Alle drei einzeln genannten Formate bleiben Soll. Die
@@ -514,11 +514,11 @@ Simulation muss Rate, Tiefe und Grundverzögerung verändern und die resultieren
 - **Boundary:** Given ein unbestimmter Wert, when er angezeigt wird, then er als unbestimmt erkennbar bleibt.
 - **Negative:** Given ungültige Simulationsparameter, when sie eingegeben werden, then sie zurückgewiesen werden.
 
-**Out-of-Scope:** Vollständige DAW; produktive Effektbearbeitung siehe DSP-FA-39–41.
+**Out-of-Scope:** Vollständige DAW; produktive Effektbearbeitung siehe LH-FA-39–41.
 
 ---
 
-### DSP-FA-25 — Refrain-Erkennung
+### LH-FA-25 — Refrain-Erkennung
 
 **Beschreibung:** Wiederkehrende musikalische Abschnitte als mögliche Refrains mit Zeitgrenzen und Konfidenz erkennen.
 
@@ -534,7 +534,7 @@ Simulation muss Rate, Tiefe und Grundverzögerung verändern und die resultieren
 
 ---
 
-### DSP-FA-26 — Audio-Dateiformate
+### LH-FA-26 — Audio-Dateiformate
 
 **Beschreibung:** Die folgenden Eingabeformate werden nach Priorität unterstützt. Muss ist verpflichtend; Soll ist
 angestrebter Lieferumfang, dessen Abweichung vor Abnahme zu vereinbaren ist; Kann ist optional.
@@ -566,7 +566,7 @@ unterscheiden.
 
 **Out-of-Scope:** DRM-geschützte Inhalte und Codec-Profile außerhalb des angegebenen Mindestumfangs.
 
-### DSP-FA-27 — Einheitlicher Audio-Datenvertrag
+### LH-FA-27 — Einheitlicher Audio-Datenvertrag
 
 **Beschreibung:** Analysemodule erhalten formatunabhängiges Float32-PCM mit nominalem Wertebereich −1 bis +1,
 Abtastrate, Kanalzahl, Kanalzuordnung, Sampleposition und Zeitreferenz. Unterstützt werden 8–192 kHz (Standard 48 kHz),
@@ -591,12 +591,12 @@ Originalaufnahme bezogen.
   werden, then werden sie kontrolliert zurückgewiesen.
 
 **Out-of-Scope:** Garantierte Genauigkeit außerhalb des physikalisch verfügbaren Frequenzbereichs; konkrete
-Resampling-Algorithmen bleiben Umsetzungskandidaten, messbare Konvertierungsanforderungen siehe DSP-FA-95/148.
+Resampling-Algorithmen bleiben Umsetzungskandidaten, messbare Konvertierungsanforderungen siehe LH-FA-95/148.
 
-### DSP-FA-28 — Streaming-Ein- und -Ausgabe
+### LH-FA-28 — Streaming-Ein- und -Ausgabe
 
 **Beschreibung:** PCM über stdin ist Muss. Netzwerk-Audiostreams als Eingang und Ergebnis- bzw. Audioausgabe über
-Netzwerk sind Soll. Audioaufnahme siehe DSP-FA-10; Live-Audioausgabe siehe DSP-FA-31. HTTP(S) für Dateiübertragung und
+Netzwerk sind Soll. Audioaufnahme siehe LH-FA-10; Live-Audioausgabe siehe LH-FA-31. HTTP(S) für Dateiübertragung und
 JSONL-Ergebnisse sowie WebSocket für fortlaufende PCM-Daten und Ergebnisse sind Soll. Netzwerkzugriff ist standardmäßig
 deaktiviert; externe Bindung erfordert explizite Freigabe und TLS sowie Authentisierung. Lokale Loopback-Verbindungen
 dürfen ohne TLS betrieben werden. Stream-Metadaten müssen vor den Audiodaten vorliegen; Lücken werden mit Sampleposition
@@ -618,10 +618,10 @@ regulär ab.
 
 **Out-of-Scope:** Verpflichtender Cloud-Dienst und Netzwerkprotokolle außerhalb HTTP(S) und WebSocket.
 
-### DSP-FA-29 — Analyse- und Berichtsformate
+### LH-FA-29 — Analyse- und Berichtsformate
 
 **Beschreibung:** JSON, JSON Lines (JSONL) und CSV sind Muss; SVG, PNG und interaktive HTML-Berichte sind Soll; Protocol
-Buffers ist Kann. MIDI und MusicXML siehe DSP-FA-13. Go-API und CLI bleiben Muss. Strukturierte Ergebnisse enthalten
+Buffers ist Kann. MIDI und MusicXML siehe LH-FA-13. Go-API und CLI bleiben Muss. Strukturierte Ergebnisse enthalten
 eine dokumentierte Schemaversion, Modulkennung, Zeitbezug, Einheiten, Status und gegebenenfalls Konfidenz. CSV muss
 verschachtelte Ergebnisse über dokumentierte Tabellen oder Zeilenbeziehungen verlustfrei hinsichtlich der exportierten
 fachlichen Felder abbilden. JSONL liefert einzelne vollständige JSON-Datensätze fortlaufend.
@@ -641,7 +641,7 @@ Schemaänderungen müssen versioniert und inkompatible Versionen explizit abgele
 
 **Out-of-Scope:** Datenbankpflicht und proprietäre Berichtsformate.
 
-### DSP-FA-30 — MIDI-Referenzeingabe und Testsignale
+### LH-FA-30 — MIDI-Referenzeingabe und Testsignale
 
 **Beschreibung:** MIDI-Dateien als musikalische Referenz und Quelle synthetischer Testsignale sind Soll. MIDI-Ereignisse
 werden nicht als PCM interpretiert; eine gegebenenfalls benötigte Klangerzeugung ist gesondert konfigurierbar.
@@ -656,9 +656,9 @@ Synthetische Audio-Referenzsignale mit bekannten Tönen und Effektparametern sin
 - **Negative:** Given beschädigte MIDI-Daten oder ungültige Testparameter, when sie geladen werden, then wird ein Fehler
   gemeldet.
 
-**Out-of-Scope:** Vollständige General-MIDI-Klangbank und DAW-Funktionalität; MIDI-gesteuerte Synthese siehe DSP-FA-69.
+**Out-of-Scope:** Vollständige General-MIDI-Klangbank und DAW-Funktionalität; MIDI-gesteuerte Synthese siehe LH-FA-69.
 
-### DSP-FA-31 — Audio-Ausgabeformate
+### LH-FA-31 — Audio-Ausgabeformate
 
 **Beschreibung:** Getrennte Quellen, Testsignale und sonstige erzeugte Audiosignale müssen als WAV, FLAC und PCM RAW
 exportierbar sein (Muss). MP3, Opus und lokale Live-Audioausgabe sind Soll. RAW-Ausgaben benötigen dokumentierte
@@ -683,28 +683,28 @@ Audiosignale werden gemäß diesem Formatvertrag exportiert.
 
 ---
 
-### DSP-FA-32 — Modulare Audiosynthese
+### LH-FA-32 — Modulare Audiosynthese
 
 **Beschreibung:** Das System muss auswählbare, kombinierbare und unabhängig erweiterbare Synthesemodule bereitstellen.
 Pflichtumfang: Sinusoszillatoren, additive harmonische Synthese, zeitvariable Pegel-/Tonhöhenverläufe, Transienten und
-reproduzierbares Rauschen; Effektsynthese nach DSP-FA-39. Parameter besitzen Einheit, zulässigen Bereich und
+reproduzierbares Rauschen; Effektsynthese nach LH-FA-39. Parameter besitzen Einheit, zulässigen Bereich und
 dokumentierte Standardwerte. Synthese ist als eigenständige Funktion sowie innerhalb einer Analyse nutzbar.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein gültiges Modell mit zwei Sinuskomponenten, when es synthetisiert wird, then entstehen beide
-  Komponenten mit Sollfrequenz und -pegel gemäß DSP-QA-14.
+  Komponenten mit Sollfrequenz und -pegel gemäß LH-QA-14.
 - **Boundary:** Given null Sampleframes oder Nullamplitude, when synthetisiert wird, then entsteht ein leeres bzw.
   stummes Signal der geforderten Dauer.
 - **Negative:** Given ein unbekanntes Modell oder nicht endliche Parameter, when Synthese angefordert wird, then erfolgt
   ein Fehler vor Ausgabe ungültiger Samples.
 
 **Out-of-Scope:** Vollständige General-MIDI-Klangbank und beliebige Drittanbieter-Plugins; erweiterte modulare Synthese
-siehe DSP-FA-56–77.
+siehe LH-FA-56–77.
 
 ---
 
-### DSP-FA-33 — Parametrische Signalrekonstruktion
+### LH-FA-33 — Parametrische Signalrekonstruktion
 
 **Beschreibung:** Das System muss analysierte Tonkomponenten, harmonische Anteile, Hüllkurven, Transienten und
 Rauschanteile in Signalmodelle überführen und aus ihnen Audiosignale rekonstruieren. Jede Komponente erhält eine
@@ -714,7 +714,7 @@ Realisierung darf nur statistisch rekonstruiert werden; nicht erklärbare Anteil
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine analytisch definierte harmonische Mischung, when Analyse und Rekonstruktion ausgeführt
-  werden, then entstehen Modell und Rekonstruktion gemäß DSP-QA-15.
+  werden, then entstehen Modell und Rekonstruktion gemäß LH-QA-15.
 - **Boundary:** Given nicht modellierbare Signalbestandteile, when rekonstruiert wird, then bleiben diese im Residuum
   und werden nicht als sichere Komponenten behauptet.
 - **Negative:** Given inkonsistente Zeitintervalle oder unbekannte Einheiten, when ein Modell übernommen wird, then wird
@@ -724,7 +724,7 @@ Realisierung darf nur statistisch rekonstruiert werden; nicht erklärbare Anteil
 
 ---
 
-### DSP-FA-34 — Phasenkohärente Signalrekonstruktion
+### LH-FA-34 — Phasenkohärente Signalrekonstruktion
 
 **Beschreibung:** Das System muss Amplitude, Phase, zeitliche Frequenzentwicklung und kanalbezogene Laufzeit bei
 rekonstruierbaren deterministischen Komponenten berücksichtigen. Die Rekonstruktion verwendet dieselbe Zeitachse,
@@ -734,7 +734,7 @@ Phasensprünge erzeugen. Unbekannte Phase ist als unsicher zu kennzeichnen.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine definierte Stereo-Sinusmischung mit kanalabhängiger Phase, when rekonstruiert wird, then
-  werden die Phasengrenzen gemäß DSP-QA-14 eingehalten.
+  werden die Phasengrenzen gemäß LH-QA-14 eingehalten.
 - **Boundary:** Given einen Blockwechsel mitten in einem stabilen Ton, when die Synthese fortgesetzt wird, then bleibt
   der Phasenverlauf kontinuierlich.
 - **Negative:** Given einen nicht ausgleichbaren Zeit- oder Kanalversatz, when subtrahiert werden soll, then wird die
@@ -744,20 +744,20 @@ Phasensprünge erzeugen. Unbekannte Phase ist als unsicher zu kennzeichnen.
 
 ---
 
-### DSP-FA-35 — Signal- und Residualbildung
+### LH-FA-35 — Signal- und Residualbildung
 
 **Beschreibung:** Das System muss das unveränderte Referenzsignal x und die gesamte akzeptierte Rekonstruktion h auf
 gemeinsamer Zeitachse verwenden; das Residuum ist r = x − h. Alle Kanäle sind separat zu erhalten. Original,
-Rekonstruktion und Residuum sind als PCM zugänglich und gemäß DSP-FA-31 exportierbar. Der interne Summenfehler muss
-DSP-QA-16 erfüllen; keine ungemeldete Normalisierung, Begrenzung oder Mehrfachsubtraktion bereits berücksichtigter
+Rekonstruktion und Residuum sind als PCM zugänglich und gemäß LH-FA-31 exportierbar. Der interne Summenfehler muss
+LH-QA-16 erfüllen; keine ungemeldete Normalisierung, Begrenzung oder Mehrfachsubtraktion bereits berücksichtigter
 Komponenten.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein Original und eine ausgerichtete Rekonstruktion, when ein Residuum gebildet wird, then
-  ergeben Rekonstruktion und Residuum zusammen das Original innerhalb DSP-QA-16.
+  ergeben Rekonstruktion und Residuum zusammen das Original innerhalb LH-QA-16.
 - **Boundary:** Given eine exakte Rekonstruktion oder digitale Stille, when subtrahiert wird, then ist das Residuum null
-  innerhalb DSP-QA-16.
+  innerhalb LH-QA-16.
 - **Negative:** Given abweichende Frameanzahl, Abtastrate oder nicht endliche Samples, when eine Subtraktion ohne
   explizite Ausrichtung angefordert wird, then wird sie abgelehnt.
 
@@ -765,7 +765,7 @@ Komponenten.
 
 ---
 
-### DSP-FA-36 — Iterative Residualanalyse
+### LH-FA-36 — Iterative Residualanalyse
 
 **Beschreibung:** Das System muss ausgewählte Analyse- und Synthesemodule iterativ koppeln: aus Residuum oder Original
 Kandidaten ableiten, das Gesamtmodell aktualisieren, gegen das unveränderte Original rekonstruieren und ein neues
@@ -776,7 +776,7 @@ definierten Referenzfällen nach dominanten Komponenten erkennbar werden. Abscha
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine Mischung mit dominanter und schwächerer harmonischer Komponente, when iterative Analyse
-  aktiviert wird, then werden beide gemäß DSP-QA-17 erkannt und eine verbesserte Rekonstruktion ausgegeben.
+  aktiviert wird, then werden beide gemäß LH-QA-17 erkannt und eine verbesserte Rekonstruktion ausgegeben.
 - **Boundary:** Given keine zusätzliche belastbare Komponente, when erneut analysiert wird, then wird die Iteration ohne
   erzwungenen neuen Treffer beendet.
 - **Negative:** Given ein Kandidat mit verschlechterter Zielfunktion, when er bewertet wird, then wird er nicht als
@@ -786,18 +786,18 @@ definierten Referenzfällen nach dominanten Komponenten erkennbar werden. Abscha
 
 ---
 
-### DSP-FA-37 — Adaptive Parameteroptimierung
+### LH-FA-37 — Adaptive Parameteroptimierung
 
 **Beschreibung:** Das System muss Parameter akzeptierter und neuer Modelle anhand einer dokumentierten Zielfunktion
 adaptiv schätzen und verfeinern, einschließlich Frequenz, Phase, Amplitude und Chorus-Parameter, soweit identifizierbar.
-Die Standard-Zielfunktion ist normierter quadratischer Rekonstruktionsfehler gemäß DSP-QA-15; zusätzliche
+Die Standard-Zielfunktion ist normierter quadratischer Rekonstruktionsfehler gemäß LH-QA-15; zusätzliche
 Nebenbedingungen oder alternative Zielfunktionen müssen explizit konfiguriert und protokolliert werden. Parametergrenzen
 und Mehrdeutigkeit sind zu berücksichtigen.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine Referenz mit absichtlich abweichenden Startparametern, when die Optimierung läuft, then
-  sinkt der Fehler gemäß DSP-QA-17 und Parameter bleiben im gültigen Bereich.
+  sinkt der Fehler gemäß LH-QA-17 und Parameter bleiben im gültigen Bereich.
 - **Boundary:** Given mehrere gleichwertige Lösungen, when optimiert wird, then wird die Mehrdeutigkeit ausgewiesen
   statt eine eindeutige Herkunft zu behaupten.
 - **Negative:** Given unzulässige Grenzen oder nicht endliche Zielfunktion, when optimiert wird, then wird der Schritt
@@ -807,14 +807,14 @@ und Mehrdeutigkeit sind zu berücksichtigen.
 
 ---
 
-### DSP-FA-38 — Konvergenz- und Abbruchkontrolle
+### LH-FA-38 — Konvergenz- und Abbruchkontrolle
 
 **Beschreibung:** Jede iterative Analyse benötigt endliche Iterations-, Zeit-, Speicher- und Modellgrößenlimits, eine
 Mindestverbesserung sowie einen Benutzerabbruch. Standard: höchstens 32 bewertete Schritte je Analyseabschnitt, drei
 aufeinanderfolgende erfolglose Schritte beenden den Lauf, relative Verbesserung unter 0,1 % des bisherigen Fehlers gilt
 als erfolglos; Nullfehler beendet die Optimierung bei der reinen Fehlerzielfunktion; bei regulärer Modellselektion und
 regularisierter Zielfunktion sind zusätzlich Komplexität, Nebenbedingungen und alternative Hypothesen zu
-berücksichtigen. Die Hypothesensuche hat ein gemeinsames Gesamtbudget gemäß DSP-QA-27. DSP-QA-18 definiert
+berücksichtigen. Die Hypothesensuche hat ein gemeinsames Gesamtbudget gemäß LH-QA-27. LH-QA-18 definiert
 Ressourcenlimits. Der beste gültige Zustand bleibt verfügbar, Abbruchgrund und unvollständiger Status sind auszugeben;
 kein unkontrolliertes Feedback.
 
@@ -831,23 +831,23 @@ kein unkontrolliertes Feedback.
 
 ---
 
-### DSP-FA-39 — Rekonstruktion von Audioeffekten
+### LH-FA-39 — Rekonstruktion von Audioeffekten
 
 **Beschreibung:** Das System muss Chorus, Flanger, Phaser, Vibrato, Tremolo, Delay, Reverb und Distortion auf ein
 trockenes Signal mit angegebenen Parametern anwenden und das resultierende Signal rekonstruieren können. Sind geschätzte
 Parameter und eine trockene Schätzung vorhanden, muss die Rekonstruktion als Hypothese bewertbar sein. Bei
 nichtadditiven Effekten ist die Differenz zwischen verarbeitetem und trockenem Modell auszuweisen, nicht als unabhängige
 physische Quelle zu behaupten. Unbekannte Effektketten können mehrdeutig bleiben; Hypothesen und ihre Rangfolge siehe
-DSP-FA-44–55. Zusätzlich müssen für diese Hypothesen parametrische Kompressor- und Equalizer-Vorwärtsmodelle
-bereitstehen (DSP-FA-44). Separate frei konfigurierbare Detektoren und allgemeine De-FX-Garantien für Kompressor/EQ sind
+LH-FA-44–55. Zusätzlich müssen für diese Hypothesen parametrische Kompressor- und Equalizer-Vorwärtsmodelle
+bereitstehen (LH-FA-44). Separate frei konfigurierbare Detektoren und allgemeine De-FX-Garantien für Kompressor/EQ sind
 damit nicht gefordert.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein trockenes Testsignal und ein unterstütztes Effektprofil, when synthetisiert wird, then
-  entsteht das Referenzergebnis gemäß DSP-QA-19.
+  entsteht das Referenzergebnis gemäß LH-QA-19.
 - **Boundary:** Given neutraler Effektparameter oder 0 % Wet, when das Profil diese Einstellung unterstützt, then bleibt
-  das Signal innerhalb DSP-QA-16 unverändert.
+  das Signal innerhalb LH-QA-16 unverändert.
 - **Negative:** Given nicht unterstützte Parameter oder fehlendes benötigtes trockenes Modell, when Rekonstruktion
   angefordert wird, then erfolgt Fehler bzw. unbestimmt statt erfundener Rekonstruktion.
 
@@ -855,18 +855,18 @@ damit nicht gefordert.
 
 ---
 
-### DSP-FA-40 — Selektive Entfernung von Signalkomponenten
+### LH-FA-40 — Selektive Entfernung von Signalkomponenten
 
 **Beschreibung:** Das System muss einzelne modellierte Noten, Instrumente, Stimmen, Transienten und Stör-/Rauschanteile
 nach Auswahl isolieren oder abschwächen können, soweit die Analyse sie unterscheidbar modelliert. Ein Zielanteil kann
 mit einem konfigurierbaren Faktor zwischen 0 und 1 verbleiben. Das unveränderte Original, die geschätzte entfernte
-Komponente und das bearbeitete Signal bleiben separat verfügbar. Nichtzielanteile sollen gemäß DSP-QA-20 erhalten
+Komponente und das bearbeitete Signal bleiben separat verfügbar. Nichtzielanteile sollen gemäß LH-QA-20 erhalten
 bleiben.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine beschriftete trennbare Mischung, when eine Komponente zur Entfernung gewählt wird, then
-  wird sie gemäß DSP-QA-20 abgeschwächt und der Nichtzielanteil bewahrt.
+  wird sie gemäß LH-QA-20 abgeschwächt und der Nichtzielanteil bewahrt.
 - **Boundary:** Given ein nicht eindeutig zuordenbarer Anteil, when Entfernung angefordert wird, then wird unbestimmt
   gemeldet und standardmäßig keine ungesicherte Bearbeitung angewandt.
 - **Negative:** Given eine ungültige Komponentenkennung oder Faktor außerhalb des Bereichs, when bearbeitet wird, then
@@ -876,11 +876,11 @@ bleiben.
 
 ---
 
-### DSP-FA-41 — Entfernung und Veränderung von Audioeffekten
+### LH-FA-41 — Entfernung und Veränderung von Audioeffekten
 
 **Beschreibung:** Das System muss unterstützte Effekte selektiv abschwächen und mit geänderten Parametern erneut
 anwenden können. Pflichtfälle sind die vorab definierten identifizierbaren synthetischen Referenzen aller Effekte gemäß
-DSP-QA-19/20. Ein trockenes Referenzsignal ist Soll als optionaler Eingang; die Bearbeitung muss auch ohne Referenz als
+LH-QA-19/20. Ein trockenes Referenzsignal ist Soll als optionaler Eingang; die Bearbeitung muss auch ohne Referenz als
 Schätzung möglich sein. Nichtinvertierbare oder nicht identifizierbare Anteile sind ausdrücklich zu kennzeichnen. Bei
 Effektänderung wird die Schätzung des trockenen bzw. verbleibenden Signals erneut verarbeitet; blindes Subtrahieren
 nichtadditiver Effekte gilt nicht als sichere Inversion.
@@ -888,7 +888,7 @@ nichtadditiver Effekte gilt nicht als sichere Inversion.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein identifizierbares Chorus-Referenzsignal, when der Effekt abgeschwächt oder neu
-  parametrisiert wird, then entsprechen Ergebnis und Status DSP-QA-20.
+  parametrisiert wird, then entsprechen Ergebnis und Status LH-QA-20.
 - **Boundary:** Given harte irreversible Übersteuerung oder mehrere unauflösbare Effekte, when Entfernung angefordert
   wird, then wird die Einschränkung ausgewiesen und standardmäßig keine ungesicherte Bearbeitung angewandt.
 - **Negative:** Given ungültige Zielparameter oder einen nicht unterstützten Effekt, when bearbeitet wird, then wird der
@@ -898,7 +898,7 @@ nichtadditiver Effekte gilt nicht als sichere Inversion.
 
 ---
 
-### DSP-FA-42 — Export parametrischer Signalmodelle
+### LH-FA-42 — Export parametrischer Signalmodelle
 
 **Beschreibung:** Das System muss ein versioniertes maschinenlesbares JSON-Signalmodell unabhängig von Audioexporten
 bereitstellen. Es enthält Modelltypen und -versionen, Zeiteinheiten, Kanalzuordnung, Abtastrate, Framezahl, Parameter,
@@ -909,7 +909,7 @@ Nicht modellierte Residuen sind als separate optionale Audiodatei mit Bezug expo
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein gültiges klassisches Modell, when es exportiert und unabhängig eingelesen wird, then bleiben
-  alle fachlichen Modellfelder gemäß DSP-QA-21 erhalten.
+  alle fachlichen Modellfelder gemäß LH-QA-21 erhalten.
 - **Boundary:** Given ein Modell mit unbestimmten Anteilen, when exportiert wird, then sind fehlende Parameter und
   optionale Residuen eindeutig gekennzeichnet.
 - **Negative:** Given nicht serialisierbare Parameter oder fehlende Pflichtressourcen, when exportiert wird, then
@@ -919,18 +919,18 @@ Nicht modellierte Residuen sind als separate optionale Audiodatei mit Bezug expo
 
 ---
 
-### DSP-FA-43 — Resynthese gespeicherter Signalmodelle
+### LH-FA-43 — Resynthese gespeicherter Signalmodelle
 
 **Beschreibung:** Das System muss gespeicherte Modelle nach Versions-, Ressourcen- und Parameterprüfung
 resynthetisieren, ohne die ursprüngliche Analyse erneut auszuführen. Pflicht ist die autonome Rekonstruktion klassischer
 Modelle; bei externen Modellen sind Ressourcen explizit anzugeben und lokal bereitzustellen. Optional gespeicherte
 Residuen können ausdrücklich zugemischt werden, sofern Zeit- und Kanalvertrag übereinstimmen. Reproduzierbarkeit gemäß
-DSP-QA-21.
+LH-QA-21.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein exportiertes klassisches Modell ohne Originalaufnahme, when es importiert und
-  resynthetisiert wird, then entsteht die ursprüngliche Modellrekonstruktion innerhalb DSP-QA-21.
+  resynthetisiert wird, then entsteht die ursprüngliche Modellrekonstruktion innerhalb LH-QA-21.
 - **Boundary:** Given ein Modell mit optionalem fehlendem Residuum, when nur das Modell resynthetisiert wird, then
   entsteht die Modellrekonstruktion mit Hinweis auf den fehlenden Anteil.
 - **Negative:** Given unbekannte inkompatible Version, ungültige Referenz oder überschrittenes Ressourcenlimit, when
@@ -940,16 +940,16 @@ DSP-QA-21.
 
 ---
 
-### DSP-FA-44 — Konfigurierbare Signal- und Modellannahmen
+### LH-FA-44 — Konfigurierbare Signal- und Modellannahmen
 
 **Beschreibung:** Das System muss Annahmen über Quelle, Effektfamilie, Parameterbereiche und Kettenstruktur als
 eigenständige versionierte Profile unterstützen. Pflicht: harmonische und offharmonische Komponenten, kontinuierliche
 Tonhöhe/Phase, Hüllkurven, Obertonspektrum, begrenzte Quellzahl, zeitliche/spektrale Sparsität, Transienten und
 Rauschen. Effektannahmen umfassen Chorus, Flanger, Phaser, Vibrato, Tremolo, Delay, Reverb und Distortion gemäß
-DSP-FA-39 sowie Kompressor und Equalizer mit Vorwärtsmodellen. Kompressorparameter: Threshold, Ratio, Attack, Release;
+LH-FA-39 sowie Kompressor und Equalizer mit Vorwärtsmodellen. Kompressorparameter: Threshold, Ratio, Attack, Release;
 EQ: begrenzte parametrische Filter mit Frequenz, Gain und Güte. Distortion umfasst mindestens Soft-/Hard-Clipping und
 eine glatte Sättigungskennlinie. Harte Grenzen sind von weichen Präferenzen zu trennen; Profilherkunft (Standard,
-Nutzer, abgeleitet), Einheiten und Unsicherheit sind auszuweisen. Referenzprofile siehe DSP-QA-22.
+Nutzer, abgeleitet), Einheiten und Unsicherheit sind auszuweisen. Referenzprofile siehe LH-QA-22.
 
 **Akzeptanzkriterien:**
 
@@ -964,7 +964,7 @@ Nutzer, abgeleitet), Einheiten und Unsicherheit sind auszuweisen. Referenzprofil
 
 ---
 
-### DSP-FA-45 — Automatische Hypothesengenerierung
+### LH-FA-45 — Automatische Hypothesengenerierung
 
 **Beschreibung:** Das System muss aus Originalsignal, Analysebefunden, Residuum und zulässigen Annahmen mehrere konkrete
 Kandidaten für Quelle, Parameter, Effekte und deren Reihenfolge erzeugen können. Die leere Effektkette (Dry) und
@@ -976,7 +976,7 @@ keine Detektionen.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine Referenz mit zwei erlaubten Effektarten ohne bekannte Reihenfolge, when Hypothesen erzeugt
-  werden, then entstehen beide Reihenfolgen und einfachere zulässige Alternativen innerhalb des Budgets gemäß DSP-QA-23.
+  werden, then entstehen beide Reihenfolgen und einfachere zulässige Alternativen innerhalb des Budgets gemäß LH-QA-23.
 - **Boundary:** Given vollständig festgelegte Annahmen, when erzeugt wird, then kann ein einziger zulässiger Kandidat
   genügen; die Einschränkung wird ausgewiesen.
 - **Negative:** Given keinen zulässigen Kandidaten, when erzeugt wird, then wird ein unlösbarer Suchraum gemeldet, ohne
@@ -986,7 +986,7 @@ keine Detektionen.
 
 ---
 
-### DSP-FA-46 — Bewertung konkurrierender Signalmodelle
+### LH-FA-46 — Bewertung konkurrierender Signalmodelle
 
 **Beschreibung:** Das System muss Kandidaten unter vergleichbaren Bedingungen anhand von Vorwärtsrekonstruktion,
 Residuum, Annahmenverletzung, Komplexität und Validierungsgüte bewerten. Pro Kandidat sind Teilwerte, Gesamtwert, Rang,
@@ -997,8 +997,8 @@ ausgewiesen. Ein niedriger Fehler beweist keine tatsächliche Quelle oder Effekt
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zwei auswertbare Kandidaten mit demselben Bewertungsprofil, when bewertet wird, then ist die
-  Rangfolge anhand der Teilwerte reproduzierbar gemäß DSP-QA-24.
-- **Boundary:** Given gleichwertige Kandidaten innerhalb der Toleranz aus DSP-QA-26, when bewertet wird, then werden sie
+  Rangfolge anhand der Teilwerte reproduzierbar gemäß LH-QA-24.
+- **Boundary:** Given gleichwertige Kandidaten innerhalb der Toleranz aus LH-QA-26, when bewertet wird, then werden sie
   als gleichwertig bzw. mehrdeutig ausgewiesen.
 - **Negative:** Given fehlende Vergleichsdaten oder einen ungültigen Score, when bewertet wird, then erhält der Kandidat
   keinen scheinbar gültigen Rang.
@@ -1007,27 +1007,27 @@ ausgewiesen. Ein niedriger Fehler beweist keine tatsächliche Quelle oder Effekt
 
 ---
 
-### DSP-FA-47 — Regularisierte inverse Signalrekonstruktion
+### LH-FA-47 — Regularisierte inverse Signalrekonstruktion
 
 **Beschreibung:** Das System muss aus einem beobachteten Signal x eine geschätzte Quelle s und Effektparameter mittels
 Vorwärtsmodell F schätzen. Im Hypothesenmodus wird eine dokumentierte Zielfunktion J = E + λR·R + λC·C + λP·P verwendet:
-E ist der normierte Rekonstruktionsfehler nach DSP-QA-15, R die Quellenplausibilitätsstrafe, C die Komplexitätsstrafe
-nach DSP-FA-52 und P die Strafe für Abweichungen von weichen Parameterannahmen. Strafterme sind endlich, nichtnegativ
+E ist der normierte Rekonstruktionsfehler nach LH-QA-15, R die Quellenplausibilitätsstrafe, C die Komplexitätsstrafe
+nach LH-FA-52 und P die Strafe für Abweichungen von weichen Parameterannahmen. Strafterme sind endlich, nichtnegativ
 und dimensionslos; λ sind explizite nichtnegative Gewichte; Standardwerte für den Hypothesenmodus: λR=0,01, λC=0,001,
 λP=0,01. Nullgewichte deaktivieren die zugehörigen weichen Strafen, nicht harte Vorgaben. J und jeder Term müssen
 dieselbe Vergleichsdefinition für alle Kandidaten verwenden. Die Profile legen Berechnung und Normierung der einzelnen
 Strafen offen; wenn keine weiche Präferenz definiert ist, trägt sie null bei. Harte Bedingungen dürfen nicht gegen
-niedrigere Fehler eingetauscht werden. Die reine Fehleroptimierung nach DSP-FA-37 bleibt als eigener Modus verfügbar.
+niedrigere Fehler eingetauscht werden. Die reine Fehleroptimierung nach LH-FA-37 bleibt als eigener Modus verfügbar.
 Bei Synthesizer-Hypothesen werden auch die Klangerzeugungsstruktur, Modulationswege und Patchparameter als
-Modellbestandteile bewertet (DSP-FA-73–75); die Quellen-/Effektgrenzen dürfen nicht still geändert werden. Bei Stille
-wird die Fehlerbehandlung aus DSP-QA-15 verwendet. Weitere Zielfunktionen einschließlich probabilistischer Modelle sind
+Modellbestandteile bewertet (LH-FA-73–75); die Quellen-/Effektgrenzen dürfen nicht still geändert werden. Bei Stille
+wird die Fehlerbehandlung aus LH-QA-15 verwendet. Weitere Zielfunktionen einschließlich probabilistischer Modelle sind
 Soll; sie sind separat zu kennzeichnen.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine überparametrisierte Referenz mit einer einfacheren plausiblen Alternative, when
   regularisiert optimiert wird, then bleibt J nachvollziehbar und bei identischem E/R/P, geringerem C und positivem λC
-  wird der numerische Score der einfacheren Alternative besser gemäß DSP-QA-24; Gleichwertigkeit gemäß DSP-QA-26 bleibt
+  wird der numerische Score der einfacheren Alternative besser gemäß LH-QA-24; Gleichwertigkeit gemäß LH-QA-26 bleibt
   möglich.
 - **Boundary:** Given Gewichte null, when optimiert wird, then entspricht J dem Rekonstruktionsfehler und harte Grenzen
   bleiben wirksam.
@@ -1038,10 +1038,10 @@ Soll; sie sind separat zu kennzeichnen.
 
 ---
 
-### DSP-FA-48 — Erkennung der Effektkettenreihenfolge
+### LH-FA-48 — Erkennung der Effektkettenreihenfolge
 
 **Beschreibung:** Das System muss geordnete Effektketten als Kandidaten ausgeben und für verifizierbar unterscheidbare
-Referenzen eine Reihenfolge schätzen. Pflichtbereich: null bis drei Effektstufen der zehn Modellfamilien aus DSP-FA-44,
+Referenzen eine Reihenfolge schätzen. Pflichtbereich: null bis drei Effektstufen der zehn Modellfamilien aus LH-FA-44,
 einschließlich wiederholter Typen; längere Ketten sind Soll bis zum konfigurierten Limit. Die Reihenfolge ist vom
 trockenen Modell zum beobachteten Signal definiert. Bei kommutierenden, nahezu gleichwirkenden oder nicht untersuchten
 Alternativen ist die Mehrdeutigkeit bzw. begrenzte Suchabdeckung auszuweisen; Reihenfolge darf nicht als gesichert
@@ -1050,7 +1050,7 @@ behauptet werden, wenn nicht unterscheidbar.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine unabhängige Referenz mit unterscheidbarer Zweierkette, when analysiert wird, then erscheint
-  die richtige geordnete Kette in der bewerteten Kandidatenmenge gemäß DSP-QA-25.
+  die richtige geordnete Kette in der bewerteten Kandidatenmenge gemäß LH-QA-25.
 - **Boundary:** Given zwei vertauschbare lineare Effekte oder deaktivierte Effektstufen, when verglichen wird, then
   bleiben äquivalente Reihenfolgen unbestimmt statt künstlich eindeutig zu sein.
 - **Negative:** Given eine Effektkette außerhalb des unterstützten Modellspektrums, when die Evidenz nicht ausreicht,
@@ -1060,17 +1060,17 @@ behauptet werden, wenn nicht unterscheidbar.
 
 ---
 
-### DSP-FA-49 — Gemeinsame Optimierung von Quelle und Effektkette
+### LH-FA-49 — Gemeinsame Optimierung von Quelle und Effektkette
 
 **Beschreibung:** Das System muss Quellparameter, Effektparameter und diskrete Struktur gemeinsam oder abwechselnd
 verfeinern und dabei den Zusammenhang gegen dasselbe unveränderte Eingangssignal bewerten. Abhängige Parameter und
 Mehrdeutigkeiten (z. B. Quellgain gegenüber Effektgain) sind auszuweisen. Akzeptierte Revisionen verbessern die aktive
-Zielfunktion gemäß DSP-QA-28; früher verworfene Schritte dürfen die Referenz nicht verändern.
+Zielfunktion gemäß LH-QA-28; früher verworfene Schritte dürfen die Referenz nicht verändern.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine Mischung mit ungenauen Quell- und Effektstartwerten, when gemeinsam optimiert wird, then
-  werden beide Parametergruppen aktualisiert und die Rekonstruktion gemäß DSP-QA-28 verbessert.
+  werden beide Parametergruppen aktualisiert und die Rekonstruktion gemäß LH-QA-28 verbessert.
 - **Boundary:** Given eine Gain-Mehrdeutigkeit, when optimiert wird, then bleibt der nicht identifizierbare
   Einzelparameter unbestimmt oder wird explizit durch eine Annahme fixiert.
 - **Negative:** Given eine Revision, die eine harte Bedingung verletzt, when bewertet wird, then bleibt der letzte
@@ -1080,7 +1080,7 @@ Zielfunktion gemäß DSP-QA-28; früher verworfene Schritte dürfen die Referenz
 
 ---
 
-### DSP-FA-50 — Modellbasierte Rekonstruktion verlorener Signalanteile
+### LH-FA-50 — Modellbasierte Rekonstruktion verlorener Signalanteile
 
 **Beschreibung:** Das System muss bei Informationsverlust (z. B. Clipping, Bandbegrenzung, fehlende Samples oder
 nichtinvertierbare Effekte) unter expliziten Annahmen plausible Schätzungen erzeugen können. Mindestumfang: harmonische
@@ -1089,12 +1089,12 @@ zusätzlich als modellbasierte Rekonstruktionsfälle zu unterstützen, soweit ei
 beobachtete und geschätzte Bereiche bzw. Merkmale müssen getrennt dokumentiert werden (bei globaler Signaländerung gilt
 die gesamte betroffene Ausgabe als modellbasiert). Original und Residuum bleiben zugänglich, keine erfundenen Anteile
 als wiedergewonnene Fakten. Eine Schätzung bei unbestimmter Herkunft ist nur als ausdrücklich gewählte hypothetische
-Ausgabe zulässig und ersetzt nicht das Schutzverhalten aus DSP-FA-40/41.
+Ausgabe zulässig und ersetzt nicht das Schutzverhalten aus LH-FA-40/41.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine teilweise hart begrenzte harmonische Referenz, when Rekonstruktion mit zulässigem Modell
-  aktiviert wird, then entsteht eine gekennzeichnete Schätzung gemäß DSP-QA-29.
+  aktiviert wird, then entsteht eine gekennzeichnete Schätzung gemäß LH-QA-29.
 - **Boundary:** Given vollständig fehlende Evidenz oder mehrere plausible Fortsetzungen, when rekonstruiert wird, then
   bleibt die Eindeutigkeit unbestimmt; nur ausdrücklich angeforderte Alternativen werden ausgegeben.
 - **Negative:** Given unzulässige Annahmen oder ungültige Lückenangaben, when rekonstruiert wird, then bleibt die Quelle
@@ -1105,13 +1105,13 @@ Original.
 
 ---
 
-### DSP-FA-51 — Adaptive Auswahl und Verfeinerung von Hypothesen
+### LH-FA-51 — Adaptive Auswahl und Verfeinerung von Hypothesen
 
 **Beschreibung:** Das System muss anhand neuer Analysebefunde oder Residuen Hypothesen ergänzen, Parameter verfeinern,
 unplausible Kandidaten verwerfen und bessere Alternativen auswählen können. Entscheidungsgründe, Ursprung,
 Elternrevision und verwendetes Profil sind zu protokollieren. Die beste gültige Hypothese und die nächsten bis zu vier
 gültigen Alternativen werden auf Anfrage ausgegeben, sofern vorhanden; weitere ausgewertete Kandidaten sind im
-Bewertungsprotokoll zugänglich. Änderungen sind innerhalb der gemeinsamen Ressourcenlimits gemäß DSP-QA-27
+Bewertungsprotokoll zugänglich. Änderungen sind innerhalb der gemeinsamen Ressourcenlimits gemäß LH-QA-27
 durchzuführen.
 
 **Akzeptanzkriterien:**
@@ -1127,7 +1127,7 @@ durchzuführen.
 
 ---
 
-### DSP-FA-52 — Bewertung der Modellkomplexität
+### LH-FA-52 — Bewertung der Modellkomplexität
 
 **Beschreibung:** Das System muss Komplexität separat zum Rekonstruktionsfehler ausweisen. Als Mindestumfang werden
 Anzahl aktiver Effektstufen, freier kontinuierlicher Parameter und aktiver Quellkomponenten erfasst. Eine dokumentierte
@@ -1141,7 +1141,7 @@ statistische Modelle.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zwei Kandidaten mit derselben Vorhersage und unterschiedlicher Komplexität, when λC positiv und
-  die anderen Teilwerte identisch sind, then erhält der einfachere Kandidat den besseren Score gemäß DSP-QA-24.
+  die anderen Teilwerte identisch sind, then erhält der einfachere Kandidat den besseren Score gemäß LH-QA-24.
 - **Boundary:** Given identische Komplexitätswerte, when bewertet wird, then entscheidet die übrige Zielfunktion oder es
   wird Gleichwertigkeit gemeldet.
 - **Negative:** Given inkonsistente Parameterzählung oder ungültige Komplexitätsgewichte, when bewertet wird, then wird
@@ -1151,7 +1151,7 @@ statistische Modelle.
 
 ---
 
-### DSP-FA-53 — Unsicherheits- und Sensitivitätsanalyse
+### LH-FA-53 — Unsicherheits- und Sensitivitätsanalyse
 
 **Beschreibung:** Das System muss für geschätzte Parameter und Kettenrangfolgen Mehrdeutigkeit, lokale Empfindlichkeit
 gegenüber Parameter-/Profiländerung, relevante Alternativlösungen und Grenzen der Suchabdeckung ausweisen. Pflicht ist
@@ -1164,7 +1164,7 @@ und nominelle Abdeckung angeben.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given einen empfindlichen identifizierbaren Parameter, when variiert wird, then werden die Störwerte
-  und resultierenden Scoreänderungen gemäß DSP-QA-26 ausgegeben.
+  und resultierenden Scoreänderungen gemäß LH-QA-26 ausgegeben.
 - **Boundary:** Given annähernd gleichwertige Alternativen oder einen festen Parameter, when Unsicherheit bestimmt wird,
   then wird Mehrdeutigkeit bzw. fehlende Variierbarkeit markiert.
 - **Negative:** Given eine unzulässige Störgröße oder ungültige Zielfunktion, when geprüft wird, then wird die Messung
@@ -1174,10 +1174,10 @@ und nominelle Abdeckung angeben.
 
 ---
 
-### DSP-FA-54 — Export und Wiederverwendung von Modellannahmen
+### LH-FA-54 — Export und Wiederverwendung von Modellannahmen
 
 **Beschreibung:** Das System muss Annahmenprofile und ausgewählte Hypothesen als versioniertes JSON exportieren und
-importieren; YAML bleibt als Eingabekonfiguration gemäß DSP-FA-09 zulässig. Modelle nach DSP-FA-42 werden um Referenz
+importieren; YAML bleibt als Eingabekonfiguration gemäß LH-FA-09 zulässig. Modelle nach LH-FA-42 werden um Referenz
 auf das vollständige Profil, Modellfamilien, Kettenreihenfolge, Gewichte, Grenzen, feste Parameter, Herkunft, Seeds,
 Bewertungsprotokoll und Unsicherheitsstatus ergänzt. Relevante Profile sind vollständig einzubetten oder lokal eindeutig
 mit Prüfsumme referenzierbar; keine versteckte Originalaufnahme- oder Netzabhängigkeit bei klassischen Modellen. Ein
@@ -1186,7 +1186,7 @@ Profil kann auf neue Eingaben angewandt werden, ohne deren Ergebnis vorwegzunehm
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein gültiges exportiertes Profil und dieselbe Eingabe mit identischem Seed, when erneut
-  analysiert wird, then sind Profil und fachliche Ergebnisse gemäß DSP-QA-30 reproduzierbar.
+  analysiert wird, then sind Profil und fachliche Ergebnisse gemäß LH-QA-30 reproduzierbar.
 - **Boundary:** Given importiertes Profil für eine andere Aufnahme, when analysiert wird, then werden Werte als Annahmen
   und nicht als bereits gemessene Fakten behandelt.
 - **Negative:** Given inkompatible Version, fehlende Pflichtressource oder ungültige Prüfsumme, when importiert wird,
@@ -1196,13 +1196,13 @@ Profil kann auf neue Eingaben angewandt werden, ohne deren Ergebnis vorwegzunehm
 
 ---
 
-### DSP-FA-55 — Manuelle Vorgabe und Einschränkung von Hypothesen
+### LH-FA-55 — Manuelle Vorgabe und Einschränkung von Hypothesen
 
 **Beschreibung:** Nutzer müssen über Go-API, CLI und YAML Effektfamilien, Kettenreihenfolgen, Parametergrenzen, feste
 Werte, Quellzahl, Modellgewichte und Suchbudgets vorgeben oder ausschließen können. Erzwungene Annahmen werden in der
 Ausgabe von beobachteter Evidenz unterschieden. Harte Vorgaben gelten für sämtliche Suchschritte; weiche Vorgaben dürfen
 begründet abweichen. Bei unvereinbaren harten Vorgaben ist ein Fehler statt stiller Lockerung auszugeben. Priorität nach
-DSP-FA-09; ein manuell erzwungenes Modell darf nicht als automatisch erkannt ausgegeben werden.
+LH-FA-09; ein manuell erzwungenes Modell darf nicht als automatisch erkannt ausgegeben werden.
 
 **Akzeptanzkriterien:**
 
@@ -1217,31 +1217,31 @@ DSP-FA-09; ein manuell erzwungenes Modell darf nicht als automatisch erkannt aus
 
 ---
 
-### DSP-FA-56 — Virtuell-analoge Synthese
+### LH-FA-56 — Virtuell-analoge Synthese
 
 **Beschreibung:** Das System muss analoge Synthesizer-Funktionsblöcke digital nachbilden: VCO/DCO-artige Oszillatoren,
 VCF-artige Filter, VCA-artige Verstärkung, Rauschquellen, Hüllkurven und Modulation; subtraktive Synthese, PWM,
 Oszillatorsynchronisation, Ringmodulation sowie kontrolliertes internes Feedback müssen kombinierbar sein. Analoge
-Nichtidealitäten gemäß DSP-FA-70 sind ausdrücklich aktivierbar/deaktivierbar.
+Nichtidealitäten gemäß LH-FA-70 sind ausdrücklich aktivierbar/deaktivierbar.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein virtuell-analoges Oszillator-Filter-Verstärker-Patch, when es mit einem Notenereignis
-  gerendert wird, then entstehen der erwartete Ton und zeitliche Pegelverlauf gemäß DSP-QA-31/34.
+  gerendert wird, then entstehen der erwartete Ton und zeitliche Pegelverlauf gemäß LH-QA-31/34.
 - **Boundary:** Given deaktivierte Nichtidealitäten, when dieselbe Konfiguration erneut gerendert wird, then bleibt der
   idealisierte Klang reproduzierbar.
-- **Negative:** Given ein unzulässiger Feedbackpfad, when ein Patch geladen wird, then wird er gemäß DSP-FA-67
+- **Negative:** Given ein unzulässiger Feedbackpfad, when ein Patch geladen wird, then wird er gemäß LH-FA-67
   kontrolliert abgelehnt.
 
 **Out-of-Scope:** Physische analoge Hardware oder exakte Nachbildung eines bestimmten Herstellers.
 
 ---
 
-### DSP-FA-57 — Digitale Synthese
+### LH-FA-57 — Digitale Synthese
 
 **Beschreibung:** Das System muss digitale Klangerzeugungsmodule eigenständig und kombiniert nutzen können: additive und
 subtraktive Synthese, AM/FM/PM, Wavetable, Sampling, Granular-, Physical-Modeling-, Waveguide-, Modal-, Spektral-,
-Vektor- und Waveshaping-Synthese. Der Umfang ergibt sich aus DSP-FA-58–65 und DSP-FA-77. Jedes Modul dokumentiert
+Vektor- und Waveshaping-Synthese. Der Umfang ergibt sich aus LH-FA-58–65 und LH-FA-77. Jedes Modul dokumentiert
 Parameter, Signalraten, Betriebsarten und Ressourcenbedarf.
 
 **Akzeptanzkriterien:**
@@ -1256,19 +1256,19 @@ Parameter, Signalraten, Betriebsarten und Ressourcenbedarf.
 
 ---
 
-### DSP-FA-58 — Modulare Oszillatoren
+### LH-FA-58 — Modulare Oszillatoren
 
 **Beschreibung:** Oszillatoren müssen mindestens Sinus, Dreieck, Sägezahn, Rechteck/Puls, stufenlos einstellbare
 Pulsweite und Rauschen erzeugen; Frequenz, Phase, Pegel, Stimmungsverhältnis, Detuning, Phase-Reset und Sync sind
 dokumentiert steuerbar. Rauschen umfasst weiß, rosa und braun, mit Seed und definierter Bandbegrenzung. Ein Steuersignal
 darf kein Audiosample außerhalb der vereinbarten zeitlichen Zuordnung erzeugen. VCO/DCO-artiges Verhalten ist als
 Modelloption verfügbar. Frequenzen sind auf den zulässigen Bereich der Abtastrate begrenzt; Anti-Aliasing nach
-DSP-FA-71.
+LH-FA-71.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein Sinusoszillator mit 440 Hz und definierter Phase, when gerendert wird, then entspricht das
-  Signal DSP-QA-31.
+  Signal LH-QA-31.
 - **Boundary:** Given eine Pulsweite am dokumentierten Grenzwert oder einen Phase-Reset, when gerendert wird, then ist
   das Verhalten definiert und reproduzierbar.
 - **Negative:** Given ungültige Pulsweite, Frequenz oder nicht endliche Phase, when konfiguriert wird, then wird die
@@ -1278,7 +1278,7 @@ DSP-FA-71.
 
 ---
 
-### DSP-FA-59 — AM, FM, PM und Ringmodulation
+### LH-FA-59 — AM, FM, PM und Ringmodulation
 
 **Beschreibung:** Das System muss Amplituden-, Frequenz-, Phasen- und Ringmodulation mit mindestens einem Träger und
 einem Modulator sowie kaskadierbaren Operatoren unterstützen. AM-Tiefe, FM-Frequenzhub in Hz (Modulationsindex bei
@@ -1289,7 +1289,7 @@ sind möglich. FM und PM werden nicht pauschal als identisch angenommen.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine analytische Zweioszillator-Referenz, when AM/FM/PM/Ring gerendert wird, then stimmen
-  Zeitverlauf und charakteristische Seitenbänder gemäß DSP-QA-32.
+  Zeitverlauf und charakteristische Seitenbänder gemäß LH-QA-32.
 - **Boundary:** Given Modulationsindex null oder eine konstante Modulationsquelle, when gerendert wird, then entspricht
   das Signal dem definierten unmodulierten bzw. konstant modulierten Fall.
 - **Negative:** Given ungültige Modulationsparameter oder unzulässiges Operatorrouting, when validiert wird, then folgt
@@ -1299,17 +1299,17 @@ sind möglich. FM und PM werden nicht pauschal als identisch angenommen.
 
 ---
 
-### DSP-FA-60 — Additive und subtraktive Synthese
+### LH-FA-60 — Additive und subtraktive Synthese
 
 **Beschreibung:** Das System muss mindestens 32 unabhängig parametrierbare harmonische oder inharmonische
 Sinuskomponenten je Stimme mit Pegel, Frequenz und Phase summieren können. Subtraktive Synthese muss Oszillatoren und
 Rauschen durch Filter und Verstärker mit zeitänderlichen Parametern formen können. Spektrale Komponenten oberhalb der
-darstellbaren Bandbreite sind gemäß DSP-FA-71 zu behandeln.
+darstellbaren Bandbreite sind gemäß LH-FA-71 zu behandeln.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine bekannte Summe aus vier Sinusschwingungen und ein separates Filterpatch, when gerendert
-  wird, then stimmen additive Rekonstruktion und Filterwirkung mit DSP-QA-31/34 überein.
+  wird, then stimmen additive Rekonstruktion und Filterwirkung mit LH-QA-31/34 überein.
 - **Boundary:** Given null aktive Teiltonkomponenten oder neutraler Filter, when gerendert wird, then entsteht Stille
   bzw. der dokumentierte unveränderte Signalweg.
 - **Negative:** Given zu viele Komponenten für das gewählte Ressourcenlimit, when das Patch aktiviert wird, then erfolgt
@@ -1319,7 +1319,7 @@ darstellbaren Bandbreite sind gemäß DSP-FA-71 zu behandeln.
 
 ---
 
-### DSP-FA-61 — Wavetable-Synthese
+### LH-FA-61 — Wavetable-Synthese
 
 **Beschreibung:** Das System muss benutzerbereitgestellte oder synthetische periodische Wellentabellen laden, zwischen
 Tabellenpositionen und Samples interpolieren und die Position zeitvariabel modulieren. Mindestprofil: 1–64 Tabellen mit
@@ -1329,7 +1329,7 @@ Frequenzbereich und Bandbegrenzung sind dokumentiert.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zwei bekannte kompatible Tabellen, when die Tabellenposition zwischen ihnen verändert wird, then
-  entsteht der definierte interpolierte Verlauf gemäß DSP-QA-33.
+  entsteht der definierte interpolierte Verlauf gemäß LH-QA-33.
 - **Boundary:** Given eine einzelne Tabelle oder die letzte Tabellenposition, when gerendert wird, then erfolgt ein
   definierter Zugriff ohne Überschreiten der Grenzen.
 - **Negative:** Given leere, inkonsistente oder nicht endliche Tabellendaten, when geladen wird, then folgt ein klarer
@@ -1339,9 +1339,9 @@ Frequenzbereich und Bandbegrenzung sind dokumentiert.
 
 ---
 
-### DSP-FA-62 — Sample-basierte und granulare Synthese
+### LH-FA-62 — Sample-basierte und granulare Synthese
 
-**Beschreibung:** Das System muss autorisierte lokale Audiosamples gemäß DSP-FA-26 laden, transponieren, Start/Ende und
+**Beschreibung:** Das System muss autorisierte lokale Audiosamples gemäß LH-FA-26 laden, transponieren, Start/Ende und
 Loopbereich einstellen sowie Hüllkurven anwenden. Granularsynthese muss Sampleposition, Korngröße, Dichte, Überlappung,
 Fenster, Pitch und reproduzierbare Zufallsvariation steuern. Pflichtbereich Korngröße 5–200 ms und 1–50 Körner/s je
 Stimme im Rahmen der Ressourcenlimits; gepufferte Samples dürfen den Gesamtauftragsspeicher nicht überschreiten.
@@ -1349,7 +1349,7 @@ Stimme im Rahmen der Ressourcenlimits; gepufferte Samples dürfen den Gesamtauft
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine synthetische Sampledatei und feste Grain-Parameter, when gerendert wird, then entsprechen
-  Dauer und deterministische Grainereignisse DSP-QA-33.
+  Dauer und deterministische Grainereignisse LH-QA-33.
 - **Boundary:** Given Loop am letzten Frame oder Grain nahe Sampleende, when gerendert wird, then wird das dokumentierte
   Begrenzungs-/Loopverhalten angewandt.
 - **Negative:** Given unzulässigen Loopbereich oder fehlende Sampledatei, when das Patch geladen wird, then wird es ohne
@@ -1359,7 +1359,7 @@ Stimme im Rahmen der Ressourcenlimits; gepufferte Samples dürfen den Gesamtauft
 
 ---
 
-### DSP-FA-63 — Physical Modeling, Waveguide- und Modalsynthese
+### LH-FA-63 — Physical Modeling, Waveguide- und Modalsynthese
 
 **Beschreibung:** Das System muss mindestens ein parametrisches Modell einer angeregten Saite, einer Luftsäule und eines
 gedämpften Modalresonators anbieten. Anregung, Grundfrequenz bzw. Eigenfrequenzen, Dämpfung, Abklingzeit und Kopplung
@@ -1370,7 +1370,7 @@ eindeutigen Instrumentenidentität.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein definiertes Saitenmodell und ein unabhängiges Modalreferenzsignal, when synthetisiert wird,
-  then treffen Resonanzfrequenz und Abklinggrenzen DSP-QA-35.
+  then treffen Resonanzfrequenz und Abklinggrenzen LH-QA-35.
 - **Boundary:** Given starke gültige Dämpfung oder Nullanregung, when gerendert wird, then bleibt das Signal endlich und
   klingt entsprechend ab bzw. ist stumm.
 - **Negative:** Given unphysikalische Laufzeit, Resonanz- oder Kopplungsparameter, when validiert wird, then wird der
@@ -1380,21 +1380,21 @@ eindeutigen Instrumentenidentität.
 
 ---
 
-### DSP-FA-64 — Modulare Filter und Resonatoren
+### LH-FA-64 — Modulare Filter und Resonatoren
 
 **Beschreibung:** Das System muss Tiefpass, Hochpass, Bandpass, Bandsperre/Notch, Allpass, Ladder-artigen und
 State-Variable-Filter sowie Resonatorbank anbieten. Grenz-/Mittenfrequenz, Güte/Resonanz, Pegel und Modulation sind
 steuerbar. Ladder-Verhalten und nichtlineare oder selbstoszillierende Betriebsarten sind ausdrücklich gekennzeichnet;
 lineare Referenzprofile werden getrennt von Sättigungsmodellen geprüft. Die detaillierten Filterfamilien, Ordnungen,
-Parameterverläufe und Topologien nach DSP-FA-78–86 ergänzen diesen Mindestumfang; inverse Filteranalyse siehe
-DSP-FA-87–89.
+Parameterverläufe und Topologien nach LH-FA-78–86 ergänzen diesen Mindestumfang; inverse Filteranalyse siehe
+LH-FA-87–89.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein lineares Filterprofil und definierte Mehrtonreferenz, when gefiltert wird, then entspricht
-  der Frequenzgang DSP-QA-34.
+  der Frequenzgang LH-QA-34.
 - **Boundary:** Given maximal zulässige Resonanz oder kontrollierte Selbstoszillation, when gerendert wird, then bleiben
-  Werte endlich und begrenzt gemäß DSP-QA-37.
+  Werte endlich und begrenzt gemäß LH-QA-37.
 - **Negative:** Given Frequenz außerhalb zulässiger Bandbreite, negative Güte oder unzulässige Rückkopplung, when
   validiert wird, then wird die Einstellung kontrolliert abgelehnt.
 
@@ -1402,17 +1402,17 @@ DSP-FA-87–89.
 
 ---
 
-### DSP-FA-65 — Hüllkurven und Modulationsgeneratoren
+### LH-FA-65 — Hüllkurven und Modulationsgeneratoren
 
 **Beschreibung:** Das System muss ADSR, frei definierbare mehrstufige Hüllkurven, LFO mit Sinus/Dreieck/Säge/Puls,
 Step-Sequencer sowie Sample-and-Hold und Seed-gesteuerte Zufallsmodulation bereitstellen. Trigger, Retrigger, Gate,
 Note-off, Phase, Tempo-/Zeitbezug, Loop und Freigabe sind dokumentiert. Pflicht: Hüllkurvenzeiten 0–10 s (Sustain-Pegel
-0–1) und LFO-Frequenz 0,01–20 Hz; Audiomodulation siehe DSP-FA-59.
+0–1) und LFO-Frequenz 0,01–20 Hz; Audiomodulation siehe LH-FA-59.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein Note-on/Note-off-Paar und bekannte ADSR-Zeiten, when gerendert wird, then liegen Pegel und
-  Zeitpunkte innerhalb DSP-QA-36.
+  Zeitpunkte innerhalb LH-QA-36.
 - **Boundary:** Given Attack null oder erneuter Trigger während Release, when ausgelöst wird, then gilt die
   dokumentierte definierte Triggersemantik ohne NaN/Inf.
 - **Negative:** Given negative Zeit, nicht endliche Werte oder nicht monoton geordnete Sequenzpositionen, when geladen
@@ -1422,7 +1422,7 @@ Note-off, Phase, Tempo-/Zeitbezug, Loop und Freigabe sind dokumentiert. Pflicht:
 
 ---
 
-### DSP-FA-66 — Modulationsmatrix
+### LH-FA-66 — Modulationsmatrix
 
 **Beschreibung:** Das System muss mindestens 32 Modulationsverbindungen je Patch mit mehreren Quellen und Zielen,
 Amount, Polarität, Skalierung, Offset und dokumentierter Kombination mehrerer Beiträge unterstützen. Audio- und
@@ -1434,7 +1434,7 @@ müssen modulierbar sein, soweit das betreffende Modul vorhanden ist.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zwei Beiträge auf denselben Parameter, when diese gleichzeitig aktiv werden, then ergibt sich
-  die dokumentierte Kombination gemäß DSP-QA-36.
+  die dokumentierte Kombination gemäß LH-QA-36.
 - **Boundary:** Given Modulationsstärke null, when gerendert wird, then bleibt der Basisparameter unverändert.
 - **Negative:** Given nicht existierende Ziel-ID, inkompatible Einheit oder ungültiger Wert, when die Matrix validiert
   wird, then folgt ein konkreter Fehler.
@@ -1443,7 +1443,7 @@ müssen modulierbar sein, soweit das betreffende Modul vorhanden ist.
 
 ---
 
-### DSP-FA-67 — Frei konfigurierbares Signalrouting
+### LH-FA-67 — Frei konfigurierbares Signalrouting
 
 **Beschreibung:** Das System muss modular verknüpfbare Audio- und Steuerports, Split/Mix, Mixer, Gain, serielle und
 parallele Wege sowie interne Feedbackpfade unterstützen. Porttypen, Kanalzahl und Rate müssen kompatibel sein oder
@@ -1465,13 +1465,13 @@ außen gewährleisten. Signalrouting erhält klare Ausführungs- und Zeitreferen
 
 ---
 
-### DSP-FA-68 — Polyphone Stimmenverwaltung
+### LH-FA-68 — Polyphone Stimmenverwaltung
 
-**Beschreibung:** Das System muss mindestens 16 gleichzeitig aktive Stimmen im Referenzpatch gemäß DSP-QA-38
+**Beschreibung:** Das System muss mindestens 16 gleichzeitig aktive Stimmen im Referenzpatch gemäß LH-QA-38
 unterstützen; Mono-/Legato- und Poly-Modus, Voice-ID, Note-on/off, Retrigger, Sustain und release-fähige Stimmen mit
 deterministischer Zuordnung sind erforderlich. Bei Kapazitätsgrenze ist eine dokumentierte Voice-Stealing- oder
 Ablehnungsstrategie mit Ereignismeldung erforderlich. Mehrere gleiche Noten müssen über Ereigniszuordnung korrekt enden.
-Analyse-Polyphonie nach DSP-FA-05 bleibt unabhängig bei ihrem bisherigen Abnahmeumfang; bei gleichzeitiger Synthese und
+Analyse-Polyphonie nach LH-FA-05 bleibt unabhängig bei ihrem bisherigen Abnahmeumfang; bei gleichzeitiger Synthese und
 Erkennung gelten die jeweils deklarierten Betriebsprofile, keine ungeprüfte summierte Echtzeitgarantie.
 
 **Akzeptanzkriterien:**
@@ -1487,7 +1487,7 @@ Erkennung gelten die jeweils deklarierten Betriebsprofile, keine ungeprüfte sum
 
 ---
 
-### DSP-FA-69 — MIDI-Steuerung und Parameterautomation
+### LH-FA-69 — MIDI-Steuerung und Parameterautomation
 
 **Beschreibung:** Das System muss zeitgestempelte MIDI-1.0-Ereignisse verarbeiten: Note-on/off, Velocity, Pitch Bend, CC
 einschließlich Modulation/Sustain, Channel Pressure, All Notes Off und All Sound Off. MIDI-Kanal 1–16, A4=440 Hz als
@@ -1495,12 +1495,12 @@ Standard und konfigurierbare Stimmung; SMF-Eingabe und lokale Live-MIDI-Eingabe 
 für Synthese; MIDI-Referenzimport für reine Analyse behält seine bisherige Soll-Priorität. MIDI-Ereignisse und
 Parameterautomation verwenden nach Aufnahme bzw. Dateiimport denselben dokumentierten Samplezeitbezug;
 Parameterautomation ist auf Samplezeit bezogen mit dokumentierten Sprung-/Interpolationsregeln. MIDI-Ausgabe siehe
-DSP-FA-13; weitere Live-Ausgabe und MIDI 2.0 sind Soll.
+LH-FA-13; weitere Live-Ausgabe und MIDI 2.0 sind Soll.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zeitgestempelte MIDI-Noten, CC und Pitch Bend, when ein Patch gerendert wird, then entsprechen
-  Trigger und Steuerverlauf DSP-QA-39.
+  Trigger und Steuerverlauf LH-QA-39.
 - **Boundary:** Given gleichzeitige Events oder Note-on mit Velocity null, when verarbeitet wird, then gilt
   dokumentierte Reihenfolge bzw. MIDI-Note-off-Semantik.
 - **Negative:** Given ungültiges MIDI-Ereignis, verlorenes Gerät oder ungültigen Zielparameter, when verarbeitet wird,
@@ -1510,7 +1510,7 @@ DSP-FA-13; weitere Live-Ausgabe und MIDI 2.0 sind Soll.
 
 ---
 
-### DSP-FA-70 — Modellierung analoger Nichtidealitäten
+### LH-FA-70 — Modellierung analoger Nichtidealitäten
 
 **Beschreibung:** Das System muss konfigurierbare Oszillatordrift, Detuning, Bauteiltoleranzen, analoge Rauschanteile,
 Sättigung, nichtlineare Filter und kontrollierte Feedback-/Selbstoszillationseffekte nachbilden. Nichtidealitäten sind
@@ -1520,7 +1520,7 @@ Spektren bewertet, nicht als exakte Hardwarekopie.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein idealer Oszillator und ein Profil mit Drift und Sättigung, when beide gerendert werden, then
-  unterscheiden sie sich entsprechend den Profilparametern und DSP-QA-35/37.
+  unterscheiden sie sich entsprechend den Profilparametern und LH-QA-35/37.
 - **Boundary:** Given alle Nichtidealitäten deaktiviert, when erneut gerendert wird, then entspricht das Ergebnis dem
   klassischen idealisierten Modell.
 - **Negative:** Given unzulässige Toleranz, instabile Rückkopplung oder nicht endliche Kennlinienparameter, when
@@ -1530,7 +1530,7 @@ Spektren bewertet, nicht als exakte Hardwarekopie.
 
 ---
 
-### DSP-FA-71 — Oversampling und Anti-Aliasing
+### LH-FA-71 — Oversampling und Anti-Aliasing
 
 **Beschreibung:** Das System muss Aliasing bei bandbegrenzten Oszillatoren, schnellen Modulationen und nichtlinearen
 Modulen kontrollieren; Oversampling 1×/2×/4×/8× ist konfigurierbar, mit dokumentierter Filterung, Latenz und
@@ -1540,7 +1540,7 @@ die Residualanalyse; interne und externe Abtastrate müssen eindeutig sein.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein stark obertonhaltiges Referenzpatch, when es im dokumentierten Qualitätsmodus gerendert
-  wird, then wird die Grenze gemäß DSP-QA-40 eingehalten.
+  wird, then wird die Grenze gemäß LH-QA-40 eingehalten.
 - **Boundary:** Given Frequenzen nahe Nyquist oder Wechsel des Oversamplingfaktors zwischen Aufträgen, when gerendert
   wird, then werden die Bandbreiten- und Latenzgrenzen gewahrt und korrekt gemeldet.
 - **Negative:** Given einen nicht unterstützten Faktor oder ungültige interne Rate, when konfiguriert wird, then folgt
@@ -1551,18 +1551,18 @@ Rate.
 
 ---
 
-### DSP-FA-72 — Synthesizer-Presets und Patch-Import/-Export
+### LH-FA-72 — Synthesizer-Presets und Patch-Import/-Export
 
 **Beschreibung:** Das System muss Patches und Presets als versioniertes JSON speichern, laden und reproduzierbar
 rendern. Enthalten sind Modulversionen, IDs, Ports/Graph, Modulationsmatrix, Stimmenregeln, Stimmung, Zeitbezug,
 Ressourcenreferenzen mit Prüfsumme, Seed, Standardwerte, aktive Nichtidealitäten und Oversampling. Patch beschreibt
-einen Klang; Noten-/Automationssequenz ist separat oder explizit eingebettet. Parameter-/Modellprofile nach DSP-FA-42/54
+einen Klang; Noten-/Automationssequenz ist separat oder explizit eingebettet. Parameter-/Modellprofile nach LH-FA-42/54
 bleiben kompatibel verknüpfbar.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein zusammengesetztes Patch, when exportiert, importiert und mit demselben Ereignisstrom
-  gerendert wird, then entspricht das Ergebnis DSP-QA-41.
+  gerendert wird, then entspricht das Ergebnis LH-QA-41.
 - **Boundary:** Given ein fehlendes rein optionales Modul oder eine neuere kompatible Version, when geladen wird, then
   wird der dokumentierte Migrations-/Optionalitätsstatus ausgewiesen.
 - **Negative:** Given defekte Referenz, inkompatible Version, unerlaubte Ressource oder ausführbarer Inhalt, when
@@ -1572,7 +1572,7 @@ bleiben kompatibel verknüpfbar.
 
 ---
 
-### DSP-FA-73 — Automatische Erkennung von Syntheseverfahren
+### LH-FA-73 — Automatische Erkennung von Syntheseverfahren
 
 **Beschreibung:** Das System muss Klangsignale auf Kandidaten für die unterstützten Synthesefamilien untersuchen und sie
 mit Konfidenz, Evidenz, Zeitbezug und alternativen Familien ausgeben. Mehrfachlabels bei Hybridverfahren sind möglich;
@@ -1583,7 +1583,7 @@ Unbestimmt-Fälle.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given unabhängige identifizierbare Synthesereferenzen, when klassifiziert wird, then erfüllt die
-  Familienerkennung DSP-QA-42.
+  Familienerkennung LH-QA-42.
 - **Boundary:** Given ein Signal, das mit unterschiedlichen Syntheseverfahren identisch erzeugbar ist, when analysiert
   wird, then bleiben die Alternativen ausgewiesen.
 - **Negative:** Given Stille oder eine nicht unterstützte Klangquelle, when analysiert wird, then wird keine konkrete
@@ -1593,7 +1593,7 @@ Unbestimmt-Fälle.
 
 ---
 
-### DSP-FA-74 — Automatische Synthesizer-Parameterrekonstruktion
+### LH-FA-74 — Automatische Synthesizer-Parameterrekonstruktion
 
 **Beschreibung:** Das System muss aus identifizierbaren Referenzen Parameter geeigneter Synthesemodelle schätzen:
 Oszillatorfrequenz, Phase soweit messbar, Pegel, Wellenform, Pulsweite, Träger-/Modulatorparameter, Hüllkurven,
@@ -1604,7 +1604,7 @@ feste Annahme sind getrennt auszugeben.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine definierte AM/FM-, PWM- oder Filter-/ADSR-Referenz, when geschätzt wird, then werden die
-  identifizierbaren Parameter gemäß DSP-QA-43 rekonstruiert.
+  identifizierbaren Parameter gemäß LH-QA-43 rekonstruiert.
 - **Boundary:** Given mehrere Parameterkombinationen mit gleicher Wirkung, when geschätzt wird, then bleiben
   Einzelparameter als unbestimmt oder angenommen gekennzeichnet.
 - **Negative:** Given fehlende ausreichende Beobachtung oder inkompatibles Modell, when geschätzt wird, then werden
@@ -1614,21 +1614,21 @@ feste Annahme sind getrennt auszugeben.
 
 ---
 
-### DSP-FA-75 — Hypothesenbasierte Rekonstruktion von Synthesizer-Patches
+### LH-FA-75 — Hypothesenbasierte Rekonstruktion von Synthesizer-Patches
 
-**Beschreibung:** Das System muss aus Audio über DSP-FA-44–55 konkurrierende strukturierte Synthesizer-Patchhypothesen
+**Beschreibung:** Das System muss aus Audio über LH-FA-44–55 konkurrierende strukturierte Synthesizer-Patchhypothesen
 erzeugen, rendern, optimieren und bewerten. Dazu zählen Oszillatoren/Operatoren, Modulationswege, Filter, Hüllkurven,
 Effekte und Quellenereignisse. Standard-Suchraum: bis vier klangerzeugende/filtrierende Module (Steuergeneratoren und
 Mixer separat bis vier), höchstens acht Stimmen bei der inversen Referenzanalyse, bis zu drei nachgelagerte
 Effektstufen; größere Patches sind explizit konfigurierbar. Patch, Ereignisschätzung, Score, Residuum, Unsicherheit und
-Abdeckungsstatus sind verfügbar. Filterhypothesen aus DSP-FA-87–89 dürfen in die Patchsuche eingehen; die
+Abdeckungsstatus sind verfügbar. Filterhypothesen aus LH-FA-87–89 dürfen in die Patchsuche eingehen; die
 Ressourcengrenzen gelten pro Auftrag gemeinsam für alle darin verschachtelten Suchschritte. Die reine Klangähnlichkeit
 darf nicht als Nachweis der ursprünglichen Struktur gelten.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine identifizierbare Referenz mit unbekanntem klassischem Patch, when invers synthetisiert
-  wird, then entsteht mindestens eine renderbare Hypothese gemäß DSP-QA-44.
+  wird, then entsteht mindestens eine renderbare Hypothese gemäß LH-QA-44.
 - **Boundary:** Given zwei klanglich gleichwertige Patchstrukturen, when bewertet wird, then bleiben beide als
   Alternativen bzw. unbestimmt markiert.
 - **Negative:** Given ausgeschöpftes Suchbudget oder fehlende Ressource, when rekonstruiert wird, then bleiben letzter
@@ -1638,7 +1638,7 @@ darf nicht als Nachweis der ursprünglichen Struktur gelten.
 
 ---
 
-### DSP-FA-76 — Hybride Kombination verschiedener Syntheseverfahren
+### LH-FA-76 — Hybride Kombination verschiedener Syntheseverfahren
 
 **Beschreibung:** Das System muss virtuell-analoge, digitale und physikalische Klangerzeugung, Modulatoren und Effekte
 in einem Patch frei kombinieren können. Module dürfen je Stimme oder global angeordnet sein; gemeinsame Zeitachse,
@@ -1657,7 +1657,7 @@ definierte Ratenkonvertierung, Ausrichtung, Stimmenisolation und Ressourcengrenz
 
 ---
 
-### DSP-FA-77 — Spektral-, Vektor- und Waveshaping-Synthese
+### LH-FA-77 — Spektral-, Vektor- und Waveshaping-Synthese
 
 **Beschreibung:** Das System muss spektrale Klangerzeugung aus expliziten Frequenz-/Amplituden-/Phasenkomponenten oder
 zeitabhängigen Spektralframes, Vektorsynthese mit mindestens vier überblendbaren Quellen und Waveshaping mit mindestens
@@ -1667,7 +1667,7 @@ Verlauf sind definiert; Phasenunsicherheit bei Spektralframes wird explizit ausg
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given bekannte Spektralkomponenten, vier Quellen mit normierten Gewichten und analytische Kennlinie,
-  when gerendert wird, then erfüllen alle drei Module DSP-QA-33/35.
+  when gerendert wird, then erfüllen alle drei Module LH-QA-33/35.
 - **Boundary:** Given ein Vektor-Eckpunkt oder eine lineare Waveshaping-Kennlinie, when gerendert wird, then entsteht
   die gewählte Quelle bzw. die definierte unveränderte Ausgabe.
 - **Negative:** Given nicht endliche Spektralwerte, ungültige Gewichte oder unbekannte Kennlinie, when geladen wird,
@@ -1677,7 +1677,7 @@ Verlauf sind definiert; Phasenunsicherheit bei Spektralframes wird explizit ausg
 
 ---
 
-### DSP-FA-78 — RC-Filtermodelle erster Ordnung
+### LH-FA-78 — RC-Filtermodelle erster Ordnung
 
 **Beschreibung:** Das System muss digitale Modelle passiver RC-Tief- und Hochpässe erster Ordnung als eigenständige
 Filter anbieten. Das lineare Referenzprofil definiert die Grenzfrequenz am −3-dB-Punkt relativ zum Durchlasspegel, einen
@@ -1689,7 +1689,7 @@ Anfangszustand und Kanalzuordnung sind konfigurierbar.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein RC-Tiefpass- oder Hochpassprofil mit bekanntem Cutoff, when ein Impuls und Mehrtonsignal
-  verarbeitet werden, then entsprechen Frequenz- und Zeitverhalten DSP-QA-45.
+  verarbeitet werden, then entsprechen Frequenz- und Zeitverhalten LH-QA-45.
 - **Boundary:** Given ein initial geladener Filterzustand oder Cutoff am zulässigen Rand, when verarbeitet wird, then
   bleibt der Verlauf definiert und reproduzierbar.
 - **Negative:** Given ein nicht positiver Cutoff oder eine für die Ausgaberate unzulässige Frequenz, when konfiguriert
@@ -1700,7 +1700,7 @@ Lieferumfang.
 
 ---
 
-### DSP-FA-79 — Filter zweiter bis vierter Ordnung und Flankensteilheit
+### LH-FA-79 — Filter zweiter bis vierter Ordnung und Flankensteilheit
 
 **Beschreibung:** Das System muss Tief- und Hochpassmodelle der Ordnungen zwei, drei und vier mit nominalen
 asymptotischen Flanken von 12, 18 bzw. 24 dB/Oktave anbieten. Mindestens ein monotones, eindeutig spezifiziertes
@@ -1712,7 +1712,7 @@ Einzelstufe zu setzen.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein festes Tiefpassprofil vierter Ordnung, when sein Frequenzgang gemessen wird, then gelten die
-  Profil- und Flankentoleranzen aus DSP-QA-45.
+  Profil- und Flankentoleranzen aus LH-QA-45.
 - **Boundary:** Given eine Kaskade mehrerer erster Ordnung oder identische Pole, when sie konfiguriert wird, then wird
   die resultierende Gesamtantwort korrekt ausgewiesen.
 - **Negative:** Given eine nicht unterstützte Ordnung oder instabile lineare Konfiguration, when validiert wird, then
@@ -1722,7 +1722,7 @@ Einzelstufe zu setzen.
 
 ---
 
-### DSP-FA-80 — Transistor-Ladder-Filter (Moog-artig)
+### LH-FA-80 — Transistor-Ladder-Filter (Moog-artig)
 
 **Beschreibung:** Das System muss ein generisches vierstufiges virtuell-analoges Transistor-Ladder-Tiefpassmodell mit
 steuerbarer Grenzfrequenz, Resonanzrückkopplung, Drive und sättigender Kennlinie bereitstellen. Es unterstützt ein
@@ -1733,9 +1733,9 @@ werden ausgewiesen.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein dokumentiertes Ladder-Profil mit mehreren Eingangspegeln, when gerendert wird, then
-  entsprechen Kleinsignalgang und nichtlineares Verhalten DSP-QA-34/46.
+  entsprechen Kleinsignalgang und nichtlineares Verhalten LH-QA-34/46.
 - **Boundary:** Given erhöhte zulässige Resonanz bis zur explizit vorgesehenen Selbstoszillation, when verarbeitet wird,
-  then gelten die Schutzgrenzen DSP-FA-84.
+  then gelten die Schutzgrenzen LH-FA-84.
 - **Negative:** Given ungültige Drive- oder Resonanzparameter, when validiert wird, then folgt eine kontrollierte
   Ablehnung.
 
@@ -1743,7 +1743,7 @@ werden ausgewiesen.
 
 ---
 
-### DSP-FA-81 — Dioden-Ladder-Filter
+### LH-FA-81 — Dioden-Ladder-Filter
 
 **Beschreibung:** Das System muss ein eigenständiges virtuell-analoges Dioden-Ladder-Filtermodell mit gekoppelten
 Filterstufen, Cutoff, Resonanz, Drive und dokumentierter diodenartiger Nichtlinearität bereitstellen. Ein generisches
@@ -1753,7 +1753,7 @@ Antwort unter definierten Anregungen müssen prüfbar sein.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein unabhängiges Dioden-Ladder-Referenzprofil, when eine definierte Pegelreihe verarbeitet wird,
-  then entspricht die Antwort DSP-QA-46.
+  then entspricht die Antwort LH-QA-46.
 - **Boundary:** Given eine niedrige Eingangsamplitude, when verarbeitet wird, then nähert sich das Verhalten dem
   vorgesehenen Kleinsignalprofil.
 - **Negative:** Given eine außerhalb des Profilbereichs liegende Verstärkung oder instabile Rückkopplung, when der
@@ -1763,7 +1763,7 @@ Antwort unter definierten Anregungen müssen prüfbar sein.
 
 ---
 
-### DSP-FA-82 — OTA-Filtermodelle
+### LH-FA-82 — OTA-Filtermodelle
 
 **Beschreibung:** Das System muss ein generisches OTA-artiges spannungsgesteuertes Filtermodell mit mindestens zwei
 Polstufen, Cutoff-Modulation, Resonanz und dokumentiertem pegelabhängigem Verhalten bereitstellen; mindestens ein
@@ -1773,7 +1773,7 @@ und der nichtlineare Modus haben eigene Referenzprofile.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein OTA-Referenzprofil und definierte Steuerwerte, when verarbeitet wird, then entsprechen
-  Frequenzantwort und dynamisches Verhalten den DSP-QA-46 und DSP-QA-49.
+  Frequenzantwort und dynamisches Verhalten den LH-QA-46 und LH-QA-49.
 - **Boundary:** Given deaktivierte Nichtlinearität im linearen Profil, when verarbeitet wird, then gelten die linearen
   Messgrenzen.
 - **Negative:** Given unzulässige Transkonduktanz-/Cutoff-Steuerwerte oder negative Güte, when validiert wird, then wird
@@ -1783,7 +1783,7 @@ und der nichtlineare Modus haben eigene Referenzprofile.
 
 ---
 
-### DSP-FA-83 — Kaskadierte und multimodale Filter
+### LH-FA-83 — Kaskadierte und multimodale Filter
 
 **Beschreibung:** Das System muss bestehende lineare bzw. nichtlineare Filter als Kaskaden verbinden und mindestens LP,
 HP, BP, Notch und Allpass als separat wählbare Modi bereitstellen; ein Multimode-Filter muss gleichzeitig mindestens
@@ -1794,7 +1794,7 @@ kompatiblen Modi ist Soll.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein Multimode-Patch mit getrennten LP/HP/BP-Ausgängen, when angeregt wird, then entsprechen die
-  Ausgänge ihren Referenzprofilen gemäß DSP-QA-47.
+  Ausgänge ihren Referenzprofilen gemäß LH-QA-47.
 - **Boundary:** Given Umschaltung eines Modus während aktiver Verarbeitung, when der Moduswechsel erfolgt, then gilt die
   dokumentierte Zustands-/Übergangsregel und es entsteht kein ungültiger Samplewert.
 - **Negative:** Given ein nicht verfügbarer Modus oder inkompatible Ausgangskombination, when validiert wird, then folgt
@@ -1805,19 +1805,19 @@ Modusübergänge.
 
 ---
 
-### DSP-FA-84 — Resonanz und kontrollierte Filter-Selbstoszillation
+### LH-FA-84 — Resonanz und kontrollierte Filter-Selbstoszillation
 
 **Beschreibung:** Das System muss Resonanz im linear stabilen Bereich und eine ausdrücklich aktivierbare
 Selbstoszillationsbetriebsart mindestens für das Transistor-Ladder- und ein weiteres Ladder-/OTA-/State-Variable-Modell
 unterstützen. Die Selbstoszillation muss aus einer definierten internen oder externen Startanregung entstehen und mit
 dokumentiertem Frequenz-/Pegelverhalten sowie begrenztem Zustand bestehen. Selbstoszillation ist keine unbeschränkte
-externe Rückkopplung; Schutzgrenzen DSP-QA-37 gelten. Im normalen linearen Nullzustand ohne Eingang darf kein
+externe Rückkopplung; Schutzgrenzen LH-QA-37 gelten. Im normalen linearen Nullzustand ohne Eingang darf kein
 unbeabsichtigtes Dauersignal entstehen.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein gültiges Selbstoszillationsprofil und definierte Startanregung, when gerendert wird, then
-  bleibt die Oszillation innerhalb DSP-QA-48.
+  bleibt die Oszillation innerhalb LH-QA-48.
 - **Boundary:** Given deaktivierte Selbstoszillation und stummer Eingang aus Nullzustand, when gerendert wird, then ist
   der Ausgang innerhalb der Stille-Toleranz stumm.
 - **Negative:** Given instabile Parameter, übergroße Zustände oder nicht endliche Werte, when erkannt wird, then wird
@@ -1827,7 +1827,7 @@ unbeabsichtigtes Dauersignal entstehen.
 
 ---
 
-### DSP-FA-85 — Filter-Keytracking und Filterhüllkurven
+### LH-FA-85 — Filter-Keytracking und Filterhüllkurven
 
 **Beschreibung:** Das System muss Cutoff an Notenhöhe, Velocity, ADSR, frei definierbare mehrstufige Filterhüllkurven,
 LFO und weitere Matrixquellen koppeln können. Keytracking wird als Faktor k in Oktaven Filterfrequenz je Oktave
@@ -1840,7 +1840,7 @@ konfiguriert ist.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zwei ansonsten identische Noten im Abstand einer Oktave (12 Halbtöne) und k=1 ohne weitere
-  Modulation, when erzeugt wird, then verdoppelt sich die nominale Cutoff-Frequenz gemäß DSP-QA-49.
+  Modulation, when erzeugt wird, then verdoppelt sich die nominale Cutoff-Frequenz gemäß LH-QA-49.
 - **Boundary:** Given k=0, Amount null, Attack null oder Cutoff an der Bandgrenze, when moduliert wird, then folgt die
   dokumentierte Zeit-/Grenzsemantik ohne ungemeldeten Parameterwechsel.
 - **Negative:** Given ungültiger Keytrackingfaktor oder nicht kompatibler Modulationsport, when konfiguriert wird, then
@@ -1851,18 +1851,18 @@ von Cutoff.
 
 ---
 
-### DSP-FA-86 — Serielle und parallele Filtertopologien
+### LH-FA-86 — Serielle und parallele Filtertopologien
 
 **Beschreibung:** Das System muss mindestens vier Filterstufen in serieller, paralleler oder gemischter Verschaltung mit
 Bypass, Verzweigung, Ausgangsmischung, positiven/negativen Mixgewichten und dokumentierter Laufzeit unterstützen. Ein
 kohärenter paralleler Mix ist kein Produkt der Betragsgänge; Phasenlage und Ankunftszeit sind zu berücksichtigen.
 Zustand, Modulationswege, Reihenfolge und portbezogene Zuordnung bleiben im Patch exportierbar. Der Standardsuchraum für
-inverse Analyse ist gesondert begrenzt (DSP-FA-88).
+inverse Analyse ist gesondert begrenzt (LH-FA-88).
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given zwei Filter in Serie und dieselben Filter parallel, when identisch angeregt wird, then
-  entsprechen beide Verknüpfungen ihrer unabhängigen komplexen Referenzantwort gemäß DSP-QA-50.
+  entsprechen beide Verknüpfungen ihrer unabhängigen komplexen Referenzantwort gemäß LH-QA-50.
 - **Boundary:** Given zwei gegenphasige parallele Beiträge oder Bypass, when gemischt wird, then bleibt die
   resultierende Auslöschung bzw. Durchleitung erhalten.
 - **Negative:** Given einen algebraischen Graphzyklus oder inkompatible Kanal-/Zeitverträge, when validiert wird, then
@@ -1872,7 +1872,7 @@ inverse Analyse ist gesondert begrenzt (DSP-FA-88).
 
 ---
 
-### DSP-FA-87 — Inverse Filterparameteranalyse mit Referenzsignal
+### LH-FA-87 — Inverse Filterparameteranalyse mit Referenzsignal
 
 **Beschreibung:** Das System muss eine ausdrückliche Betriebsart mit zeitlich zugeordnetem, bekanntem
 Anregungs-/Eingangssignal und beobachtetem Ausgang anbieten. Für lineare zeitinvariante Filter müssen komplexe
@@ -1882,12 +1882,12 @@ parametrisierte Vorwärtsmodelle mit dokumentiertem Anregungspegel und Zustand a
 lineare Übertragungsfunktion. Nicht angeregte Frequenzbereiche, unklare Laufzeit und nicht identifizierbare Parameter
 sind sichtbar. Eine Impulsantwort im zeitvarianten bzw. nichtlinearen Fall ist nur als zeit-/zustands-/pegelbezogene
 Antwort einer definierten Anregung zu kennzeichnen, nicht als globale Systemfunktion. Das bekannte Anregungssignal ist
-nur in diesem Betriebsmodus verpflichtend; Blindmodus siehe DSP-FA-88.
+nur in diesem Betriebsmodus verpflichtend; Blindmodus siehe LH-FA-88.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein synchronisiertes, ausreichend breitbandiges Referenzpaar mit festem linearem Filter, when
-  geschätzt wird, then werden die Parameter und Übertragungswerte gemäß DSP-QA-51 ermittelt.
+  geschätzt wird, then werden die Parameter und Übertragungswerte gemäß LH-QA-51 ermittelt.
 - **Boundary:** Given schmalbandige oder abschnittsweise stumme Anregung, when geschätzt wird, then bleiben nicht
   beobachtbare Frequenzbänder und Parameter unbestimmt.
 - **Negative:** Given inkompatible Zeitachsen oder fehlende Referenz im expliziten Referenzmodus, when gestartet wird,
@@ -1897,11 +1897,11 @@ nur in diesem Betriebsmodus verpflichtend; Blindmodus siehe DSP-FA-88.
 
 ---
 
-### DSP-FA-88 — Blinde inverse Filter- und Topologieanalyse
+### LH-FA-88 — Blinde inverse Filter- und Topologieanalyse
 
 **Beschreibung:** Das System muss ohne bekannte trockene Referenz alternative Filterfamilien, Modi, Ordnungen,
 Parameterverläufe und serielle/parallele Topologien als Hypothesen über unbekannte Quellen untersuchen. Modellierung
-erfolgt nach DSP-FA-44–55 und DSP-FA-73–75; Standardsuchraum bis drei Filterstufen, darunter gemischte
+erfolgt nach LH-FA-44–55 und LH-FA-73–75; Standardsuchraum bis drei Filterstufen, darunter gemischte
 Serien-/Parallelzweige, gemeinsam mit einem begrenzten Quellmodell und innerhalb der übergeordneten
 Patch-/Effektgrenzen. Mindestens ein RC-/Ordnungsprofil, Ladder-Varianten, OTA und Multimode-Profile stehen als
 Kandidaten bereit. Identisch wirkende lineare Zeitinvarianz-Kaskaden (z. B. vertauschte serielle LTI-Stufen) und
@@ -1911,7 +1911,7 @@ Abdeckung und Modellannahmen sind getrennt auszuweisen.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine identifizierbare, unabhängig erzeugte Filter-/Quellreferenz ohne mitgeliefertes Original,
-  when blind analysiert wird, then wird eine passende Filterhypothese gemäß DSP-QA-52 gefunden und bewertet.
+  when blind analysiert wird, then wird eine passende Filterhypothese gemäß LH-QA-52 gefunden und bewertet.
 - **Boundary:** Given zwei kommutierende Filterstufen oder ein unbekanntes spektral äquivalentes Quellmodell, when
   analysiert wird, then wird die Reihenfolge bzw. Quell-/Filteraufteilung als mehrdeutig ausgewiesen.
 - **Negative:** Given unzureichende Anregung, unzulässige Annahmen oder erschöpftes Suchbudget, when analysiert wird,
@@ -1922,12 +1922,12 @@ Audioaufnahme.
 
 ---
 
-### DSP-FA-89 — Adaptive Filterrekonstruktion und Parameterverläufe
+### LH-FA-89 — Adaptive Filterrekonstruktion und Parameterverläufe
 
 **Beschreibung:** Das System muss die erkannten statischen und zeitvariablen Filterhypothesen einschließlich Cutoff-,
 Resonanz-, Drive-, Keytracking- und Hüllkurvenverläufen rendern und iterativ verfeinern können. Es gibt Kennlinien,
 Zeitverläufe, Frequenz-/Phasenantwort soweit definiert, Patchfragment, Score, Unsicherheit und Residuum gemäß
-DSP-FA-35/42/54/72 aus. Die Güte wird gegen das unveränderte Original bzw. das bekannte Referenzpaar bewertet;
+LH-FA-35/42/54/72 aus. Die Güte wird gegen das unveränderte Original bzw. das bekannte Referenzpaar bewertet;
 alternative Modelle bleiben sichtbar. Optional (Soll) kann der Filteranteil selektiv kompensiert oder mit verändertem
 Profil resynthetisiert werden; spektrale Nullstellen, fehlende Bandbreite, Sättigung und nicht identifizierbare Quellen
 werden nicht als exakt invertierbar behandelt. Keine stille Rekonstruktion verlorener Frequenzen.
@@ -1935,40 +1935,40 @@ werden nicht als exakt invertierbar behandelt. Keine stille Rekonstruktion verlo
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given eine zeitvariable Filterreferenz und abweichende Startparameter, when optimiert wird, then sinkt
-  der Fehler und der identifizierbare zeitliche Parameterverlauf erfüllt DSP-QA-53.
+  der Fehler und der identifizierbare zeitliche Parameterverlauf erfüllt LH-QA-53.
 - **Boundary:** Given eine Nullstelle, stark gedämpfte Frequenz oder äquivalente Parameterverläufe, when rekonstruiert
   wird, then bleiben diese Anteile unsicher; eine optionale Kompensation ist stabil begrenzt.
 - **Negative:** Given divergenter Optimierungsschritt oder instabile Inversionshypothese, when bewertet wird, then
   bleibt das beste gültige Modell erhalten; es wird kein unbeschränkt verstärktes Signal ausgegeben.
 
 **Out-of-Scope:** Exakte Wiedergewinnung weggefilterter Information, uneingeschränkte inverse Filterung oder Umgehung
-der Schutzregeln aus DSP-FA-40/41.
+der Schutzregeln aus LH-FA-40/41.
 
 ---
 
-**Erweiterungsumfang DSP-FA-90–155:** Zehn Funktionsgruppen; die Zuordnung ist eine Lesehilfe, keine Implementierungs-
+**Erweiterungsumfang LH-FA-90–155:** Zehn Funktionsgruppen; die Zuordnung ist eine Lesehilfe, keine Implementierungs-
 oder Lieferreihenfolge.
 
-- DSP-FA-90–96: DSP-Transformationen und Grundoperationen
-- DSP-FA-97–103: Erweiterte Signalanalyse und Klangmerkmale
-- DSP-FA-104–110: Dynamikprozessoren und inverse Dynamikanalyse
-- DSP-FA-111–116: Raumakustik und räumliche Signalverarbeitung
-- DSP-FA-117–122: Zeit-, Tonhöhen- und Formanttransformation
-- DSP-FA-123–128: Rhythmische und musikalische Analyse
-- DSP-FA-129–135: Erweiterte Syntheseverfahren
-- DSP-FA-136–141: Psychoakustik und Wahrnehmungsbewertung
-- DSP-FA-142–147: Audiorestaurierung
-- DSP-FA-148–155: Gemeinsame DSP-Infrastruktur und virtuelles Messlabor
+- LH-FA-90–96: DSP-Transformationen und Grundoperationen
+- LH-FA-97–103: Erweiterte Signalanalyse und Klangmerkmale
+- LH-FA-104–110: Dynamikprozessoren und inverse Dynamikanalyse
+- LH-FA-111–116: Raumakustik und räumliche Signalverarbeitung
+- LH-FA-117–122: Zeit-, Tonhöhen- und Formanttransformation
+- LH-FA-123–128: Rhythmische und musikalische Analyse
+- LH-FA-129–135: Erweiterte Syntheseverfahren
+- LH-FA-136–141: Psychoakustik und Wahrnehmungsbewertung
+- LH-FA-142–147: Audiorestaurierung
+- LH-FA-148–155: Gemeinsame DSP-Infrastruktur und virtuelles Messlabor
 
 ---
 
-### DSP-FA-90 — Fourier- und Zeit-Frequenz-Transformation
+### LH-FA-90 — Fourier- und Zeit-Frequenz-Transformation
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: FFT/IFFT und STFT/ISTFT mit komplexen Werten, dokumentierten
 Fenster-, Hop-, Skalierungs-, Rand- und Phasenregeln; eigenständiger und blockweiser Betrieb. Die fachliche Prüfung
-erfolgt gemäß DSP-QA-55.
+erfolgt gemäß LH-QA-55.
 
 **Akzeptanzkriterien:**
 
@@ -1984,18 +1984,18 @@ erfolgt gemäß DSP-QA-55.
 
 ---
 
-### DSP-FA-91 — Musikalische und mehrskalige Transformationen
+### LH-FA-91 — Musikalische und mehrskalige Transformationen
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: CQT mit musikalischen
 Frequenzbändern und inverse CQT für ein explizit invertierbares Profil; Wavelet-Analyse und inverse Transformation für
-mindestens ein dokumentiertes mehrskaliges Profil. Die fachliche Prüfung erfolgt gemäß DSP-QA-55.
+mindestens ein dokumentiertes mehrskaliges Profil. Die fachliche Prüfung erfolgt gemäß LH-QA-55.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
-  ausgeführt wird, then gilt: Normierte Rekonstruktionsenergie E ≤0,01 nach DSP-QA-15 im invertierbaren CQT-Profil;
+  ausgeführt wird, then gilt: Normierte Rekonstruktionsenergie E ≤0,01 nach LH-QA-15 im invertierbaren CQT-Profil;
   Wavelet-Roundtrip maximaler Samplefehler ≤1e−5.
 - **Boundary:** Given Zu kurze Aufnahme oder nicht invertierbares Profil, when der Randfall verarbeitet wird, then gilt:
   Grenzen bzw. fehlende Invertierbarkeit ausweisen.
@@ -2006,13 +2006,13 @@ mindestens ein dokumentiertes mehrskaliges Profil. Die fachliche Prüfung erfolg
 
 ---
 
-### DSP-FA-92 — Hilbert-, Korrelations- und Cepstrumanalyse
+### LH-FA-92 — Hilbert-, Korrelations- und Cepstrumanalyse
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Analytisches Signal, Hüllkurve, momentane Phase/Frequenz mit
 Gültigkeitsmaske; Auto-/Kreuzkorrelation und Cepstrum mit dokumentierter Normierung, Quefrenz- und Lagachse. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-56.
+fachliche Prüfung erfolgt gemäß LH-QA-56.
 
 **Akzeptanzkriterien:**
 
@@ -2028,13 +2028,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-56.
 
 ---
 
-### DSP-FA-93 — Faltung und lange Impulsantworten
+### LH-FA-93 — Faltung und lange Impulsantworten
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Lineare Faltung zweier Signale einschließlich Kreuzfaltung,
 wahlweise effizient block-/partitioniert für lange Impulsantworten; Kanalzuordnung, Tail, Latenz und Abschluss explizit.
-Die fachliche Prüfung erfolgt gemäß DSP-QA-56.
+Die fachliche Prüfung erfolgt gemäß LH-QA-56.
 
 **Akzeptanzkriterien:**
 
@@ -2050,13 +2050,13 @@ Die fachliche Prüfung erfolgt gemäß DSP-QA-56.
 
 ---
 
-### DSP-FA-94 — Allgemeines FIR-/IIR-Filterdesign und Filterbänke
+### LH-FA-94 — Allgemeines FIR-/IIR-Filterdesign und Filterbänke
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Aus parametrischen Frequenzgangvorgaben entwerfbare
 FIR-/IIR-Profile, Koeffizientenimport/-export, dokumentierte Verzögerung und Stabilität; Analyse-/Synthesefilterbank mit
-rekonstruierbarem Profil und mindestens 2–8 Bändern. Die fachliche Prüfung erfolgt gemäß DSP-QA-56.
+rekonstruierbarem Profil und mindestens 2–8 Bändern. Die fachliche Prüfung erfolgt gemäß LH-QA-56.
 
 **Akzeptanzkriterien:**
 
@@ -2072,13 +2072,13 @@ rekonstruierbarem Profil und mindestens 2–8 Bändern. Die fachliche Prüfung e
 
 ---
 
-### DSP-FA-95 — Resampling und Fractional Delay
+### LH-FA-95 — Resampling und Fractional Delay
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Hochwertige Abtastratenkonvertierung im bestehenden
 8–192-kHz-Vertrag, rationale/nichtrationale Verhältnisse, Subsample-Delay einschließlich dokumentierter Bandgrenze und
-Laufzeit; Streamingzustand erhalten. Die fachliche Prüfung erfolgt gemäß DSP-QA-57.
+Laufzeit; Streamingzustand erhalten. Die fachliche Prüfung erfolgt gemäß LH-QA-57.
 
 **Akzeptanzkriterien:**
 
@@ -2094,13 +2094,13 @@ Laufzeit; Streamingzustand erhalten. Die fachliche Prüfung erfolgt gemäß DSP-
 
 ---
 
-### DSP-FA-96 — Quantisierung, Dither, Noise Shaping und DC-Korrektur
+### LH-FA-96 — Quantisierung, Dither, Noise Shaping und DC-Korrektur
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Explizit aktivierbare
 Dither-/Noise-Shaping-Profile, Seed und Quantisierungsregeln; DC-Offset-Messung und -Korrektur. Vorhandener bitgenauer
-Floatpfad und Quantisierungsvertrag bleiben erhalten. Die fachliche Prüfung erfolgt gemäß DSP-QA-57.
+Floatpfad und Quantisierungsvertrag bleiben erhalten. Die fachliche Prüfung erfolgt gemäß LH-QA-57.
 
 **Akzeptanzkriterien:**
 
@@ -2108,7 +2108,7 @@ Floatpfad und Quantisierungsvertrag bleiben erhalten. Die fachliche Prüfung erf
   Referenzprofil ausgeführt wird, then gilt: Ditherfehler RMS ≤1,5 LSB, Noise-Shaping-Profil senkt In-Band-Fehlerenergie
   ≥3 dB gegen gleichpegeliges unshaped Dither; DC-Test verbleibender Mittelwert ≤1e−4.
 - **Boundary:** Given Dither aus, when der Randfall verarbeitet wird, then gilt: bestehender
-  DSP-QA-10/DSP-FA-31-Roundtrip bleibt unverändert.
+  LH-QA-10/LH-FA-31-Roundtrip bleibt unverändert.
 - **Negative:** Given Unbekanntes Profil oder nicht endliche Parameter, when die Eingabe oder Konfiguration geprüft
   wird, then gilt: Fehler.
 
@@ -2116,13 +2116,13 @@ Floatpfad und Quantisierungsvertrag bleiben erhalten. Die fachliche Prüfung erf
 
 ---
 
-### DSP-FA-97 — Oberton-, Inharmonizitätsanalyse und Partial Tracking
+### LH-FA-97 — Oberton-, Inharmonizitätsanalyse und Partial Tracking
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Zeitliche Partialereignisse mit Frequenz, Phase soweit
 identifizierbar, Pegel, Abweichung von Harmonischen, Start-/Ende und stabile ID; harmonische und inharmonische Teiltöne
-getrennt. Die fachliche Prüfung erfolgt gemäß DSP-QA-58.
+getrennt. Die fachliche Prüfung erfolgt gemäß LH-QA-58.
 
 **Akzeptanzkriterien:**
 
@@ -2137,13 +2137,13 @@ getrennt. Die fachliche Prüfung erfolgt gemäß DSP-QA-58.
 
 ---
 
-### DSP-FA-98 — Formant-, LPC- und spektrale Hüllkurvenanalyse
+### LH-FA-98 — Formant-, LPC- und spektrale Hüllkurvenanalyse
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Formant-/Resonanzfrequenzen mit Bandbreiten,
 LPC-Koeffizienten und stabilitätsgeprüftem Quelle-Filter-Modell, spektrale Hüllkurve unabhängig soweit möglich von
-Grundton; Zeitbezug und Konfidenz. Die fachliche Prüfung erfolgt gemäß DSP-QA-58.
+Grundton; Zeitbezug und Konfidenz. Die fachliche Prüfung erfolgt gemäß LH-QA-58.
 
 **Akzeptanzkriterien:**
 
@@ -2158,13 +2158,13 @@ Grundton; Zeitbezug und Konfidenz. Die fachliche Prüfung erfolgt gemäß DSP-QA
 
 ---
 
-### DSP-FA-99 — Mel-Spektrogramm und MFCC
+### LH-FA-99 — Mel-Spektrogramm und MFCC
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Konfigurierbare dokumentierte
 Mel-Bänder, DCT-/MFCC-Profil mit Einheiten, Fenster und Normierung, optional Delta-Merkmale; keine Identitätsbehauptung
-aus Merkmalen. Die fachliche Prüfung erfolgt gemäß DSP-QA-59.
+aus Merkmalen. Die fachliche Prüfung erfolgt gemäß LH-QA-59.
 
 **Akzeptanzkriterien:**
 
@@ -2178,13 +2178,13 @@ aus Merkmalen. Die fachliche Prüfung erfolgt gemäß DSP-QA-59.
 
 ---
 
-### DSP-FA-100 — Spektrale Klangmerkmale
+### LH-FA-100 — Spektrale Klangmerkmale
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Spectral Centroid, Flux und Flatness sowie dokumentierte
 Bandenergie- und Klangcharakterisierung; zeitbezogene Werte und Gültigkeitsstatus. Die fachliche Prüfung erfolgt gemäß
-DSP-QA-59.
+LH-QA-59.
 
 **Akzeptanzkriterien:**
 
@@ -2199,19 +2199,19 @@ DSP-QA-59.
 
 ---
 
-### DSP-FA-101 — Transienten-, Onset- und harmonisch-perkussive Analyse
+### LH-FA-101 — Transienten-, Onset- und harmonisch-perkussive Analyse
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Onsets, Transientenform/Attack, harmonisch-perkussive
 Trennung inklusive Restanteil, nichtnegative bzw. dokumentierte Masken und kohärenter Zeitbezug. Die fachliche Prüfung
-erfolgt gemäß DSP-QA-58.
+erfolgt gemäß LH-QA-58.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
   ausgeführt wird, then gilt: Onset-F1 ≥0,85 bei 30 ms Toleranz; auf separierbaren harmonisch-perkussiven Mischungen
-  mediane SI-SDR-Verbesserung ≥3 dB je Klasse, Summenkonsistenz wie DSP-QA-16.
+  mediane SI-SDR-Verbesserung ≥3 dB je Klasse, Summenkonsistenz wie LH-QA-16.
 - **Boundary:** Given Susteinton ohne neuen Onset, when der Randfall verarbeitet wird, then gilt: keine dauerhaft
   wiederholten Ereignisse.
 - **Negative:** Given Ungültiger Zeitbereich, when die Eingabe oder Konfiguration geprüft wird, then gilt: Fehler.
@@ -2220,13 +2220,13 @@ erfolgt gemäß DSP-QA-58.
 
 ---
 
-### DSP-FA-102 — Rauschprofil- und Modulationsspektrumanalyse
+### LH-FA-102 — Rauschprofil- und Modulationsspektrumanalyse
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Stationäre/zeitvariable
 Geräuschprofile mit Bandenergie, spektraler Verteilung und Unsicherheit; Modulationsspektren von Amplitude, Phase bzw.
-Tonhöhe mit Beobachtungszeit. Die fachliche Prüfung erfolgt gemäß DSP-QA-59.
+Tonhöhe mit Beobachtungszeit. Die fachliche Prüfung erfolgt gemäß LH-QA-59.
 
 **Akzeptanzkriterien:**
 
@@ -2241,13 +2241,13 @@ Tonhöhe mit Beobachtungszeit. Die fachliche Prüfung erfolgt gemäß DSP-QA-59.
 
 ---
 
-### DSP-FA-103 — Klangähnlichkeit und Audio-Fingerprinting
+### LH-FA-103 — Klangähnlichkeit und Audio-Fingerprinting
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Dokumentierte vergleichbare
 Klangdeskriptoren und lokaler Fingerprint-/Abgleich für autorisierte Aufnahmen/Patches; keine externe Pflichtdatenbank
-oder Identifikation von Personen. Die fachliche Prüfung erfolgt gemäß DSP-QA-59.
+oder Identifikation von Personen. Die fachliche Prüfung erfolgt gemäß LH-QA-59.
 
 **Akzeptanzkriterien:**
 
@@ -2261,13 +2261,13 @@ oder Identifikation von Personen. Die fachliche Prüfung erfolgt gemäß DSP-QA-
 
 ---
 
-### DSP-FA-104 — Parametrischer Kompressor
+### LH-FA-104 — Parametrischer Kompressor
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Peak-/RMS-Detektor, Threshold, Ratio, Attack, Hold, Release,
-Soft-/Hard-Knee, Makeup Gain und getrennte Gain-Reduction-Kurve; bestehendes Vorwärtsmodell DSP-FA-44 erweitern. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-60.
+Soft-/Hard-Knee, Makeup Gain und getrennte Gain-Reduction-Kurve; bestehendes Vorwärtsmodell LH-FA-44 erweitern. Die
+fachliche Prüfung erfolgt gemäß LH-QA-60.
 
 **Akzeptanzkriterien:**
 
@@ -2282,13 +2282,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-60.
 
 ---
 
-### DSP-FA-105 — Limiter, Expander, Noise Gate und AGC
+### LH-FA-105 — Limiter, Expander, Noise Gate und AGC
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Separate Prozessorprofile mit
 Ziel-/Schwellpegel, Ratio bzw. Gateverhalten, Hysterese, Attack/Hold/Release, Gainlimits und Status. Die fachliche
-Prüfung erfolgt gemäß DSP-QA-60.
+Prüfung erfolgt gemäß LH-QA-60.
 
 **Akzeptanzkriterien:**
 
@@ -2304,13 +2304,13 @@ Prüfung erfolgt gemäß DSP-QA-60.
 
 ---
 
-### DSP-FA-106 — Multiband-Dynamik und De-Esser
+### LH-FA-106 — Multiband-Dynamik und De-Esser
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Crossover-basierte
 2–4-Band-Dynamik mit phasen-/latenzkohärenter Rekombination; De-Esser mit Zielband, Trigger und Gainreduktion. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-60.
+fachliche Prüfung erfolgt gemäß LH-QA-60.
 
 **Akzeptanzkriterien:**
 
@@ -2326,19 +2326,19 @@ fachliche Prüfung erfolgt gemäß DSP-QA-60.
 
 ---
 
-### DSP-FA-107 — Transient Shaper
+### LH-FA-107 — Transient Shaper
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Attack-/Sustain-Modellierung durch
 getrennte zeitliche Gainsteuerung; Transientenerkennung und Bearbeitung nachvollziehbar. Die fachliche Prüfung erfolgt
-gemäß DSP-QA-60.
+gemäß LH-QA-60.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
   ausgeführt wird, then gilt: Bei definierter Attack-/Sustain-Referenz Zielsegment-RMS ≤1 dB Sollabweichung; neutrale
-  Einstellung innerhalb DSP-QA-16.
+  Einstellung innerhalb LH-QA-16.
 - **Boundary:** Given Kein Transient, when der Randfall verarbeitet wird, then gilt: keine erzwungene
   Attack-Verstärkung.
 - **Negative:** Given Ungültige Gain-/Zeitwerte, when die Eingabe oder Konfiguration geprüft wird, then gilt: Fehler.
@@ -2347,13 +2347,13 @@ gemäß DSP-QA-60.
 
 ---
 
-### DSP-FA-108 — Sidechain und Lookahead
+### LH-FA-108 — Sidechain und Lookahead
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Dynamikprozessoren erhalten explizite externe/interne
 Detektorsignale, samplegenaue Zeitreferenz, konfigurierbares Lookahead mit dokumentierter Latenz und Kompensation;
-allgemeines Routing DSP-FA-150. Die fachliche Prüfung erfolgt gemäß DSP-QA-60.
+allgemeines Routing LH-FA-150. Die fachliche Prüfung erfolgt gemäß LH-QA-60.
 
 **Akzeptanzkriterien:**
 
@@ -2369,13 +2369,13 @@ allgemeines Routing DSP-FA-150. Die fachliche Prüfung erfolgt gemäß DSP-QA-60
 
 ---
 
-### DSP-FA-109 — Inverse Dynamikparameteranalyse
+### LH-FA-109 — Inverse Dynamikparameteranalyse
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Bekannte Eingang/Ausgang-Paare und separater Blindmodus,
 schätzt Kennlinie, Threshold/Ratio/Knee, Attack/Hold/Release, Makeup, Detektortyp, Gain-Reduction-Verlauf; Sidechain nur
-soweit belegbar. Die fachliche Prüfung erfolgt gemäß DSP-QA-61.
+soweit belegbar. Die fachliche Prüfung erfolgt gemäß LH-QA-61.
 
 **Akzeptanzkriterien:**
 
@@ -2392,13 +2392,13 @@ soweit belegbar. Die fachliche Prüfung erfolgt gemäß DSP-QA-61.
 
 ---
 
-### DSP-FA-110 — Inverse Dynamikbearbeitung
+### LH-FA-110 — Inverse Dynamikbearbeitung
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Begrenzte modellbasierte
 Abschwächung/Entfernung rekonstruierter Dynamik, Gainverläufe und erneute Parametrisierung; Original bleibt unverändert,
-Nichtinvertierbarkeit/Clipping kennzeichnen. Die fachliche Prüfung erfolgt gemäß DSP-QA-61.
+Nichtinvertierbarkeit/Clipping kennzeichnen. Die fachliche Prüfung erfolgt gemäß LH-QA-61.
 
 **Akzeptanzkriterien:**
 
@@ -2414,14 +2414,14 @@ Nichtinvertierbarkeit/Clipping kennzeichnen. Die fachliche Prüfung erfolgt gem�
 
 ---
 
-### DSP-FA-111 — Systemidentifikation und Raumimpulsantworten
+### LH-FA-111 — Systemidentifikation und Raumimpulsantworten
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Aus bekanntem Anregungs-/Ausgangspaar Impulsantwort und
 komplexe Übertragungsfunktion schätzen; Sweep, Impuls, Chirp, MLS und Rauschanregung; Übertragung von Raum,
 Lautsprecher, Mikrofon und Gehäuse als Gesamt-/Teilmodell soweit identifizierbar. Die fachliche Prüfung erfolgt gemäß
-DSP-QA-62.
+LH-QA-62.
 
 **Akzeptanzkriterien:**
 
@@ -2437,18 +2437,18 @@ DSP-QA-62.
 
 ---
 
-### DSP-FA-112 — Raumakustische Faltung und Nachhallmerkmale
+### LH-FA-112 — Raumakustische Faltung und Nachhallmerkmale
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Convolution Reverb, getrennte frühe Reflexionen/später Tail,
 RT60/EDT und DRR mit dokumentiertem Messverfahren und frequenzbandbezogenen Gültigkeitsgrenzen; Raumresonanzen aus
-bekannten oder ausreichend angeregten Daten. Die fachliche Prüfung erfolgt gemäß DSP-QA-62.
+bekannten oder ausreichend angeregten Daten. Die fachliche Prüfung erfolgt gemäß LH-QA-62.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given Bei bekannter IR, when die Funktion im definierten Referenzprofil ausgeführt wird, then gilt:
-  Faltung wie DSP-FA-93, absolute Abweichung für RT60 und EDT jeweils ≤max(0,1 s; 15 % des jeweiligen Sollwerts),
+  Faltung wie LH-FA-93, absolute Abweichung für RT60 und EDT jeweils ≤max(0,1 s; 15 % des jeweiligen Sollwerts),
   DRR ±2 dB, identifizierbare Resonanzfrequenz ±5 %.
 - **Boundary:** Given Zu kurzer oder nicht ausreichend abklingender Tail, when der Randfall verarbeitet wird, then gilt:
   RT60/EDT unbestimmt bzw. als Extrapolation kennzeichnen.
@@ -2459,13 +2459,13 @@ bekannten oder ausreichend angeregten Daten. Die fachliche Prüfung erfolgt gem�
 
 ---
 
-### DSP-FA-113 — Dereverberation, akustische Entfaltung und Raumkorrektur
+### LH-FA-113 — Dereverberation, akustische Entfaltung und Raumkorrektur
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Regulierte Inversion bekannter IR
 und separate blinde Nachhallschätzung; Korrekturziel, Gain-/Bandlimits und Nichtinvertierbarkeit ausweisen;
-ursprüngliche Spur bewahren. Die fachliche Prüfung erfolgt gemäß DSP-QA-62.
+ursprüngliche Spur bewahren. Die fachliche Prüfung erfolgt gemäß LH-QA-62.
 
 **Akzeptanzkriterien:**
 
@@ -2481,13 +2481,13 @@ ursprüngliche Spur bewahren. Die fachliche Prüfung erfolgt gemäß DSP-QA-62.
 
 ---
 
-### DSP-FA-114 — Stereoanalyse, Panning und Mid/Side
+### LH-FA-114 — Stereoanalyse, Panning und Mid/Side
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Mid/Side in dokumentierter Normierung reversibel,
 Stereokorrelation, Balance, Pegel-/Laufzeitdifferenz, Pan-Matrix und Mono-Kompatibilitätsbericht. Die fachliche Prüfung
-erfolgt gemäß DSP-QA-63.
+erfolgt gemäß LH-QA-63.
 
 **Akzeptanzkriterien:**
 
@@ -2502,14 +2502,14 @@ erfolgt gemäß DSP-QA-63.
 
 ---
 
-### DSP-FA-115 — Binaurale Synthese, HRTF/HRIR und Ambisonics
+### LH-FA-115 — Binaurale Synthese, HRTF/HRIR und Ambisonics
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Lokale HRIR/HRTF-Ressourcen
 anwenden, Position/Orientierung und Normierung dokumentieren; Ambisonics erster Ordnung ein-/ausgeben und nach
 Stereo/binaural dekodieren, höherer Ordnung Kann; kanalbezogene Laufzeit erhalten. Die fachliche Prüfung erfolgt gemäß
-DSP-QA-63.
+LH-QA-63.
 
 **Akzeptanzkriterien:**
 
@@ -2524,13 +2524,13 @@ DSP-QA-63.
 
 ---
 
-### DSP-FA-116 — Mehrkanalige Ortung und Beamforming
+### LH-FA-116 — Mehrkanalige Ortung und Beamforming
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Mit vorgegebener
 Mikrofongeometrie, Synchronität und Schallgeschwindigkeitsannahme Richtungs-/Zeitdifferenzschätzung und gerichtete
-Summierung; Unsicherheit und Ambiguität melden. Die fachliche Prüfung erfolgt gemäß DSP-QA-63.
+Summierung; Unsicherheit und Ambiguität melden. Die fachliche Prüfung erfolgt gemäß LH-QA-63.
 
 **Akzeptanzkriterien:**
 
@@ -2546,13 +2546,13 @@ Summierung; Unsicherheit und Ambiguität melden. Die fachliche Prüfung erfolgt 
 
 ---
 
-### DSP-FA-117 — Time Stretching
+### LH-FA-117 — Time Stretching
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Daueränderung bei erhaltener Tonhöhe mit dokumentiertem
 Phase-Vocoder- oder gleichwertigem Profil; zeitbereichsbasierte WSOLA-artige Alternative Soll; Zeitabbildung für Events
-und Transienten. Die fachliche Prüfung erfolgt gemäß DSP-QA-64.
+und Transienten. Die fachliche Prüfung erfolgt gemäß LH-QA-64.
 
 **Akzeptanzkriterien:**
 
@@ -2566,13 +2566,13 @@ und Transienten. Die fachliche Prüfung erfolgt gemäß DSP-QA-64.
 
 ---
 
-### DSP-FA-118 — Pitch Shifting
+### LH-FA-118 — Pitch Shifting
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Tonhöhenänderung bei gleicher Dauer mit dokumentierter
 Phase-/Transientenbehandlung; unabhängige Wahl von Zeit- und Tonhöhenfaktor; zeitbereichsbasierte PSOLA-artige
-Alternative Soll bei geeigneter Stimmquelle. Die fachliche Prüfung erfolgt gemäß DSP-QA-64.
+Alternative Soll bei geeigneter Stimmquelle. Die fachliche Prüfung erfolgt gemäß LH-QA-64.
 
 **Akzeptanzkriterien:**
 
@@ -2586,13 +2586,13 @@ Alternative Soll bei geeigneter Stimmquelle. Die fachliche Prüfung erfolgt gem�
 
 ---
 
-### DSP-FA-119 — Formant Shifting und Formant Preservation
+### LH-FA-119 — Formant Shifting und Formant Preservation
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Plausible Formantverschiebung
 unabhängig von F0 und formanterhaltende Tonhöhenänderung durch Quelle-Filter-Modell; Unsicherheit bei Mischungen. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-64.
+fachliche Prüfung erfolgt gemäß LH-QA-64.
 
 **Akzeptanzkriterien:**
 
@@ -2606,13 +2606,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-64.
 
 ---
 
-### DSP-FA-120 — Pitch Correction und Harmonizer
+### LH-FA-120 — Pitch Correction und Harmonizer
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Konfigurierbare Zielstimmung,
 Skala, Korrekturstärke und Übergänge; zusätzliche harmonische Stimmen als separate Ausgaben, Original unverändert. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-64.
+fachliche Prüfung erfolgt gemäß LH-QA-64.
 
 **Akzeptanzkriterien:**
 
@@ -2626,13 +2626,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-64.
 
 ---
 
-### DSP-FA-121 — Vocoder
+### LH-FA-121 — Vocoder
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Spektrale Hüllkurve eines
 Modulators auf separaten Träger übertragen; Bandzahl, Hüllkurvenzeit und Pegelkonvention dokumentieren. Die fachliche
-Prüfung erfolgt gemäß DSP-QA-65.
+Prüfung erfolgt gemäß LH-QA-65.
 
 **Akzeptanzkriterien:**
 
@@ -2648,13 +2648,13 @@ Prüfung erfolgt gemäß DSP-QA-65.
 
 ---
 
-### DSP-FA-122 — Spektrales Morphing
+### LH-FA-122 — Spektrales Morphing
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Überblenden markierter
 Spektral-/Klangmodelle einschließlich Gain, Zeit- und Phasenstrategie; Originale getrennt ausgeben. Die fachliche
-Prüfung erfolgt gemäß DSP-QA-65.
+Prüfung erfolgt gemäß LH-QA-65.
 
 **Akzeptanzkriterien:**
 
@@ -2670,13 +2670,13 @@ Prüfung erfolgt gemäß DSP-QA-65.
 
 ---
 
-### DSP-FA-123 — Tempo-, BPM- und Beat-Tracking
+### LH-FA-123 — Tempo-, BPM- und Beat-Tracking
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Erkennung von Puls, BPM, Beat-Zeitpunkten, Zeitverlauf und
 Tempowechseln; halbes/doppeltes Tempo als mögliche Alternative kennzeichnen. Die fachliche Prüfung erfolgt gemäß
-DSP-QA-66.
+LH-QA-66.
 
 **Akzeptanzkriterien:**
 
@@ -2690,13 +2690,13 @@ DSP-QA-66.
 
 ---
 
-### DSP-FA-124 — Downbeat-, Taktart- und Tempokartenanalyse
+### LH-FA-124 — Downbeat-, Taktart- und Tempokartenanalyse
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Downbeat, Taktgrenzen, metrische
 Gruppierung und Tempoverlauf; Pflichtvokabular 2/4,3/4,4/4,6/8 und 5/4,7/8 als Soll-Erweiterung, optional manuelle
-Anker. Die fachliche Prüfung erfolgt gemäß DSP-QA-66.
+Anker. Die fachliche Prüfung erfolgt gemäß LH-QA-66.
 
 **Akzeptanzkriterien:**
 
@@ -2711,13 +2711,13 @@ Anker. Die fachliche Prüfung erfolgt gemäß DSP-QA-66.
 
 ---
 
-### DSP-FA-125 — Swing-, Groove- und Timinganalyse
+### LH-FA-125 — Swing-, Groove- und Timinganalyse
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Swing-Verhältnis, Mikro-Timing
 relativ zum geschätzten oder bekannten Raster, dynamische Akzente und Groove-Muster; Zeit- und Konfidenzangaben. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-66.
+fachliche Prüfung erfolgt gemäß LH-QA-66.
 
 **Akzeptanzkriterien:**
 
@@ -2731,13 +2731,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-66.
 
 ---
 
-### DSP-FA-126 — Tonart-, Tonleiter- und Modalitätsanalyse
+### LH-FA-126 — Tonart-, Tonleiter- und Modalitätsanalyse
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Tonart und Wechsel, Grundton- und Moduskandidaten, mindestens
 Dur/Moll und Modi der diatonischen Skala; enharmonische und modale Mehrdeutigkeit ausweisen. Die fachliche Prüfung
-erfolgt gemäß DSP-QA-67.
+erfolgt gemäß LH-QA-67.
 
 **Akzeptanzkriterien:**
 
@@ -2752,13 +2752,13 @@ erfolgt gemäß DSP-QA-67.
 
 ---
 
-### DSP-FA-127 — Harmonische Funktionsanalyse
+### LH-FA-127 — Harmonische Funktionsanalyse
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Akkordfolgen und Funktionen
 relativ zu ermittelter/vorgegebener Tonart, Kadenz-/Übergangskandidaten, dokumentiertes Vokabular
-Tonika/Subdominante/Dominante und Erweiterungen. Die fachliche Prüfung erfolgt gemäß DSP-QA-67.
+Tonika/Subdominante/Dominante und Erweiterungen. Die fachliche Prüfung erfolgt gemäß LH-QA-67.
 
 **Akzeptanzkriterien:**
 
@@ -2773,14 +2773,14 @@ Tonika/Subdominante/Dominante und Erweiterungen. Die fachliche Prüfung erfolgt 
 
 ---
 
-### DSP-FA-128 — Musikalische Struktur-, Percussion- und Instrumentenanalyse
+### LH-FA-128 — Musikalische Struktur-, Percussion- und Instrumentenanalyse
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Allgemeine Abschnittsgrenzen und
-Wiederholungsgruppen (Refrain DSP-FA-25 bleibt Muss); Schlagzeug-/Percussion-Ereignisse mindestens Kick/Snare/Hi-Hat;
+Wiederholungsgruppen (Refrain LH-FA-25 bleibt Muss); Schlagzeug-/Percussion-Ereignisse mindestens Kick/Snare/Hi-Hat;
 Instrumenten-/Stimmenzuordnung um Bass, Schlagzeug, Streicher und Bläser ergänzen, unbekannte Klasse zulassen. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-67.
+fachliche Prüfung erfolgt gemäß LH-QA-67.
 
 **Akzeptanzkriterien:**
 
@@ -2796,13 +2796,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-67.
 
 ---
 
-### DSP-FA-129 — Formant-, LPC- und Source-Filter-Synthese
+### LH-FA-129 — Formant-, LPC- und Source-Filter-Synthese
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Separate Anregungsquellen und Resonanz-/LPC-Modelle für
 stimmhafte, unvoiced und instrumentelle Klänge; Formantfrequenz, Bandbreite, Stabilität und Hüllkurve steuerbar. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-68.
+fachliche Prüfung erfolgt gemäß LH-QA-68.
 
 **Akzeptanzkriterien:**
 
@@ -2817,13 +2817,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-68.
 
 ---
 
-### DSP-FA-130 — Pulse-Density- und Phase-Distortion-Synthese
+### LH-FA-130 — Pulse-Density- und Phase-Distortion-Synthese
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Reproduzierbare
 Pulsdichte-Steuerung und nichtlineare Phasenabbildung mit dokumentierter Bandbegrenzung und Modulationssemantik;
-Phase-Distortion getrennt von PM. Die fachliche Prüfung erfolgt gemäß DSP-QA-68.
+Phase-Distortion getrennt von PM. Die fachliche Prüfung erfolgt gemäß LH-QA-68.
 
 **Akzeptanzkriterien:**
 
@@ -2838,13 +2838,13 @@ Phase-Distortion getrennt von PM. Die fachliche Prüfung erfolgt gemäß DSP-QA-
 
 ---
 
-### DSP-FA-131 — Chaotische, stochastische und Geräuschsynthese
+### LH-FA-131 — Chaotische, stochastische und Geräuschsynthese
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Beschränkte
 chaotische/stochastische dynamische Modelle mit Seed, vorab festgelegten statistischen Profilen, Atem-/Frikativanregung
-mit Bandhüllkurven; Stabilitätsüberwachung. Die fachliche Prüfung erfolgt gemäß DSP-QA-68.
+mit Bandhüllkurven; Stabilitätsüberwachung. Die fachliche Prüfung erfolgt gemäß LH-QA-68.
 
 **Akzeptanzkriterien:**
 
@@ -2859,19 +2859,19 @@ mit Bandhüllkurven; Stabilitätsüberwachung. Die fachliche Prüfung erfolgt ge
 
 ---
 
-### DSP-FA-132 — Multisampling
+### LH-FA-132 — Multisampling
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Sample-Zonen nach Notennummer,
 Velocity und Artikulation, Crossfade und deterministische Auswahl/Trigger, lokale Ressourcenprüfung; föderiert
-bestehende Sample-Funktion. Die fachliche Prüfung erfolgt gemäß DSP-QA-69.
+bestehende Sample-Funktion. Die fachliche Prüfung erfolgt gemäß LH-QA-69.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
   ausgeführt wird, then gilt: Bei bekanntem Zonenmapping 100 % korrekte Quellwahl bzw. Crossfadegewicht ±1e−5, Timing
-  gemäß DSP-QA-39.
+  gemäß LH-QA-39.
 - **Boundary:** Given Grenze zwischen Zonen, when der Randfall verarbeitet wird, then gilt: dokumentierte Priorität bzw.
   Mischung.
 - **Negative:** Given Fehlende Sample-Ressource, when die Eingabe oder Konfiguration geprüft wird, then gilt: expliziter
@@ -2881,13 +2881,13 @@ bestehende Sample-Funktion. Die fachliche Prüfung erfolgt gemäß DSP-QA-69.
 
 ---
 
-### DSP-FA-133 — Unison, Supersaw, Portamento und Glide
+### LH-FA-133 — Unison, Supersaw, Portamento und Glide
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Mehrere gemeinsam getriggerte
 verstimmte Oszillatoren, Stimmungsverteilung, Stereo-/Phasenverhalten und kontinuierliche Tonübergänge; gemeinsame
-Stimmenbudgets. Die fachliche Prüfung erfolgt gemäß DSP-QA-69.
+Stimmenbudgets. Die fachliche Prüfung erfolgt gemäß LH-QA-69.
 
 **Akzeptanzkriterien:**
 
@@ -2903,14 +2903,14 @@ Stimmenbudgets. Die fachliche Prüfung erfolgt gemäß DSP-QA-69.
 
 ---
 
-### DSP-FA-134 — Microtuning und MPE
+### LH-FA-134 — Microtuning und MPE
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Benutzerdefinierte Stimmung mit
 Referenzfrequenz, explizite Tonhöhenabweichungen, Import eines dokumentierten textbasierten Stimmformats; MIDI
 Polyphonic Expression mit per-note Pitch Bend, Pressure und Timbre, kompatibel zum bestehenden MIDI-Vertrag. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-69.
+fachliche Prüfung erfolgt gemäß LH-QA-69.
 
 **Akzeptanzkriterien:**
 
@@ -2926,13 +2926,13 @@ fachliche Prüfung erfolgt gemäß DSP-QA-69.
 
 ---
 
-### DSP-FA-135 — Arpeggiator
+### LH-FA-135 — Arpeggiator
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Notenfolge aus gehaltenen Events,
 mindestens auf/ab/auf-ab/Zufall mit Seed, Tempo-Sync, Gatezeit, Oktavenbereich und Reset; Ereignisse separat
-exportierbar. Die fachliche Prüfung erfolgt gemäß DSP-QA-69.
+exportierbar. Die fachliche Prüfung erfolgt gemäß LH-QA-69.
 
 **Akzeptanzkriterien:**
 
@@ -2947,13 +2947,13 @@ exportierbar. Die fachliche Prüfung erfolgt gemäß DSP-QA-69.
 
 ---
 
-### DSP-FA-136 — Spektrale und mehrskalige Rekonstruktionsmetriken
+### LH-FA-136 — Spektrale und mehrskalige Rekonstruktionsmetriken
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Log-Spectral Distance, Spektraldistanz,
 Multi-Resolution-STFT-Loss und Mel-Spektraldistanz mit expliziten Referenzfenstern/Normierungen/Log-Floor; Distanzwerte
-getrennt vom Samplefehler. Die fachliche Prüfung erfolgt gemäß DSP-QA-70.
+getrennt vom Samplefehler. Die fachliche Prüfung erfolgt gemäß LH-QA-70.
 
 **Akzeptanzkriterien:**
 
@@ -2968,13 +2968,13 @@ getrennt vom Samplefehler. Die fachliche Prüfung erfolgt gemäß DSP-QA-70.
 
 ---
 
-### DSP-FA-137 — Lautheits- und True-Peak-Messung
+### LH-FA-137 — Lautheits- und True-Peak-Messung
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Integrierte, Kurzzeit- und Momentanlautheit in LUFS, True
 Peak in dBTP und Lautheitsdifferenz; normbezogenes Profil nach ITU-R BS.1770 und EBU R128 mit festgelegter
-Ausgabeversion, Kanalgewichten und Gating. RMS/dBFS bleibt separates Maß. Die fachliche Prüfung erfolgt gemäß DSP-QA-70.
+Ausgabeversion, Kanalgewichten und Gating. RMS/dBFS bleibt separates Maß. Die fachliche Prüfung erfolgt gemäß LH-QA-70.
 
 **Akzeptanzkriterien:**
 
@@ -2989,14 +2989,14 @@ Ausgabeversion, Kanalgewichten und Gating. RMS/dBFS bleibt separates Maß. Die f
 
 ---
 
-### DSP-FA-138 — Gehörorientierte Filterbänke und Maskierungsmodelle
+### LH-FA-138 — Gehörorientierte Filterbänke und Maskierungsmodelle
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Bark-/ERB-Bänder,
 zeitlich/frequenziell dokumentierte Maskierungs- und Lautheitsmerkmale als optionale Bewertungsmodelle; bei geliefertem
 Profil dessen Methode und Gültigkeitsbereich angeben; Hörbarkeit nur unter definiertem Modell schätzen. Die fachliche
-Prüfung erfolgt gemäß DSP-QA-70.
+Prüfung erfolgt gemäß LH-QA-70.
 
 **Akzeptanzkriterien:**
 
@@ -3012,13 +3012,13 @@ Prüfung erfolgt gemäß DSP-QA-70.
 
 ---
 
-### DSP-FA-139 — Transienten- und räumliche Fehlerbewertung
+### LH-FA-139 — Transienten- und räumliche Fehlerbewertung
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Getrennte Rekonstruktionsmetriken für Onset/Attack, zeitlich
 ausgerichteten Pegelverlauf, Mid/Side-Verhältnis, Stereokorrelation und Laufzeitdifferenzen. Die fachliche Prüfung
-erfolgt gemäß DSP-QA-70.
+erfolgt gemäß LH-QA-70.
 
 **Akzeptanzkriterien:**
 
@@ -3034,13 +3034,13 @@ erfolgt gemäß DSP-QA-70.
 
 ---
 
-### DSP-FA-140 — Signalqualitätsmetriken SNR, SDR und SI-SDR
+### LH-FA-140 — Signalqualitätsmetriken SNR, SDR und SI-SDR
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Standardisierte Formeln, Kanalaggregation, Skaleninvarianz,
 Referenzbasis und Sonderfälle dokumentieren; sowohl signalbezogene als auch skaleninvariante Rekonstruktion getrennt
-berichten. Die fachliche Prüfung erfolgt gemäß DSP-QA-70.
+berichten. Die fachliche Prüfung erfolgt gemäß LH-QA-70.
 
 **Akzeptanzkriterien:**
 
@@ -3056,20 +3056,20 @@ berichten. Die fachliche Prüfung erfolgt gemäß DSP-QA-70.
 
 ---
 
-### DSP-FA-141 — Wahrnehmungsorientierte kombinierte Optimierung
+### LH-FA-141 — Wahrnehmungsorientierte kombinierte Optimierung
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Analysis-by-Synthesis unterstützt separat gewichtete Zeit-,
 Spektral-, Wahrnehmungs-, Plausibilitäts- und Komplexitätsterme (Mindest-Wahrnehmungsterm: Mel-Spektraldistanz oder
-Lautheitsdifferenz nach DSP-FA-136/137; Maskierung nach DSP-FA-138 ist optional) mit Profil, Normierung,
+Lautheitsdifferenz nach LH-FA-136/137; Maskierung nach LH-FA-138 ist optional) mit Profil, Normierung,
 Einheitenumrechnung und Vergleichbarkeit; bestehende E-/J-Modi bleiben auswählbar. Kein wörtlicher Gleichsatz von
-Wahrnehmungsmodell und menschlichem Urteil. Die fachliche Prüfung erfolgt gemäß DSP-QA-70.
+Wahrnehmungsmodell und menschlichem Urteil. Die fachliche Prüfung erfolgt gemäß LH-QA-70.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
-  ausgeführt wird, then gilt: Bei festen Teilwerten kombinierter Score reproduzierbar gemäß DSP-QA-24; auf synthetischen
+  ausgeführt wird, then gilt: Bei festen Teilwerten kombinierter Score reproduzierbar gemäß LH-QA-24; auf synthetischen
   Skalierungs-/Spektraltests darf akzeptierter Zielfunktionswert nicht steigen über 1e−8 Toleranz.
 - **Boundary:** Given Gewicht null, when der Randfall verarbeitet wird, then gilt: jeweiliger Term inaktiv, harte
   Grenzen bleiben.
@@ -3080,13 +3080,13 @@ Wahrnehmungsmodell und menschlichem Urteil. Die fachliche Prüfung erfolgt gemä
 
 ---
 
-### DSP-FA-142 — Denoise und De-Hum
+### LH-FA-142 — Denoise und De-Hum
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Stationäre/zeitvariable
 Rauschreduktion, Brummgrundfrequenz samt Harmonischen, schmalbandige und breitbandige Störmodelle; Original/Restspur und
-Störprofil erhalten. Die fachliche Prüfung erfolgt gemäß DSP-QA-71.
+Störprofil erhalten. Die fachliche Prüfung erfolgt gemäß LH-QA-71.
 
 **Akzeptanzkriterien:**
 
@@ -3102,13 +3102,13 @@ Störprofil erhalten. Die fachliche Prüfung erfolgt gemäß DSP-QA-71.
 
 ---
 
-### DSP-FA-143 — De-Click und De-Crackle
+### LH-FA-143 — De-Click und De-Crackle
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Impulse und kurze Störsequenzen
 erkennen, selektiv interpolieren oder modelliert rekonstruieren, Stelle und Konfidenz markieren. Die fachliche Prüfung
-erfolgt gemäß DSP-QA-71.
+erfolgt gemäß LH-QA-71.
 
 **Akzeptanzkriterien:**
 
@@ -3123,18 +3123,18 @@ erfolgt gemäß DSP-QA-71.
 
 ---
 
-### DSP-FA-144 — Clipping- und Dropout-Analyse mit Reparatur
+### LH-FA-144 — Clipping- und Dropout-Analyse mit Reparatur
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Erkennung digitaler Übersteuerung und zusammenhängender
 Aussetzer mit Sampleintervallen, dokumentierte Unbestimmtheit bei unbekannter Ursache; modellbasierte Reparatur nach
-DSP-FA-50 und DSP-QA-29, zusätzlich markierte explizite Dropouts. Die fachliche Prüfung erfolgt gemäß DSP-QA-72.
+LH-FA-50 und LH-QA-29, zusätzlich markierte explizite Dropouts. Die fachliche Prüfung erfolgt gemäß LH-QA-72.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
-  ausgeführt wird, then gilt: Bei definierten künstlichen Clipping-/Dropoutmasken F1 ≥0,90; Reparaturziele DSP-QA-29
+  ausgeführt wird, then gilt: Bei definierten künstlichen Clipping-/Dropoutmasken F1 ≥0,90; Reparaturziele LH-QA-29
   bleiben unverändert.
 - **Boundary:** Given Natürliche Stille oder unbekannte Clippingquelle, when der Randfall verarbeitet wird, then gilt:
   nicht als gesicherter Aussetzer behaupten.
@@ -3144,13 +3144,13 @@ DSP-FA-50 und DSP-QA-29, zusätzlich markierte explizite Dropouts. Die fachliche
 
 ---
 
-### DSP-FA-145 — Wind- und Plosivlautreduktion
+### LH-FA-145 — Wind- und Plosivlautreduktion
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Gezielte spektral/zeitliche
 Störklassifikation und begrenzte Absenkung tieffrequenter Wind-/Plosivanteile; Sprache/Instrumentanteile sollen erhalten
-bleiben. Die fachliche Prüfung erfolgt gemäß DSP-QA-71.
+bleiben. Die fachliche Prüfung erfolgt gemäß LH-QA-71.
 
 **Akzeptanzkriterien:**
 
@@ -3165,13 +3165,13 @@ bleiben. Die fachliche Prüfung erfolgt gemäß DSP-QA-71.
 
 ---
 
-### DSP-FA-146 — Bandbreiten- und Quantisierungsrauschrekonstruktion
+### LH-FA-146 — Bandbreiten- und Quantisierungsrauschrekonstruktion
 
 **Priorität:** Kann
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Modellbasierte Ergänzung fehlender
 Frequenzbänder und Reduktion bekannter Quantisierungsartefakte; rekonstruierte Anteile explizit markieren, Originalband
-erhalten. Die fachliche Prüfung erfolgt gemäß DSP-QA-72.
+erhalten. Die fachliche Prüfung erfolgt gemäß LH-QA-72.
 
 **Akzeptanzkriterien:**
 
@@ -3187,13 +3187,13 @@ erhalten. Die fachliche Prüfung erfolgt gemäß DSP-QA-72.
 
 ---
 
-### DSP-FA-147 — Verzerrungs-, Intermodulations- und Signalqualitätsmessung
+### LH-FA-147 — Verzerrungs-, Intermodulations- und Signalqualitätsmessung
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: THD, THD+N und IMD unter dokumentierten Testtonpaaren, DC,
 Peak, Clippingquote, Quantisierung und Rauschboden getrennt messen; optional physikalische Kalibrierung Soll. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-72.
+fachliche Prüfung erfolgt gemäß LH-QA-72.
 
 **Akzeptanzkriterien:**
 
@@ -3208,18 +3208,18 @@ fachliche Prüfung erfolgt gemäß DSP-QA-72.
 
 ---
 
-### DSP-FA-148 — Multi-Rate-DSP-Verarbeitung
+### LH-FA-148 — Multi-Rate-DSP-Verarbeitung
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Module dürfen deklarierte Audio-/Steuerraten und Oversampling
-verwenden; explizite Ratenübergänge, Samplezeitabbildung und Zustandsübergabe; DSP-FA-95 bleibt Konvertierungsvertrag.
-Die fachliche Prüfung erfolgt gemäß DSP-QA-73.
+verwenden; explizite Ratenübergänge, Samplezeitabbildung und Zustandsübergabe; LH-FA-95 bleibt Konvertierungsvertrag.
+Die fachliche Prüfung erfolgt gemäß LH-QA-73.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given 48k/16k/Control-Rate-Testgraph, when die Funktion im definierten Referenzprofil ausgeführt wird,
-  then gilt: Ereignis-/Zeitfehler ≤1 externer Sampleframe, Konvertierung erfüllt DSP-FA-95.
+  then gilt: Ereignis-/Zeitfehler ≤1 externer Sampleframe, Konvertierung erfüllt LH-FA-95.
 - **Boundary:** Given Gleiche Rate, when der Randfall verarbeitet wird, then gilt: kein unnötiger zeitverschiebender
   Konverter.
 - **Negative:** Given Inkompatible Raten ohne Konverter, when die Eingabe oder Konfiguration geprüft wird, then gilt:
@@ -3229,13 +3229,13 @@ Die fachliche Prüfung erfolgt gemäß DSP-QA-73.
 
 ---
 
-### DSP-FA-149 — Latenzkompensation und Mehrkanalsynchronisation
+### LH-FA-149 — Latenzkompensation und Mehrkanalsynchronisation
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Deklarierte Modulverzögerungen, Ausgleich paralleler Pfade,
 gemeinsame Zeitstempel/Sampleposition bei mehreren Kanälen und Quellen, Drift-/Lückenerkennung; physische externe Latenz
-separat messen. Die fachliche Prüfung erfolgt gemäß DSP-QA-73.
+separat messen. Die fachliche Prüfung erfolgt gemäß LH-QA-73.
 
 **Akzeptanzkriterien:**
 
@@ -3251,19 +3251,19 @@ separat messen. Die fachliche Prüfung erfolgt gemäß DSP-QA-73.
 
 ---
 
-### DSP-FA-150 — Sidechain-Routing und Parameter-Smoothing
+### LH-FA-150 — Sidechain-Routing und Parameter-Smoothing
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Übergreifender Audio-/Steuer-Sidechain-Vertrag, getrennte
 Ports, definierte Raten, zeitliche Ausrichtung und wählbare Glättung (lineare Rampe/zeitkonstantenbezogenes Profil),
-keine stille Änderung harter Parameter. Die fachliche Prüfung erfolgt gemäß DSP-QA-73.
+keine stille Änderung harter Parameter. Die fachliche Prüfung erfolgt gemäß LH-QA-73.
 
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given die beschriebene Referenz oder Randbedingung, when die Funktion im definierten Referenzprofil
   ausgeführt wird, then gilt: Referenzrampe trifft Endwert ≤1e−5 und Zielzeit ≤1 Sample; Sidechain-Ausrichtung wie
-  DSP-FA-149.
+  LH-FA-149.
 - **Boundary:** Given Glättung null oder absichtlich diskreter Parameter, when der Randfall verarbeitet wird, then gilt:
   dokumentierter Sprung.
 - **Negative:** Given Falscher Porttyp oder ungültige Glättungszeit, when die Eingabe oder Konfiguration geprüft wird,
@@ -3273,13 +3273,13 @@ keine stille Änderung harter Parameter. Die fachliche Prüfung erfolgt gemäß 
 
 ---
 
-### DSP-FA-151 — Dynamische Patchänderung im Betrieb
+### LH-FA-151 — Dynamische Patchänderung im Betrieb
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Validierte
 Patch-/Routing-Änderungen an definierten Block-/Samplegrenzen, Zustandsmigrationsregeln und expliziter Übergang
-(Crossfade wenn konfiguriert), atomarer Commit oder Rücknahme. Die fachliche Prüfung erfolgt gemäß DSP-QA-73.
+(Crossfade wenn konfiguriert), atomarer Commit oder Rücknahme. Die fachliche Prüfung erfolgt gemäß LH-QA-73.
 
 **Akzeptanzkriterien:**
 
@@ -3295,13 +3295,13 @@ Patch-/Routing-Änderungen an definierten Block-/Samplegrenzen, Zustandsmigratio
 
 ---
 
-### DSP-FA-152 — Zustands-Snapshot und Wiederaufnahme
+### LH-FA-152 — Zustands-Snapshot und Wiederaufnahme
 
 **Priorität:** Soll
 
 **Beschreibung:** Bei Lieferung der Funktion muss das System Folgendes bereitstellen: Versionierter Snapshot aktiver
 Modulzustände, Filter-/Oszillatorphase, Puffer, Seeds, Stimmen, Zeitposition und Profil; atomar an dokumentierter
-Grenze; kein ausführbarer Inhalt, Ressourcenprüfsumme. Die fachliche Prüfung erfolgt gemäß DSP-QA-74.
+Grenze; kein ausführbarer Inhalt, Ressourcenprüfsumme. Die fachliche Prüfung erfolgt gemäß LH-QA-74.
 
 **Akzeptanzkriterien:**
 
@@ -3316,13 +3316,13 @@ Grenze; kein ausführbarer Inhalt, Ressourcenprüfsumme. Die fachliche Prüfung 
 
 ---
 
-### DSP-FA-153 — Deterministische Block-/Sampleverarbeitung und Rendering
+### LH-FA-153 — Deterministische Block-/Sampleverarbeitung und Rendering
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Module deklarieren Block-/Samplefähigkeit; reproduzierbares
-Rendering, variierende gültige Blocklängen und EOF, gleiche Zeitreferenz und Seeds, Zeitlimit-Ausnahmen wie DSP-QA-05.
-Die fachliche Prüfung erfolgt gemäß DSP-QA-74.
+Rendering, variierende gültige Blocklängen und EOF, gleiche Zeitreferenz und Seeds, Zeitlimit-Ausnahmen wie LH-QA-05.
+Die fachliche Prüfung erfolgt gemäß LH-QA-74.
 
 **Akzeptanzkriterien:**
 
@@ -3338,14 +3338,14 @@ Die fachliche Prüfung erfolgt gemäß DSP-QA-74.
 
 ---
 
-### DSP-FA-154 — Echtzeit-Diagnostik und Ressourcenüberwachung
+### LH-FA-154 — Echtzeit-Diagnostik und Ressourcenüberwachung
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Zeitgestempelte
 CPU-/Speicher-/Puffer-/Latenz-/Underrun-/Overrun-/Dropout-Ereignisse und Auslastung pro Auftrag/Modul wo messbar;
 getrennte Rechen-, Beobachtungs- und Gerätelatenz; keine Audiosamples in Diagnoselogs. Die fachliche Prüfung erfolgt
-gemäß DSP-QA-74.
+gemäß LH-QA-74.
 
 **Akzeptanzkriterien:**
 
@@ -3362,14 +3362,14 @@ gemäß DSP-QA-74.
 
 ---
 
-### DSP-FA-155 — Virtuelles DSP-Messlabor und Testsignalgenerator
+### LH-FA-155 — Virtuelles DSP-Messlabor und Testsignalgenerator
 
 **Priorität:** Muss
 
 **Beschreibung:** Das System muss Folgendes bereitstellen: Reproduzierbare Sinus-, Mehrton-, Impuls-, Sweep/Chirp-, MLS-
 und Rauschreferenzen, definierte Pegel/Phase/Seed/Zeitbezug; automatisierte Frequenzgang-, Verzerrungs-, Latenz- und
-Roundtrip-Prüfung mit unabhängigen Sollprofilen und versionierten Berichten. Erweiterung von DSP-FA-30, DSP-QA-11. Die
-fachliche Prüfung erfolgt gemäß DSP-QA-74.
+Roundtrip-Prüfung mit unabhängigen Sollprofilen und versionierten Berichten. Erweiterung von LH-FA-30, LH-QA-11. Die
+fachliche Prüfung erfolgt gemäß LH-QA-74.
 
 **Akzeptanzkriterien:**
 
@@ -3388,18 +3388,18 @@ fachliche Prüfung erfolgt gemäß DSP-QA-74.
 ## 4. Nichtfunktionale Anforderungen und Randbedingungen
 
 Die Muss-/Soll-/Kann-Regel aus FA-03 gilt dokumentweit. Die folgenden Zahlenwerte sind Abnahmeziele, keine bereits
-nachgewiesenen Leistungswerte. Die Referenzbedingungen in DSP-QA-11 gelten für alle Qualitätsmessungen. Das Dokument
+nachgewiesenen Leistungswerte. Die Referenzbedingungen in LH-QA-11 gelten für alle Qualitätsmessungen. Das Dokument
 bleibt Draft bis zur Freigabe durch den Auftraggeber.
 
-### DSP-QA-01 — Verarbeitungsgeschwindigkeit
+### LH-QA-01 — Verarbeitungsgeschwindigkeit
 
 - **Anforderung:** Bei 48 kHz Stereo und gleichzeitig aktivierten Grundanalyse-, Ton- und Chorus-Modulen beträgt die
-  Verarbeitungszeit einer 60-sekündigen Datei höchstens 60 Sekunden auf der Linux-Referenzhardware gemäß DSP-QA-11. Nach
+  Verarbeitungszeit einer 60-sekündigen Datei höchstens 60 Sekunden auf der Linux-Referenzhardware gemäß LH-QA-11. Nach
   ausreichender Beobachtungszeit werden Zwischenergebnisse mindestens einmal pro Sekunde bereitgestellt.
 - **Messmethode:** Reproduzierbarer Benchmark mit festgelegtem Referenzsignal, Hardware und Konfiguration;
   Beobachtungszeit getrennt von Rechenzeit erfassen.
 
-### DSP-QA-02 — Genauigkeit der Tonerkennung
+### LH-QA-02 — Genauigkeit der Tonerkennung
 
 - **Anforderung:** Auf einem vereinbarten Referenzkorpus mit ein bis vier Tönen beträgt der notenbezogene F1-Wert
   mindestens 0,90; Frequenzabweichung korrekt erkannter stabiler Töne höchstens 25 Cent im Median.
@@ -3410,7 +3410,7 @@ Auswertung auf festen 100-ms-Fenstern, deren Mitte innerhalb eines stabilen Refe
 eindeutige 1:1-Zuordnung, nicht zugeordnete Vorhersagen sind FP, nicht zugeordnete Solltöne FN. Micro-F1 über alle
 Fenster; zusätzlich nach Polyphoniegrad berichten. Stille und tonlose Signale sind als Negativfenster einzubeziehen.
 
-### DSP-QA-03 — Qualität der Chorus-Erkennung
+### LH-QA-03 — Qualität der Chorus-Erkennung
 
 - **Anforderung:** Auf dem vereinbarten Abnahmekorpus mit ausreichend langen, definierten positiven und negativen
   Beispielen mindestens 85 % Sensitivität und 90 % Spezifität. Unbestimmte Ergebnisse zählen für die jeweilige Klasse
@@ -3423,7 +3423,7 @@ Je Kanalmodus müssen beide Schwellen erreicht werden. Sensitivität = korrekt e
 = korrekt nicht erkannt / alle negativen Fälle. Unbestimmt und technische Fehler verbleiben im Nenner. Pro Clip wird der
 vorab festgelegte Auswertungszeitpunkt nach ausreichender Beobachtung verwendet.
 
-### DSP-QA-04 — Genauigkeit der Parameterschätzung
+### LH-QA-04 — Genauigkeit der Parameterschätzung
 
 - **Anforderung:** Bei mindestens 80 % der vereinbarten eindeutig identifizierbaren Ein-Stimmen-Chorus-Referenzfälle
   werden alle drei Parameter innerhalb folgender Fehlergrenzen geschätzt: Rate maximal 10 % oder 0,05 Hz (größerer
@@ -3431,21 +3431,21 @@ vorab festgelegte Auswertungszeitpunkt nach ausreichender Beobachtung verwendet.
 - **Messmethode:** Vergleich mit bekannten Effektparametern synthetischer Referenzsignale über mindestens drei
   Modulationsperioden.
 
-### DSP-QA-05 — Reproduzierbarkeit
+### LH-QA-05 — Reproduzierbarkeit
 
 - **Anforderung:** Identische Eingaben, Konfigurationen und Seeds erzeugen auf derselben Build- und Laufzeitumgebung
   identische fachliche Ergebnisse bei vollständig abgearbeitetem deterministischem Schrittbudget; Laufzeitmetadaten sind
   ausgenommen. Zeitlimit- oder benutzerbedingt abgebrochene iterative Läufe dürfen sich im erreichten Zwischenzustand
-  unterscheiden und sind ausdrücklich als unvollständig zu kennzeichnen (DSP-QA-30).
+  unterscheiden und sind ausdrücklich als unvollständig zu kennzeichnen (LH-QA-30).
 - **Messmethode:** Wiederholte Analyse und Vergleich der fachlichen Ausgabedaten.
 
-### DSP-QA-06 — Wartbarkeit
+### LH-QA-06 — Wartbarkeit
 
 - **Anforderung:** Jedes gelieferte Modul besitzt automatisierte Tests für Happy Path, Boundary und Negative. Ein
   zusätzliches Testmodul ist ohne Änderung bestehender Detektoren integrierbar.
 - **Messmethode:** Automatisierter Testlauf und Integration eines unabhängigen Testmoduls.
 
-### DSP-QA-07 — Robustheit und Speicherbedarf
+### LH-QA-07 — Robustheit und Speicherbedarf
 
 - **Anforderung:** Bei fortlaufender Analyse bleibt der Speicherbedarf nach der Aufwärmphase unabhängig von der
   Gesamtdauer begrenzt; ungültige Eingaben führen nicht zu einem unkontrollierten Programmabbruch.
@@ -3456,10 +3456,10 @@ vorab festgelegte Auswertungszeitpunkt nach ausreichender Beobachtung verwendet.
 RSS-Grenzen gelten für den gesamten Analyseprozess einschließlich nativer Bibliotheken und zugehöriger Kindprozesse
 (Summe der RSS als konservative Messgröße); Messung mindestens einmal pro Sekunde ab Start. Die Grenze für Modelladapter
 gilt bei CPU-only-Ausführung. Für den isolierten Synthese-/Residualbetrieb ohne Modelle gilt das zusätzliche Profil
-DSP-QA-18; mit Modellen gilt die 4-GiB-Grenze. Temporäre Dateien werden nach regulärem Abschluss oder kontrolliertem
+LH-QA-18; mit Modellen gilt die 4-GiB-Grenze. Temporäre Dateien werden nach regulärem Abschluss oder kontrolliertem
 Abbruch entfernt.
 
-### DSP-QA-08 — Weitere Effektdetektoren
+### LH-QA-08 — Weitere Effektdetektoren
 
 - **Anforderung:** Je Effekt mindestens 85 % Sensitivität und 90 % Spezifität auf einem vereinbarten getrennten
   Abnahmekorpus; unbestimmte Fälle zählen nicht als korrekt.
@@ -3472,7 +3472,7 @@ Effekt positiv und jeder nicht vorhandene Effekt negativ zu labeln. Referenzbere
 nichtlinearer Kennlinie und mindestens 1 % THD am Sinusreferenzsignal. Grenzfälle und natürliche Modulationen sind
 separat auszuweisen.
 
-### DSP-QA-09 — Erweiterte Analysequalität
+### LH-QA-09 — Erweiterte Analysequalität
 
 - **Anforderung:** Abnahmeziele: Akkordgenauigkeit mindestens 85 %, Notenereignis-F1 mindestens 0,85 bei 50 ms
   Onset-Toleranz, Refrain-Zeitfenster-F1 mindestens 0,75, Quellentrennung mediane SI-SDR-Verbesserung mindestens 3 dB
@@ -3490,7 +3490,7 @@ müssen gemeinsam in mindestens 80 % der vorab definierten identifizierbaren Fä
 Stereobreite: absolute Abweichung des Side/Mid-RMS-Verhältnisses höchstens 0,1 in mindestens 80 % gültiger
 Stereo-Referenzen.
 
-### DSP-QA-10 — Formatinteroperabilität
+### LH-QA-10 — Formatinteroperabilität
 
 - **Anforderung:** Alle Muss-Formate besitzen automatisierte Import- bzw. Exporttests; Soll-Formate werden bei Lieferung
   analog geprüft. Verlustfreie Audio-Roundtrips erhalten Sampleanzahl, Abtastrate und Kanalzuordnung innerhalb des
@@ -3502,7 +3502,7 @@ Quantisierungstoleranzen gemäß FA-31; Roundtrip-Gleichheit nur für kompatible
 verlustbehafteten Formaten sind Kanalzahl, dekodierte Dauer unter Berücksichtigung dokumentierter Encoder-Verzögerung
 und Lesbarkeit zu prüfen.
 
-### DSP-QA-11 — Verbindliche Referenzbedingungen
+### LH-QA-11 — Verbindliche Referenzbedingungen
 
 - **Anforderung:** Referenzsystem: Linux amd64, vier x86-64-vCPUs, 8 GiB RAM, CPU-only, Docker mit 4 CPU und 8 GiB
   Speicherlimit. CPU-Modell, Betriebssystem, Image-Digest und Build-Version werden im Messbericht festgehalten.
@@ -3512,7 +3512,7 @@ und Lesbarkeit zu prüfen.
 - **Messmethode:** Drei Benchmark-Wiederholungen, Median berichten; alle Genauigkeitsmessungen auf dem eingefrorenen
   Abnahmekorpus. Mindestens 100 positive und 100 negative Beispiele je Effekttyp, davon mindestens 50 je Kanalmodus;
   trockene Signale und konkurrierende oder kombinierte Effekte ohne den jeweiligen Zieleffekt als Negativfälle.
-  Mindestens 200 Tonbeispiele mit gleichmäßig vertretenen Polyphoniegraden 1–4, Frequenzbereich gemäß DSP-FA-05, Sinus-
+  Mindestens 200 Tonbeispiele mit gleichmäßig vertretenen Polyphoniegraden 1–4, Frequenzbereich gemäß LH-FA-05, Sinus-
   und harmonischen Instrumentensignalen, unterschiedlichen Pegeln und Überlappungen. Mindestens 100 eindeutige
   Ein-Stimmen-Chorus-Fälle mit drei LFO-Perioden, einschließlich Randwerten. Mindestens 100
   Akkord-/Transkriptionsbeispiele, 40 beschriftete Musikstücke für Refrain und 40 Mischungen mit bekannten Einzelspuren
@@ -3528,15 +3528,15 @@ Referenzkonstruktion vorab festgelegt, niemals anhand der Detektorausgabe. Minde
 für Akkorde und Transkription; mindestens 20 Negativfenster für Tonerkennung. Alle Muss-Formate und Module erhalten
 eigene Abnahmetests. Reale Daten ohne objektive Labels dienen nur explorativen Tests.
 
-### DSP-QA-12 — Streaming und Beobachtungszeit
+### LH-QA-12 — Streaming und Beobachtungszeit
 
 - **Anforderung:** Für die Grundanalyse ohne iterative Optimierung beträgt die erste Ergebnislatenz höchstens 250 ms bei
   Standardbedingungen; Tonanalyse liefert erste Kandidaten innerhalb einer Sekunde. Für LFO-Parameterschätzung sind
   mindestens drei Perioden Beobachtung zulässig (bei 0,1 Hz bis 30 s); anschließend mindestens ein Update pro Sekunde.
   Vor ausreichender Evidenz wird unbestimmt gemeldet. Refrain, Quellentrennung und die iterativen Funktionen gemäß
-  DSP-FA-36–41 und DSP-FA-44–55 dürfen dateibasiert erfolgen; keine Echtzeitgarantie für diese Module. Simultane
+  LH-FA-36–41 und LH-FA-44–55 dürfen dateibasiert erfolgen; keine Echtzeitgarantie für diese Module. Simultane
   Aktivierung darf die bestehenden Latenzziele der separat geprüften Grundmodule nicht verändern; die iterative
-  Betriebsart hat eigene Grenzen gemäß DSP-QA-18.
+  Betriebsart hat eigene Grenzen gemäß LH-QA-18.
 - **Messmethode:** Zeitgestempelter PCM-Teststrom auf dem Referenzsystem; Beobachtungszeit, Verarbeitungslatenz und
   Datenverluste getrennt messen. Bei Überlastung muss ein Fehler oder eine explizite Lückenmeldung erfolgen.
 
@@ -3545,7 +3545,7 @@ dauern; erste Kandidaten sind keine garantierten endgültigen Klassifikationen. 
 Chorus-Erkennung; bei 0,1 Hz spätestens nach 30 s Beobachtung plus 1 s Verarbeitung ein bewertetes Ergebnis, sofern
 genügend Signal vorliegt.
 
-### DSP-QA-13 — Sicherheit und Datenschutz
+### LH-QA-13 — Sicherheit und Datenschutz
 
 - **Anforderung:** Keine unaufgeforderte Netzwerkübertragung, keine Audiodaten in Standardlogs, keine Netzwerklistener
   ohne explizite Aktivierung. Fehlerhafte Dateien und Streams werden kontrolliert abgewiesen; Ressourcenlimits sind
@@ -3558,7 +3558,7 @@ Speicherlimits müssen dokumentierte Standardwerte besitzen. Fortlaufende Stream
 sofern Speichergrenzen eingehalten werden. Externe Netzwerkadapter müssen unautorisierte Zugriffe ablehnen; Zugangsdaten
 dürfen nicht in Logs erscheinen.
 
-### DSP-QA-14 — Synthese- und Phasengenauigkeit
+### LH-QA-14 — Synthese- und Phasengenauigkeit
 
 - **Anforderung:** Bei 48 kHz, Mono/Stereo, stationären Sinusreferenzen 100–2000 Hz und −30 bis −6 dBFS: Frequenzfehler
   ≤0,1 %, Amplitudenfehler ≤0,2 dB, Phasenfehler ≤5° je Kanal (zirkulär). Bei gleicher Konfiguration muss
@@ -3566,7 +3566,7 @@ dürfen nicht in Logs erscheinen.
 - **Messmethode:** Mindestens 40 Referenzen einschließlich verschiedener Startphasen, Kanalphasen, Blockgrößen
   128/1024/8192 und Teilblöcke; analytische Sollwerte; keine nachträgliche Phasen- oder Zeitoptimierung beim Vergleich.
 
-### DSP-QA-15 — Rekonstruktionsqualität
+### LH-QA-15 — Rekonstruktionsqualität
 
 - **Anforderung:** Für nichtstummes Original x und Modell h gilt E = Summe((x−h)²)/Summe(x²) über alle Samples/Kanäle;
   bei Stille ist stattdessen der absolute RMS-Fehler zu verwenden (≤1e−6). Für mindestens 90 % der synthetischen,
@@ -3576,15 +3576,15 @@ dürfen nicht in Logs erscheinen.
   dB in mindestens 80 % der nichtstummen vorab definierten Oktavbänder) und Hüllkurve bewerten; keine samplegenaue
   Rauschrekonstruktion verlangen.
 
-### DSP-QA-16 — Residualkonsistenz
+### LH-QA-16 — Residualkonsistenz
 
 - **Anforderung:** Für endliches Float32-PCM mit |x|, |h| ≤ 1 gilt max|x−(h+r)| ≤ 2e−6; für größere zulässige Werte
   relative Toleranz 2e−6 bezogen auf max(1,|x|,|h|,|r|). Framezahl und Kanalzuordnung müssen exakt übereinstimmen. Keine
   NaN/Inf-Ausgaben.
 - **Messmethode:** Mindestens 100 Testvektoren inkl. Stille, exakt passenden Komponenten, Gegenphase, Stereo und
-  Teilblöcken; Prüfung vor Quantisierung. Rundungsfehler bei Datei-Export gesondert nach DSP-FA-31.
+  Teilblöcken; Prüfung vor Quantisierung. Rundungsfehler bei Datei-Export gesondert nach LH-FA-31.
 
-### DSP-QA-17 — Iterative Verbesserung und schwache Komponenten
+### LH-QA-17 — Iterative Verbesserung und schwache Komponenten
 
 - **Anforderung:** Bei Standardzielfunktion steigt E zwischen akzeptierten Revisionen nicht um mehr als 1e−8 absolut;
   bester Zustand ist abschließend verfügbar. Auf mindestens 80 % von 60 Referenzen mit verstimmten Startparametern sinkt
@@ -3594,9 +3594,9 @@ dürfen nicht in Logs erscheinen.
   nichtiterative Baseline berichten. Nicht identifizierbare Fälle vorab definieren; Fehler oder unbestimmte Pflichtfälle
   zählen als nicht bestanden.
 
-### DSP-QA-18 — Begrenzte Optimierung und Stabilität
+### LH-QA-18 — Begrenzte Optimierung und Stabilität
 
-- **Anforderung:** Im CPU-only-Profil DSP-QA-11: klassische iterative Referenzanalyse einer 30-s-Stereo-Datei höchstens
+- **Anforderung:** Im CPU-only-Profil LH-QA-11: klassische iterative Referenzanalyse einer 30-s-Stereo-Datei höchstens
   120 s, maximal 1 GiB Summen-RSS, maximal 32 bewertete Schritte je Abschnitt, maximal 4096 Modellkomponenten je
   Abschnitt (konfigurierbar nach unten). Standard-Zeitlimit 120 s je Auftrag, Abbruch spätestens 2 s nach Limit oder
   Nutzeranforderung, Ausgabe des besten gültigen Zustands oder explizit kein Ergebnis. Temporäre Dateien standardmäßig
@@ -3606,17 +3606,17 @@ dürfen nicht in Logs erscheinen.
   Keine Echtzeitpflicht für iterative Funktionen; beim Streaming nur begrenzte Fenster oder dateibasierte
   Weiterverarbeitung nach Abschluss.
 
-### DSP-QA-19 — Qualität der Effektrekonstruktion
+### LH-QA-19 — Qualität der Effektrekonstruktion
 
 - **Anforderung:** Je unterstütztem Effekt müssen mindestens 90 % der deterministischen Vorwärtsreferenzen mit bekannten
   Parametern den normierten quadratischen Fehler E ≤0,01 gegenüber dem unabhängig erzeugten Sollsignal erreichen;
   mindestens 20 Fälle je Effekt (10 Mono, 10 Stereo). Referenzprofil, Initialzustand, Effektparameter, Verlauf und
   Nachhallzeitraum werden vorab festgelegt.
 - **Messmethode:** Unabhängig berechnete Referenzen mit parametrischem Chorus, Flanger, Phaser, Vibrato, Tremolo, Delay,
-  Reverb und Distortion aus den Bereichen DSP-FA-06/23 und DSP-QA-08; Abgleich auf gemeinsamer Zeitachse, einschließlich
+  Reverb und Distortion aus den Bereichen LH-FA-06/23 und LH-QA-08; Abgleich auf gemeinsamer Zeitachse, einschließlich
   Tail. Kein nachträgliches Anpassen von Phase oder Gain.
 
-### DSP-QA-20 — Selektive Bearbeitungsqualität
+### LH-QA-20 — Selektive Bearbeitungsqualität
 
 - **Anforderung:** Bei identifizierbaren additiven Referenzen mit Zielanteil z und Nichtzielanteil n muss für mindestens
   80 % der Fälle die bearbeitete Ausgabe y bei vollständiger Entfernung einen Fehler ||y−n||²/||z||² ≤0,1 erreichen und
@@ -3625,7 +3625,7 @@ dürfen nicht in Logs erscheinen.
   s und Eingang x: ||y−s||²/||x−s||² ≤0,5 bei mindestens 80 % je Effekt der vorab als identifizierbar definierten
   Blindfälle mit positiver Differenzenergie. Bei x = s entfällt der Quotient. Diese Fälle werden separat berichtet
   und zählen weder zur 80-%-Quote noch zur Mindestzahl von 20 Bearbeitungsfällen je Effekt. Für alle Fälle zusätzlich
-  den Fehler gegenüber s gemäß DSP-QA-15 berichten. Bei veränderten Parametern muss der Fehler relativ zur unabhängigen
+  den Fehler gegenüber s gemäß LH-QA-15 berichten. Bei veränderten Parametern muss der Fehler relativ zur unabhängigen
   neu parametrisierten Sollausgabe ≤0,1 bei mindestens 80 % dieser Fälle sein.
 - **Messmethode:** Mindestens 60 additive Fälle, einschließlich Noten, Instrumenten/Stimmen, Transienten und Rauschen
   mit bekannten Spuren; mindestens 20 identifizierbare Bearbeitungsfälle je Effekt (Mono/Stereo ausgeglichen). Trockene
@@ -3633,7 +3633,7 @@ dürfen nicht in Logs erscheinen.
   Fälle zur Prüfung des Unbestimmt- und Schutzverhaltens. Originalbytes vor/nach Bearbeitung vergleichen; keine
   ungemeldete Normalisierung oder Überschreibung.
 
-### DSP-QA-21 — Modellinteroperabilität und Wiederholbarkeit
+### LH-QA-21 — Modellinteroperabilität und Wiederholbarkeit
 
 - **Anforderung:** Alle verpflichtenden klassischen Modelltypen müssen einen Export/Import ohne fachlichen Feldverlust
   bestehen. Auf identischer Build- und Laufzeitumgebung muss die erneute Synthese mit gleichen Seeds und Parametern
@@ -3643,18 +3643,18 @@ dürfen nicht in Logs erscheinen.
   versionsinkompatible Modelle, ungültige Parameter und Ressourcenlimits prüfen; eine autonome Resynthese ohne
   Originalaufnahme und ohne Netzwerk durchführen.
 
-### DSP-QA-22 — Modellprofil- und Vorwärtsvertrag
+### LH-QA-22 — Modellprofil- und Vorwärtsvertrag
 
-- **Anforderung:** Alle zehn Pflichtfamilien und Quellannahmen gemäß DSP-FA-44 müssen validierbare Profile besitzen. Für
+- **Anforderung:** Alle zehn Pflichtfamilien und Quellannahmen gemäß LH-FA-44 müssen validierbare Profile besitzen. Für
   Kompressor: Threshold −36 bis −6 dBFS, Ratio 1:1–8:1, Attack 1–100 ms, Release 20–1000 ms; EQ: 1–4 parametrische
   Peak-Filter, 80–8000 Hz, Gain −12 bis +12 dB, Q 0,5–4 bei 48 kHz. Für diese beiden zusätzlichen Familien muss auf
-  mindestens 90 % je 20 unabhängigen deterministischen Vorwärtsreferenzen E ≤0,01 nach DSP-QA-15 erreicht werden; die
-  bestehenden acht Familien folgen DSP-QA-19.
+  mindestens 90 % je 20 unabhängigen deterministischen Vorwärtsreferenzen E ≤0,01 nach LH-QA-15 erreicht werden; die
+  bestehenden acht Familien folgen LH-QA-19.
 - **Messmethode:** Testprofile mit expliziter Kennlinie, Detektor-/Filterdefinition, Zuständen und Parametern vorab
   einfrieren, Mono/Stereo ausgeglichen. Zusätzliche Rand-, ungültige und widersprüchliche Profile je Familie; alle
   harten Grenzen und Einheiten müssen korrekt interpretiert werden.
 
-### DSP-QA-23 — Hypothesenerzeugung und Vorgabentreue
+### LH-QA-23 — Hypothesenerzeugung und Vorgabentreue
 
 - **Anforderung:** 100 % der generierten Kandidaten in mindestens 60 synthetischen oder rein deklarativen
   Suchraumszenarien erfüllen harte Vorgaben; bei vollständig aufgezählten kleinen Suchräumen (höchstens 12 zulässige
@@ -3664,7 +3664,7 @@ dürfen nicht in Logs erscheinen.
   Effekte, leere Kette und widersprüchliche Profile berücksichtigen. Für größere Räume expliziten Abdeckungsstatus
   prüfen; nicht erhobene Kandidaten gelten nicht als ausgeschlossen.
 
-### DSP-QA-24 — Bewertungs- und Regularisierungskonsistenz
+### LH-QA-24 — Bewertungs- und Regularisierungskonsistenz
 
 - **Anforderung:** Bei gleicher Eingabe, Profil und Kandidatenrekonstruktion ist der dokumentierte J-Wert aus Teilwerten
   bis auf 1e−8 absolut oder 1e−6 relativ (größerer Wert) reproduzierbar. Bei 40 kontrollierten Paaren mit identischem
@@ -3676,94 +3676,94 @@ dürfen nicht in Logs erscheinen.
   Quellparameter dürfen nach einem vorab festgelegten Verfahren neu geschätzt werden. Bei rein dateibasiertem Fit ohne
   unabhängige Validierung Ergebnis ausdrücklich als In-Sample kennzeichnen; keine Generalisierungsbehauptung.
 
-### DSP-QA-25 — Erkennung von Effektketten
+### LH-QA-25 — Erkennung von Effektketten
 
 - **Anforderung:** Auf mindestens 120 vorab definierten identifizierbaren Blindreferenzen mit null bis drei Stufen aus
   den zehn Familien erreicht exakte geordnete Typfolge Top-1 ≥60 % und Top-5 ≥85 %. Wiederholte Effekte werden als
   einzelne Stufen gezählt; Reihenfolge und Länge müssen übereinstimmen. Top-5 umfasst maximal fünf tatsächlich bewertete
   konkrete Ketten, bei numerischem Gleichstand deterministisch nach kanonischer Kandidatenkennung geordnet; Top-1 zählt
-  nur bei eindeutiger Rangspitze außerhalb der Toleranz aus DSP-QA-26. Eine Dry-Referenz ist die leere Kette. Unbestimmt
+  nur bei eindeutiger Rangspitze außerhalb der Toleranz aus LH-QA-26. Eine Dry-Referenz ist die leere Kette. Unbestimmt
   oder nicht untersuchte richtige Ketten zählen als Fehlschläge.
 - **Messmethode:** Mindestens 20 Dry-, 20 Einzel-, 40 Doppel- und 40 Dreifachketten, Mono/Stereo ausgeglichen; alle
   Familien mindestens zehnmal vertreten (über Stufen), mindestens 20 Fälle mit Wiederholung; geeignete Bereiche gemäß
-  DSP-QA-08/19/22. Unterscheidbarkeit vorab anhand unabhängiger Vorwärtsmodelle und Profile dokumentieren, keine
-  Sollkette im Blindinput. Für zusätzliche 40 vorab als äquivalent/mehrdeutig definierte Fälle gilt DSP-QA-26.
+  LH-QA-08/19/22. Unterscheidbarkeit vorab anhand unabhängiger Vorwärtsmodelle und Profile dokumentieren, keine
+  Sollkette im Blindinput. Für zusätzliche 40 vorab als äquivalent/mehrdeutig definierte Fälle gilt LH-QA-26.
 
-### DSP-QA-26 — Mehrdeutigkeit und Sensitivität
+### LH-QA-26 — Mehrdeutigkeit und Sensitivität
 
-- **Anforderung:** Für mindestens 90 % der 40 mehrdeutigen Referenzen aus DSP-QA-25 wird keine eindeutige Reihenfolge
+- **Anforderung:** Für mindestens 90 % der 40 mehrdeutigen Referenzen aus LH-QA-25 wird keine eindeutige Reihenfolge
   behauptet. Bei vergleichbaren Kandidaten gilt |J1−J2| ≤ max(1e−6, 0,01·max(|J1|,|J2|)) als Score-Gleichwertigkeit,
   nicht als physischer Äquivalenzbeweis. Nicht untersuchte Alternativen oder fehlende Validierung müssen als solche
   erkennbar sein. Bei mindestens 40 lokalen Sensitivitätstests werden für jeden getesteten freien Parameter die
-  zulässigen Störwerte und J-Änderungen nachvollziehbar berechnet; relative/absolute Rechentoleranz wie DSP-QA-24.
+  zulässigen Störwerte und J-Änderungen nachvollziehbar berechnet; relative/absolute Rechentoleranz wie LH-QA-24.
 - **Messmethode:** Vorab definierte kommutierende Ketten, identische Vorhersagen, Gain-Mehrdeutigkeit und beschränkte
   Suche prüfen. Standard-Störung ±1 % der Breite des endlichen Parameterbereichs, begrenzt auf zulässige Werte;
   einseitig an Grenzen; bei unbeschränktem Bereich dokumentierte positive Schrittweite. Statistische Intervalle bei
   Lieferung separat auf unabhängigen Fällen mit bekannter Wahrheit und dokumentierter empirischer Abdeckung prüfen;
   keine nominelle Wahrscheinlichkeit ohne Kalibrierung behaupten.
 
-### DSP-QA-27 — Gemeinsames Hypothesenbudget
+### LH-QA-27 — Gemeinsames Hypothesenbudget
 
-- **Anforderung:** Für klassische Hypothesensuche gilt auf dem CPU-only-Profil DSP-QA-11: standardmäßig höchstens 32
-  bewertete Schritte je Analyseabschnitt je Kandidat gemäß DSP-QA-18, zusätzlich maximal 64 verschiedene
+- **Anforderung:** Für klassische Hypothesensuche gilt auf dem CPU-only-Profil LH-QA-11: standardmäßig höchstens 32
+  bewertete Schritte je Analyseabschnitt je Kandidat gemäß LH-QA-18, zusätzlich maximal 64 verschiedene
   Kandidatenstrukturen und 256 vollständige Vorwärts-/Score-Auswertungen je Auftrag einschließlich Verfeinerung und
   Sensitivitätsauswertung, maximal 3 Effektstufen, 120 s Gesamtzeit, 1 GiB Summen-RSS, 4 GiB temporäre Dateien. Die
   Anzahlgrenzen sind nach unten konfigurierbar; Erweiterung der Kandidaten-/Schritt- und Kettenlängengrenze nach oben
   nur ausdrücklich unter endlichen Grenzen und dokumentierten Limits; bestehende Standard-Zeit-, Speicher- und temporäre
   Dateigrenzen gelten weiterhin für die Abnahme. Abbruch innerhalb 2 s nach Zeitlimit oder Nutzeranforderung; bestes
-  gültiges Ergebnis oder explizit keines. Full mit Modelladaptern behält die 4-GiB-RSS-Grenze aus DSP-QA-07.
+  gültiges Ergebnis oder explizit keines. Full mit Modelladaptern behält die 4-GiB-RSS-Grenze aus LH-QA-07.
 - **Messmethode:** Drei Wiederholungen eines 30-s-Stereo-Referenzauftrags und mindestens zehn erzwungene
   Budget-/Abbruch-/Divergenzfälle; alle Limits auch bei paralleler Kandidatenbewertung gemeinsam zählen. Zeitlimit und
   Teilergebnis sind kein Nachweis erfolgreicher Genauigkeitsabnahme; die Pflichtkorpora aus QA-25/28/29 werden im
   dokumentierten Standardprofil geprüft. Normale Streaming-Analyse bleibt separat bewertet.
 
-### DSP-QA-28 — Gemeinsame Optimierung und Verfeinerung
+### LH-QA-28 — Gemeinsame Optimierung und Verfeinerung
 
 - **Anforderung:** Unter Standard-Hypothesenzielfunktion darf J akzeptierter Revisionen nicht um mehr als 1e−8 absolut
   steigen; bei mindestens 80 % von 60 vorab identifizierbaren Referenzen mit absichtlich abweichenden Quell- und
   Effektstartparametern muss J gegenüber der initialen Schätzung um mindestens 30 % sinken und E darf nicht schlechter
   als initial sein. Harte Grenzen gelten in jedem akzeptierten Schritt. Die reine Fehleroptimierung folgt weiterhin
-  DSP-QA-17; bei nichtnull Regularisierung werden E und J getrennt berichtet.
+  LH-QA-17; bei nichtnull Regularisierung werden E und J getrennt berichtet.
 - **Messmethode:** Eingefrorene unabhängige Referenzen, definierte positive Startfehler, Startwerte und Gewichte;
   Blindoptimierung ohne trockene Sollspur. Vergleich mit nichtadaptiver Baseline; mindestens 20 zusätzliche Fälle mit
   fehlender neuer Evidenz oder Fixierungen zur Prüfung des Stopps und der Vorgabentreue.
 
-### DSP-QA-29 — Qualität modellbasierter Wiederherstellung
+### LH-QA-29 — Qualität modellbasierter Wiederherstellung
 
 - **Anforderung:** Bei mindestens 80 % je 40 vorab identifizierbarer harmonischer Referenzen mit Clipping bzw. kurzen
   bekannten Samplelücken muss der normierte quadratische Fehler in den verlorenen Bereichen gegenüber einer vorab
   festgelegten einfachen Baseline um mindestens 30 % sinken; Baseline: unverändertes geclipptes Signal bzw. lineare
   Interpolation der Lücke. Referenzen haben nichtstummen Sollbereich und positiven Baselinefehler. Beobachtete
-  unveränderte Samples außerhalb der Zielbereiche bleiben im reinen Reparaturmodus innerhalb DSP-QA-16; global
+  unveränderte Samples außerhalb der Zielbereiche bleiben im reinen Reparaturmodus innerhalb LH-QA-16; global
   modellierte Ausgaben werden als solche gekennzeichnet.
 - **Messmethode:** Blindtest gegen trockene bekannte Sollsignale, Lücken 1–20 ms und Clipping-Schwellen 0,3–0,8 des
   normierten Spitzenwerts, Mono/Stereo ausgeglichen. Zusätzliche je 20 explorative Beispiele für Nachhall,
   Bandbegrenzung und nichtinvertierbare Effektketten, inklusive negativer/unbestimmter Fälle; alle müssen korrekte
-  Herkunftskennzeichnung und Erhalt des Originals zeigen. Selektive De-FX-Güte bleibt gemäß DSP-QA-20 verpflichtend;
+  Herkunftskennzeichnung und Erhalt des Originals zeigen. Selektive De-FX-Güte bleibt gemäß LH-QA-20 verpflichtend;
   keine empirisch unbegründete Garantie für neue unidentifizierbare Fälle.
 
-### DSP-QA-30 — Profilinteroperabilität und Reproduzierbarkeit
+### LH-QA-30 — Profilinteroperabilität und Reproduzierbarkeit
 
 - **Anforderung:** Bei mindestens 40 gültigen Profil-/Hypothesenroundtrips bleiben sämtliche fachlichen Annahmen,
   Gewichtungen, Fixierungen, Modellversionen, Provenienz und Unsicherheitsfelder erhalten. Auf identischer
   Build-/Laufzeitumgebung mit gleichen Ressourcen, Seeds und vollständig ausgewertetem festem Schrittbudget muss die
-  Rangfolge inklusive Gleichstandskennzeichnung identisch sein; Score-Toleranz gemäß DSP-QA-24, Resynthese gemäß
-  DSP-QA-21. Zeitbedingt unvollständige Läufe müssen statt erzwungener Identität ihren Teilergebnisstatus ausweisen.
+  Rangfolge inklusive Gleichstandskennzeichnung identisch sein; Score-Toleranz gemäß LH-QA-24, Resynthese gemäß
+  LH-QA-21. Zeitbedingt unvollständige Läufe müssen statt erzwungener Identität ihren Teilergebnisstatus ausweisen.
 - **Messmethode:** JSON-Schema- und semantischer Roundtrip, Offline-Wiederholung, mindestens 20 ungültige
   Versionen/Profile/Ressourcenverweise; Nutzerbeschränkungen mit CLI/YAML-Vorrang, Inkompatibilität und Prägung als
   Nutzerannahme prüfen. Keine impliziten Downloads oder Codeausführung.
 
-### DSP-QA-31 — Oszillator- und additive Synthesegenauigkeit
+### LH-QA-31 — Oszillator- und additive Synthesegenauigkeit
 
-- **Anforderung:** Unter Referenzbedingungen DSP-QA-11 und 100–2000 Hz: Sinusfrequenzfehler ≤0,1 %, Amplitudenabweichung
-  ≤0,2 dB und zirkulärer Phasenfehler ≤5° wie DSP-QA-14. Additive deterministische Referenzen mit bis 32 darstellbaren
-  Teiltönen: E ≤0,001 gemäß DSP-QA-15. Pulsweite 10–90 %: Abweichung ≤2 Prozentpunkte bezogen auf die nominale Periode;
+- **Anforderung:** Unter Referenzbedingungen LH-QA-11 und 100–2000 Hz: Sinusfrequenzfehler ≤0,1 %, Amplitudenabweichung
+  ≤0,2 dB und zirkulärer Phasenfehler ≤5° wie LH-QA-14. Additive deterministische Referenzen mit bis 32 darstellbaren
+  Teiltönen: E ≤0,001 gemäß LH-QA-15. Pulsweite 10–90 %: Abweichung ≤2 Prozentpunkte bezogen auf die nominale Periode;
   Sync-/Reset-Zeitfehler ≤1 Sampleframe.
 - **Messmethode:** Mindestens 60 analytische Referenzen, alle Pflichtwellenformen, Mono/Stereo, mehrere Phasen,
   Blockgrenzen und Sync. Frequenzen/Teiltöne mit ausreichend Abstand zu Nyquist; Rauschgeneratoren gesondert nach
-  DSP-QA-35 prüfen.
+  LH-QA-35 prüfen.
 
-### DSP-QA-32 — Modulationsgenauigkeit
+### LH-QA-32 — Modulationsgenauigkeit
 
 - **Anforderung:** Für AM, FM, PM und Ringmodulation im vorab bandbegrenzten analytischen Referenzbereich (Träger
   200–2000 Hz, Modulator 20–500 Hz, AM-Tiefe 0–1, FM/PM-Index 0–5): E ≤0,001 in mindestens 95 % je 20 harmonischen
@@ -3772,7 +3772,7 @@ dürfen nicht in Logs erscheinen.
   und Spektren, feste Initialphase, keine nachträgliche Ausrichtung; relevante Seitenbänder müssen innerhalb der
   dargestellten Bandbreite liegen. Nullmodulation und Grenzfälle separat prüfen.
 
-### DSP-QA-33 — Wavetable-, Sample-, Granular-, Spektral- und Vektorsynthese
+### LH-QA-33 — Wavetable-, Sample-, Granular-, Spektral- und Vektorsynthese
 
 - **Anforderung:** Für deterministische Pflichtprofile: Wavetable- und Vektor-Interpolation bei bekannten Daten maximal
   absoluter Samplefehler ≤1e−5 gegenüber dokumentierter Interpolations-/Mischsemantik, Samplewiedergabe ohne
@@ -3782,7 +3782,7 @@ dürfen nicht in Logs erscheinen.
   Referenzrechnung, Loop- und Endgrenzen, Interpolationsstützpunkte sowie Seed-Wiederholung, keine freie nachträgliche
   Zeitausrichtung.
 
-### DSP-QA-34 — Filter- und Resonanzgenauigkeit
+### LH-QA-34 — Filter- und Resonanzgenauigkeit
 
 - **Anforderung:** Im linearen, zeitinvarianten Referenzprofil bei 48 kHz und Mitten-/Grenzfrequenz 80–8000 Hz liegt die
   Grenz-/Mittenfrequenz innerhalb ±2 % der unabhängigen Profilreferenz. Betragsabweichung an vorab festgelegten
@@ -3792,23 +3792,23 @@ dürfen nicht in Logs erscheinen.
 - **Messmethode:** Mindestens 10 Fälle je Pflichtfiltertyp einschließlich Ladder- und State-Variable-Modell im linearen
   freigegebenen Profil; unabhängige Impuls-/Frequenzgangreferenzen, eindeutige Definition je Filtertyp; keine
   Tiefpass-Grenzfrequenzsemantik auf Allpass erzwingen. Nichtlinearer Ladder und Selbstoszillation zusätzlich gemäß
-  DSP-QA-37. RC-, Ordnungs-, Dioden-/OTA-, Multimode- und Topologiereferenzen sowie dynamische Filter werden durch
-  DSP-QA-45–50 zusätzlich geprüft; DSP-QA-34 gilt weiterhin für die linearen Pflichtfiltertypen mit typenadäquatem
+  LH-QA-37. RC-, Ordnungs-, Dioden-/OTA-, Multimode- und Topologiereferenzen sowie dynamische Filter werden durch
+  LH-QA-45–50 zusätzlich geprüft; LH-QA-34 gilt weiterhin für die linearen Pflichtfiltertypen mit typenadäquatem
   Profil, nicht als Messvorschrift für zeitvariable oder sättigende Filter.
 
-### DSP-QA-35 — Physikalische und statistische Klangmodelle
+### LH-QA-35 — Physikalische und statistische Klangmodelle
 
 - **Anforderung:** Saite, Luftsäule und Modalresonatoren: definierte dominante Resonanzfrequenzen ≤2 % Abweichung,
   modellbezogenes RT60 binnen ±15 % bei nichtstummen stabil abklingenden Referenzen. Weißes/rosa/braunes Rauschen:
   mittlere spektrale Leistungsdichtesteigung in 100–8000 Hz innerhalb ±1,5 dB/Oktave um 0/−3/−6 dB/Oktave auf unabhängig
-  definierten 30-s-Referenzstatistiken; Seed-Reproduzierbarkeit gemäß DSP-QA-41. Analogdrift: dokumentierter RMS-Wert
+  definierten 30-s-Referenzstatistiken; Seed-Reproduzierbarkeit gemäß LH-QA-41. Analogdrift: dokumentierter RMS-Wert
   der Frequenzabweichung über vorab festgelegtes Zeitfenster binnen ±20 % (bei aktivem nichtnull Ziel); Waveshaping: E
   ≤0,001 für unabhängige statische Kennlinien ohne Oversamplingunterschied.
 - **Messmethode:** Je mindestens 20 Fälle für Saite, Luftsäule, Modalsynthese, Waveshaping und Drift; je Rauschfarbe
   mindestens 10 Seeds; Messmethode und Normalisierung vorab definieren. Keine samplegenaue Vorhersage ungesäter
   Naturgeräusche.
 
-### DSP-QA-36 — Hüllkurven- und Modulationsroutengenauigkeit
+### LH-QA-36 — Hüllkurven- und Modulationsroutengenauigkeit
 
 - **Anforderung:** Für stückweise definierte Referenzhüllkurven und Steuersignale: Ereignis-/Segmentgrenzen innerhalb
   max(1 Sampleframe, 1 ms), normierter Pegel bzw. Steuersignalfehler ≤0,01 absolut; LFO-Frequenzfehler ≤0,1 % nach
@@ -3818,44 +3818,44 @@ dürfen nicht in Logs erscheinen.
   mit mehreren Quellen, Grenzwert und Nulltiefe. Unabhängige Kurvenreferenzen für definierte Interpolation,
   LFO-Testdauer mindestens drei Perioden; Tests bei wechselnden Blockgrößen.
 
-### DSP-QA-37 — Numerische Stabilität und Feedbackschutz
+### LH-QA-37 — Numerische Stabilität und Feedbackschutz
 
 - **Anforderung:** Für alle gültigen Referenzpatches keine NaN/Inf, keine unerlaubten algebraischen Zyklen und kein
   ungemeldetes Überlaufen; interne absolute Floatwerte standardmäßig höchstens 16 im Syntheseauftrag. Bei Überschreitung
   muss Verarbeitung kontrolliert stoppen oder eine ausdrücklich konfigurierte Begrenzung melden; Aussteuerung ins
-  Ausgabeformat gemäß DSP-FA-31. Kontrollierte Selbstoszillation bleibt in vorab definiertem Amplitudenbereich des
+  Ausgabeformat gemäß LH-FA-31. Kontrollierte Selbstoszillation bleibt in vorab definiertem Amplitudenbereich des
   Profils.
 - **Messmethode:** Mindestens 100 gültige/ungültige Routing- und Feedbackfälle, darunter verzögerte Schleifen, Nullgain,
   Selbstoszillation, Resonanzextrema, starke Sättigung, Modulationszyklen, Bereichsverletzungen und 60-min-Dauertest des
   Referenzpatches. Kein akustisches Hardwarefeedback.
 
-### DSP-QA-38 — Polyphonie, Rechenleistung und Ressourcen
+### LH-QA-38 — Polyphonie, Rechenleistung und Ressourcen
 
 - **Anforderung:** 16 Stimmen bei 48 kHz Stereo und Block 1024 für einen festgelegten einfachen Referenzpatch (je Stimme
-  zwei bandbegrenzte Oszillatoren, ADSR, Tiefpass, ein LFO, VCA; gemeinsamer Stereo-Mixer) in CPU-only-Profil DSP-QA-11:
+  zwei bandbegrenzte Oszillatoren, ADSR, Tiefpass, ein LFO, VCA; gemeinsamer Stereo-Mixer) in CPU-only-Profil LH-QA-11:
   60 s Audio in ≤60 s, Summen-RSS ≤512 MiB, keine verlorenen Noten; für lokale Echtzeit-Synthese dieses Profils p95 Zeit
   von eingegangenem, sofort fälligem MIDI-Ereignis bis zum erzeugten PCM-Block mit seinem ersten Ausgabesample ≤50 ms
-  ohne externe Gerätelatenz. Ein physisches Audioausgabegerät bleibt Soll nach DSP-FA-31; gemessen wird an der digitalen
+  ohne externe Gerätelatenz. Ein physisches Audioausgabegerät bleibt Soll nach LH-FA-31; gemessen wird an der digitalen
   Ausgabeschnittstelle. Standardgraphbudget 256 Module/512 Verbindungen je Patch, 128 aktive Stimmen als konfigurierbare
   Obergrenze (keine Leistungszusage), 4096 aktive Modulinstanzen je Auftrag; Gesamt-RSS für klassische komplexe Synthese
   ≤1 GiB, native Modelle ≤4 GiB.
 - **Messmethode:** Drei Wiederholungen, Median Laufzeit, p95 auf mindestens 200 zeitgestempelten Ereignissen, separate
   Messung externer Gerätelatenz; Voice-Stealing, Sustain, gleiche Noten, Wechsel der Blockgröße und 60-min-Stresstest.
   Sample-/Wavetable-/Grain-Puffer zählen mit; Graph-, Stimmen- und Dateigrenzen sind vor Renderstart soweit möglich zu
-  validieren. Iterative Patchsuche bleibt gemäß DSP-QA-27 getrennt.
+  validieren. Iterative Patchsuche bleibt gemäß LH-QA-27 getrennt.
 
-### DSP-QA-39 — MIDI- und Automationszeitgenauigkeit
+### LH-QA-39 — MIDI- und Automationszeitgenauigkeit
 
 - **Anforderung:** Für vorher bekannte zeitgestempelte SMF-/API-Ereignisse und Automation maximal 1 Sampleframe
   Abweichung gegenüber definierter Originalzeitachse; SMF-Ausgabe behält die frühere 10-ms-Quantisierungstoleranz nach
-  DSP-FA-13. Pitch Bend und CC müssen der dokumentierten Zuordnung entsprechen, normierter Zielfehler ≤1e−5 bzw.
+  LH-FA-13. Pitch Bend und CC müssen der dokumentierten Zuordnung entsprechen, normierter Zielfehler ≤1e−5 bzw.
   innerhalb eines MIDI-Quantisierungsschritts. Keine hängenden Stimmen nach All Sound Off (innerhalb eines Blocks);
   reguläres All Notes Off folgt dokumentierter Release-Semantik.
 - **Messmethode:** Mindestens 100 Ereignisfolgen einschließlich simultaner Events, Tempo-/Pitch-Bend-Änderung, Sustain,
   mehrfachen gleichen Noten, API/SMF und Full-ALSA-Liveadapter. Bei Liveevents tatsächliche Ankunftszeit und interne
   Scheduling-Zeit messen, keine Samplegenauigkeitszusage für externe Hardware.
 
-### DSP-QA-40 — Aliasing-Unterdrückung und Oversampling
+### LH-QA-40 — Aliasing-Unterdrückung und Oversampling
 
 - **Anforderung:** Für definierte stationäre Rechteck-/Säge-/PWM-, Sync-, FM- und Waveshaping-Referenzen im
   Qualitätsprofil bei 48 kHz (4×/8× oder anderes dokumentiertes Bandbegrenzungsverfahren) muss die Summe der eindeutig
@@ -3870,7 +3870,7 @@ dürfen nicht in Logs erscheinen.
   zählen. Oversampling 1×/2×/4×/8× auf Funktion, Zeitbezug und Ressourcen testen; keine universelle −50-dB-Garantie bei
   beliebigem Patch.
 
-### DSP-QA-41 — Patch- und Preset-Roundtrip
+### LH-QA-41 — Patch- und Preset-Roundtrip
 
 - **Anforderung:** Alle Pflicht-Modultypen, Graphen, Matrixrouten, Stimmen-/Ereigniszuordnung, Seeds und vertonte
   Referenzen müssen ohne fachlichen Feldverlust exportier- und importierbar sein. Auf identischer
@@ -3881,7 +3881,7 @@ dürfen nicht in Logs erscheinen.
   zugelassenen Sample-Ressourcen. Mindestens 20 defekte/inkompatible/ressourcenüberschreitende Patches auf kontrollierte
   Ablehnung prüfen.
 
-### DSP-QA-42 — Syntheseverfahren-Erkennung
+### LH-QA-42 — Syntheseverfahren-Erkennung
 
 - **Anforderung:** Auf mindestens 120 vorab definierten identifizierbaren Blindreferenzen: Micro-F1 ≥0,80 für
   Mehrfachlabels der Pflicht-Familien (additiv, subtraktiv, AM, FM/PM als Äquivalenzgruppe, Ring, Wavetable, Sampling,
@@ -3895,7 +3895,7 @@ dürfen nicht in Logs erscheinen.
   ausgewogen; keine Original-Patchdaten an den Blindanalysator. Labels müssen unabhängig genug sein, um die
   Abnahmeklasse zu rechtfertigen, sonst Äquivalenzgruppe.
 
-### DSP-QA-43 — Genauigkeit inverser Synthesizerparameter
+### LH-QA-43 — Genauigkeit inverser Synthesizerparameter
 
 - **Anforderung:** Mindestens 80 % je definierter Parametertestgruppe müssen sämtliche als identifizierbar vorab
   ausgewählten Zielparameter innerhalb der folgenden Grenzen schätzen: Frequenz ≤25 Cent, statischer Pegel ≤1 dB,
@@ -3907,10 +3907,10 @@ dürfen nicht in Logs erscheinen.
   Fixierungen; vorgegebene Werte nicht als Erkennung bewerten. Unbestimmt bei Pflichtparametern zählt als nicht
   bestanden.
 
-### DSP-QA-44 — Güte und Grenzen der automatischen Patch-Rekonstruktion
+### LH-QA-44 — Güte und Grenzen der automatischen Patch-Rekonstruktion
 
 - **Anforderung:** Auf mindestens 80 vorab als identifizierbar definierten Blindpatches aus dem Standardsuchraum
-  DSP-FA-75 muss eine renderbare Hypothese bei mindestens 75 % E ≤0,1 nach DSP-QA-15 erreichen, und gegenüber einer
+  LH-FA-75 muss eine renderbare Hypothese bei mindestens 75 % E ≤0,1 nach LH-QA-15 erreichen, und gegenüber einer
   vorab festgelegten einfachen Baseline (ein Sinusoszillator mit geschätztem Ton-/Pegelverlauf je erkannter Stimme) muss
   bei mindestens 75 % der Fälle mit positivem Baselinefehler E um ≥30 % sinken. Die Baseline nutzt die gleichen
   Eingabeinformationen wie der Prüfling. Top-3-Abdeckung der vorab festgelegten kanonischen
@@ -3921,16 +3921,16 @@ dürfen nicht in Logs erscheinen.
   Hybridpatches und ≥20 mit Effekten. Tests je zur Hälfte mit bekannten Notenereignissen (nur Events, keine
   Patchstruktur) und ohne diese; für beide Teilmengen Ziele separat berichten und einhalten. Referenzen haben 1–10 s
   Dauer bei 48 kHz, Note-/Stimmenbereiche und Gold-Äquivalenzgruppen werden vorab festgelegt; Kandidaten im Top-3 sind
-  tatsächlich ausgewertete verschiedene Strukturen, bei Gleichstand erfolgt kanonische Reihenfolge wie DSP-QA-25. Kein
+  tatsächlich ausgewertete verschiedene Strukturen, bei Gleichstand erfolgt kanonische Reihenfolge wie LH-QA-25. Kein
   erzwungener eindeutiger Gewinner. Parameter-, Struktur- und Zeitfehler getrennt berichten; gleiche
   Vergleichszeitachse, keine nachträgliche freie Ausrichtung, kein Sollpatch am Eingang. Standard-Auftragsbudget
-  DSP-QA-27 einschließlich Synthese- und Sensitivitätsauswertungen; Abbruch zählt als nicht bestanden, wenn Sollgrenzen
+  LH-QA-27 einschließlich Synthese- und Sensitivitätsauswertungen; Abbruch zählt als nicht bestanden, wenn Sollgrenzen
   nicht erreicht werden.
 
-### DSP-QA-45 — RC-, Filterordnungs- und Flankenmessung
+### LH-QA-45 — RC-, Filterordnungs- und Flankenmessung
 
 - **Anforderung:** Für lineare RC- und Ordnungsprofile 1–4 (LP/HP) bei 48 kHz: Cutoff im definierten Gesamtprofil ≤2 %
-  Abweichung, Durchlassgain ≤0,2 dB Abweichung, Betragsgang gemäß DSP-QA-34; nominale asymptotische Steilheit 6/12/18/24
+  Abweichung, Durchlassgain ≤0,2 dB Abweichung, Betragsgang gemäß LH-QA-34; nominale asymptotische Steilheit 6/12/18/24
   dB pro Oktave, nachweisbar im vorab ausgewiesenen asymptotischen Frequenzbereich mit Abweichung ≤1 dB/Oktave je
   gemessenem Intervall zur unabhängigen digitalen Sollantwort. Der Sollbereich muss selbst innerhalb ±1,5 dB/Oktave der
   nominalen analogen Steilheit liegen. RC-Zeitkonstante im Sprungantwort-Referenzprofil ≤5 % Abweichung zur unabhängigen
@@ -3941,11 +3941,11 @@ dürfen nicht in Logs erscheinen.
   Flankenmessintervalls testen; analoges Prototypprofil und digitale Referenzantwort vorab dokumentieren, keine Messung
   der nominellen Steilheit am Cutoff.
 
-### DSP-QA-46 — Virtuell-analoge Ladder- und OTA-Modellgüte
+### LH-QA-46 — Virtuell-analoge Ladder- und OTA-Modellgüte
 
 - **Anforderung:** Je Transistor-Ladder, Dioden-Ladder und OTA: im definierten Kleinsignalprofil Einhaltung der
-  DSP-QA-34-Grenzen, soweit der betreffende Modus davon erfasst ist. Bei nichtlinearen Referenzen mit festem Drive,
-  Resonanz und Anregung: E ≤0,01 nach DSP-QA-15 gegen unabhängigen Referenzrenderer bei mindestens 85 % der
+  LH-QA-34-Grenzen, soweit der betreffende Modus davon erfasst ist. Bei nichtlinearen Referenzen mit festem Drive,
+  Resonanz und Anregung: E ≤0,01 nach LH-QA-15 gegen unabhängigen Referenzrenderer bei mindestens 85 % der
   nichtlinearen Fälle je Familie; THD-Abweichung maximal 3 absolute Prozentpunkte für definierte stationäre Sinusfälle
   und Pegelabweichung ≤1 dB für definierte stationäre Sinus-/Multitonprofile bei jeweils mindestens 85 % der für diese
   Metrik gültigen nichtlinearen Fälle je Familie. Dies bewertet das vereinbarte Modellprofil, nicht historische
@@ -3956,10 +3956,10 @@ dürfen nicht in Logs erscheinen.
   harmonischer Anteile zur Grundschwingung (nicht THD+N), Multiton über E und Pegel bewerten. Alle Initialzustände,
   Raten und Modulationen vorab festlegen.
 
-### DSP-QA-47 — Multimode- und Kaskadenkonsistenz
+### LH-QA-47 — Multimode- und Kaskadenkonsistenz
 
 - **Anforderung:** Für die gleichzeitig ausgegebenen LP-/HP-/BP-Modi sowie separat gewählte Notch-/Allpass-Ausgänge
-  müssen die linearen Profile die anwendbaren DSP-QA-34-Grenzen erfüllen. Bei zwei bis vier dokumentierten linearen
+  müssen die linearen Profile die anwendbaren LH-QA-34-Grenzen erfüllen. Bei zwei bis vier dokumentierten linearen
   Kaskaden ist die komplexe Antwort gegenüber dem Produkt der Einzelantworten an vorab festgelegten, nicht nahe Null
   liegenden Punkten in Betrag ≤0,5 dB und Phase ≤5° abweichend; Zustands-/Moduswechsel liefern ausschließlich endliche
   Werte ohne ungemeldeten Zustandsreset.
@@ -3968,21 +3968,21 @@ dürfen nicht in Logs erscheinen.
   Null (Sollbetrag <−60 dB relativ zur Referenzamplitude 1) über absolute Amplitudenabweichung ≤0,001 statt Phase
   prüfen.
 
-### DSP-QA-48 — Stabilität und Selbstoszillation
+### LH-QA-48 — Stabilität und Selbstoszillation
 
 - **Anforderung:** Bei definierten stabilen Selbstoszillationsprofilen: Frequenzfehler ≤5 % und stationärer RMS-Pegel
   innerhalb ±3 dB des unabhängigen Modellprofils nach dessen dokumentierter Einschwingzeit; interne Werte bleiben
-  innerhalb DSP-QA-37. In deaktiviertem Nullzustand mit Nullinput absoluter RMS ≤1e−6. Bei unzulässiger Konfiguration
+  innerhalb LH-QA-37. In deaktiviertem Nullzustand mit Nullinput absoluter RMS ≤1e−6. Bei unzulässiger Konfiguration
   entsteht kein ungemeldetes instabiles oder nicht endliches Signal.
 - **Messmethode:** Mindestens 20 gültige Selbstoszillationsfälle je verpflichtender Modellfamilie (mindestens zwei),
   einschließlich unterschiedlicher Seeds/Startanregungen, Cutoffs/Resonanzen und Oversamplingfaktoren; mindestens 20
   negative Tests mit Grenzverletzung oder Divergenz; 60-s-Stabilitätstest je Pflichtfamilie sowie bestehender Dauertest
-  DSP-QA-37. Frequenz und Energie nach Einschwingzeit vergleichen, nicht freie Oszillatorphase.
+  LH-QA-37. Frequenz und Energie nach Einschwingzeit vergleichen, nicht freie Oszillatorphase.
 
-### DSP-QA-49 — Keytracking und zeitvariable Filtersteuerung
+### LH-QA-49 — Keytracking und zeitvariable Filtersteuerung
 
 - **Anforderung:** Bei gültigen nominalen Frequenzen ohne Begrenzung relativer Soll-Cutoff-Steuerfehler ≤0,5 % für
-  Keytracking, Hüllkurven- und LFO-Steuerung; Ereignis-/Segmentgrenzen gemäß DSP-QA-36. Die tatsächliche Filterausgabe
+  Keytracking, Hüllkurven- und LFO-Steuerung; Ereignis-/Segmentgrenzen gemäß LH-QA-36. Die tatsächliche Filterausgabe
   in vorab definierten zeitvarianten RC-/Ordnungs-/Ladder-/OTA-Profilen muss gegenüber der unabhängigen zeitvarianten
   Referenz in mindestens 90 % je Familie E ≤0,01 erreichen; Steuerwert ist nicht mit zeitinstantan messbarem −3-dB-Punkt
   gleichzusetzen. Begrenzte Frequenzwerte und Verzögerung werden explizit ausgewiesen.
@@ -3991,20 +3991,20 @@ dürfen nicht in Logs erscheinen.
   Trigger-/Initialzustand; aktive Stimmen und Blockgrenzen testen. Grenzfälle separat mit expliziter Begrenzungsmeldung
   bewerten.
 
-### DSP-QA-50 — Phasen- und Topologiekonsistenz
+### LH-QA-50 — Phasen- und Topologiekonsistenz
 
 - **Anforderung:** Serielle, parallele und gemischte lineare Graphen mit bis vier Filterstufen müssen bei identischen
   Eingangsdaten und definierten Initialzuständen gegenüber unabhängiger Referenz E ≤0,001 in mindestens 95 % der
   gültigen Profile erreichen. Komplexe Antwortwerte an nicht ausgelöschten vorab ausgewählten Punkten: Betrag ≤0,5 dB,
   Phase ≤5° relativ zur Referenz; bei phasenbedingter Auslöschung (Sollbetrag <−60 dB relativ zur Referenzamplitude 1)
   absolute Amplitudenabweichung ≤0,001, keine undefinierte Phase erzwingen. Bypass ohne ausdrücklich vereinbarte Latenz:
-  innerhalb DSP-QA-16.
+  innerhalb LH-QA-16.
 - **Messmethode:** Mindestens 60 Profile, gleichmäßig seriell/parallel/gemischt; negative Gewichte, Auslöschungen,
   Kanalzuordnung, Laufzeitkompensation und Bypass testen. Mindestens 20 ungültige Routen/Zyklen/Ports kontrolliert
-  ablehnen. Nichtlineare Graphen zusätzlich mit Vorwärtsreferenz DSP-QA-46; keine Multiplikation linearer
+  ablehnen. Nichtlineare Graphen zusätzlich mit Vorwärtsreferenz LH-QA-46; keine Multiplikation linearer
   Übertragungsfunktionen für nichtlineare Systeme.
 
-### DSP-QA-51 — Genauigkeit inverser Filteranalyse mit Eingang/Ausgang
+### LH-QA-51 — Genauigkeit inverser Filteranalyse mit Eingang/Ausgang
 
 - **Anforderung:** Auf mindestens 85 % identifizierbarer LTI-Referenzpaare müssen sämtliche vorab als messbar
   definierten Parameter innerhalb folgender Grenzen rekonstruiert werden: Cutoff-/Mittenfrequenz ≤5 %, Güte/Resonanz
@@ -4013,12 +4013,12 @@ dürfen nicht in Logs erscheinen.
   beobachtbaren nicht ausgelöschten Frequenzpunkten: Betrag ≤1 dB und Phase ≤10° in mindestens 90 % der pro Fall
   definierten Messpunkte. Nicht beobachtbare Bereiche dürfen nicht mit geschätzten sicheren Werten gefüllt werden.
 - **Messmethode:** Mindestens 80 unabhängige LTI-Referenzpaare, LP/HP/BP/Notch/Allpass, Ordnungen 1–4 und Profile aus
-  DSP-FA-78–83, Mono/Stereo ausgewogen; breitbandige Anregung (Impuls, Sweep oder Multiton mit vorab definierten
+  LH-FA-78–83, Mono/Stereo ausgewogen; breitbandige Anregung (Impuls, Sweep oder Multiton mit vorab definierten
   Frequenzpunkten) und zusätzliche 30 schmalbandige/stumme oder versetzte Negativ-/Randfälle. Nur sicher vorhandene
   Referenzpaare im Referenzmodus; nicht angeregte Frequenzen, Nullstellen und unbekannte Laufzeit separat ausweisen.
   Mindestens 90 % der zusätzlichen Fälle mit korrekt gekennzeichneter Unbestimmtheit/Ablehnung.
 
-### DSP-QA-52 — Blinde Filterfamilien- und Topologieerkennung
+### LH-QA-52 — Blinde Filterfamilien- und Topologieerkennung
 
 - **Anforderung:** Auf mindestens 120 vorab als identifizierbar definierten Blindfällen: Top-1 ≥60 % und Top-3 ≥80 % für
   die jeweils vorab definierte kanonische Filterantwort-/Topologie-Äquivalenzgruppe (incl. Modus und unterscheidbare
@@ -4030,12 +4030,12 @@ dürfen nicht in Logs erscheinen.
   Ladder/OTA-, Multimode-/Graph-Gruppe und mindestens 30 weitere frei verteilte Fälle; zusätzlich mindestens zehn
   Vorkommen je Transistor-, Dioden- und OTA-Modell in den 120 Fällen. Das Familienlabel selbst ist nur dort Bestandteil
   der Soll-Äquivalenzgruppe, wo seine Unterscheidbarkeit vorab anhand unabhängiger Referenzen begründet ist; sonst ist
-  die beobachtbare Antwortklasse maßgeblich. Alle drei Modelle werden zusätzlich als Vorwärtsmodelle gemäß DSP-QA-46 und
+  die beobachtbare Antwortklasse maßgeblich. Alle drei Modelle werden zusätzlich als Vorwärtsmodelle gemäß LH-QA-46 und
   in der gezielten Rekonstruktion geprüft. Quellmodelle und Filterprofile vorab einfrieren, Mono/Stereo ausgewogen, kein
-  Zugriff auf trockene Sollspur. Top-k nach Regeln DSP-QA-25/26 (maximal drei konkrete Kandidaten); explizite Abstinenz
-  bei vertauschbaren LTI-Kaskaden/Quell-Gain-Mehrdeutigkeit. Standardbudget DSP-QA-27.
+  Zugriff auf trockene Sollspur. Top-k nach Regeln LH-QA-25/26 (maximal drei konkrete Kandidaten); explizite Abstinenz
+  bei vertauschbaren LTI-Kaskaden/Quell-Gain-Mehrdeutigkeit. Standardbudget LH-QA-27.
 
-### DSP-QA-53 — Rekonstruktionsgüte dynamischer Filter und adaptive Verbesserung
+### LH-QA-53 — Rekonstruktionsgüte dynamischer Filter und adaptive Verbesserung
 
 - **Anforderung:** Bei mindestens 80 % von 60 identifizierbaren dynamischen Referenzen (bekannte Referenzanregung) und
   mindestens 70 % von 60 separat ausgewerteten identifizierbaren Blindreferenzen: der Median der relativen
@@ -4044,7 +4044,7 @@ dürfen nicht in Logs erscheinen.
   Zielparameter ausgewählt. Gegenüber vorab festgelegten absichtlich abweichenden Startwerten (mindestens ein freier
   Parameter mit ≥20 % relativer Abweichung bzw. bei Nullwerten definierter positiver absoluter Versatz; Start-J/E
   messbar und Start-E >0) muss für mindestens 80 % der Referenzpaare bzw. 70 % der Blindfälle E um mindestens 30 %
-  sinken und J bei aktiver Regularisierung die Akzeptanzregel DSP-QA-28 erfüllen. Parameterverläufe nur bei
+  sinken und J bei aktiver Regularisierung die Akzeptanzregel LH-QA-28 erfüllen. Parameterverläufe nur bei
   ausreichender Anregung bewerten, unbekannte Anteile im Pflichtfall sind FN.
 - **Messmethode:** Je 60 Referenz- und Blindfälle mit zeitvariablen RC-/Ordnungs-, Ladder-, OTA-/Multimode-Modellen, je
   mindestens 10 Vorgänge mit Keytracking/Hüllkurve/LFO; in Blindfällen keine trockene Sollspur. Vorab festgelegte
@@ -4055,28 +4055,28 @@ dürfen nicht in Logs erscheinen.
   bzw. keine sichere Rückgewinnungsbehauptung. Die optionale Kompensation muss Korrekturverstärkung und interne Zustände
   dokumentiert begrenzen (Standard: normierter Korrekturgain maximal +12 dB; bei LTI-Kompensationsfiltern gemessen als
   maximaler Betrag der Korrekturantwort im Nutzband); keine ungemeldete Überschreitung der Sample-/Schutzgrenzen
-  DSP-QA-37. Bei zeitvariablen/nichtlinearen Korrekturen ist die profilbezogene Verstärkungsgrenze durch unabhängige
+  LH-QA-37. Bei zeitvariablen/nichtlinearen Korrekturen ist die profilbezogene Verstärkungsgrenze durch unabhängige
   Referenzanregungen zu prüfen.
 
-### DSP-QA-54 — Filterressourcen, Timing und Modell-Roundtrip
+### LH-QA-54 — Filterressourcen, Timing und Modell-Roundtrip
 
 - **Anforderung:** Für reine Vorwärtsfilterung eines 30-s-Stereosignals bei 48 kHz mit vier stimmglobalen Filterstufen
   im dokumentierten Standardqualitätsprofil (ein 4-stufiger linearer LP/HP-Graph mit Ordnung 1–4 je Filter und ein
   gemischter Graph mit je einem Transistor-Ladder, Dioden-Ladder, OTA und linearen Filter bei dokumentiertem
-  4×-Oversampling der nichtlinearen Modelle): Laufzeit ≤30 s, Summen-RSS ≤512 MiB auf DSP-QA-11. Interne
-  Latenz-/Oversampling-Kompensation gemäß DSP-QA-40. Filterinverse und Blindanalyse einschließlich Patchsuche
-  unterliegen DSP-QA-18/27 (kein zusätzliches Budget), keine Echtzeitzusage. Filterprofile, Topologie,
+  4×-Oversampling der nichtlinearen Modelle): Laufzeit ≤30 s, Summen-RSS ≤512 MiB auf LH-QA-11. Interne
+  Latenz-/Oversampling-Kompensation gemäß LH-QA-40. Filterinverse und Blindanalyse einschließlich Patchsuche
+  unterliegen LH-QA-18/27 (kein zusätzliches Budget), keine Echtzeitzusage. Filterprofile, Topologie,
   Modulationszustandsdefinition und Seed müssen fachlich verlustfrei import/exportierbar sein; laufende interne
   Filterzustände werden nur bei ausdrücklich vereinbartem Snapshot als Persistenzbestandteil verlangt; identischer
-  Renderauftrag gemäß DSP-QA-41.
+  Renderauftrag gemäß LH-QA-41.
 - **Messmethode:** Drei Wiederholungen je Referenzgraph, Median Laufzeit, jede RSS-Grenze einhalten, alle
   Oversamplingfaktoren auf Funktions-/Zeitrichtigkeit testen; mindestens 40 Roundtrips aller neuen Profilfamilien
   einschließlich Keytracking/Modulation und mindestens 20 ungültige Profile oder gezielte Suchabbruchfälle. Mehrere
   aktive Module teilen das Auftragsbudget; beste gültige Hypothese und Abbruchgrund prüfen.
 
-### DSP-QA-55 — Transformations-Roundtrip und Zeitbezug
+### LH-QA-55 — Transformations-Roundtrip und Zeitbezug
 
-- **Anforderung:** DSP-FA-90/91: alle verpflichtenden Referenz-Roundtrips erfüllen die dortigen absoluten Fehler- und
+- **Anforderung:** LH-FA-90/91: alle verpflichtenden Referenz-Roundtrips erfüllen die dortigen absoluten Fehler- und
   Längengrenzen; CQT/Wavelet bei Lieferung nach ihren separaten E-/Samplefehlergrenzen. Transformationskoeffizienten
   einer unabhängigen identischen DFT-Konvention müssen für nominale Eingaben relativ ≤1e−5 bzw. absolut ≤1e−5·N
   (größerer Wert) abweichen; invertierbare Fenster/Hop-Profile sind explizit dokumentiert.
@@ -4084,9 +4084,9 @@ dürfen nicht in Logs erscheinen.
   Mehrton, verschiedener Länge, Phase und Teilblock. Analytische DFT plus unabhängige Referenzrechnung, kein
   nachträglicher Zeit-/Gainfit; Randpadding/Originalframezahl protokollieren.
 
-### DSP-QA-56 — DSP-Operatoren, Faltung und Filterbanken
+### LH-QA-56 — DSP-Operatoren, Faltung und Filterbanken
 
-- **Anforderung:** DSP-FA-92–94: sämtliche Pflichtgrenzen im definierten Testprofil. Faltung einschließlich
+- **Anforderung:** LH-FA-92–94: sämtliche Pflichtgrenzen im definierten Testprofil. Faltung einschließlich
   partitionierter Verarbeitung liefert dieselbe Länge und Ausrichtung wie direkte lineare Faltung; FIR/IIR und
   rekonstruierbare Filterbank erfüllen die angegebenen Frequenz- und Summenfehlergrenzen.
 - **Messmethode:** Je mindestens 30 Fälle für Hilbert/Korrelation/Cepstrum, Faltung und Filterdesign/-bank; Hilbert- und
@@ -4094,19 +4094,19 @@ dürfen nicht in Logs erscheinen.
   48 kHz, Filterentwurf auf vorab fixierten machbaren Übergangsbandbreiten 4–8 kHz bei 48 kHz, Filterbank-Summe ohne
   nachträgliche Gainkorrektur.
 
-### DSP-QA-57 — Ratenkonvertierung, Fractional Delay und Quantisierungsqualität
+### LH-QA-57 — Ratenkonvertierung, Fractional Delay und Quantisierungsqualität
 
-- **Anforderung:** DSP-FA-95/96: Testprofile erfüllen Passband, Aliasunterdrückung, Zeitbezug, Quantisierung und bei
+- **Anforderung:** LH-FA-95/96: Testprofile erfüllen Passband, Aliasunterdrückung, Zeitbezug, Quantisierung und bei
   Lieferung DC-/Dither-Ziele. Für nicht explizit invertierbare Resampling-Profile gilt keine Samplegleichheit; bei
-  identischer Rate innerhalb DSP-QA-16.
+  identischer Rate innerhalb LH-QA-16.
 - **Messmethode:** Mindestens 40 Ratenreferenzen einschließlich 8/192 kHz, 20 Fractional-Delay-Fälle (0–1 Frame,
-  100–8000 Hz bei 48 kHz), unabhängige hochratige bandbegrenzte Referenz; falls DSP-FA-96 geliefert je 20
+  100–8000 Hz bei 48 kHz), unabhängige hochratige bandbegrenzte Referenz; falls LH-FA-96 geliefert je 20
   Dither-/DC-/Shaping-Referenzen mit bekannten Quantisierungswerten, festgelegtem In-Band-Bereich (z. B. 100–8000 Hz bei
   48 kHz) und Seeds.
 
-### DSP-QA-58 — Partial-, Formant-, Onset- und Trennqualität
+### LH-QA-58 — Partial-, Formant-, Onset- und Trennqualität
 
-- **Anforderung:** Harte Abnahmeschwellen aus DSP-FA-97/98/101 über je eigenen eingefrorenen Korpus, Partial-/Onset-F1
+- **Anforderung:** Harte Abnahmeschwellen aus LH-FA-97/98/101 über je eigenen eingefrorenen Korpus, Partial-/Onset-F1
   mittels eindeutiger zeit-/frequenzbezogener 1:1-Zuordnung (Partialfenster 100 ms mit Frequenzzuordnung ≤50 Cent;
   Onsets ≤30 ms). Mindestens 80 % identifizierbare Formantfälle erfüllen alle Zielgrenzen; H/P-Trennung und
   Summenkonsistenz getrennt prüfen.
@@ -4114,26 +4114,26 @@ dürfen nicht in Logs erscheinen.
   Polyphonie, Anregung und Negativfenster; unabhängige Referenzen inklusive Inharmonizität und getrennten H/P-Spuren.
   Unbestimmt in Pflichtfällen als FN zählen.
 
-### DSP-QA-59 — Klangmerkmale, Rausch-/Modulationsprofil und Fingerprint
+### LH-QA-59 — Klangmerkmale, Rausch-/Modulationsprofil und Fingerprint
 
-- **Anforderung:** DSP-FA-99/100/102/103: Pflichtmerkmale und gelieferte Soll-/Kann-Merkmale erfüllen Grenzwerte;
+- **Anforderung:** LH-FA-99/100/102/103: Pflichtmerkmale und gelieferte Soll-/Kann-Merkmale erfüllen Grenzwerte;
   Fingerprint-False-Match-Rate = falsche Matches / alle Nichttreffer, Top-1 mit korrekter Quell-ID.
 - **Messmethode:** Je 40 analytisch bekannte Merkmals-/Rauschprofile, Modulationsbeobachtung mindestens drei Perioden;
   falls Fingerprint geliefert 100 bekannte lokale Referenzen mit Varianten und 100 quellenverschiedene Negativbeispiele;
   getrennte Entwicklung und Abnahme, keine externen Aufnahmen abrufen.
 
-### DSP-QA-60 — Dynamikprozessoren und Steuerzeit
+### LH-QA-60 — Dynamikprozessoren und Steuerzeit
 
-- **Anforderung:** DSP-FA-104–108: vorhandene Pflicht- und gelieferte Soll-Profile erfüllen jeweils explizite
+- **Anforderung:** LH-FA-104–108: vorhandene Pflicht- und gelieferte Soll-Profile erfüllen jeweils explizite
   Gain-/Zeit-/Rekombinationsgrenzen in ≥90 % der nominal gültigen Fälle; Neutralfälle, Limits, Fehler- und Latenzpfade
   in 100 % der Prüfungen.
 - **Messmethode:** Mindestens 30 Referenzen je Kompressor, Sidechain/Lookahead bzw. gelieferter Prozessorfamilie;
   definierte Detektorstufe, Peak/RMS, Knee, zeitliche Sollkurve, Impuls-/Step-Signale, neutraler Crossover und
   Samplepeak vs. True Peak getrennt. Unabhängige Vorwärtsreferenz, nicht Controllerparameter mit Messpegel verwechseln.
 
-### DSP-QA-61 — Inverse Dynamikgüte
+### LH-QA-61 — Inverse Dynamikgüte
 
-- **Anforderung:** DSP-FA-109/110: Mindestquoten gelten je separatem Referenzpaar- und Blindkorpus; unbekannte/nicht
+- **Anforderung:** LH-FA-109/110: Mindestquoten gelten je separatem Referenzpaar- und Blindkorpus; unbekannte/nicht
   identifizierbare Parameter zählen in Pflichtfällen als nicht bestanden. Optionale Inversion nur unter den angegebenen
   Gain-/Informationsverlustgrenzen.
 - **Messmethode:** Mindestens 80 bekannte Paare und 80 blind identifizierbare Fälle, verschiedene
@@ -4141,125 +4141,125 @@ dürfen nicht in Logs erscheinen.
   optional 60 separate invertierbare Fälle gegen trockene Referenz und 20 nichtinvertierbare zur Prüfung des Schutzes.
   Trockene Sollspur nicht ins Blindverfahren einspeisen.
 
-### DSP-QA-62 — Systemidentifikation und Raumakustik
+### LH-QA-62 — Systemidentifikation und Raumakustik
 
-- **Anforderung:** DSP-FA-111/112: mindestens 85 % der vorab als identifizierbar definierten Referenzen treffen
-  jeweilige IR-/Laufzeit-/Raumparametergrenzen; DSP-FA-113 bei Lieferung mit eigener 75-%-Verbesserungsgrenze. Nicht
+- **Anforderung:** LH-FA-111/112: mindestens 85 % der vorab als identifizierbar definierten Referenzen treffen
+  jeweilige IR-/Laufzeit-/Raumparametergrenzen; LH-FA-113 bei Lieferung mit eigener 75-%-Verbesserungsgrenze. Nicht
   angeregte Frequenzen, nicht separierbare Übertragungsketten oder zu kurze Tails werden ausdrücklich gekennzeichnet.
 - **Messmethode:** Mindestens je 60 unabhängige LTI-System- und Raumreferenzen (Mono/Stereo, frühe/späte Komponenten,
   definierter direkter Pfad, RT60/EDT-Schätzbereich); ≥20 zusätzliche nicht anwendbare Fälle; wenn geliefert 40
   Entfaltungs-/Dereverbfälle und 20 nichtinvertierbare Referenzen. Akustische Modellrichtungen und Dry/IR nicht als
   Blindinput bereitstellen; IR-Länge und Tail explizit auswerten.
 
-### DSP-QA-63 — Räumliche Analyse und Mehrkanalsynthese
+### LH-QA-63 — Räumliche Analyse und Mehrkanalsynthese
 
-- **Anforderung:** DSP-FA-114–116: Pflicht-Stereo- und gelieferte Raumprofile erfüllen spezifische Ziele in ≥90 %
+- **Anforderung:** LH-FA-114–116: Pflicht-Stereo- und gelieferte Raumprofile erfüllen spezifische Ziele in ≥90 %
   gültiger Referenzfälle, außer der explizit medianbezogenen Richtungs-/Störverbesserung. Kanal- und
   Normierungskonventionen sind obligatorisch.
 - **Messmethode:** Mindestens 40 Stereo-/M/S-/Laufzeitfälle; bei Lieferung je 30 unabhängige HRIR-/Ambisonics- und
   Beamforming-Fälle mit synchronisierten Kanälen, definierter Geometrie, dokumentierter Achsen-/Normierungskonvention
   und ≥10 unidentifizierbaren Fällen. Keine persönliche Ortung ableiten.
 
-### DSP-QA-64 — Zeit-, Tonhöhen- und Formantbearbeitung
+### LH-QA-64 — Zeit-, Tonhöhen- und Formantbearbeitung
 
-- **Anforderung:** DSP-FA-117–120: Duration/Framezahl wie dort, Pitch- und Formantgrenzen in ≥85 % der je Verfahren
+- **Anforderung:** LH-FA-117–120: Duration/Framezahl wie dort, Pitch- und Formantgrenzen in ≥85 % der je Verfahren
   gültigen Referenzen, in Original- bzw. Zielzeitachse; unbestimmte Pflichtfälle zählen nicht als Erfolge. Neutralfälle
   in 100 % der Tests.
 - **Messmethode:** Je mindestens 60 Time-Stretch/Pitch-Shifting und bei Lieferung je 40
   Formant-/Korrektur-/Harmonizer-Fälle (harmonisch, perkussiv, Stimme), unabhängige Sollereignisse und synthetische
   Signalparameter, Endpunkte und Latenz; keine geschützte Fremdaufnahme erforderlich.
 
-### DSP-QA-65 — Vocoder- und Morphing-Qualität
+### LH-QA-65 — Vocoder- und Morphing-Qualität
 
-- **Anforderung:** Gelieferte DSP-FA-121/122 erfüllen eigene Band-/Spektralgrenzen in ≥85 % der vorab gültigen Profile;
+- **Anforderung:** Gelieferte LH-FA-121/122 erfüllen eigene Band-/Spektralgrenzen in ≥85 % der vorab gültigen Profile;
   Endpunkt und Stille in allen Fällen.
 - **Messmethode:** Je mindestens 30 unabhängige Träger-/Modulator-/Morphing-Profile einschließlich verschiedener
   Bandzahl, Zeitverlauf, leeren Quellen und Inkompatibilität; Phasenstrategie im Sollprofil dokumentieren.
 
-### DSP-QA-66 — Rhythmus, Metrum und Groove
+### LH-QA-66 — Rhythmus, Metrum und Groove
 
-- **Anforderung:** DSP-FA-123–125: Beat-/Downbeat-F1 über eindeutig zugeordnete 1:1-Ereignisse; Tempoquote,
+- **Anforderung:** LH-FA-123–125: Beat-/Downbeat-F1 über eindeutig zugeordnete 1:1-Ereignisse; Tempoquote,
   Taktartgenauigkeit und Swing-/Timingfehler wie dort, mindestens 80 % gültige Grooveprofile bei Lieferung erfüllen alle
   Zielparameter.
 - **Messmethode:** Mindestens 100 getrennte BPM-/Beat-Referenzen inkl. Tempowechsel, 40–240 BPM, Hälfte mit wechselndem
   Tempo; wenn geliefert 80 Metrum-/Downbeat- und 60 Grooveprofile, Pflichtmetren ausgewogen; 20 zusätzliche metrisch
   mehrdeutige/stumme Fälle, halbes/doppeltes Tempo gesondert berichten, kein stilles Umdeuten der Soll-BPM.
 
-### DSP-QA-67 — Tonale, strukturelle und instrumentale Analyse
+### LH-QA-67 — Tonale, strukturelle und instrumentale Analyse
 
-- **Anforderung:** DSP-FA-126–128: definierte Top-k-/Zeitgewichtungs- und F1-Schwellen jeweils auf eigenem Korpus. Top-k
+- **Anforderung:** LH-FA-126–128: definierte Top-k-/Zeitgewichtungs- und F1-Schwellen jeweils auf eigenem Korpus. Top-k
   zählt höchstens k konkrete Kandidaten, unbestimmte Sollfälle als falsch. Keine Absenkung bisheriger Akkord-, Refrain-,
   Ton- oder Quellentrennungsziele.
 - **Messmethode:** Mindestens 120 Tonart-/Modusfälle (50 % Dur/Moll, Rest Modi), Wechsel/mehrdeutige Fälle separat;
   falls geliefert je 60 Funktions-, Struktur- und Instrumenten-/Percussionfälle mit festem Vokabular und Sollgrenzen,
-  spezifische F1-Toleranzen aus DSP-FA-128. Keine Personenerkennung.
+  spezifische F1-Toleranzen aus LH-FA-128. Keine Personenerkennung.
 
-### DSP-QA-68 — Zusätzliche Klangmodelle und numerische Stabilität
+### LH-QA-68 — Zusätzliche Klangmodelle und numerische Stabilität
 
-- **Anforderung:** DSP-FA-129–131: Vorwärtsgrenzen in jeweils ≥90 % gültiger analytischer Profile; Seed-Wiederholung und
+- **Anforderung:** LH-FA-129–131: Vorwärtsgrenzen in jeweils ≥90 % gültiger analytischer Profile; Seed-Wiederholung und
   Stabilität in sämtlichen Fällen. Für stochastische Modelle keine samplegenaue Vorhersage ungesäter Geräusche.
 - **Messmethode:** Je mindestens 30 Quelle-Filter-/Formant-/LPC-, bei Lieferung je 30
   Pulse-Density-/Phase-Distortion-Fälle und 20 Seeds je chaotisch/stochastischem Profil; unabhängige Profilreferenzen,
-  Nullinput und Grenzparameter, DSP-QA-37 gilt auch hier.
+  Nullinput und Grenzparameter, LH-QA-37 gilt auch hier.
 
-### DSP-QA-69 — Spielweisen, Samplezonen und Ausdruckssteuerung
+### LH-QA-69 — Spielweisen, Samplezonen und Ausdruckssteuerung
 
-- **Anforderung:** DSP-FA-132–135 bei Lieferung: spezifische Frequenz-/Glide-/Timing-/Mappinggrenzen in ≥90 % der
+- **Anforderung:** LH-FA-132–135 bei Lieferung: spezifische Frequenz-/Glide-/Timing-/Mappinggrenzen in ≥90 % der
   nominalen Referenzen; explizite 100-%-Zuordnungskriterien gelten unverändert, Fehlpfade müssen kontrolliert bleiben.
 - **Messmethode:** Je mindestens 40 Referenzereignisfolgen je gelieferter Funktion, MPE-Kanalwechsel/mehrere Noten,
   Tuningreferenzen, Velocity-/Notenzonen, Unison-/Glide-Limits und Arpeggiator-Seed; bisheriger MIDI- und
   Polyphonievertrag bleibt.
 
-### DSP-QA-70 — Reproduzierbare Wahrnehmungs- und Qualitätsbewertung
+### LH-QA-70 — Reproduzierbare Wahrnehmungs- und Qualitätsbewertung
 
-- **Anforderung:** DSP-FA-136–141: alle deterministischen Metrik-Nachrechnungen erfüllen jeweilige Toleranz;
+- **Anforderung:** LH-FA-136–141: alle deterministischen Metrik-Nachrechnungen erfüllen jeweilige Toleranz;
   Lautheit/True-Peak gegen unabhängige normbezogene Referenzen konfigurieren; bei aktivem kombinierten J bleiben
   akzeptierte Revisionen monoton innerhalb 1e−8 absoluter Toleranz. Heuristische Wahrnehmungswerte sind keine
   nachgewiesenen subjektiven Hörurteile.
 - **Messmethode:** Mindestens 50 Metrik-/Score-Rechnungen einschließlich Stille, Pegel, Zeitversatz, Transienten,
   Stereo, Spektralstörungen und Nullreferenz; je mindestens 20 LUFS- und dBTP-Referenzen je dokumentiertem Profil; bei
-  geliefertem DSP-FA-138 40 Filterbank-/Maskierungsfälle. Gewichte, Fenster, Datenversion und Normprofil vorab
+  geliefertem LH-FA-138 40 Filterbank-/Maskierungsfälle. Gewichte, Fenster, Datenversion und Normprofil vorab
   einfrieren, Teilwerte getrennt berichten.
 
-### DSP-QA-71 — Gezielte Audiorestaurierung
+### LH-QA-71 — Gezielte Audiorestaurierung
 
-- **Anforderung:** DSP-FA-142/143/145 bei Lieferung: jeweilige SNR-/Stördämpfungs-, F1- und Signalbewahrungsgrenzen; bei
+- **Anforderung:** LH-FA-142/143/145 bei Lieferung: jeweilige SNR-/Stördämpfungs-, F1- und Signalbewahrungsgrenzen; bei
   mehrdeutigen Zielanteilen keine unmarkierte Reparatur. Original unverändert.
 - **Messmethode:** Je mindestens 60 unabhängige Denoise/De-Hum-, De-Click/Crackle- bzw. Wind-/Plosivfälle, darunter 20
   Negativ-/mehrdeutige Fälle außerhalb des jeweiligen positiven Korpus; getrennte Störspur als Soll, nicht als
   Blindinput. Nichtzielanteile gesondert beurteilen.
 
-### DSP-QA-72 — Informationsverlust und Verzerrungsmessung
+### LH-QA-72 — Informationsverlust und Verzerrungsmessung
 
-- **Anforderung:** DSP-FA-144/146/147: Clipping-/Dropoutmasken-F1, Verzerrungs-/Pegelgrenzen und gelieferte
-  Bandrekonstruktionsziele gemäß FA; bei irreversiblen Daten Modellkennzeichnung und alte DSP-QA-29-Grenzen verbindlich.
+- **Anforderung:** LH-FA-144/146/147: Clipping-/Dropoutmasken-F1, Verzerrungs-/Pegelgrenzen und gelieferte
+  Bandrekonstruktionsziele gemäß FA; bei irreversiblen Daten Modellkennzeichnung und alte LH-QA-29-Grenzen verbindlich.
   THD, THD+N und IMD werden in dokumentiertem linearem RMS-Verhältnis und/oder dB mit definiertem Bezugswert angegeben.
 - **Messmethode:** Je 50 Clipping/Dropout-Testvektoren, 40 Verzerrungs-/Intermodulationsmessungen; falls geliefert 60
   Bandbegrenzungs-/Quantisierungsfälle. Unabhängige harmonische/Testtonreferenzen, bekannte IM-Produkte, keine Aliase
   als Verzerrungsgrundton interpretieren, Stille und Unmessbarkeit separieren.
 
-### DSP-QA-73 — Multi-Rate-, Timing- und Routing-Interoperabilität
+### LH-QA-73 — Multi-Rate-, Timing- und Routing-Interoperabilität
 
-- **Anforderung:** DSP-FA-148–150: alle nominalen deterministischen Referenzfälle erfüllen
-  Raten-/Zeit-/Smoothing-Toleranzen; bei geliefertem DSP-FA-151 ≥90 % gültige Patchwechsel erfüllen
+- **Anforderung:** LH-FA-148–150: alle nominalen deterministischen Referenzfälle erfüllen
+  Raten-/Zeit-/Smoothing-Toleranzen; bei geliefertem LH-FA-151 ≥90 % gültige Patchwechsel erfüllen
   Wechsel-/Crossfade-Ziele, alle müssen frühere Zustände bei ungültiger Änderung erhalten. Keine versteckte Latenz- oder
   Zeitverschiebung.
 - **Messmethode:** Mindestens 60 Graphen mit gemischten Raten, Kanalpfaden, Sidechain und bekannten Verzögerungen,
-  Ausgleich in ursprünglicher Zeitachse, Fractional-Delay-Testband wie DSP-QA-57. Wenn geliefert 40 Patchwechsel
+  Ausgleich in ursprünglicher Zeitachse, Fractional-Delay-Testband wie LH-QA-57. Wenn geliefert 40 Patchwechsel
   (einschließlich Konflikte/Abbrüche) und unabhängige Crossfade-Referenz.
 
-### DSP-QA-74 — DSP-Betriebsfestigkeit, Snapshot und Messlabor
+### LH-QA-74 — DSP-Betriebsfestigkeit, Snapshot und Messlabor
 
-- **Anforderung:** DSP-FA-152–155: gelieferte Snapshot-/Pflicht-Block-/Diagnostik- und Laborverträge erfüllen ihre
+- **Anforderung:** LH-FA-152–155: gelieferte Snapshot-/Pflicht-Block-/Diagnostik- und Laborverträge erfüllen ihre
   jeweiligen quantitativen Grenzen; alle veröffentlichten Messwerte besitzen Profil, Version, Eingangsreferenz,
   Zeitbezug und Status. Vor der Freigabe und während der Qualitätsmessung bleiben alle definierten Ressourcengrenzen
   wirksam.
 - **Messmethode:** Je mindestens 40 Block-/Render- und falls geliefert Snapshotfälle, mindestens 20 erzwungene Dropouts
   plus 20 gesunde Streams und 40 Laborprüfungen. 60-min-Dauertest des bestehenden klassischen Referenzprofils;
-  allgemeine Tests nicht ohne zusätzlichen Auftrag gleichzeitig aktivieren. Vorhandene DSP-QA-07/12/18/27/38/54 und
+  allgemeine Tests nicht ohne zusätzlichen Auftrag gleichzeitig aktivieren. Vorhandene LH-QA-07/12/18/27/38/54 und
   Core-/Full-Verträge gelten weiterhin.
 
-### DSP-RB-01 — Programmiersprache
+### LH-RB-01 — Programmiersprache
 
 - **Art:** technisch
 - **Vorgabe:** Die Bibliothek und CLI werden in Go entwickelt. Der klassische DSP-Kern benötigt weder CGO noch Python
@@ -4268,14 +4268,14 @@ dürfen nicht in Logs erscheinen.
 - **Nachweis:** Erfolgreicher Build und Testlauf des DSP-Kerns mit CGO_ENABLED=0; separate Integrationstests für
   optionale Adapter.
 
-### DSP-RB-02 — Zielplattform und Build
+### LH-RB-02 — Zielplattform und Build
 
 - **Art:** technisch
 - **Vorgabe:** Linux amd64 ist Muss; Linux arm64 ist Soll. Build und Tests sind in einer versionierten Docker-Umgebung
   ausführbar.
 - **Nachweis:** Erfolgreicher Container-Build und automatisierter Testlauf.
 
-### DSP-RB-03 — Lokale Verarbeitung
+### LH-RB-03 — Lokale Verarbeitung
 
 - **Art:** technisch
 - **Vorgabe:** Lokale Audioanalyse und Ergebnisbereitstellung funktionieren ohne Netzwerkzugriff oder externe
@@ -4283,18 +4283,18 @@ dürfen nicht in Logs erscheinen.
   Voraussetzung für lokale Analysen.
 - **Nachweis:** Abnahmetests bei deaktiviertem Netzwerk.
 
-### DSP-RB-04 — Build-Varianten
+### LH-RB-04 — Build-Varianten
 
 - **Art:** technisch
 - **Vorgabe:** Core ist ohne CGO und ohne Python-Laufzeit baubar und enthält den klassischen DSP-Kern mit
   PCM-Schnittstelle. Full ergänzt alle verpflichtenden Formate sowie die gelieferten optionalen Codec-, Hardware- und
   Modelladapter. Beide Varianten sind reproduzierbar per Docker baubar. Native Abhängigkeiten sind dokumentiert und
   versioniert; die Muss-Anforderungen gelten für Full, sofern nicht ausdrücklich Core zugeordnet. Core muss zusätzlich
-  DSP-FA-32–38 und DSP-FA-42–43 für die verpflichtenden klassischen Referenzmodelle auf PCM und DSP-FA-39–41 für die
-  synthetischen klassischen Referenzfälle ohne native Laufzeit erfüllen. Core muss auch DSP-FA-44–55 und DSP-FA-56–77
+  LH-FA-32–38 und LH-FA-42–43 für die verpflichtenden klassischen Referenzmodelle auf PCM und LH-FA-39–41 für die
+  synthetischen klassischen Referenzfälle ohne native Laufzeit erfüllen. Core muss auch LH-FA-44–55 und LH-FA-56–77
   für die verbindlichen klassischen Referenzmodelle, PCM und zeitgestempelte MIDI-Ereignisse ohne native Laufzeit
-  erfüllen. Core muss auch DSP-FA-78–89 für die klassischen Filterprofile und PCM-Referenz-/Blindanalyse erfüllen. Von
-  DSP-FA-90–155 sind die ausdrücklich als Muss bezeichneten klassischen PCM-/MIDI-Grundfunktionen und Referenzprofile
+  erfüllen. Core muss auch LH-FA-78–89 für die klassischen Filterprofile und PCM-Referenz-/Blindanalyse erfüllen. Von
+  LH-FA-90–155 sind die ausdrücklich als Muss bezeichneten klassischen PCM-/MIDI-Grundfunktionen und Referenzprofile
   ebenfalls im Core ohne native Laufzeit bereitzustellen; Soll/Kann nach deklarierter Build-Unterstützung, normbezogene
   Softwaremessungen sind keine externe Zertifizierung. Full enthält alle Muss-Funktionen und gelieferten
   Soll-/Kann-Funktionen einschließlich entsprechender Adapter; Full ergänzt Audio- und Geräteadapter. Full stellt
