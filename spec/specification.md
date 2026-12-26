@@ -2032,7 +2032,7 @@ Ablehnungsgrund ohne Austausch des gültigen Modells.
 
 Die Standardstrafe C zählt aktive Stufen plus 0,1 je freiem kontinuierlichem Parameter und 0,1 je aktiver
 Quellkomponente. Ein gemeinsam gebundener Freiheitsgrad zählt einmal, feste Werte zählen als fixiert. Der
-Bericht enthält die drei Zähler vor der Gewichtung. Bei $\lambda_C=0$ entfällt der Beitrag.
+Bericht enthält die drei Zähler vor der Gewichtung. Bei einem Komplexitätsgewicht von null entfällt der Beitrag.
 
 Im gemeinsamen Vergleich bei sonst identischen Werten erhöht ein zusätzlicher freier Parameter C um 0,1. Ein
 zusätzliches aktives Effektmodul mit ausschließlich fixierten Parametern erhöht C um eins. Der Vergleich
@@ -2255,10 +2255,10 @@ Ein Reset auf null an Frame 18 unterbricht die erste Periode. Die beiden Spalten
 |---:|---:|---:|
 | 0 | 0 | 0 |
 | 12 | 1 | 1 |
-| 18 | $\sqrt{2}/2$ | 0 |
-| 30 | $-\sqrt{2}/2$ | 1 |
-| 42 | $-\sqrt{2}/2$ | 0 |
-| 48 | 0 | $-\sqrt{2}/2$ |
+| 18 | √2/2 | 0 |
+| 30 | -√2/2 | 1 |
+| 42 | -√2/2 | 0 |
+| 48 | 0 | -√2/2 |
 
 Ein zweiter Lauf teilt den Block unmittelbar vor Frame 18. Die Folge muss gemäß LH-FA-153.a mit dem
 durchgehenden Lauf übereinstimmen. Eine Sync-Flanke auf Frame 18 mit identischem Resetwert liefert
@@ -3525,7 +3525,7 @@ Schrittgrenze übergeben. Er kontrolliert die folgenden Reaktionen vor einer Ver
 | Endlicher interner Zustand 16,125 im Standardprofil | Schutzdiagnose gemäß LH-QA-37 vor Freigabe des Frames |
 | Ungültige gespeicherte Zahl beim Import | Snapshot gemäß SPEC-016 vor Aktivierung verwerfen |
 | Kein akzeptabler Newton-Schritt im vorgegebenen Suchraster | Technische Diagnose mit letztem gültigem Frame und Grund |
-| Nullzustand und Nullanregung ohne Selbstoszillation | Kein künstlicher Startimpuls und RMS höchstens $10^{-6}$ |
+| Nullzustand und Nullanregung ohne Selbstoszillation | Kein künstlicher Startimpuls und RMS höchstens 10⁻⁶ |
 
 ##### Kontrollfall 84
 
@@ -3561,9 +3561,9 @@ Die Verbindungskennung und Reihenfolge stammen aus der gebundenen Patchrevision.
 
 | Quelltyp | Ausgangswerte | Wert bei invertierter Polarität |
 |---|---|---|
-| Unipolar | $0\le u\le1$ | $1-u$ |
-| Bipolar | $-1\le u\le1$ | $-u$ |
-| MIDI-Velocity eines aktiven Note-on | $u=v/127$ | $1-u$ |
+| Unipolar | 0 ≤  u ≤ 1 | 1-u |
+| Bipolar | -1 ≤  u ≤ 1 | -u |
+| MIDI-Velocity eines aktiven Note-on | u=v/127 | 1-u |
 
 Die Planung prüft jede Verbindung des vorliegenden Patches auch bei Tiefe null.
 Eine Bindung speichert die Transformation, die Rasterrate, die Phasenlage des Rasters und den Zielbereich.
@@ -3882,10 +3882,10 @@ die komplexen Werte vor der einseitigen Amplitudenskalierung aus LH-FA-04.a.
 
 | Eingabe in Framefolge | Erwartete DFT in Binfolge | Geprüfte Eigenschaft |
 |---|---|---|
-| $(1,0,0,0)$ | $(1,1,1,1)$ | Unskalierte Vorwärtstransformation |
-| $(0,1,0,0)$ | $(1,-i,-1,i)$ | Negatives Vorzeichen im Exponenten |
-| $(1,1,1,1)$ | $(4,0,0,0)$ | Gleichanteil und Fenstersumme |
-| $(1,-1,1,-1)$ | $(0,0,4,0)$ | Nyquist-Komponente bei gerader Länge |
+| (1,0,0,0) | (1,1,1,1) | Unskalierte Vorwärtstransformation |
+| (0,1,0,0) | (1,-i,-1,i) | Negatives Vorzeichen im Exponenten |
+| (1,1,1,1) | (4,0,0,0) | Gleichanteil und Fenstersumme |
+| (1,-1,1,-1) | (0,0,4,0) | Nyquist-Komponente bei gerader Länge |
 
 Die inverse Transformation jedes Sollspektrums liefert die ursprüngliche Eingabe. Ein bloßer Roundtrip
 könnte zwei vertauschte Vorzeichen oder zwei sich aufhebende Skalierungsfehler verdecken.
@@ -4008,9 +4008,9 @@ zuletzt gültige komplexe Probe nur bis zur nächsten Unterbrechung der Evidenz.
 | Frame | Betrag in FS | Phase in Radiant | Momentanfrequenz in Hz |
 |---:|---:|---:|---:|
 | 0 | 2 | 0 | unbestimmt |
-| 1 | 1 | $\pi/2$ | 12 000 |
+| 1 | 1 | π/2 | 12 000 |
 | 2 | 0 | unbestimmt | unbestimmt |
-| 3 | 1 | $-\pi/2$ | unbestimmt |
+| 3 | 1 | -π/2 | unbestimmt |
 
 Der letzte Frame beginnt einen neuen Phasenverlauf. Eine Differenz zwischen Frame 1 und Frame 3 würde
 die Nullstelle überbrücken. Bei vollständiger Stille bleiben alle Beträge null und beide Masken zeigen
@@ -5951,9 +5951,9 @@ Ein kleinerer gültiger Wert ist in allen drei Modi besser. Jede Ausgabe nennt M
 
 | Modus | Aktives Ziel | Verwendung |
 |---|---|---|
-| `error` | $E$ nach LH-FA-47.a | Reine Rekonstruktion gemäß LH-FA-37.a |
-| `regularized` | $J$ nach LH-FA-47.a | Klassische Hypothesenbewertung mit den bisherigen Standardgewichten |
-| `combined` | $J_{\mathrm{mix}}$ aus diesem Abschnitt | Vergleich mit expliziter spektraler und wahrnehmungsbezogener Gewichtung |
+| `error` | E nach LH-FA-47.a | Reine Rekonstruktion gemäß LH-FA-37.a |
+| `regularized` | J nach LH-FA-47.a | Klassische Hypothesenbewertung mit den bisherigen Standardgewichten |
+| `combined` | J_mix aus diesem Abschnitt | Vergleich mit expliziter spektraler und wahrnehmungsbezogener Gewichtung |
 
 Die kombinierte Suche übernimmt aus dem klassischen Verfahren die **ungewichteten** Größen E, R, P und C.
 Sie bildet den Zeitfehler aus E und ergänzt den Spektralvergleich und eine gewählte Wahrnehmungsmetrik.
@@ -6342,11 +6342,11 @@ darf eine bekannte Verlustposition gemäß LH-QA-29 erhalten. Der Bericht hält 
 
 | Menge | Entstehung | Zulässige Verwendung |
 |---|---|---|
-| $D$ Detektion | Automatischer Befund mit Klasse und Evidenz vor manueller Freigabe | Treffervergleich gegen die verdeckte Sollmaske |
-| $L$ Bestätigter Verlust | Explizite Meldung mit Quellposition oder belegte Verlustmarkierung | Separater Auftrag mit bekannter Maske |
-| $A$ Freigabe | Validierte Auswahl aus Befunden, bestätigten Verlusten oder gekennzeichneten Nutzervorgaben | Erlaubte Änderung im lokalen Pfad |
-| $B$ Bearbeitung | Tatsächlich ersetzte Positionen mit Modell- und Revisionskennung | Ursachennachweis und Prüfung des Schutzbereichs |
-| $G$ Sollmaske | Vorab eingefrorene Schadenspositionen des Messlabors | Ausschließlich unabhängige Auswertung |
+| D Detektion | Automatischer Befund mit Klasse und Evidenz vor manueller Freigabe | Treffervergleich gegen die verdeckte Sollmaske |
+| L Bestätigter Verlust | Explizite Meldung mit Quellposition oder belegte Verlustmarkierung | Separater Auftrag mit bekannter Maske |
+| A Freigabe | Validierte Auswahl aus Befunden, bestätigten Verlusten oder gekennzeichneten Nutzervorgaben | Erlaubte Änderung im lokalen Pfad |
+| B Bearbeitung | Tatsächlich ersetzte Positionen mit Modell- und Revisionskennung | Ursachennachweis und Prüfung des Schutzbereichs |
+| G Sollmaske | Vorab eingefrorene Schadenspositionen des Messlabors | Ausschließlich unabhängige Auswertung |
 
 Ein Maskeneintrag enthält Abschnitt, Kanalindex ab null, Start inklusive, Ende exklusiv, Schadenstyp,
 Herkunft, Entscheidungsstatus, Konfidenz mit Gültigkeit und Kennung des Eingabestands.
@@ -6574,7 +6574,7 @@ die nachstehenden Evidenzregeln. Das Ereignis führt unabhängig voneinander Bef
 
 | Beobachtung | Befund | Auswirkung auf die Freigabe |
 |---|---|---|
-| Explizite Verlustmeldung mit Originalintervall und Kanal | Bestätigter Dropout in $L$ | Für die Reparatur wählbar, gesonderter Nachweis |
+| Explizite Verlustmeldung mit Originalintervall und Kanal | Bestätigter Dropout in L | Für die Reparatur wählbar, gesonderter Nachweis |
 | Zwei oder mehr aufeinanderfolgende Werte am selben belegten Anschlag | Clippingkandidat mit Polarität und Grenzwert | Bei bekanntem Begrenzungsprofil und gültigen Flanken lokal freigebbar |
 | Gleichbleibende Spitze bei unbekannter Herkunft | Verdacht mit offener Ursache | Technischen Verdacht ausweisen, automatische Reparatur sperren |
 | Abrupter Einbruch mit konsistenter Fortsetzung auf beiden Seiten | Dropoutkandidat | Nur bei bestandener Kontextprobe zur lokalen Reparatur anbieten |
@@ -7394,14 +7394,18 @@ und Verzerrung entsprechend den Toleranzen des jeweiligen Prüfgegenstands ausge
 
 ##### Messraster
 
-Für eine lineare Prüframpe der Frequenz von $f_0$ nach $f_1$ über $T$ Sekunden integriert der Generator
+Die Prüffrequenz steigt oder fällt linear von f₀ auf f₁ (jeweils in Hz) über die Dauer T > 0 in Sekunden.
+Der Generator zählt die Frames n ab null. Die Abtastrate fₛ ist in Hz angegeben, die Startphase p₀ in Radiant.
 
-```math
-p(t)=p_0+2\pi(f_0t+(f_1-f_0)t^2/(2T)),\qquad t=n/f_s.
-```
+| Größe | Berechnung |
+|---|---|
+| Zeit seit Beginn | t = n / fₛ |
+| Frequenzänderung in Hz pro Sekunde | a = (f₁ − f₀) / T |
+| Momentanfrequenz in Hz | f(t) = f₀ + a · t |
+| Integrierte Phase in Radiant | p(t) = p₀ + 2π · (f₀ · t + a · t² / 2) |
+| Samplewert | x[n] = Prüfpegel · sin(p(t)) |
 
-Die Anregung ist der Sinus dieser Phase mal Prüfpegel. Bei gleichen Grenzen entsteht eine konstante
-Prüffrequenz.
+Bei gleichen Grenzfrequenzen ist a gleich null und die Prüffrequenz bleibt konstant.
 
 ##### Kontrollfall 155
 
@@ -7715,9 +7719,11 @@ Die Prüfung des blinden Pfades erhält ausschließlich die dafür vorgesehenen 
 ### SPEC-035 — Vertrag für Spektren und Zeitverläufe
 
 Ein Spektralblock trägt pro Kanal die Fensterkennung, Transformationslänge, Hop, Zentrum auf der Quellzeit,
-Anzahl gültiger Frames, Wertebereich und die Zuordnung der Koeffizienten zu ihren Frequenzbins. Das reelle
-Halbspektrum hält für N Frames genau $\lfloor N/2\rfloor+1$ komplexe Werte. Zur Inversion wird die konjugierte Hälfte
-ergänzt. Falls das Fenster nur einen Teil des Originals sieht, trägt der Block die Randmaske.
+Anzahl gültiger Frames, Wertebereich und die Zuordnung der Koeffizienten zu ihren Frequenzbins. Bei reeller Eingabe
+enthält das Halbspektrum für N Frames genau **⌊N / 2⌋ + 1** komplexe Werte. Dazu wird N halbiert,
+abgerundet und um eins erhöht. Für 8 und 9 Frames ergeben sich jeweils 5 Werte. Zur Inversion ergänzt
+der Prüfer die konjugiert gespiegelten Bins. DC und bei geradem N auch der Nyquist-Bin bleiben einzeln.
+Falls das Fenster nur einen Teil des Originals sieht, trägt der Block die Randmaske.
 
 Ein Verlauf besteht aus geordneten Paaren von Frame und Messwert mit Einheit und Gültigkeit. Ein konstanter
 Wert bleibt bis zum nächsten Stützpunkt gültig, wenn das Profil Halten deklariert. Eine ausdrücklich
@@ -7735,7 +7741,8 @@ Zustandsübernahme verhindern, während die Protokollierung den erfolglosen Vers
 Für den Blindvergleich stehen Goldlabels und trockene Spuren lediglich dem Prüfer zur Verfügung. Beim Vergleich
 zweier Kontrollpaare mit gleicher Quelle und unterschiedlich langer Effektkette zählt jedes aktive Vorkommen
 einer Stufe. Bei unveränderten übrigen Termen erhöht eine zusätzliche feste aktive Stufe den Standardwert J um
-0,001. Bei $\lambda_C=0$ ändert sich J im selben Beispiel um null. Ein numerischer Gleichstand bleibt ausgewiesen.
+0,001. Bei einem Komplexitätsgewicht von null bleibt J im selben Beispiel unverändert.
+Ein numerischer Gleichstand bleibt ausgewiesen.
 
 ### SPEC-037 — PCM-Freigabe und Modulzustände
 
@@ -7872,7 +7879,7 @@ Abschluss mit der letzten bestätigten Position. Bei ausgefallenem Ziel greift S
 Eine bekannte, überbrückbare Lücke folgt SPEC-013. Ein Verbindungsverlust gilt nicht als reguläres EOF.
 
 **LH-FA-33, LH-FA-34 und LH-FA-149.** Vor dem Rendern prüft die Planung je Komponente die bekannte Einheit,
-$0\le\text{Beginn}<\text{Ende}\le\text{Auftragslänge}$ und eine eindeutige Kanalabbildung.
+0 ≤ Beginn < Ende ≤ Auftragslänge und eine eindeutige Kanalabbildung.
 Verschiedene Komponenten dürfen sich
 überlappen. Widersprüchliche Intervalle derselben Revision und unbekannte Einheiten scheitern mit SPEC-016
 beim Modellimport oder SPEC-011 bei direkter Vorgabe. Ein fehlender Versatzausgleich, zwei verschiedene
@@ -7915,7 +7922,7 @@ Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenze
 | 67 | Ein offener optionaler Audioeingang liefert Stille, ein additiver Steuerport null, ein multiplikativer Faktor eins. Bei Feedbackgain null wird der Rückführungsbeitrag null. Die Zyklusprüfung bleibt aktiv. |
 | 68 | Noten außerhalb 0–127 und unbekannte Freigabekennungen erzeugen eine Diagnose. Eine veraltete Kennung kann keine Ersatzstimme beenden. Am Abschnittsende werden alle noch zugeordneten Stimmen freigegeben. |
 | 78 | Ohne Vorgabe startet jede Kanalhistorie bei null. Für den Tiefpass mit Anfangswert v und Eingang null ist der erste Wert Pol mal v bei vorherigem Eingang null. Das Profil verlangt 0 < fc < fs/2 einschließlich gültiger innerer Profilgrenzen. |
-| 131 | Der autonome Zweig führt die Folge aus dem gespeicherten Startwert auch bei Nullanregung fort. Bei $x_0=0$ bleibt die Folge null. Ein externer Anregungszweig mit Nullzustand und Eingang null bleibt still. |
+| 131 | Der autonome Zweig führt die Folge aus dem gespeicherten Startwert auch bei Nullanregung fort. Bei Startwert null bleibt die Folge null. Ein externer Anregungszweig mit Nullzustand und Eingang null bleibt still. |
 | 133 | Der Plan zählt alle gleichzeitig benötigten Unterstimmen und Module vor der Aktivierung. Überschreitet die Summe das Budget, meldet er SPEC-014 mit Bedarf und Limit und verwirft den neuen Plan. |
 
 ### SPEC-049 — Messgültigkeit und Schutz bei Signalbearbeitung
@@ -7964,12 +7971,12 @@ genau zwei Messungen und ein Abschluss. Ein WAV mit leerem Datenbereich liefert 
 
 | Intervall | Gültige Frames | Quadratsumme | RMS in FS | Peak in FS | RMS in dBFS |
 |---|---:|---:|---:|---:|---:|
-| [0,1024) | 1024 | 128 | $\sqrt{1/8}$ | 0,5 | −9,030899869919436 |
+| [0,1024) | 1024 | 128 | √(1/8) | 0,5 | −9,030899869919436 |
 | [1024,1025) | 1 | 0 | 0 | 0 | null mit Grund Stille |
 
-Die Kontrolle berechnet die Quadratsumme aus den Integercodes dividiert durch $32768^2$.
+Die Kontrolle berechnet die Quadratsumme aus den Integercodes dividiert durch 32768².
 Der Vergleich verlangt exakte Positionen, Kanalindizes, Status und Ereigniszahlen. Für diese Probe gelten
-absolute Fehlergrenzen von $10^{-6}$ FS und $10^{-5}$ dB. Strengere Grenzen des Lastenhefts behalten Vorrang.
+absolute Fehlergrenzen von 10⁻⁶ FS und 10⁻⁵ dB. Strengere Grenzen des Lastenhefts behalten Vorrang.
 Als Gegenprobe teilt die Bibliothek die Eingabe in 63, 961 und 1 Frames und danach in 1025 einzelne Frames.
 Beide Aufteilungen liefern dieselben Zeitbereiche und Messwerte gemäß SPEC-025.
 
@@ -8097,7 +8104,8 @@ eine vereinbarte Auslassung von einem Ausfall während der Prüfung eines gelief
 **Zeitraster.** Das erste Auswertefenster beginnt am Zeitursprung der Aufnahme. Das Fenster mit Index j
 hat die Grenzen [j/10, (j+1)/10) in Sekunden und die Mitte (2j+1)/20. Die Prüfung vergleicht Zeitpunkte
 durch Kreuzmultiplikation mit der Originalrate. Dadurch verschiebt selbst eine ungerade Rate keinen Ton
-an einer Intervallgrenze. Ein Sollintervall [a,b) trägt seinen Ton genau für $a\le t_{\mathrm{Mitte}}\lt b$ bei.
+an einer Intervallgrenze. Ein Sollintervall [a,b) zählt genau dann, wenn
+die Fenstermitte bei oder nach a und vor b liegt.
 Liegen Beginn und Ende benachbarter Noten genau auf der Mitte, nimmt nur die neue Note teil.
 
 Die Fallliste beschreibt stabile Zeitbereiche, tonlose Bereiche, Stille und explizit ausgeschlossene
@@ -8112,11 +8120,11 @@ Vorhersagen. Eine unbestimmte Schätzung erzeugt keine bestätigte Vorhersage.
 
 ##### Zuordnungskosten in Cent
 
-```math
-d(f,g)=\left|1200\log_2\left(\frac{g}{f}\right)\right|
-```
+Die Sollfrequenz f und die Schätzung g sind positiv und in Hz angegeben.
+Die Kosten entsprechen dem Betrag der Tonhöhendifferenz in Cent.
 
-Die Sollfrequenz $f$ und die Schätzung $g$ sind positiv und in Hz angegeben.
+**d(f, g) = 1200 · abs(log₂(g / f))**
+
 Eine Kante ist bei Kosten bis einschließlich 50 Cent zulässig.
 
 Der Prüfer führt die folgenden Entscheidungen in dieser Reihenfolge aus.
@@ -8144,17 +8152,19 @@ Die vollständige Zuordnung verbindet 0 mit −40 und 60 mit +20. Sie liefert zw
 Medianfehler von 40 Cent. Der F1-Wert beträgt eins, das Ziel von 25 Cent für die Frequenz bleibt verfehlt.
 Der Bericht führt beide Entscheidungen getrennt.
 
-**Aggregation.** Bei m Paaren, r Solltönen und p gesicherten Schätzungen entstehen
-$\mathrm{TP}=m$, $\mathrm{FN}=r-m$ und $\mathrm{FP}=p-m$.
+**Aggregation.** Bei m Paaren, r Solltönen und p gesicherten Schätzungen ergeben sich drei Zähler.
+
+- Treffer (TP) = m
+- Verpasste Solltöne (FN) = r − m
+- Ungepaarte Schätzungen (FP) = p − m
+
 Für jede Polyphoniegruppe und für das gesamte Korpus summiert der Prüfer zunächst die drei Zähler.
 
 ##### Micro-F1
 
 Anschließend berechnet er den Micro-F1 aus den summierten Zählern.
 
-```math
-F_1=\frac{2\,\mathrm{TP}}{2\,\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}
-```
+**F₁ = (2 · TP) / (2 · TP + FP + FN)**
 
 Eine leere Summe im Nenner ergibt „keine auswertbaren Ereignisse“.
 Die Medianbildung verwendet die absoluten Fehler aller Treffer aus stabilen Referenzintervallen.
@@ -8509,13 +8519,13 @@ Für jeden fachlichen Befund hält die Auswertung vier Positionen fest.
 
 | Position | Bedeutung |
 |---|---|
-| $t_0$ | Erste nutzbare Übergabe des jeweiligen zusammenhängenden Abschnitts |
-| $t_1$ | Letzte für den konkreten Befund benötigte Evidenz am Eingang |
-| $t_2$ | Fachliche Revision für das Ergebnisziel bereit |
-| $t_3$ | Vollständige Übernahme der Revision vom Ziel bestätigt |
+| t₀ | Erste nutzbare Übergabe des jeweiligen zusammenhängenden Abschnitts |
+| t₁ | Letzte für den konkreten Befund benötigte Evidenz am Eingang |
+| t₂ | Fachliche Revision für das Ergebnisziel bereit |
+| t₃ | Vollständige Übernahme der Revision vom Ziel bestätigt |
 
-Die Beobachtungszeit beträgt $t_1-t_0$, die Zeit bis zur Bereitstellung im Kern $t_2-t_1$ und die Wartezeit am Ziel
-$t_3-t_2$. Für die beobachtete erste Ausgabe zählt $t_3-t_0$. Der Bericht hält die längste Verzögerung bis zur
+Die Beobachtungszeit beträgt t₁-t₀, die Zeit bis zur Bereitstellung im Kern t₂-t₁ und die Wartezeit am Ziel
+t₃-t₂. Für die beobachtete erste Ausgabe zählt t₃-t₀. Der Bericht hält die längste Verzögerung bis zur
 Bestätigung zusätzlich zur reinen Rechenzeit fest. Ein technischer Fehler kann den ersten Pflichtbefund
 nicht ersetzen.
 
@@ -8556,9 +8566,9 @@ Codecprofil. Eine Datei mit zulässiger Größe kann nach Dekompression ein höh
 
 | Gegenprobe | Erwartete Entscheidung und Nachweis |
 |---|---|
-| $L=44$, $a=44$, $n=0$ | Leerer Bereich an der letzten zulässigen Grenze |
-| $L=44$, $a=43$, $n=2$ | SPEC-012 vor dem Lesen des zweiten Bytes |
-| a größer als $L$ und $n=0$ | SPEC-012 bereits bei der Positionsprüfung |
+| L=44, a=44, n=0 | Leerer Bereich an der letzten zulässigen Grenze |
+| L=44, a=43, n=2 | SPEC-012 vor dem Lesen des zweiten Bytes |
+| a größer als L und n=0 | SPEC-012 bereits bei der Positionsprüfung |
 | Pflichtmodell mit abweichender Prüfsumme | SPEC-016 vor Bindung an einen aktiven Auftrag |
 | Lokaler Auftrag mit gesperrtem Netzwerk | Vollständiger lokaler Durchlauf ohne Verbindungsversuch |
 | Externer Auftrag mit falscher Anmeldung | Ablehnung vor Übernahme des ersten Audioblocks |
