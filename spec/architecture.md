@@ -222,7 +222,15 @@ flowchart LR
     Tracks --> Test["Prüfsteuerung: Spuren zuordnen"]
     Mix --> Test
     Gold["Isolierte Referenzen im Prüflauf"] --> Test
-    Test --> Report["Abdeckung und Verbesserung je Quelle"]
+    Test --> Assignment["Vollständiger Vektor mit Leerstellen"]
+    Assignment --> Coverage["Abdeckung aktiver Quellen"]
+    Assignment --> Score["Grenzfälle je Quelle klassifizieren"]
+    Coverage --> Decision{"Genug gültige Quellen und Rangwerte?"}
+    Score --> Decision
+    Decision -->|Ja| Median["Median und Grenzstatus"]
+    Decision -->|Nein| Fail["Abnahmeziel verfehlt"]
+    Median --> Report["Prüfbericht je Quelle"]
+    Fail --> Report
 ```
 
 Die Sollspuren kreuzen ausschließlich die Grenze der Auswertung. Der Produktionspfad endet am Ergebnisadapter.
@@ -483,6 +491,46 @@ sequenceDiagram
         M->>Z: Teilstatus und Grund je fehlender Messung
     end
 ```
+
+### LH-FA-92 — Verzögerung aus der Korrelationsfolge bestimmen
+
+```mermaid
+flowchart LR
+    Pair["Kanalfenster"] --> Corr["Korrelation je Lag"]
+    Corr --> Series["Messreihe mit Normstatus und Paarzahl"]
+    Series --> Selection["Suchbereich und Mindestüberdeckung prüfen"]
+    Profile["Messprofil"] --> Selection
+    Selection --> Valid{"Kandidaten vorhanden?"}
+    Valid -->|Ja| Peak["Maximum mit Gleichstandsregel"]
+    Valid -->|Nein| Missing["Verzögerung unbestimmt"]
+```
+
+Der Messoperator liefert die vollständige Reihe. Die Laufzeitschätzung besitzt die Auswahlregel aus
+LH-FA-92.a. Systemidentifikation und Kanalabgleich übernehmen den ausgewählten Lag samt Zeitbasis und
+Gültigkeit. Ein fehlender Lag verhindert die automatische Verschiebung. Der Bericht erhält die Messreihe
+auch bei fehlender Schätzung.
+
+### LH-FA-62, LH-FA-95 und LH-FA-148 — Kornstarts und Ratenübergänge
+
+```mermaid
+sequenceDiagram
+    participant P as Auftragsplanung
+    participant T as Zeitaufbereitung
+    participant S as Stimme
+    participant K as Ratenkonverter
+    P->>T: Ursprung, Raten und Intervall
+    T-->>S: Absolute Grenzen und fällige Starts
+    S->>S: Kornindex und Fensterposition fortführen
+    S->>K: Gültige Quellframes
+    T-->>K: Zielgrenzen desselben Intervalls
+    K->>K: Historie und Restphase fortschreiben
+    K-->>P: Zielbereich und tatsächlich erzeugte Frames
+```
+
+Die Zeitaufbereitung besitzt die gemeinsame Rundungsregel aus LH-FA-95.a. Die Stimme hält Dichtephase,
+Kornindex und aktive Fenster. Der Konverter hält Filterhistorie und Leseposition. Bei Wiederaufnahme
+gehören diese Zustände zur selben Grenze aus LH-FA-152. Ein Ereignis am rechten Rand fällt in das folgende
+Intervall. Ein leerer Zielbereich verbraucht keine ausstehenden Steuerereignisse.
 
 ### LH-FA-153 — Verarbeitung auf mehreren Zeitrastern
 

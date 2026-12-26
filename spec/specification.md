@@ -223,16 +223,31 @@ Referenzen. Jede Spur und jede Referenz darf höchstens einmal vorkommen. Die Au
 Nullreferenzen vor der Zuordnung aus und protokolliert deren Kennungen. Sie maximiert lexikografisch
 die Zahl zugeordneter gültiger Referenzen, die Zahl perfekter Paare, die negative Zahl der Paare mit
 verschwindender Projektion und zuletzt die Summe der endlichen SI-SDR-Werte in dB. Bei Gleichstand
-entscheidet die kleinste Folge von Spurkennungen in aufsteigender Referenzreihenfolge.
-Eine stumme Ausgabe für eine aktive Referenz zählt als Fehlschlag und bleibt im Abdeckungsnenner. Für
-nicht gelieferte Referenzen führt sie separate Fehlschläge und prüft vor der Medianwertung die
-Mindestabdeckung von 90 %.
+entscheidet der lexikografisch kleinste vollständige Zuordnungsvektor. Die Auswertung sortiert aktive
+Referenzen nach unveränderlicher Kennung und schreibt je Position eine Spurkennung oder den Platzhalter
+„fehlend“. Kennungen vergleichen sich byteweise in UTF-8. Der Platzhalter folgt jeder echten Kennung.
+Stumme Spuren nehmen an der Zuordnung nicht teil. Bei gleich guter Spur T für A und B mit A vor B gewinnt
+(T, fehlend) gegen (fehlend, T). Die Reihenfolge der angelieferten Dateien hat keinen Einfluss.
 
-Für jede bediente Referenz zieht die Auswertung den Mischungswert vom zugeordneten SI-SDR ab.
-Bei endlicher Basis steht perfekte Rekonstruktion oberhalb und orthogonale Ausgabe unterhalb
-aller endlichen Verbesserungen. Gleiche unendliche Grenzfälle auf beiden Seiten ergeben eine
-unbestimmte Differenz und zählen als Fehlschlag. Bei gerader Anzahl mittelt die Auswertung die beiden
-mittleren Werte. Entgegengesetzte unendliche Grenzen in diesem Paar liefern keinen Abnahmenachweis.
+Die Abdeckung ist die Zahl zugeordneter aktiver Referenzen geteilt durch alle aktiven Referenzen.
+Neun von zehn genügen, acht von neun scheitern. Ohne aktive Referenzen fehlt der Abnahmenachweis.
+Fehlende Spuren bleiben als Fehlschläge im Bericht. Die Auswertung zählt jede Zuordnung einmal und
+berechnet die Verbesserung je Quelle nach folgender Tabelle. P steht für perfekte Rekonstruktion,
+O für orthogonale Projektion und E für einen endlichen Wert gemäß LH-FA-140.a.
+
+| Mischung gegen Referenz | Ausgabe O | Ausgabe E | Ausgabe P |
+|---|---|---|---|
+| O | unbestimmt | obere Grenze | obere Grenze |
+| E | untere Grenze | Ausgabe minus Mischung in dB | obere Grenze |
+| P | untere Grenze | untere Grenze | unbestimmt |
+
+Eine stumme Mischung hat keine gültige Basis. Sie und unbestimmte Differenzen zählen als Fehlschläge
+ohne Rangwert. Der Bericht weist die Zahl der Rangwerte neben der Abdeckung aus. Ohne Rangwerte fehlt der Median.
+Bei weniger als 90 % Abdeckung bleibt ein berechneter Median rein informativ.
+Die Medianbildung sortiert untere Grenze, endliche Werte aufsteigend und obere Grenze. Bei ungerader
+Anzahl gilt der mittlere Rang. Bei gerader Anzahl gilt für zwei endliche Werte ihr arithmetisches
+Mittel, bei einer Grenze und einem endlichen Wert die Grenze, bei gleichen Grenzen die gemeinsame Grenze.
+Entgegengesetzte Grenzen im mittleren Paar liefern keinen Abnahmenachweis.
 Alle Sonderfälle verwenden die Statusdarstellung aus LH-FA-140.a.
 
 **Abnahmefall.** Für a = (1, −1, 0, 0), b = (1, 0, −1, 0) und Mischung a+b ergeben sich je Referenz
@@ -755,7 +770,20 @@ Interpolation. Ungleiche Längen verhindern die Aktivierung.
 Ein gebrochener Lesezeiger berücksichtigt Tonverhältnis und Quellrate. Loopintervalle sind halboffen und
 werden vor dem ersten Zugriff geprüft. Außerhalb eines einmalig gespielten Samples endet die Quelle. Bei
 Granularbetrieb bestimmt der Seed die Variation je Korn. Start, Fenster, Dauer und Pitch werden je Korn
-fixiert. Der Plan reserviert Speicher für Sampledaten und Überlappungen gemeinsam.
+fixiert.
+
+Das Referenzprofil akzeptiert 5 bis 200 ms und 1 bis 50 Körner/s je Stimme einschließlich der Grenzen.
+Für konstante Dichte r, Startframe t und Rate fs beginnt Korn j ab j = 0 bei t + R(j·fs/r).
+Das exklusive Ende ist t + R(j·fs/r + Dauer_ms·fs/1000). R ist die Rundung aus LH-FA-95.a.
+Ein Block enthält genau die Starts in seinem halboffenen Intervall. Laufende Körner behalten ihre
+Fensterposition. Der Zufallsstrom ist je Stimme und fortlaufendem Kornindex adressiert.
+Bei Dichtewechsel integriert die Stimme die Dichte in Körnern pro Sekunde über die vergangene Zeit.
+Jeder nächste ganzzahlige Phasendurchgang löst genau einen Start aus. Die Restphase bleibt erhalten.
+
+Bei 44 100 Hz und 48 Körnern/s liegen die ersten Starts relativ zum Trigger bei 0, 919, 1838 und 2756.
+Der Start mit Index 48 liegt bei 44 100. Das erste Korn mit 5 ms endet exklusiv bei 221.
+Bei 200 ms und 50 Körnern/s sind ohne Zeitvariation im eingeschwungenen Zustand zehn Körner aktiv.
+Der Plan reserviert Speicher für Sampledaten und Überlappungen gemeinsam.
 
 #### LH-FA-63.a — Physical Modeling, Waveguide- und Modalsynthese
 
@@ -1053,12 +1081,21 @@ Beide Normen verwenden ausschließlich diese Paare. Das Ergebnis je Lag trägt k
 | Mindestens eine Norm ist null | Nullnorm | null (JSON) |
 | Beide Normen positiv | gültig | Quotient, auf [−1, 1] begrenzt |
 
-Nur gültige Lags nehmen an der Maximumsuche teil. Bei Gleichstand gewinnt der kleinste Betrag von k,
+**Verzögerungsschätzung.** Die vollständige Korrelationsfolge bleibt einschließlich Randwerten verfügbar.
+Für die Suche legt das Profil vor der Messung ein inklusives Lagintervall und eine Mindestpaarzahl fest.
+Ohne Einschränkung gilt [1−N, M−1] für nichtleere Eingaben. Die Standarduntergrenze beträgt
+max(2, ceil(min(N,M)/2)). Eine strengere Profilgrenze hat Vorrang. Bei leerer Eingabe fehlt die Schätzung.
+Nur gültige Lags im Suchintervall mit ausreichender Paarzahl nehmen an der Maximumsuche teil.
+Bei Gleichstand gewinnt der kleinste Betrag von k,
 danach das kleinere k. Ohne gültigen Lag fehlt die Verzögerung. (0, 0) gegen (1, 0) liefert bei k = 0
 zwei Paare und Nullnorm. (1, 0) gegen (0, 1) liefert bei k = 0 den gültigen Wert 0 und bei k = 1 den Wert 1.
 
-Das reelle
-Cepstrum invertiert den logarithmierten Betrag mit Profiluntergrenze, Quefrenz ist n/fs in Sekunden.
+Für x = (1, 2, 3, 4) und y = (1, 2, 3, 3,99) bleiben die Randwerte bei ±3 sichtbar, aber mit je
+einem Paar außerhalb der Suche. Das Maximum liegt bei 0. Bei nur einem Sample pro Signal bleibt der
+Koeffizient bei positiven Normen berechenbar, die Verzögerung unbestimmt. Das Ergebnis enthält Suchgrenzen,
+Paarzahl des Gewinners und die minimale Überdeckung.
+
+Das reelle Cepstrum invertiert den logarithmierten Betrag mit Profiluntergrenze, Quefrenz ist n/fs in Sekunden.
 
 #### LH-FA-93.a — Faltung und lange Impulsantworten · Muss
 
@@ -1095,6 +1132,19 @@ Das Fractional-Delay-Profil wertet für einen positiven Versatz δ die um δ Fra
 mit demselben Bandfilter aus. Die Impulsreferenz prüft den ausgewiesenen ganzzahligen Anteil separat von der
 Phasensteigung im Messband. Die Ziellänge beträgt bei reiner Ratenumsetzung die auf den nächsten Frame
 gerundete skalierte Gesamtlänge.
+
+**Gemeinsame Zeitabbildung für LH-FA-62, LH-FA-95, LH-FA-117, LH-FA-118, LH-FA-148 und LH-FA-153.**
+Für nichtnegative Positionen gilt R(x) = floor(x + ½). Bei ganzzahligen Raten gilt für Eingabegrenze n
+die Zielgrenze B(n) = R(n·f_out/f_in). Für Quotient q und Rest r der ganzzahligen Division erhöht
+die Umsetzung q genau dann um eins, wenn r ≥ f_in−r. Zwischenprodukte werden vor Überlauf geschützt.
+Die Rundung betrifft diskrete Grenzen. Der Interpolator behält seine gebrochene Leseposition.
+
+Das Intervall [a,b) liefert B(b)−B(a) Nutzframes. Für 48 auf 24 kHz und Grenzen 0, 63 und 129
+entstehen 0, 32 und 65 als Zielgrenzen, also 32 und 33 Frames. Ein einzelner Block liefert ebenfalls 65.
+Die letzte Grenze gilt auch beim Abschluss. Filterhistorie wird einmal entleert, zusätzliche Filterwerte
+außerhalb der Nutzlänge sind getrennt auszuweisen. Bei einem leeren Zielintervall bleiben Phase und
+ausstehende Ereignisse erhalten. Mehrere Ereignisse am selben Zielframe behalten ihre ursprüngliche
+zeitliche Reihenfolge und bei gleicher Zeit die Reihenfolge aus LH-FA-69.a.
 
 #### LH-FA-96.a — Quantisierung, Dither, Noise Shaping und DC-Korrektur · Soll
 
