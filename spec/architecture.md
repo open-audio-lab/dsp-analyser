@@ -202,7 +202,8 @@ Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
 | LH-FA-117 bis LH-FA-128 | Zeit und musikalische Ereignisse abbilden | Ereigniszeit und Revisionen |
 | LH-FA-129 bis LH-FA-135 | Spielweisen und Quellen rendern | Stimmenbindung und Patch |
 | LH-FA-136 bis LH-FA-141 | Modellgüte bewerten | Unabhängige Messung und Bewertung |
-| LH-FA-142 bis LH-FA-147 | Störungen erkennen und behandeln | Reparaturmaske und Schutzstatus |
+| LH-FA-142 bis LH-FA-146 | Störungen erkennen und behandeln | Reparaturmaske und Schutzstatus |
+| LH-FA-147 | Signalqualität messen | Messband, RMS-Bezug und unabhängiger Sollvergleich |
 | LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
 
 ### LH-FA-01, LH-FA-08 und LH-FA-28 — Dateianalyse über Driving und Driven Adapters
@@ -438,6 +439,7 @@ Im Standardprofil sind pro Abschnitt höchstens 32 bewertete Schritte möglich. 
 gilt diese Grenze je Kandidat und Abschnitt innerhalb des gemeinsamen Auftragsbudgets aus LH-QA-27.
 Der Nullfehlerzweig gilt ausschließlich für die reine Fehleroptimierung. Im regularisierten Modus bleiben
 Komplexität, Nebenbedingungen und konkurrierende Hypothesen Teil der Entscheidung.
+Für die kombinierte Suche bindet LH-FA-141.a die Annahme an den aktiven und den besten Stand.
 
 Bei Benutzerabbruch oder Zeitlimit endet der Lauf gemäß LH-QA-18 spätestens nach zwei Sekunden.
 Ein abgebrochener Versuch verändert den gesicherten Stand nicht. Der Abschluss weist auch dann den
@@ -464,6 +466,58 @@ sequenceDiagram
     S-->>L: Hypothesen, Abdeckung und Abbruchgrund
     L->>Z: Modellstand mit Vollständigkeitsstatus
 ```
+
+### LH-FA-141 — Kombinierte Bewertung und Revisionsannahme
+
+Der Driving Adapter übergibt die Profilwahl einmal je Auftrag. ARC-003 bindet Gewichte und Skalen nach
+SPEC-047 und bildet den Vergleichsschlüssel gemäß LH-FA-141.a. ARC-004 besitzt das gemeinsame Budget.
+ARC-009 hält den zuletzt akzeptierten Stand und das numerische Minimum getrennt je Suchverlauf.
+ARC-010 erhält für dieselbe Rekonstruktion den eingefrorenen Messbereich und die ungewichteten Modelldaten.
+
+```mermaid
+sequenceDiagram
+    participant L as Auftragssteuerung
+    participant S as Modellsuche
+    participant R as Renderer
+    participant V as Vergleich
+    participant Z as Ergebnisdienst
+    L->>S: Freigegebenes Profil und Abschnitt
+    S->>S: Kandidat gegen harte Vorgaben prüfen
+    alt Harte Grenze verletzt
+        S-->>L: Ablehnung mit verletzter Regel
+    else Zulässige Hypothese
+        S->>L: Bewertung reservieren
+        alt Budget erschöpft
+            L-->>S: Ende mit bestem gültigem Stand
+        else Platz reserviert
+            L-->>S: Versuchsnummer und Vergleichsschlüssel
+            S->>R: Versuch auf separatem Zustand rendern
+            R-->>S: Gerenderter Abschnitt mit Zeitbezug
+            S->>V: Referenz, Abschnitt, Rohstrafen und Profil
+            V->>V: Aktive Terme messen, normieren und summieren
+            V-->>S: Beiträge und Score oder Ungültigkeitsgrund
+            alt Messung ungültig oder Annahmegrenze verletzt
+                S->>S: Versuch verwerfen, gesicherte Stände erhalten
+            else Beide Schranken eingehalten
+                S->>S: Aktive Revision wechseln und Minimum prüfen
+            end
+            S-->>L: Beiträge, Entscheidung und Bestkennung
+        end
+    end
+    L->>Z: Versuch oder Abschluss mit Status veröffentlichen
+```
+
+Der kombinierte Auftrag nutzt die Analyseoperationen über ARC-006. Die Mel-Auswertung und der
+Spektralvergleich teilen die 1024er Transformation nur bei identischem Fenster und Zeitraster.
+Die Modellzählung liefert ARC-009 vor der numerischen Gewichtung. ARC-010 wendet die Skalen und Gewichte
+jeweils einmal an. ARC-011 erhält die fertig getroffene Entscheidung und schreibt sie über den
+Driven Port für Ergebnisse. Eine spätere Änderung des Berichtsformats lässt den Rang unverändert.
+
+**Abbruch zwischen zwei Revisionen.** Nach einer tolerierten Verschlechterung können der aktive Stand
+und das numerische Minimum verschiedene Kennungen haben. ARC-004 fordert beim Stopp die beste gültige
+Revision samt zugehörigem Modell, Residuum und Teilwerten an. Das Ergebnisziel erhält die zurückgegebene
+Kennung und den Abbruchgrund. Der gesonderte Abnahmeauftrag aus ARC-018 liest das eingefrorene Prüfmanifest
+und berechnet die erwarteten Summen unabhängig vom Laufzustand der Modellsuche.
 
 ### LH-FA-67 — Routing und kausale Rückführung
 
@@ -716,6 +770,90 @@ sequenceDiagram
 Der Reparaturauftrag sieht die Beobachtung und die freigegebenen Intervalle. Die isolierte Sollspur eines
 Referenzfalls liegt bei der Prüfsteuerung. Dort entstehen die getrennten Vergleiche für Maskentreffer und
 Reparaturqualität aus LH-QA-72.
+
+### LH-FA-142, LH-FA-143, LH-FA-144, LH-FA-145 und LH-FA-146 — Blindbefund und Reparaturprüfung
+
+Der Driving Adapter für das Messlabor erzeugt aus einem freigegebenen Manifest zwei getrennte Aufträge.
+Die fachliche Ausführung sieht nur die Daten für ihren Modus. Die Maskenbezeichnungen folgen dem Vertrag
+aus Abschnitt „Restaurierung und Messung“ der Spezifikation.
+
+```mermaid
+flowchart TD
+    Lab["ARC-018: Fall und Originalachse binden"] --> Blind["Blindauftrag mit gestörter Eingabe"]
+    Lab --> Guided["Reparaturauftrag mit erklärtem Verlust"]
+    Lab --> Vault["Getrennte Sollmaske und saubere Referenz"]
+    Blind --> Detect["ARC-007: Befunde mit Evidenz"]
+    Detect --> Freeze["ARC-011: Analysemaske D abschließen"]
+    Freeze --> Score["ARC-018: Treffer je Klasse und Kanal"]
+    Vault --> Score
+    Guided --> Validate["ARC-004: Eingabe und Freigabe prüfen"]
+    Validate -->|Freigegeben| Model["ARC-009: Im gültigen Kontext schätzen"]
+    Validate -->|Fehler| Reject["Diagnose vor erstem Schreibzugriff"]
+    Model --> Draw["ARC-008: Hypothese und tatsächliche Änderungen"]
+    Draw --> Protect["ARC-010: Außerhalb der Freigabe vergleichen"]
+    Protect -->|Schutz verletzt| Reject
+    Protect -->|Schutz erfüllt| Evaluate["ARC-018: Gegen die vorher gebundene Basislinie prüfen"]
+    Vault --> Evaluate
+    Score --> Report["Getrennte Abnahmeentscheidungen"]
+    Evaluate --> Report
+    Reject --> Report
+```
+
+**Freigabe und Quellenbindung.** ARC-004 besitzt die geprüfte Quellrevision, die Auswahl der betroffenen
+Kanäle und den Änderungsauftrag. ARC-007 gibt die Detektion als eigene Revision frei. Ein erneuter Versuch
+mit anderer Maske erhält eine eigene Auftragskennung. Die Laborprobe mit bekannter Lücke nutzt die ursprüngliche
+Beobachtung von ARC-013 und eine separate Freigabe am Driving Port. Die Detektionsrevision bleibt unverändert.
+
+**Schutz der Zielwerte.** Der Sollzugriff bleibt bei ARC-018. Der Ressourcenadapter für ARC-003 löst im
+Blindlauf nur die für diesen Lauf erlaubten lokalen Ressourcen auf. Die kausalen Messpfade erhalten keine
+Sollmaske. Die Prüfung in ARC-010 vergleicht Eingabe und Ausgabe außerhalb des freigegebenen Bereichs.
+Nach Fertigstellung wertet das Messlabor die ausgegebenen Spuren gegen die separat gebundenen Sollwerte aus.
+
+**Spektrale Bearbeitung.** Für zeitabhängige Gains bildet ARC-008 mithilfe von ARC-006 die Zeitstütze.
+ARC-011 veröffentlicht auch den Zeitbezug der Gewichte zur Gegenrechnung nach LH-FA-145.a.
+Bei einer verzögerten Entscheidungsgrundlage bindet ARC-003 den benötigten Blick nach vorn.
+Am Übergang zwischen Blöcken erhält die Analyse denselben Kontext wie im zusammenhängenden Messlauf.
+Der Ergebnisdienst hält den Bearbeitungsnachweis und den unveränderten Ursprung über getrennte Kennungen bereit.
+
+### LH-FA-147 — Digitale Messung und unabhängiges Prüfurteil
+
+```mermaid
+sequenceDiagram
+    participant P as Prüfsteuerung
+    participant L as Auftragssteuerung
+    participant G as Planung
+    participant A as Analyse
+    participant O as Signaloperatoren
+    participant E as Ergebnisdienst
+    P->>L: Driving Port mit Messprofil und Eingabereferenz
+    L->>G: Testpaar, Band und Produktplan prüfen
+    alt Produkt außerhalb des Bands oder Kollision
+        G-->>L: SPEC-011 mit betroffenen Frequenzen
+        L-->>P: Auftrag vor Messbeginn abgelehnt
+    else Zulässiges Raster
+        G-->>L: Binmengen und RMS-Bezug je Kanal
+        L->>A: Gültiger Messabschnitt mit Originalcodes
+        A->>O: DC, Grenzwerte und Samplepeak auf Originalachse
+        O-->>A: Kanalzähler und Spitzenpositionen
+        A->>O: Einseitige Leistung und Energiebilanz
+        O-->>A: Leistung je Bin und Bezugsenergie
+        alt Pflichtträger fehlt
+            A-->>L: Gültige Einzelwerte und unbestimmter Quotient
+        else Träger messbar
+            A-->>L: Quotienten mit Zähler, Nenner und Produktliste
+        end
+        L->>E: Kanalbefunde und Messstatus veröffentlichen
+        E-->>L: Bestätigung des Driven Adapters
+        L-->>P: Abschluss und Messbericht
+        P->>P: Unabhängige Sollwerte und Prozentpunktvergleich
+    end
+```
+
+ARC-018 erzeugt die analytischen Sollquotienten aus dem Fallmanifest. Die Berechnung verwendet die
+bekannten Linienamplituden ohne den gemessenen Frequenzgang der Analyse. Der Vergleich prüft zusätzlich
+die Binliste. Diese Gegenprobe erkennt eine falsche Produktzuordnung selbst bei zufällig richtiger Summe.
+Der Driving Adapter kann eine gültige Einzelmessung auch außerhalb des Messlabors starten. Dort liefert
+der Dienst Messwerte und Status. Die fachliche Abnahme erfordert das unabhängig gebundene Sollprofil.
 
 ### LH-FA-155 — Referenzmessung mit lokalem Ziel
 
