@@ -8581,17 +8581,15 @@ Ein nachträgliches Verschieben der Schätzung würde eine Abweichung im Anfangs
 
 ##### Relativer Frequenzfehler und absoluter Pegelfehler
 
+Hier bezeichnet der Index i den Istwert und der Index s den Sollwert.
+Die Frequenzen f stehen in Hz. Die Amplituden A verwenden denselben linearen Bezug.
 
 ```math
 e_f = \frac{\lvert f_i-f_s\rvert}{f_s}
 ```
 
 ```math
-e_f = \frac{|f_{\mathrm{ist}}-f_{\mathrm{soll}}|}{f_{\mathrm{soll}}}
-```
-
-```math
-e_L = \left|20\log_{10}\left(\frac{A_{\mathrm{ist}}}{A_{\mathrm{soll}}}\right)\right|
+e_L = \lvert 20\log_{10}(A_i/A_s)\rvert
 ```
 
 Die Sollfrequenz und beide Amplituden müssen positiv sein. Der Frequenzfehler ist dimensionslos,
@@ -8616,28 +8614,25 @@ Die Diagnose enthält die Position der größten Abweichung und beide betroffene
 
 **Energie über Kanäle.** Das Messprofil aus LH-QA-15 addiert die Fehlerquadrate und Originalquadrate
 über dieselben Frames und Kanäle. Erst danach bildet es den Quotienten. Für Originalenergien 9 und 1
-und Fehlerenergien 0 und 0,09 ist $E=0{,}09/10=0{,}009$. Eine Mittelung der beiden Kanalquotienten
+und Fehlerenergien 0 und 0,09 ist E = 0,09 / 10 = 0,009. Eine Mittelung der beiden Kanalquotienten
 ergäbe 0,045 und würde die Entscheidung an der Grenze 0,01 ändern.
 Bei exakt stummer Referenz wechselt die Auswertung auf den absoluten RMS-Fehler über alle gültigen Samples.
 Eine leere Eingabe liefert keine Vergleichsgröße. Der Nenner einer nicht leeren stillen Eingabe ist die
 Anzahl gültiger Frames multipliziert mit der Zahl der Kanäle.
 
 **Residuum.** Der unabhängige Prüfer liest die drei tatsächlich freigegebenen Float32-Werte x, h und r
-und berechnet die Kontrollsumme mit größerer Genauigkeit. Er vergleicht $|x-(h+r)|$ mit der Grenze aus
+und berechnet die Kontrollsumme mit größerer Genauigkeit. Er vergleicht den Betrag von x − (h + r) mit der Grenze aus
 LH-QA-16. Die zulässige Abweichung wird vor der Fehlerprüfung bestimmt.
 
-```math
-\varepsilon =
-\begin{cases}
-2\cdot10^{-6} & |x|\le 1 \text{ und } |h|\le 1 \\
-2\cdot10^{-6}\max(1,|x|,|h|,|r|) & \text{sonst}
-\end{cases}
-```
+| Bedingung | Zulässige absolute Abweichung |
+|---|---|
+| Beide Beträge von x und h sind höchstens eins | 2 · 10⁻⁶ |
+| Mindestens einer der beiden Beträge überschreitet eins | 2 · 10⁻⁶ · max(1, abs(x), abs(h), abs(r)) |
 
-$x$ bezeichnet das Original, $h$ die Rekonstruktion und $r$ das Residuum.
+x bezeichnet das Original, h die Rekonstruktion und r das Residuum.
 
-Für $x=1$ und $h=-1$ ergibt sich $r=2$. Trotz des Residualwerts 2 gilt die absolute Grenze, weil beide
-Eingangswerte im Standardbereich liegen. Für $x=4$ und $h=-4$ ist $r=8$ und die Grenze 0,000016.
+Für x=1 und h=-1 ergibt sich r=2. Trotz des Residualwerts 2 gilt die absolute Grenze, weil beide
+Eingangswerte im Standardbereich liegen. Für x=4 und h=-4 ist r=8 und die Grenze 0,000016.
 Ein Wert außerhalb des darstellbaren Ausgabeprofils stoppt die Freigabe vor Veröffentlichung.
 Die Probe erfolgt vor Dateikonvertierung. Die Prüfung des exportierten Formats folgt separat SPEC-060.
 
