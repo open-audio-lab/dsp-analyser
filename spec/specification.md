@@ -6,16 +6,16 @@ und die vom Modul ausgewiesene Betriebsart.
 
 ### Lesewege für Entwicklung und Abnahme
 
-| Aufgabe | Fachlicher Einstieg | Technischer Vertrag | Unabhängige Kontrolle |
-|---|---|---|---|
-| WAV analysieren und Ergebnisse schreiben | LH-FA-01.a, LH-FA-04.a, LH-FA-29.a | SPEC-044, SPEC-050 bis SPEC-052 | SPEC-060, Kanalfolge und Ereignisvergleich |
-| Gleichzeitige Grundtöne bestimmen | LH-FA-05.a | SPEC-061, Spektralmaxima und Energiezuordnung | SPEC-054, zeitbezogene Zuordnung |
-| Modulierte Verzögerung schätzen | LH-FA-06.a, LH-FA-07.a, LH-FA-23.a | SPEC-062, Beobachtung und Anpassung | SPEC-055 und SPEC-056, Klassen und Parameter |
-| Musikalische Zeitverläufe exportieren | LH-FA-12.a, LH-FA-13.a, LH-FA-25.a | SPEC-046, Tickposition und Überlappung | SPEC-057, fachlicher Zeitabgleich |
-| Livebetrieb prüfen | LH-FA-02.a, LH-FA-28.a, LH-FA-154.a | SPEC-037, SPEC-044, SPEC-052 | SPEC-058 und SPEC-063, Ressourcen und Fristen |
-| Rekonstruktion optimieren | LH-FA-32.a bis LH-FA-38.a | SPEC-035, SPEC-036, SPEC-047 | SPEC-065 und SPEC-066, PCM und Annahmehistorie |
-| Eigenes Modul einbinden | LH-FA-03.a | SPEC-001, SPEC-033 | SPEC-059, Zählmodul und Wiederholung |
-| Prüfauftrag vorbereiten | LH-FA-155.a | SPEC-025, SPEC-039, SPEC-049 | SPEC-053 und SPEC-064, Korpus und Eingangsprüfung |
+| Aufgabe                                  | Fachlicher Einstieg                 | Technischer Vertrag                           | Unabhängige Kontrolle                             |
+| ---------------------------------------- | ----------------------------------- | --------------------------------------------- | ------------------------------------------------- |
+| WAV analysieren und Ergebnisse schreiben | LH-FA-01.a, LH-FA-04.a, LH-FA-29.a  | SPEC-044, SPEC-050 bis SPEC-052               | SPEC-060, Kanalfolge und Ereignisvergleich        |
+| Gleichzeitige Grundtöne bestimmen        | LH-FA-05.a                          | SPEC-061, Spektralmaxima und Energiezuordnung | SPEC-054, zeitbezogene Zuordnung                  |
+| Modulierte Verzögerung schätzen          | LH-FA-06.a, LH-FA-07.a, LH-FA-23.a  | SPEC-062, Beobachtung und Anpassung           | SPEC-055 und SPEC-056, Klassen und Parameter      |
+| Musikalische Zeitverläufe exportieren    | LH-FA-12.a, LH-FA-13.a, LH-FA-25.a  | SPEC-046, Tickposition und Überlappung        | SPEC-057, fachlicher Zeitabgleich                 |
+| Livebetrieb prüfen                       | LH-FA-02.a, LH-FA-28.a, LH-FA-154.a | SPEC-037, SPEC-044, SPEC-052                  | SPEC-058 und SPEC-063, Ressourcen und Fristen     |
+| Rekonstruktion optimieren                | LH-FA-32.a bis LH-FA-38.a           | SPEC-035, SPEC-036, SPEC-047                  | SPEC-065 und SPEC-066, PCM und Annahmehistorie    |
+| Eigenes Modul einbinden                  | LH-FA-03.a                          | SPEC-001, SPEC-033                            | SPEC-059, Zählmodul und Wiederholung              |
+| Prüfauftrag vorbereiten                  | LH-FA-155.a                         | SPEC-025, SPEC-039, SPEC-049                  | SPEC-053 und SPEC-064, Korpus und Eingangsprüfung |
 
 Die fachlichen Abschnitte legen Eingaben und Entscheidungen fest. Bei einer Gegenprobe berechnet der Prüfer
 den Sollwert aus den angegebenen Ausgangsdaten. Ein Rechenbeispiel belegt jeweils die beschriebene Regel.
@@ -23,47 +23,47 @@ Die statistischen Nachweise erfordern die vollständigen Referenzgruppen des Las
 
 ### Formelverzeichnis
 
-| Messaufgabe | Gleichungen |
-|---|---|
-| Pegel und Spektrum | [RMS, Peak und dBFS](#effektivwert-spitzenwert-und-pegel) · [Binfrequenz](#spektralamplitude-und-frequenzachse) |
-| Tonhöhe | [Notennummer und Cent](#notennummer-und-abweichung-in-cent) · [Zuordnungskosten](#zuordnungskosten-in-cent) |
-| Rekonstruktion | [Fehlerenergie](#normierter-rekonstruktionsfehler) · [Zielfunktion](#regularisierte-zielfunktion) |
-| Filter | [Differenzengleichung](#differenzengleichung-des-normierten-filters) |
-| Signalqualität | [SDR und SNR](#sdr-und-snr-in-db) · [SI-SDR](#skalierungsinvariante-rekonstruktion-si-sdr) |
-| Klangerzeugung | [Teiltöne](#teiltonplan-und-abgleich-der-stimmen) · [Tabellen](#wavetable-adresse-und-tabellenübergang) |
-| Bandbegrenzung | [Harmonische](#bandbegrenzung-der-periodischen-referenzquellen) · [Laufzeit](#interne-frames-und-filterlaufzeit) |
-| Filtermodelle | [Integratorpaar](#zustandsvariablenfilter-mit-gemeinsamem-integratorpaar) · [Stufen](#nichtlineare-stufen-und-rückkopplung) · [Newton-Verfahren](#newton-schritt-und-schutz-bei-fehlender-konvergenz) |
-| Filterentwurf | [FIR](#fir-entwurf-mit-gewichteter-fehlerenergie) · [IIR](#butterworth-entwurf-aus-zwei-bandkanten) · [Sektionen](#sektionen-import-und-wiederaufnahme) |
-| Steuerpfad | [Stimmenersatz](#ereignisbindung-bei-stimmenersatz) · [Matrix](#modulationspfad-vom-trigger-bis-zum-filter) · [Cutoff](#gesamtgrenzfrequenz-und-stufenfrequenz) |
-| Resonanzmessung | [Rückwärtsauflösung](#unabhängige-referenz-durch-rückwärtsauflösung) · [Selbstoszillation](#selbstoszillation-bei-48-khz) |
-| Synthesesteuerung | [Oszillatorphase](#phasenfortschritt-und-reset) · [ADSR](#adsr-segmentverlauf-und-freigabe) |
-| Modulation | [Periodenfit und Tiefe](#periodenfit-für-die-verzögerungsspur) |
-| Abnahme | [Frequenz- und Pegelfehler](#relativer-frequenzfehler-und-absoluter-pegelfehler) |
-| Digitalsignal | [PCM](#pcm-skalierung-und-codegrenzen) · [Zeitachse](#zeitstempel-und-eingabeposition) · [Ratenwechsel](#rundung-und-zielgrenze-beim-ratenwechsel) |
-| Klangsynthese | [Phase](#phase-bei-konstanter-frequenz) · [Modulation](#amplituden--ring--frequenz--und-phasenmodulation) · [Granularsynthese](#start-und-exklusives-ende-eines-korns) |
-| Filter und Messung | [RC-Filter](#rc-filter-mit-vorverzerrung) · [Filterbank](#rekonstruktion-der-filterbank) · [Übertragung](#übertragung-aus-dem-kreuzspektrum) |
-| Frequenzanalyse | [Fourier-Transformation](#diskrete-fourier-transformation-und-inverse) · [Hann-Fenster](#periodisches-hann-fenster) · [Mel-Skala](#mel-skala) |
-| Dynamik und Formanten | [Glättung](#gedächtnisfaktor-der-glättung) · [Resonanzpaare](#radius-und-winkel-eines-resonanzpaars) |
-| Detektion | [Sensitivität und Spezifität](#sensitivität-und-spezifität) · [Micro-F1](#micro-f1) |
-| Tonhöhensteuerung | [Keytracking](#keytracking-in-oktaven) · [Verstimmung](#verstimmung-in-cent) |
-| Zeitvergleich | [Korrelation](#normierte-korrelation) · [Mindestüberdeckung](#mindestüberdeckung) |
-| Hilbert-Analyse | [Binmaske](#analytisches-signal-und-hilbert-maske) · [Phase](#phase-und-momentanfrequenz) · [Hüllkurve](#hüllkurve-und-amplitudenmodulation) |
-| Kontrollsignale | [DFT-Vektoren](#fourier-prüfwerte-für-vorzeichen-und-skalierung) · [Schwebung](#tremolo-und-schwebung) |
-| Kombinierte Bewertung | [Zielfunktion](#kombinierte-zielfunktion) · [Annahme](#annahmegrenze-für-kombinierte-revisionen) · [Sollwerte](#vollständige-score-rechnung) · [PCM-Probe](#pcm-kontrollfall-bis-zur-revisionswahl) |
-| Reparatur | [Fehlerenergie](#maskenfehler-und-verbesserung-gegenüber-der-basislinie) · [Masken-F1](#masken-f1-je-kanal-und-frame) · [Lücken](#basislinie-für-eine-bekannte-lücke) |
-| Störanteile | [Rauschprofil](#rauschprofil-und-brummspur) · [Windmessung](#störenergie-beim-zeitvariablen-eingriff) |
-| Spektralersatz | [Bandfehler](#beobachtetes-band-und-modellierte-ergänzung) · [Codezellen](#quantisierungszellen-und-rückkodierung) |
-| Verzerrung | [RMS je Bin](#einseitige-rms-leistung-und-pegelbezug) · [THD, THD+N und IMD](#thd-thdn-und-imd) · [Sollwerte](#unabhängige-sollwerte-für-verzerrungsmessungen) |
-| Eingang und Austausch | [Fensterfreigabe](#fensterfreigabe) · [Teilzugriffe](#teilzugriffe) · [Tickposition](#tickposition) |
-| Erkennung | [Periodische Evidenz](#periodische-evidenz) · [Kammabstand](#kammabstand) · [Allpassvergleich](#allpassvergleich) |
-| Modellwahl | [Quadraturfit](#quadraturfit) · [Schrittwahl](#schrittwahl) · [Komplexitätsbeitrag](#komplexitätsbeitrag) |
-| Synthese und Routing | [Polpaar](#polpaar) · [Beitragssumme](#beitragssumme) · [Stimmenbus](#stimmenbus) |
-| Filter und Analyse | [Betragsreferenz](#betragsreferenz) · [Knotenbilanz](#knotenbilanz) · [Polgeometrie](#polgeometrie) |
-| Dynamik | [Statische Kennlinien](#statische-kennlinien) · [Vorgriff](#vorgriff) · [Begrenzte Rückrechnung](#begrenzte-rückrechnung) |
-| Akustik und Raum | [Laufzeit und komplexer Frequenzgang](#laufzeit-und-komplexer-frequenzgang) · [Energieintegration und Ausgleichsgerade](#energieintegration-und-ausgleichsgerade) · [Paarmessung und gerichtete Summe](#paarmessung-und-gerichtete-summe) |
-| Zeit und Rhythmus | [Phasenfortschreibung](#phasenfortschreibung) · [Pulspfad](#pulspfad) · [Taktphase](#taktphase) |
-| Spielweisen und Messung | [Pendelindex](#pendelindex) · [Blockleistung und Gates](#blockleistung-und-gates) · [Maskierungsbilanz](#maskierungsbilanz) |
-| Betrieb | [Restphasenzähler](#restphasenzähler) · [Zeitabgleich](#zeitabgleich) · [Zeitreserve](#zeitreserve) |
+| Messaufgabe             | Gleichungen                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pegel und Spektrum      | [#ERROR!](#effektivwert-spitzenwert-und-pegel) · [Binfrequenz](#spektralamplitude-und-frequenzachse)                                                                                                          |
+| Tonhöhe                 | [#ERROR!](#notennummer-und-abweichung-in-cent) · [Zuordnungskosten](#zuordnungskosten-in-cent)                                                                                                                |
+| Rekonstruktion          | [#ERROR!](#normierter-rekonstruktionsfehler) · [Zielfunktion](#regularisierte-zielfunktion)                                                                                                                   |
+| Filter                  | [#NAME?](#differenzengleichung-des-normierten-filters)                                                                                                                                                        |
+| Signalqualität          | [#ERROR!](#sdr-und-snr-in-db) · [SI-SDR](#skalierungsinvariante-rekonstruktion-si-sdr)                                                                                                                        |
+| Klangerzeugung          | [#ERROR!](#teiltonplan-und-abgleich-der-stimmen) · [Tabellen](#wavetable-adresse-und-tabellenübergang)                                                                                                        |
+| Bandbegrenzung          | [#ERROR!](#bandbegrenzung-der-periodischen-referenzquellen) · [Laufzeit](#interne-frames-und-filterlaufzeit)                                                                                                  |
+| Filtermodelle           | [#ERROR!](#zustandsvariablenfilter-mit-gemeinsamem-integratorpaar) · [Stufen](#nichtlineare-stufen-und-rückkopplung) · [Newton-Verfahren](#newton-schritt-und-schutz-bei-fehlender-konvergenz)                |
+| Filterentwurf           | [#ERROR!](#fir-entwurf-mit-gewichteter-fehlerenergie) · [IIR](#butterworth-entwurf-aus-zwei-bandkanten) · [Sektionen](#sektionen-import-und-wiederaufnahme)                                                   |
+| Steuerpfad              | [#ERROR!](#ereignisbindung-bei-stimmenersatz) · [Matrix](#modulationspfad-vom-trigger-bis-zum-filter) · [Cutoff](#gesamtgrenzfrequenz-und-stufenfrequenz)                                                     |
+| Resonanzmessung         | [#ERROR!](#unabhängige-referenz-durch-rückwärtsauflösung) · [Selbstoszillation](#selbstoszillation-bei-48-khz)                                                                                                |
+| Synthesesteuerung       | [#ERROR!](#phasenfortschritt-und-reset) · [ADSR](#adsr-segmentverlauf-und-freigabe)                                                                                                                           |
+| Modulation              | [#NAME?](#periodenfit-für-die-verzögerungsspur)                                                                                                                                                               |
+| Abnahme                 | [#NAME?](#relativer-frequenzfehler-und-absoluter-pegelfehler)                                                                                                                                                 |
+| Digitalsignal           | [#ERROR!](#pcm-skalierung-und-codegrenzen) · [Zeitachse](#zeitstempel-und-eingabeposition) · [Ratenwechsel](#rundung-und-zielgrenze-beim-ratenwechsel)                                                        |
+| Klangsynthese           | [#ERROR!](#phase-bei-konstanter-frequenz) · [Modulation](#amplituden--ring--frequenz--und-phasenmodulation) · [Granularsynthese](#start-und-exklusives-ende-eines-korns)                                      |
+| Filter und Messung      | [#ERROR!](#rc-filter-mit-vorverzerrung) · [Filterbank](#rekonstruktion-der-filterbank) · [Übertragung](#übertragung-aus-dem-kreuzspektrum)                                                                    |
+| Frequenzanalyse         | [#ERROR!](#diskrete-fourier-transformation-und-inverse) · [Hann-Fenster](#periodisches-hann-fenster) · [Mel-Skala](#mel-skala)                                                                                |
+| Dynamik und Formanten   | [#ERROR!](#gedächtnisfaktor-der-glättung) · [Resonanzpaare](#radius-und-winkel-eines-resonanzpaars)                                                                                                           |
+| Detektion               | [#ERROR!](#sensitivität-und-spezifität) · [Micro-F1](#micro-f1)                                                                                                                                               |
+| Tonhöhensteuerung       | [#ERROR!](#keytracking-in-oktaven) · [Verstimmung](#verstimmung-in-cent)                                                                                                                                      |
+| Zeitvergleich           | [#ERROR!](#normierte-korrelation) · [Mindestüberdeckung](#mindestüberdeckung)                                                                                                                                 |
+| Hilbert-Analyse         | [#ERROR!](#analytisches-signal-und-hilbert-maske) · [Phase](#phase-und-momentanfrequenz) · [Hüllkurve](#hüllkurve-und-amplitudenmodulation)                                                                   |
+| Kontrollsignale         | [#ERROR!](#fourier-prüfwerte-für-vorzeichen-und-skalierung) · [Schwebung](#tremolo-und-schwebung)                                                                                                             |
+| Kombinierte Bewertung   | [#ERROR!](#kombinierte-zielfunktion) · [Annahme](#annahmegrenze-für-kombinierte-revisionen) · [Sollwerte](#vollständige-score-rechnung) · [PCM-Probe](#pcm-kontrollfall-bis-zur-revisionswahl)                |
+| Reparatur               | [#ERROR!](#maskenfehler-und-verbesserung-gegenüber-der-basislinie) · [Masken-F1](#masken-f1-je-kanal-und-frame) · [Lücken](#basislinie-für-eine-bekannte-lücke)                                               |
+| Störanteile             | [#ERROR!](#rauschprofil-und-brummspur) · [Windmessung](#störenergie-beim-zeitvariablen-eingriff)                                                                                                              |
+| Spektralersatz          | [#ERROR!](#beobachtetes-band-und-modellierte-ergänzung) · [Codezellen](#quantisierungszellen-und-rückkodierung)                                                                                               |
+| Verzerrung              | [#ERROR!](#einseitige-rms-leistung-und-pegelbezug) · [THD, THD+N und IMD](#thd-thdn-und-imd) · [Sollwerte](#unabhängige-sollwerte-für-verzerrungsmessungen)                                                   |
+| Eingang und Austausch   | [#ERROR!](#fensterfreigabe) · [Teilzugriffe](#teilzugriffe) · [Tickposition](#tickposition)                                                                                                                   |
+| Erkennung               | [#ERROR!](#periodische-evidenz) · [Kammabstand](#kammabstand) · [Allpassvergleich](#allpassvergleich)                                                                                                         |
+| Modellwahl              | [#ERROR!](#quadraturfit) · [Schrittwahl](#schrittwahl) · [Komplexitätsbeitrag](#komplexitätsbeitrag)                                                                                                          |
+| Synthese und Routing    | [#ERROR!](#polpaar) · [Beitragssumme](#beitragssumme) · [Stimmenbus](#stimmenbus)                                                                                                                             |
+| Filter und Analyse      | [#ERROR!](#betragsreferenz) · [Knotenbilanz](#knotenbilanz) · [Polgeometrie](#polgeometrie)                                                                                                                   |
+| Dynamik                 | [#ERROR!](#statische-kennlinien) · [Vorgriff](#vorgriff) · [Begrenzte Rückrechnung](#begrenzte-rückrechnung)                                                                                                  |
+| Akustik und Raum        | [#ERROR!](#laufzeit-und-komplexer-frequenzgang) · [Energieintegration und Ausgleichsgerade](#energieintegration-und-ausgleichsgerade) · [Paarmessung und gerichtete Summe](#paarmessung-und-gerichtete-summe) |
+| Zeit und Rhythmus       | [#ERROR!](#phasenfortschreibung) · [Pulspfad](#pulspfad) · [Taktphase](#taktphase)                                                                                                                            |
+| Spielweisen und Messung | [#ERROR!](#pendelindex) · [Blockleistung und Gates](#blockleistung-und-gates) · [Maskierungsbilanz](#maskierungsbilanz)                                                                                       |
+| Betrieb                 | [#ERROR!](#restphasenzähler) · [Zeitabgleich](#zeitabgleich) · [Zeitreserve](#zeitreserve)                                                                                                                    |
 
 **Fachlicher Bezug.** Die Fourier- und Hilbert-Beispiele folgen den Themen des Kurses
 *Euler-Formel, Fourier-Transformation und Hilbert-Transformation* von pt9912, Einheiten 6 und 7
@@ -118,12 +118,12 @@ umfasst jede Gruppe vier Bytes. Ein gültiger Datenbereich mit 4100 Bytes enthä
 Der letzte gültige Frame hat den Abschnittsindex 1024. Eine Aufteilung bei Byte 4095 lässt drei Bytes
 des angefangenen Frames im Leser. Erst das vierte Byte macht diesen Frame für die Analyse verfügbar.
 
-| Nutzbytes bei demselben Profil | Ergebnis am regulären Dateiende |
-|---:|---|
-| 0 | Kein Analysefenster und regulärer Abschluss gemäß SPEC-050 |
-| 4096 | 1024 gültige Frames und kein weiterer Restframe |
-| 4099 | 1024 vollständige Frames und beschädigter Schluss mit drei verwaisten Bytes |
-| 4100 | Ein zusätzlicher gültiger Frame im Restfenster |
+| Nutzbytes bei demselben Profil | Ergebnis am regulären Dateiende                                             |
+| -----------------------------: | --------------------------------------------------------------------------- |
+|                              0 | Kein Analysefenster und regulärer Abschluss gemäß SPEC-050                  |
+|                           4096 | 1024 gültige Frames und kein weiterer Restframe                             |
+|                           4099 | 1024 vollständige Frames und beschädigter Schluss mit drei verwaisten Bytes |
+|                           4100 | Ein zusätzlicher gültiger Frame im Restfenster                              |
 
 Der Prüfer unterscheidet einen bereits im Header erkennbaren Längenfehler vom Abbruch während des Lesens.
 Im zweiten Fall bleiben bestätigte Resultate markiert verfügbar. Im ersten Fall startet kein Decoderlauf.
@@ -163,12 +163,12 @@ Das Kontrollmodul verbraucht für diesen Fall 1024 Frames je Fenster mit Hop 256
 Der Scheduler hält Beginn und Ende des nächsten Fensters auf der ursprünglichen Achse.
 Ein Endwert bezeichnet die erste Position nach dem benötigten Sample.
 
-| Zugeführte Frames | Neu vollständige Fenster | Nächster offener Beginn |
-|---:|---|---:|
-| 511 | keine | 0 |
-| weitere 513 | [0,1024) | 256 |
-| weitere 255 | keine | 256 |
-| ein weiterer Frame | [256,1280) | 512 |
+|  Zugeführte Frames | Neu vollständige Fenster | Nächster offener Beginn |
+| -----------------: | ------------------------ | ----------------------: |
+|                511 | keine                    |                       0 |
+|        weitere 513 | [0,1024)                 |                     256 |
+|        weitere 255 | keine                    |                     256 |
+| ein weiterer Frame | [256,1280)               |                     512 |
 
 Bei einer bestätigten Lücke [1280,1408) bleiben die zwei abgeschlossenen Fenster erhalten.
 Die Messung übernimmt keine 768 alten Samples für ein vermeintlich durchgehendes drittes Fenster.
@@ -215,12 +215,12 @@ B und C fordern A mit identischen Eingangskennungen und Parametern an. Der Plane
 angeforderten Kennungen und ermittelt die transitive Menge der benötigten Ergebnisse.
 Bei einer Kennung mit mehreren parametrierten Aufrufen gehört das effektive Profil zum Schlüssel.
 
-| Direkte Auswahl | Ausgeführte fachliche Instanzen | Öffentliche Modulbefunde |
-|---|---|---|
-| Nur B | A und B | B |
-| B und C mit gemeinsamem Raster | A einmal, B und C je einmal | B und C |
-| B und C mit verschiedenen Fenstergrößen | Zwei A-Instanzen, B und C je einmal | B und C |
-| B mit zusätzlicher unverzögerter Kante zurück zu seiner Vorleistung A | Kein Start | Planungsfehler mit Zykluspfad |
+| Direkte Auswahl                                                       | Ausgeführte fachliche Instanzen     | Öffentliche Modulbefunde      |
+| --------------------------------------------------------------------- | ----------------------------------- | ----------------------------- |
+| Nur B                                                                 | A und B                             | B                             |
+| B und C mit gemeinsamem Raster                                        | A einmal, B und C je einmal         | B und C                       |
+| B und C mit verschiedenen Fenstergrößen                               | Zwei A-Instanzen, B und C je einmal | B und C                       |
+| B mit zusätzlicher unverzögerter Kante zurück zu seiner Vorleistung A | Kein Start                          | Planungsfehler mit Zykluspfad |
 
 Der Prüfer vergleicht bei gleicher Konfiguration den B-Befund des Einzelauftrags mit dem B-Befund aus
 dem gemeinsamen Auftrag. Bei Ausfall von A meldet der Bericht die betroffenen Abhängigkeiten nach SPEC-003.
@@ -455,11 +455,11 @@ Identische Wiederholungen zählen einmal. Abweichender Inhalt bei gleicher Revis
 Der Empfänger ordnet zuerst den Ausführungszustand und danach das Urteil gemäß SPEC-003 zu.
 Die Feldfolge der Gegenprobe arbeitet mit derselben Messposition und derselben Rate.
 
-| Eingabe | Ausführung | Fachlicher Wert und Grund |
-|---|---|---|
-| Auswertbare Stille am Pegelmodul | Ausgeführt | RMS numerisch null, logarithmischer Wert fehlt wegen Stille |
-| Unzureichende Beobachtung beim Detektor | Ausgeführt | Urteil unbestimmt, Grund Beobachtungsdauer |
-| Zwingende Vorleistung fehlgeschlagen | Nicht ausgeführt | Kein Detektorurteil, Kennung der betroffenen Vorleistung |
+| Eingabe                                 | Ausführung       | Fachlicher Wert und Grund                                   |
+| --------------------------------------- | ---------------- | ----------------------------------------------------------- |
+| Auswertbare Stille am Pegelmodul        | Ausgeführt       | RMS numerisch null, logarithmischer Wert fehlt wegen Stille |
+| Unzureichende Beobachtung beim Detektor | Ausgeführt       | Urteil unbestimmt, Grund Beobachtungsdauer                  |
+| Zwingende Vorleistung fehlgeschlagen    | Nicht ausgeführt | Kein Detektorurteil, Kennung der betroffenen Vorleistung    |
 
 Der Endpunkt übernimmt die Revision 2 nach Revision 1 nur für denselben Schlüssel. Eine spätere Revision 1
 ersetzt den neueren Wert nicht. Ein unbekanntes Pflichtformat erzeugt SPEC-011 und den Konfigurations-Exitcode
@@ -679,11 +679,11 @@ Fehlende Spuren bleiben als Fehlschläge im Bericht. Die Auswertung zählt jede 
 berechnet die Verbesserung je Quelle nach folgender Tabelle. P steht für perfekte Rekonstruktion,
 O für orthogonale Projektion und E für einen endlichen Wert gemäß LH-FA-140.a.
 
-| Mischung gegen Referenz | Ausgabe O | Ausgabe E | Ausgabe P |
-|---|---|---|---|
-| O | unbestimmt | obere Grenze | obere Grenze |
-| E | untere Grenze | Ausgabe minus Mischung in dB | obere Grenze |
-| P | untere Grenze | untere Grenze | unbestimmt |
+| Mischung gegen Referenz | Ausgabe O     | Ausgabe E                    | Ausgabe P    |
+| ----------------------- | ------------- | ---------------------------- | ------------ |
+| O                       | unbestimmt    | obere Grenze                 | obere Grenze |
+| E                       | untere Grenze | Ausgabe minus Mischung in dB | obere Grenze |
+| P                       | untere Grenze | untere Grenze                | unbestimmt   |
 
 Eine stumme Mischung hat keine gültige Basis. Sie und unbestimmte Differenzen zählen als Fehlschläge
 ohne Rangwert. Der Bericht weist die Zahl der Rangwerte neben der Abdeckung aus. Ohne Rangwerte fehlt der Median.
@@ -2252,13 +2252,13 @@ Bei gleichzeitigem Sync und explizitem Reset auf denselben Zielwert erfolgt gena
 Ein Reset auf null an Frame 18 unterbricht die erste Periode. Die beiden Spalten verwenden dieselbe Zeitachse.
 
 | Frame | Sinus ohne Reset | Sinus mit Reset bei 18 |
-|---:|---:|---:|
-| 0 | 0 | 0 |
-| 12 | 1 | 1 |
-| 18 | √2/2 | 0 |
-| 30 | -√2/2 | 1 |
-| 42 | -√2/2 | 0 |
-| 48 | 0 | -√2/2 |
+| ----: | ---------------: | ---------------------: |
+|     0 |                0 |                      0 |
+|    12 |                1 |                      1 |
+|    18 |             √2/2 |                      0 |
+|    30 |            -√2/2 |                      1 |
+|    42 |            -√2/2 |                      0 |
+|    48 |                0 |                  -√2/2 |
 
 Ein zweiter Lauf teilt den Block unmittelbar vor Frame 18. Die Folge muss gemäß LH-FA-153.a mit dem
 durchgehenden Lauf übereinstimmen. Eine Sync-Flanke auf Frame 18 mit identischem Resetwert liefert
@@ -2535,15 +2535,15 @@ Der Zielframe gehört zugleich zum Beginn des nächsten Segments. Die Ausführun
 folgenden Nullzeitsegmente vor der Ausgabe desselben Frames. Pro Frame wird genau ein Pegel veröffentlicht.
 Bei Attack und Decay null gilt deshalb bereits am Triggerframe der Sustain-Pegel.
 
-| Ereignis | Übergang im Referenzprofil |
-|---|---|
-| Note-on aus Ruhe | Attack beginnt bei null und führt zum Pegel eins. |
-| Ende Attack bei offenem Gate | Decay führt von eins zum Sustain-Pegel. |
-| Ende Decay bei offenem Gate | Sustain hält den Zielpegel, auch wenn dieser null ist. |
-| Wirksames Note-off während Attack, Decay oder Sustain | Release beginnt am erreichten Pegel. Die Pedalbindung folgt LH-FA-68.a. |
-| Retrigger derselben Stimme während Release | Der Renderer verwirft das bisherige Segmentende und startet Attack am aktuellen Pegel. |
-| Neue Release-Dauer während Release | Ab dem Änderungsframe führt die neue volle Dauer vom aktuellen Pegel nach null. |
-| Ende Release | Der Pegel ist exakt null. Die Hüllkurve wechselt in Ruhe. |
+| Ereignis                                              | Übergang im Referenzprofil                                                             |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Note-on aus Ruhe                                      | Attack beginnt bei null und führt zum Pegel eins.                                      |
+| Ende Attack bei offenem Gate                          | Decay führt von eins zum Sustain-Pegel.                                                |
+| Ende Decay bei offenem Gate                           | Sustain hält den Zielpegel, auch wenn dieser null ist.                                 |
+| Wirksames Note-off während Attack, Decay oder Sustain | Release beginnt am erreichten Pegel. Die Pedalbindung folgt LH-FA-68.a.                |
+| Retrigger derselben Stimme während Release            | Der Renderer verwirft das bisherige Segmentende und startet Attack am aktuellen Pegel. |
+| Neue Release-Dauer während Release                    | Ab dem Änderungsframe führt die neue volle Dauer vom aktuellen Pegel nach null.        |
+| Ende Release                                          | Der Pegel ist exakt null. Die Hüllkurve wechselt in Ruhe.                              |
 
 Ein Sustain-Pegel null bei gehaltenem Gate und eine abgeschlossene Freigabe besitzen verschiedene Zustände.
 Ein Reset löscht Gate, Segmenthistorie und offene Zielposition. Der Wiedereinstieg aus einem Snapshot
@@ -2554,19 +2554,19 @@ Verstärker, damit ein Nulldurchgang des Trägers den Fehler der Hüllkurve nich
 Der Sustain-Pegel ist 0,75. Die Freigabe beginnt an Frame 960 bei inaktivem Haltepedal.
 Jede Variante startet mit demselben Verlauf bis unmittelbar vor dem zweiten Ereignis an Frame 1056.
 
-| Variante | Frame | Sollpegel | Begründung |
-|---|---:|---:|---|
-| Gemeinsam | 0 | 0 | Beginn der Attack-Phase |
-| Gemeinsam | 120 | 0,5 | Halbe Attack-Dauer |
-| Gemeinsam | 240 | 1 | Übergang zum Decay |
-| Gemeinsam | 480 | 0,75 | Beginn Sustain |
-| Gemeinsam | 960 | 0,75 | Beginn Release |
-| Gemeinsam | 1056 | 0,6 | 96 von 480 Release-Frames verstrichen |
-| Ohne Änderung | 1440 | 0 | Ende der ursprünglichen Freigabe |
-| Retrigger bei 1056 | 1176 | 0,8 | Hälfte des Wegs von 0,6 nach eins |
-| Retrigger bei 1056 | 1296 | 1 | Erneuter Attack abgeschlossen |
-| Neue Release-Dauer 5 ms bei 1056 | 1176 | 0,3 | Hälfte des Wegs von 0,6 nach null |
-| Neue Release-Dauer 5 ms bei 1056 | 1296 | 0 | Ende der verkürzten Freigabe |
+| Variante                         | Frame | Sollpegel | Begründung                            |
+| -------------------------------- | ----: | --------: | ------------------------------------- |
+| Gemeinsam                        |     0 |         0 | Beginn der Attack-Phase               |
+| Gemeinsam                        |   120 |       0,5 | Halbe Attack-Dauer                    |
+| Gemeinsam                        |   240 |         1 | Übergang zum Decay                    |
+| Gemeinsam                        |   480 |      0,75 | Beginn Sustain                        |
+| Gemeinsam                        |   960 |      0,75 | Beginn Release                        |
+| Gemeinsam                        |  1056 |       0,6 | 96 von 480 Release-Frames verstrichen |
+| Ohne Änderung                    |  1440 |         0 | Ende der ursprünglichen Freigabe      |
+| Retrigger bei 1056               |  1176 |       0,8 | Hälfte des Wegs von 0,6 nach eins     |
+| Retrigger bei 1056               |  1296 |         1 | Erneuter Attack abgeschlossen         |
+| Neue Release-Dauer 5 ms bei 1056 |  1176 |       0,3 | Hälfte des Wegs von 0,6 nach null     |
+| Neue Release-Dauer 5 ms bei 1056 |  1296 |         0 | Ende der verkürzten Freigabe          |
 
 **Gegenproben nach LH-QA-36.** Bei einem Note-off auf Frame 120 startet Release am Pegel 0,5.
 Nach 240 weiteren Frames beträgt er 0,25. Bei Release null fällt er bereits auf Frame 120 auf null.
@@ -2686,14 +2686,14 @@ Für MIDI ohne zusätzliche Kennung besitzt jedes Paar aus Kanal und Notennummer
 noch gedrückten Anschläge. Ein bei Stimmenersatz verlorener, noch gedrückter Anschlag behält in dieser
 Liste einen stummen Platzhalter bis zur zugehörigen Freigabe. Sein Audiospeicher wird sofort frei.
 
-| Zustand vor dem Ereignis | Ereignis | Wirkung auf Bindung und Klang |
-|---|---|---|
-| Frei | Note-on mit Velocity größer null | Kleinster freier Slot, neue Voice-ID, neue Gate- und Filterzustände |
-| Taste gedrückt | Note-off bei Pedal unten | Anschlag aus der Tastenliste nehmen und Stimme als pedalgehalten markieren |
-| Pedalgehalten | Pedal oben | Alle betroffenen freigegebenen Tasten nach aufsteigender Voice-ID in Release versetzen |
-| Release | Ende der Freigabe ohne weitere deklarierte Nachlaufzeit | Slot und private Historien freigeben, gemeinsame Effektzustände fortführen |
-| Ersetzte gedrückte Taste | Note-off ohne Kennung für den vordersten Platzhalter | Platzhalter verbrauchen und den schon gemeldeten Ersatz zuordnen |
-| Unbekannte Taste | Note-off ohne Eintrag | Diagnose mit Zeit, Kanal und Ton ausgeben, fremde aktive Stimmen erhalten |
+| Zustand vor dem Ereignis | Ereignis                                                | Wirkung auf Bindung und Klang                                                          |
+| ------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Frei                     | Note-on mit Velocity größer null                        | Kleinster freier Slot, neue Voice-ID, neue Gate- und Filterzustände                    |
+| Taste gedrückt           | Note-off bei Pedal unten                                | Anschlag aus der Tastenliste nehmen und Stimme als pedalgehalten markieren             |
+| Pedalgehalten            | Pedal oben                                              | Alle betroffenen freigegebenen Tasten nach aufsteigender Voice-ID in Release versetzen |
+| Release                  | Ende der Freigabe ohne weitere deklarierte Nachlaufzeit | Slot und private Historien freigeben, gemeinsame Effektzustände fortführen             |
+| Ersetzte gedrückte Taste | Note-off ohne Kennung für den vordersten Platzhalter    | Platzhalter verbrauchen und den schon gemeldeten Ersatz zuordnen                       |
+| Unbekannte Taste         | Note-off ohne Eintrag                                   | Diagnose mit Zeit, Kanal und Ton ausgeben, fremde aktive Stimmen erhalten              |
 
 Die Auswahl innerhalb der Release-Gruppe vergleicht den Beginn der Freigabe. Innerhalb der gehaltenen
 Gruppe zählt der ursprüngliche Triggerframe einschließlich pedalgehaltener Stimmen. Ein freier Slot besitzt
@@ -2705,16 +2705,16 @@ Reset und All Sound Off leeren die betroffenen Zuordnungen zusammen mit den Stim
 **Doppelte Note bei voller Belegung.** Das Prüfpatch enthält 16 Slots, deaktiviertes Pedal und eine
 Release-Zeit von zehn Millisekunden. Bei 48 kHz ergibt sich folgende auftragslokale Folge.
 
-| Frame | Eingabe auf Kanal 1 | Kontrolle nach dem Ereignis |
-|---:|---|---|
-| 0 | Note-on 60, Anschlag A | Voice-ID 1 im ersten Slot |
-| 1 | Note-on 60, Anschlag B | Voice-ID 2 im zweiten Slot |
-| 2 bis 15 | Je ein Note-on für 61 bis 74 | Alle 16 Slots belegt |
-| 16 | Note-on 75 | Voice-ID 17 übernimmt Slot eins. Der alte Eintrag A bleibt als Platzhalter. |
-| 17 | Note-off 60 ohne Kennung | Nur der Platzhalter A verschwindet. B bleibt gedrückt. |
-| 18 | Note-off 60 ohne Kennung | B beginnt Release. Die Stimme für 75 bleibt aktiv. |
-| 19 | Note-on 76 | Die freigegebene Stimme B weicht Voice-ID 18. Ihre frühere Freigabe endet hier. |
-| 20 | Freigabe mit expliziter alter Kennung B | Keine Veränderung der Stimmen 17 und 18 |
+|    Frame | Eingabe auf Kanal 1                     | Kontrolle nach dem Ereignis                                                     |
+| -------: | --------------------------------------- | ------------------------------------------------------------------------------- |
+|        0 | Note-on 60, Anschlag A                  | Voice-ID 1 im ersten Slot                                                       |
+|        1 | Note-on 60, Anschlag B                  | Voice-ID 2 im zweiten Slot                                                      |
+| 2 bis 15 | Je ein Note-on für 61 bis 74            | Alle 16 Slots belegt                                                            |
+|       16 | Note-on 75                              | Voice-ID 17 übernimmt Slot eins. Der alte Eintrag A bleibt als Platzhalter.     |
+|       17 | Note-off 60 ohne Kennung                | Nur der Platzhalter A verschwindet. B bleibt gedrückt.                          |
+|       18 | Note-off 60 ohne Kennung                | B beginnt Release. Die Stimme für 75 bleibt aktiv.                              |
+|       19 | Note-on 76                              | Die freigegebene Stimme B weicht Voice-ID 18. Ihre frühere Freigabe endet hier. |
+|       20 | Freigabe mit expliziter alter Kennung B | Keine Veränderung der Stimmen 17 und 18                                         |
 
 Bei einem zweiten Lauf mit Pedal unten an Frame 18 bleibt B pedalgehalten. Die Ersatzentscheidung an
 Frame 19 folgt deshalb der Altersregel für gehaltene Stimmen. Eine eigene Gegenprobe setzt einen anderen
@@ -3374,11 +3374,11 @@ vier Stufen und $g=1/4$ liefert die folgende Tabelle die Spannungen des ersten i
 Die Stufenfrequenz ist dazu $f_p=f_i\arctan(1/4)/\pi$. Die isolierte Rechenprobe vergleicht jeden Eintrag
 mit absoluter Toleranz $10^{-9}$ vor der Konvertierung in das Ausgabeformat.
 
-| Kennlinie | Stufe 1 | Stufe 2 | Stufe 3 | Stufe 4 |
-|---|---:|---:|---:|---:|
+| Kennlinie  |        Stufe 1 |        Stufe 2 |        Stufe 3 |        Stufe 4 |
+| ---------- | -------------: | -------------: | -------------: | -------------: |
 | Transistor | 0,092243956973 | 0,018397057326 | 0,003678999740 | 0,000735796655 |
-| Diode | 0,087607082047 | 0,015044052223 | 0,002593857359 | 0,000518771770 |
-| OTA | 0,095600908988 | 0,019090392763 | 0,003817841086 | 0,000763566318 |
+| Diode      | 0,087607082047 | 0,015044052223 | 0,002593857359 | 0,000518771770 |
+| OTA        | 0,095600908988 | 0,019090392763 | 0,003817841086 | 0,000763566318 |
 
 Das unabhängige Prüfverfahren setzt die ausgegebenen Spannungen direkt in die jeweilige Bilanz ein.
 Es prüft zusätzlich den Folgespeicher gegen den doppelten Tabellenwert bei Start aus Ruhe.
@@ -3471,10 +3471,10 @@ $J$ zählt die positiven Durchgänge, deren beide beteiligte Frames innerhalb de
 Die Interpolation liefert die Durchgangsposition $c_n$ in Frames. Eine stumme Messung erhält den Status
 „keine Oszillation“. Das Pegelverhältnis setzt positive Soll- und Istwerte voraus.
 
-| Modell | Sollfrequenz in Hz | Soll-RMS vor VCA | Maximalbetrag im Kontrolllauf |
-|---|---:|---:|---:|
-| Transistor-Ladder | 979,599845 | 0,105586853 | rund 0,658587 |
-| OTA mit gemeinsamer Rückführung | 803,747745 | 0,395575505 | rund 2,465331 |
+| Modell                          | Sollfrequenz in Hz | Soll-RMS vor VCA | Maximalbetrag im Kontrolllauf |
+| ------------------------------- | -----------------: | ---------------: | ----------------------------: |
+| Transistor-Ladder               |         979,599845 |      0,105586853 |                 rund 0,658587 |
+| OTA mit gemeinsamer Rückführung |         803,747745 |      0,395575505 |                 rund 2,465331 |
 
 Die Sollwerte beschreiben genau den angegebenen Arbeitspunkt. Die letzte Spalte dient der Fehlersuche.
 Für die Abnahme gelten die Frequenz- und Pegeltoleranzen aus LH-QA-48 und der Schutz aus LH-QA-37.
@@ -3499,10 +3499,10 @@ als eigener Auftrag ohne Impuls und prüft die Stillegrenze aus LH-QA-48.
 beziehen sich auf die numerische Referenzrechnung im Kontrollauftrag. Sie dienen als Diagnose vor der
 Abnahme. Der abgeleitete Frequenzfehler und die Pegeldifferenz verwenden weiterhin LH-QA-48.
 
-| Familie | Frequenz über die 59 Fenster in Hz | RMS über die 59 Fenster | Maximalbetrag im Gesamtverlauf |
-|---|---:|---:|---:|
-| Transistor | 979,59983 bis 979,59986 | 0,105577 bis 0,105588 | <0,659 |
-| OTA | 803,74773 bis 803,74777 | 0,395575 bis 0,395651 | <2,466 |
+| Familie    | Frequenz über die 59 Fenster in Hz | RMS über die 59 Fenster | Maximalbetrag im Gesamtverlauf |
+| ---------- | ---------------------------------: | ----------------------: | -----------------------------: |
+| Transistor |            979,59983 bis 979,59986 |   0,105577 bis 0,105588 |                         <0,659 |
+| OTA        |            803,74773 bis 803,74777 |   0,395575 bis 0,395651 |                         <2,466 |
 
 Die Frequenzgrenzen in der Tabelle beziehen sich auf abgeschlossene Perioden je Sekundenfenster.
 Eine andere Lage des Fensters relativ zur laufenden Phase verändert die einbezogenen Teilperioden im RMS.
@@ -3519,13 +3519,13 @@ Für alle Fälle sind Nullzustand, Seed, Zeitgrenze, Rate und Messpunkt vor dem 
 **Schutzproben.** Der Messadapter für den Testaufbau kann einen vorbereiteten Zustand genau an einer
 Schrittgrenze übergeben. Er kontrolliert die folgenden Reaktionen vor einer Veröffentlichung.
 
-| Anregung oder Zustand | Erwartete Entscheidung |
-|---|---|
+| Anregung oder Zustand                                                                                   | Erwartete Entscheidung                                   |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | Selbstoszillation deaktiviert und Rückführung 4,4 im stabilen Kleinsignalprofil der vier Einheitsstufen | Planung verweigert die Aktivierung vor dem ersten Frame. |
-| Endlicher interner Zustand 16,125 im Standardprofil | Schutzdiagnose gemäß LH-QA-37 vor Freigabe des Frames |
-| Ungültige gespeicherte Zahl beim Import | Snapshot gemäß SPEC-016 vor Aktivierung verwerfen |
-| Kein akzeptabler Newton-Schritt im vorgegebenen Suchraster | Technische Diagnose mit letztem gültigem Frame und Grund |
-| Nullzustand und Nullanregung ohne Selbstoszillation | Kein künstlicher Startimpuls und RMS höchstens 10⁻⁶ |
+| Endlicher interner Zustand 16,125 im Standardprofil                                                     | Schutzdiagnose gemäß LH-QA-37 vor Freigabe des Frames    |
+| Ungültige gespeicherte Zahl beim Import                                                                 | Snapshot gemäß SPEC-016 vor Aktivierung verwerfen        |
+| Kein akzeptabler Newton-Schritt im vorgegebenen Suchraster                                              | Technische Diagnose mit letztem gültigem Frame und Grund |
+| Nullzustand und Nullanregung ohne Selbstoszillation                                                     | Kein künstlicher Startimpuls und RMS höchstens 10⁻⁶      |
 
 ##### Kontrollfall 84
 
@@ -3559,11 +3559,11 @@ Eine Verbindung in Halbtonschritten teilt ihren Beitrag durch zwölf. Den Tracki
 dieser Abschnitt mit $k_{\mathrm{Note}}$, den Resonanzwert der Stufenschaltung getrennt mit $k_{\mathrm{Res}}$.
 Die Verbindungskennung und Reihenfolge stammen aus der gebundenen Patchrevision.
 
-| Quelltyp | Ausgangswerte | Wert bei invertierter Polarität |
-|---|---|---|
-| Unipolar | 0 ≤  u ≤ 1 | 1-u |
-| Bipolar | -1 ≤  u ≤ 1 | -u |
-| MIDI-Velocity eines aktiven Note-on | u=v/127 | 1-u |
+| Quelltyp                            | Ausgangswerte | Wert bei invertierter Polarität |
+| ----------------------------------- | ------------- | ------------------------------- |
+| Unipolar                            | 0 ≤  u ≤ 1    | 1-u                             |
+| Bipolar                             | -1 ≤  u ≤ 1   | -u                              |
+| MIDI-Velocity eines aktiven Note-on | u=v/127       | 1-u                             |
 
 Die Planung prüft jede Verbindung des vorliegenden Patches auch bei Tiefe null.
 Eine Bindung speichert die Transformation, die Rasterrate, die Phasenlage des Rasters und den Zielbereich.
@@ -3615,12 +3615,12 @@ die Ereignisgenauigkeit verwendet den direkten Weg. Eine externe Blockteilung be
 **Steuerprobe.** Bei 1000 Hz Basisfrequenz und Note 81 ohne weitere Modulation gelten diese Werte.
 
 | Trackingfaktor | Frequenz in Hz |
-|---:|---:|
-| −1 | 500 |
-| 0 | 1000 |
-| 0,5 | 1414,213562 |
-| 1 | 2000 |
-| 2 | 4000 |
+| -------------: | -------------: |
+|             −1 |            500 |
+|              0 |           1000 |
+|            0,5 |    1414,213562 |
+|              1 |           2000 |
+|              2 |           4000 |
 
 Eine zweite Probe bei Faktor eins addiert eine Hüllkurve mit Wert 0,75 und Tiefe zwei Oktaven,
 einen bipolaren LFO mit Wert −0,5 und Tiefe eine Oktave sowie −12 Halbtöne Offset auf einem eigenen
@@ -3686,11 +3686,11 @@ die direkte Lösung der Betragsgleichung die folgenden Werte. Die Messung erfolg
 am Ursprung. Die letzte Spalte enthält die tatsächlich zu bindende Stufenfrequenz.
 
 | Rückführung | Normierte Frequenz an der abfallenden Grenze | Stufenfrequenz in Hz |
-|---:|---:|---:|
-| 0 | 0,434979442 | 2285,056946 |
-| 1 | 0,977901512 | 1022,531193 |
-| 2 | 1,207353780 | 828,628972 |
-| 3,8 | 1,428388298 | 700,599674 |
+| ----------: | -------------------------------------------: | -------------------: |
+|           0 |                                  0,434979442 |          2285,056946 |
+|           1 |                                  0,977901512 |          1022,531193 |
+|           2 |                                  1,207353780 |           828,628972 |
+|         3,8 |                                  1,428388298 |           700,599674 |
 
 Der unabhängige Prüfer setzt die aus der letzten Spalte zurückgerechnete Stufenfrequenz in die komplexe
 Antwort ein. Am Sollpunkt muss das Quadrat des normierten Betrags 0,5 betragen. Er misst die beiden
@@ -3880,12 +3880,12 @@ invertierbares Fensterprofil liefert vor der inversen Verarbeitung eine Konfigur
 Die folgenden Eingaben verwenden vier Frames ohne Fenstergewichtung oder Auffüllung. Der Vergleich prüft
 die komplexen Werte vor der einseitigen Amplitudenskalierung aus LH-FA-04.a.
 
-| Eingabe in Framefolge | Erwartete DFT in Binfolge | Geprüfte Eigenschaft |
-|---|---|---|
-| (1,0,0,0) | (1,1,1,1) | Unskalierte Vorwärtstransformation |
-| (0,1,0,0) | (1,-i,-1,i) | Negatives Vorzeichen im Exponenten |
-| (1,1,1,1) | (4,0,0,0) | Gleichanteil und Fenstersumme |
-| (1,-1,1,-1) | (0,0,4,0) | Nyquist-Komponente bei gerader Länge |
+| Eingabe in Framefolge | Erwartete DFT in Binfolge | Geprüfte Eigenschaft                 |
+| --------------------- | ------------------------- | ------------------------------------ |
+| (1,0,0,0)             | (1,1,1,1)                 | Unskalierte Vorwärtstransformation   |
+| (0,1,0,0)             | (1,-i,-1,i)               | Negatives Vorzeichen im Exponenten   |
+| (1,1,1,1)             | (4,0,0,0)                 | Gleichanteil und Fenstersumme        |
+| (1,-1,1,-1)           | (0,0,4,0)                 | Nyquist-Komponente bei gerader Länge |
 
 Die inverse Transformation jedes Sollspektrums liefert die ursprüngliche Eingabe. Ein bloßer Roundtrip
 könnte zwei vertauschte Vorzeichen oder zwei sich aufhebende Skalierungsfehler verdecken.
@@ -3956,12 +3956,12 @@ Die Multiplikation erfolgt binweise. Die Inverse liefert komplexe Samples. Die M
 Transformationslänge des Referenzausschnitts. Bei Wechsel der Übergabeblockgröße bleibt der Ausschnitt gleich.
 Eine leere Eingabe liefert leere Werte und Masken.
 
-| Länge | Gewichte ab Bin 0 | Kontrollpunkt |
-|---:|---|---|
-| 1 | (1) | Nur Gleichanteil |
-| 2 | (1, 1) | Gleichanteil und Nyquist |
-| 8 | (1, 2, 2, 2, 1, 0, 0, 0) | Bin 4 bleibt einfach |
-| 9 | (1, 2, 2, 2, 2, 0, 0, 0, 0) | Bin 4 erhält den Faktor zwei |
+| Länge | Gewichte ab Bin 0           | Kontrollpunkt                |
+| ----: | --------------------------- | ---------------------------- |
+|     1 | (1)                         | Nur Gleichanteil             |
+|     2 | (1, 1)                      | Gleichanteil und Nyquist     |
+|     8 | (1, 2, 2, 2, 1, 0, 0, 0)    | Bin 4 bleibt einfach         |
+|     9 | (1, 2, 2, 2, 2, 0, 0, 0, 0) | Bin 4 erhält den Faktor zwei |
 
 **Vorzeichenprobe.** Für den reellen Vektor $(1,0,-1,0)$ ist $z=(1,i,-1,-i)$.
 Die Imaginärteile bilden die positiv orientierte Sinusfolge. Die Hüllkurve ist an allen vier Stellen eins.
@@ -3991,12 +3991,12 @@ des Paares. Für die entfaltete Phase summiert die Auswertung die gültigen Schr
 Phasenwert eines zusammenhängenden Abschnitts. Ein Übergang von 179° nach −179° liefert einen Schritt von +2°.
 Bei 48 kHz entspricht dieser Schritt rund 266,67 Hz.
 
-| Zustand am Frame n | Hüllkurve | Phase | Momentanfrequenz |
-|---|---|---|---|
-| Analytischer Betrag null | Gültige Null | Unbestimmt | Unbestimmt |
-| Erster gültiger Wert nach Start, Lücke oder Nullbetrag | Betrag | Neuer Hauptwert | Unbestimmt |
-| Zwei benachbarte gültige Werte im selben Abschnitt | Betrag | Gültig | Aus der Phasendifferenz |
-| Ende eines Übergabeblocks mit gültigem Anschluss | Betrag | Fortlaufend | Vorwert aus demselben Abschnitt verwenden |
+| Zustand am Frame n                                     | Hüllkurve    | Phase           | Momentanfrequenz                          |
+| ------------------------------------------------------ | ------------ | --------------- | ----------------------------------------- |
+| Analytischer Betrag null                               | Gültige Null | Unbestimmt      | Unbestimmt                                |
+| Erster gültiger Wert nach Start, Lücke oder Nullbetrag | Betrag       | Neuer Hauptwert | Unbestimmt                                |
+| Zwei benachbarte gültige Werte im selben Abschnitt     | Betrag       | Gültig          | Aus der Phasendifferenz                   |
+| Ende eines Übergabeblocks mit gültigem Anschluss       | Betrag       | Fortlaufend     | Vorwert aus demselben Abschnitt verwenden |
 
 Die Referenz prüft den Betrag des komplexen Signals. Ein Nulldurchgang des reellen Eingangs kann mit
 einem gültigen Imaginärteil zusammenfallen. Die Maskierung erfolgt vor jeder Phasenauswertung.
@@ -4006,11 +4006,11 @@ zuletzt gültige komplexe Probe nur bis zur nächsten Unterbrechung der Evidenz.
 **Maskenprobe.** Die Eingabe $(2,0,0,0)$ ergibt $z=(2,i,0,-i)$. Die folgende Tabelle gilt bei 48 kHz.
 
 | Frame | Betrag in FS | Phase in Radiant | Momentanfrequenz in Hz |
-|---:|---:|---:|---:|
-| 0 | 2 | 0 | unbestimmt |
-| 1 | 1 | π/2 | 12 000 |
-| 2 | 0 | unbestimmt | unbestimmt |
-| 3 | 1 | -π/2 | unbestimmt |
+| ----: | -----------: | ---------------: | ---------------------: |
+|     0 |            2 |                0 |             unbestimmt |
+|     1 |            1 |              π/2 |                 12 000 |
+|     2 |            0 |       unbestimmt |             unbestimmt |
+|     3 |            1 |             -π/2 |             unbestimmt |
 
 Der letzte Frame beginnt einen neuen Phasenverlauf. Eine Differenz zwischen Frame 1 und Frame 3 würde
 die Nullstelle überbrücken. Bei vollständiger Stille bleiben alle Beträge null und beide Masken zeigen
@@ -4044,11 +4044,11 @@ Die normierte Korrelation nutzt die Menge $I_k$ aller gültigen Paare beim Lag $
 Für $N$ und $M$ Samples umfasst ein Lag $k$ genau die ganzen $n$ mit $0\le n\lt N$ und $0\le n+k\lt M$.
 Beide Normen verwenden ausschließlich diese Paare. Das Ergebnis je Lag trägt k, Paarzahl und Status.
 
-| Bedingung in Prüfpriorität | Status | Wert |
-|---|---|---|
-| Keine Paare | keine Überdeckung | null (JSON) |
-| Mindestens eine Norm ist null | Nullnorm | null (JSON) |
-| Beide Normen positiv | gültig | Quotient, auf [−1, 1] begrenzt |
+| Bedingung in Prüfpriorität    | Status            | Wert                           |
+| ----------------------------- | ----------------- | ------------------------------ |
+| Keine Paare                   | keine Überdeckung | null (JSON)                    |
+| Mindestens eine Norm ist null | Nullnorm          | null (JSON)                    |
+| Beide Normen positiv          | gültig            | Quotient, auf [−1, 1] begrenzt |
 
 **Verzögerungsschätzung.** Die vollständige Korrelationsfolge bleibt einschließlich Randwerten verfügbar.
 
@@ -4242,15 +4242,15 @@ explizit. Für die Prüfung eines kontinuierlichen Maximums ergänzt sie alle in
 der Ableitung der reellen Amplitudenfunktion. Im Durchlass prüft sie zusätzlich Nullstellen von $A$.
 Der Bericht unterscheidet Rasterwerte und die abschließende Prüfung der Extrema.
 
-| Kontrollgröße bei 48 kHz | Erwarteter Wert im Referenzentwurf |
-|---|---:|
-| Erste geeignete Länge | 37 Taps |
-| Ordnung und Gruppenlaufzeit | 36 und 18 Frames bzw. 0,375 ms |
-| Mittlerer Tap | 0,233358601613 |
-| Je erster Nachbar der Mitte | 0,211816426905 |
-| Je zweiter Nachbar der Mitte | 0,154853774343 |
-| Durchlasswelligkeit auf dem Prüfraster | rund 0,252512 dB |
-| Sperrdämpfung auf dem Prüfraster | rund 61,652335 dB |
+| Kontrollgröße bei 48 kHz               | Erwarteter Wert im Referenzentwurf |
+| -------------------------------------- | ---------------------------------: |
+| Erste geeignete Länge                  |                            37 Taps |
+| Ordnung und Gruppenlaufzeit            |     36 und 18 Frames bzw. 0,375 ms |
+| Mittlerer Tap                          |                     0,233358601613 |
+| Je erster Nachbar der Mitte            |                     0,211816426905 |
+| Je zweiter Nachbar der Mitte           |                     0,154853774343 |
+| Durchlasswelligkeit auf dem Prüfraster |                   rund 0,252512 dB |
+| Sperrdämpfung auf dem Prüfraster       |                  rund 61,652335 dB |
 
 Die gerundeten Kontrollwerte dienen der Diagnose. Für die Berechnung des Gesamtgangs verwendet der Prüfer
 alle exportierten Koeffizienten mit ihrer tatsächlichen Präzision.
@@ -5949,11 +5949,11 @@ Vektor mit anderer gültiger Originalposition scheitert vor Energievergleich gem
 Der Auftrag wählt genau einen der drei Modi. Die Wahl bleibt für einen Vergleichslauf fest.
 Ein kleinerer gültiger Wert ist in allen drei Modi besser. Jede Ausgabe nennt Modus und Profilversion.
 
-| Modus | Aktives Ziel | Verwendung |
-|---|---|---|
-| `error` | E nach LH-FA-47.a | Reine Rekonstruktion gemäß LH-FA-37.a |
-| `regularized` | J nach LH-FA-47.a | Klassische Hypothesenbewertung mit den bisherigen Standardgewichten |
-| `combined` | J_mix aus diesem Abschnitt | Vergleich mit expliziter spektraler und wahrnehmungsbezogener Gewichtung |
+| Modus         | Aktives Ziel               | Verwendung                                                               |
+| ------------- | -------------------------- | ------------------------------------------------------------------------ |
+| `error`       | E nach LH-FA-47.a          | Reine Rekonstruktion gemäß LH-FA-37.a                                    |
+| `regularized` | J nach LH-FA-47.a          | Klassische Hypothesenbewertung mit den bisherigen Standardgewichten      |
+| `combined`    | J_mix aus diesem Abschnitt | Vergleich mit expliziter spektraler und wahrnehmungsbezogener Gewichtung |
 
 Die kombinierte Suche übernimmt aus dem klassischen Verfahren die **ungewichteten** Größen E, R, P und C.
 Sie bildet den Zeitfehler aus E und ergänzt den Spektralvergleich und eine gewählte Wahrnehmungsmetrik.
@@ -5985,13 +5985,13 @@ Ohne explizite Wahl gilt im Hypothesenmodus das klassische J und bei reiner Fehl
 Bei expliziter Auswahl
 von `combined` ohne weiteren Profilnamen bindet die Planung die vollständige folgende Tabelle.
 
-| Schlüssel | Rohwert | Einheit | Skala | Gewicht |
-|---|---|---|---:|---:|
-| `time` | E nach LH-QA-15 bei positiver Referenzenergie | Energieverhältnis | 0,01 | 0,5 |
-| `spectrum` | S als Mittel der drei Betragsdistanzen | FS | 0,1 | 0,2 |
-| `perception` | W als Mel-Leistungsdistanz nach LH-FA-136.a | FS² | 0,025 | 0,2 |
-| `plausibility` | Summe der getrennt ausgewiesenen Mittel R und P | dimensionslos | 1 | 0,01 |
-| `complexity` | C aus den drei Rohzählern gemäß LH-FA-52.a | dimensionslos | 1 | 0,001 |
+| Schlüssel      | Rohwert                                         | Einheit           | Skala | Gewicht |
+| -------------- | ----------------------------------------------- | ----------------- | ----: | ------: |
+| `time`         | E nach LH-QA-15 bei positiver Referenzenergie   | Energieverhältnis |  0,01 |     0,5 |
+| `spectrum`     | S als Mittel der drei Betragsdistanzen          | FS                |   0,1 |     0,2 |
+| `perception`   | W als Mel-Leistungsdistanz nach LH-FA-136.a     | FS²               | 0,025 |     0,2 |
+| `plausibility` | Summe der getrennt ausgewiesenen Mittel R und P | dimensionslos     |     1 |    0,01 |
+| `complexity`   | C aus den drei Rohzählern gemäß LH-FA-52.a      | dimensionslos     |     1 |   0,001 |
 
 Das Referenzprofil verwendet bei exakt stummem Original für den Zeitanteil den absoluten RMS-Fehler
 und als dazugehörige zweite Skala $10^{-6}$ FS. Die Auswahl des Zeitmaßes hängt ausschließlich von der
@@ -6071,12 +6071,12 @@ Eine leere Menge ergibt für das jeweilige Mittel null. Bei nicht leerer Menge i
 Pflichtbeobachtung ein ungültiger Teilwert. Die Prüfung fixiert vor dem Lauf die Behandlung optionaler
 Quellkomponenten. So kann das Entfernen eines Parameters keinen unbegründeten Wechsel der Bezugsmenge bewirken.
 
-| Profilgröße | Eingabe und Präferenz | Rechnung im Vergleichsraum | Ergebnis |
-|---|---|---|---:|
-| Laufzeit | 0,012 s gegenüber 10 ms bei 4 ms Spanne | Differenz 2 ms geteilt durch 4 ms, quadriert | 0,25 |
-| Linearer Gain als Amplitudenfaktor | 0,5 gegenüber 1, Spanne 0,5 | Differenz −0,5 geteilt durch 0,5, quadriert | 1 |
-| Anteil | 30 % gegenüber 0,25 bei 0,1 Spanne | Differenz 0,05 geteilt durch 0,1, quadriert | 0,25 |
-| Freie Phase | 179° gegenüber −179° bei 4° Spanne | Kürzester Kreisbogen im Betrag 2°, geteilt durch 4°, quadriert | 0,25 |
+| Profilgröße                        | Eingabe und Präferenz                   | Rechnung im Vergleichsraum                                     | Ergebnis |
+| ---------------------------------- | --------------------------------------- | -------------------------------------------------------------- | -------: |
+| Laufzeit                           | 0,012 s gegenüber 10 ms bei 4 ms Spanne | Differenz 2 ms geteilt durch 4 ms, quadriert                   |     0,25 |
+| Linearer Gain als Amplitudenfaktor | 0,5 gegenüber 1, Spanne 0,5             | Differenz −0,5 geteilt durch 0,5, quadriert                    |        1 |
+| Anteil                             | 30 % gegenüber 0,25 bei 0,1 Spanne      | Differenz 0,05 geteilt durch 0,1, quadriert                    |     0,25 |
+| Freie Phase                        | 179° gegenüber −179° bei 4° Spanne      | Kürzester Kreisbogen im Betrag 2°, geteilt durch 4°, quadriert |     0,25 |
 
 Eine Zeitangabe in Frames nutzt die gebundene Rate. Ein Amplitudenpegel in dB wird im linearen Gainprofil
 über $10^{L/20}$ umgerechnet. Das Leistungsverhältnis verwendet $10^{L/10}$. Die Planung unterscheidet
@@ -6099,17 +6099,17 @@ unterscheiden. Jede angegebene Skala muss positiv und endlich sein. Für inaktiv
 Bei aktivem Zeitanteil gehören beide Zeitmaßstäbe zum Profil. Eine fehlende oder unbekannte Metrik für einen
 aktiven Term verhindert den Start.
 
-| Situation | Fachliche Wirkung | Wirkung auf die Suche |
-|---|---|---|
-| Gewicht null | Status inaktiv, Beitrag exakt null, Rohwert darf fehlen | Keine Anforderung an die einzelne Messung für diesen Term |
-| Alle Gewichte null | SPEC-011 mit betroffener Profilkennung | Vor Planung des Renderlaufs ablehnen |
-| Negatives oder nicht endliches Gewicht, fehlende aktive Skala | SPEC-011 mit Feldpfad und Einheit | Ablehnen vor erster Bewertung |
-| Fehlender Mel- oder LU-Anteil bei deaktivierter Wahrnehmung | Status inaktiv | Explizite Nullgewichtprobe bleibt zulässig |
-| Unmessbare Lautheit bei aktiver LU-Bewertung | Status unbestimmt mit Gate-Grund und fehlendem Score | Versuch ohne Rang verwerfen |
-| Leere Referenz oder Lücke im Pflichtintervall | Keine gemeinsame gültige Messstrecke | Vor Start SPEC-012 für diesen Auftrag |
-| Kandidat verletzt eine harte Vorgabe | Kennung und geprüfte Grenze melden | Vor der Rangbildung verwerfen, auch bei Strafgewicht null |
-| Nicht endlicher Teilwert oder Überlauf bei der Summe | Technischer Bewertungsfehler mit Termkennung | Kein Zustandswechsel, gestarteten Versuch zählen |
-| Andere Profilrevision oder geänderte Fallbasis | Getrennte Vergleichskennung | Neuen Lauf mit neuem Startwert anlegen |
+| Situation                                                     | Fachliche Wirkung                                       | Wirkung auf die Suche                                     |
+| ------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| Gewicht null                                                  | Status inaktiv, Beitrag exakt null, Rohwert darf fehlen | Keine Anforderung an die einzelne Messung für diesen Term |
+| Alle Gewichte null                                            | SPEC-011 mit betroffener Profilkennung                  | Vor Planung des Renderlaufs ablehnen                      |
+| Negatives oder nicht endliches Gewicht, fehlende aktive Skala | SPEC-011 mit Feldpfad und Einheit                       | Ablehnen vor erster Bewertung                             |
+| Fehlender Mel- oder LU-Anteil bei deaktivierter Wahrnehmung   | Status inaktiv                                          | Explizite Nullgewichtprobe bleibt zulässig                |
+| Unmessbare Lautheit bei aktiver LU-Bewertung                  | Status unbestimmt mit Gate-Grund und fehlendem Score    | Versuch ohne Rang verwerfen                               |
+| Leere Referenz oder Lücke im Pflichtintervall                 | Keine gemeinsame gültige Messstrecke                    | Vor Start SPEC-012 für diesen Auftrag                     |
+| Kandidat verletzt eine harte Vorgabe                          | Kennung und geprüfte Grenze melden                      | Vor der Rangbildung verwerfen, auch bei Strafgewicht null |
+| Nicht endlicher Teilwert oder Überlauf bei der Summe          | Technischer Bewertungsfehler mit Termkennung            | Kein Zustandswechsel, gestarteten Versuch zählen          |
+| Andere Profilrevision oder geänderte Fallbasis                | Getrennte Vergleichskennung                             | Neuen Lauf mit neuem Startwert anlegen                    |
 
 Eine aktive Wahrnehmungsmessung ist im gelieferten kombinierten Referenzprofil voreingestellt.
 Ein ausdrücklich auf null gesetztes Wahrnehmungsgewicht deaktiviert die Messung dieses Terms.
@@ -6171,12 +6171,12 @@ Bei einem aktiven Wert null ist keine weitere positive Verbesserung möglich. Ei
 beendet die kombinierte Suche bei noch positiver Gesamtsumme nicht. Jeder bewertete Versuch belastet das
 gemeinsame Budget. Der Abbruch nach drei erfolglosen Schritten gilt auch bei angenommenen Gleichständen.
 
-| Revision | Kombinierter Wert | Entscheidung | Aktiver Wert nach Prüfung | Bestwert |
-|---|---:|---|---:|---:|
-| Start | 0,200000000 | Ausgangsstand | 0,200000000 | 0,200000000 |
-| A | 0,200000007 | Innerhalb beider Grenzen annehmen | 0,200000007 | 0,200000000 |
-| B | 0,200000014 | Über der Bestgrenze verwerfen | 0,200000007 | 0,200000000 |
-| C | 0,190000000 | Verbesserung annehmen und Fehlerzähler zurücksetzen | 0,190000000 | 0,190000000 |
+| Revision | Kombinierter Wert | Entscheidung                                        | Aktiver Wert nach Prüfung |    Bestwert |
+| -------- | ----------------: | --------------------------------------------------- | ------------------------: | ----------: |
+| Start    |       0,200000000 | Ausgangsstand                                       |               0,200000000 | 0,200000000 |
+| A        |       0,200000007 | Innerhalb beider Grenzen annehmen                   |               0,200000007 | 0,200000000 |
+| B        |       0,200000014 | Über der Bestgrenze verwerfen                       |               0,200000007 | 0,200000000 |
+| C        |       0,190000000 | Verbesserung annehmen und Fehlerzähler zurücksetzen |               0,190000000 | 0,190000000 |
 
 Der Vergleich erfolgt in binärer 64-Bit-Gleitkommaarithmetik vor jeder Rundung für die Anzeige.
 Der Prüfer verwendet dieselbe Additionsreihenfolge für die absolute Grenze. Die Nachrechnung einer einzelnen
@@ -6204,14 +6204,14 @@ in der Kombination von einem Fehler beim Berechnen der Spektren. Die Rohwerte si
 Die Quelle hat eine weiche Abweichung von einer halben Skala. Die beiden Parameterstrafen betragen
 null und eins. Die Komplexität ergibt sich aus zwei aktiven Stufen, einer aktiven Quelle und einem freien Wert.
 
-| Term | Rohwert | Skala | Gewicht | Quotient | Beitrag |
-|---|---:|---:|---:|---:|---:|
-| Zeit | 0,01 | 0,01 | 0,5 | 1 | 0,5 |
-| Spektrum | 0,01 | 0,1 | 0,2 | 0,1 | 0,02 |
-| Wahrnehmung Mel | 0,025 | 0,025 | 0,2 | 1 | 0,2 |
-| Plausibilität | 0,25 + 0,5 | 1 | 0,01 | 0,75 | 0,0075 |
-| Komplexität | 2,2 | 1 | 0,001 | 2,2 | 0,0022 |
-| Gesamtsumme | | | | | **0,7297** |
+| Term            |    Rohwert | Skala | Gewicht | Quotient |    Beitrag |
+| --------------- | ---------: | ----: | ------: | -------: | ---------: |
+| Zeit            |       0,01 |  0,01 |     0,5 |        1 |        0,5 |
+| Spektrum        |       0,01 |   0,1 |     0,2 |      0,1 |       0,02 |
+| Wahrnehmung Mel |      0,025 | 0,025 |     0,2 |        1 |        0,2 |
+| Plausibilität   | 0,25 + 0,5 |     1 |    0,01 |     0,75 |     0,0075 |
+| Komplexität     |        2,2 |     1 |   0,001 |      2,2 |     0,0022 |
+| Gesamtsumme     |            |       |         |          | **0,7297** |
 
 Mit denselben Teilwerten ergibt die reine Fehlerbewertung 0,01 und das klassische Standardprofil
 $0{,}01+0{,}0025+0{,}0022+0{,}005=0{,}0197$. Bei deaktiviertem Wahrnehmungsgewicht beträgt die kombinierte
@@ -6224,9 +6224,9 @@ Die Zeitbezugsskala beträgt eins. Alle anderen Gewichte sind null. Eine Skalen�
 neuen Vergleich. Beide Kandidaten werden darin erneut aus denselben Rohwerten berechnet.
 
 | Kandidat | Zeitwert | Mel-Wert | Score bei Mel-Skala 1 | Score bei Mel-Skala 100 |
-|---|---:|---:|---:|---:|
-| A | 0,01 | 0,20 | 0,21 | 0,012 |
-| B | 0,04 | 0,05 | 0,09 | 0,0405 |
+| -------- | -------: | -------: | --------------------: | ----------------------: |
+| A        |     0,01 |     0,20 |                  0,21 |                   0,012 |
+| B        |     0,04 |     0,05 |                  0,09 |                  0,0405 |
 
 Bei Skala eins gewinnt B, bei Skala 100 gewinnt A. Eine Auswahl über die vier Scorefelder gemeinsam
 würde verschiedene Vergleichsdefinitionen vermengen.
@@ -6263,12 +6263,12 @@ W = \frac{(1+1/4)U}{2\cdot40\cdot512^2}\,|1-a^2|
 J_{\mathrm{mix}} = 50E+2S+8W+0{,}0001.
 ```
 
-| Hypothese | Ausgang a in FS | E | S in FS | W in FS² | Kombinierter Sollwert |
-|---|---:|---:|---:|---:|---:|
-| Originalgetreu | 1 | 0 | 0 | 0 | 0,0001 |
-| Halber Pegel | 0,5 | 0,25 | 0,000854492188 | 0,000021873596 | 12,501983973146 |
-| Stumme Schätzung | 0 | 1 | 0,001708984375 | 0,000029164795 | 50,003751287111 |
-| Umgekehrtes Vorzeichen | −1 | 4 | 0 | 0 | 200,0001 |
+| Hypothese              | Ausgang a in FS |    E |        S in FS |       W in FS² | Kombinierter Sollwert |
+| ---------------------- | --------------: | ---: | -------------: | -------------: | --------------------: |
+| Originalgetreu         |               1 |    0 |              0 |              0 |                0,0001 |
+| Halber Pegel           |             0,5 | 0,25 | 0,000854492188 | 0,000021873596 |       12,501983973146 |
+| Stumme Schätzung       |               0 |    1 | 0,001708984375 | 0,000029164795 |       50,003751287111 |
+| Umgekehrtes Vorzeichen |              −1 |    4 |              0 |              0 |              200,0001 |
 
 Der Prüflauf startet mit stummer Schätzung, übernimmt den halben Originalpegel, verwirft die invertierte
 Spur und übernimmt schließlich die originalgetreue Schätzung. Beim Abbruch unmittelbar nach der Verwerfung
@@ -6288,15 +6288,15 @@ Der Auftrag speichert je Versuch den Vergleichsschlüssel, Revisions- und Eltern
 Versuchsnummer und die getrennten Felder der folgenden Tabelle. Die unabhängige Auswertung liest die
 Teilgrößen und Gewichte vor der Bildung des Gesamtergebnisses.
 
-| Feld | Inhalt |
-|---|---|
-| mode, profile_version, objective | Gewählter Modus, Profilversion und maßgebliche Bewertungsgröße |
-| terms | Geordnete Folge aus Termkennung, Status, Rohwert, Einheit, Skala, Gewicht, Quotient und Beitrag |
-| raw_penalties | R, P, C samt Anzahl der Annahmen, Stufen, Quellen und Freiheitsgrade |
-| hard_checks | Geprüfte Kennungen, Grenzwert, Istwert und erster Verletzungsgrund |
-| previous_score, best_before, trial_score | Letzter akzeptierter Stand, bisheriges Minimum und Probe vor Entscheidung |
-| accepted, reason, best_after | Entscheidung, Begründung und Minimum nach Entscheidung |
-| returned_revision | Bei Abschluss die Kennung des tatsächlich ausgegebenen Modells |
+| Feld                                     | Inhalt                                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| mode, profile_version, objective         | Gewählter Modus, Profilversion und maßgebliche Bewertungsgröße                                  |
+| terms                                    | Geordnete Folge aus Termkennung, Status, Rohwert, Einheit, Skala, Gewicht, Quotient und Beitrag |
+| raw_penalties                            | R, P, C samt Anzahl der Annahmen, Stufen, Quellen und Freiheitsgrade                            |
+| hard_checks                              | Geprüfte Kennungen, Grenzwert, Istwert und erster Verletzungsgrund                              |
+| previous_score, best_before, trial_score | Letzter akzeptierter Stand, bisheriges Minimum und Probe vor Entscheidung                       |
+| accepted, reason, best_after             | Entscheidung, Begründung und Minimum nach Entscheidung                                          |
+| returned_revision                        | Bei Abschluss die Kennung des tatsächlich ausgegebenen Modells                                  |
 
 Bei einer abgelehnten Probe protokolliert der Dienst soweit vorhanden die fehlerauslösende Kennung,
 den Versuchszähler und die unveränderte Bestkennung. Ein aktiver, unmessbarer Wert trägt den fachlichen
@@ -6340,13 +6340,13 @@ Bestätigte Verluste aus dem Quellprotokoll besitzen einen eigenen Eingang. Die 
 Spuren des Messlabors bleiben während dieses Laufs bei ARC-018. Ein zweiter, eigenständiger Reparaturlauf
 darf eine bekannte Verlustposition gemäß LH-QA-29 erhalten. Der Bericht hält beide Laufkennungen auseinander.
 
-| Menge | Entstehung | Zulässige Verwendung |
-|---|---|---|
-| D Detektion | Automatischer Befund mit Klasse und Evidenz vor manueller Freigabe | Treffervergleich gegen die verdeckte Sollmaske |
-| L Bestätigter Verlust | Explizite Meldung mit Quellposition oder belegte Verlustmarkierung | Separater Auftrag mit bekannter Maske |
-| A Freigabe | Validierte Auswahl aus Befunden, bestätigten Verlusten oder gekennzeichneten Nutzervorgaben | Erlaubte Änderung im lokalen Pfad |
-| B Bearbeitung | Tatsächlich ersetzte Positionen mit Modell- und Revisionskennung | Ursachennachweis und Prüfung des Schutzbereichs |
-| G Sollmaske | Vorab eingefrorene Schadenspositionen des Messlabors | Ausschließlich unabhängige Auswertung |
+| Menge                 | Entstehung                                                                                  | Zulässige Verwendung                            |
+| --------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| D Detektion           | Automatischer Befund mit Klasse und Evidenz vor manueller Freigabe                          | Treffervergleich gegen die verdeckte Sollmaske  |
+| L Bestätigter Verlust | Explizite Meldung mit Quellposition oder belegte Verlustmarkierung                          | Separater Auftrag mit bekannter Maske           |
+| A Freigabe            | Validierte Auswahl aus Befunden, bestätigten Verlusten oder gekennzeichneten Nutzervorgaben | Erlaubte Änderung im lokalen Pfad               |
+| B Bearbeitung         | Tatsächlich ersetzte Positionen mit Modell- und Revisionskennung                            | Ursachennachweis und Prüfung des Schutzbereichs |
+| G Sollmaske           | Vorab eingefrorene Schadenspositionen des Messlabors                                        | Ausschließlich unabhängige Auswertung           |
 
 Ein Maskeneintrag enthält Abschnitt, Kanalindex ab null, Start inklusive, Ende exklusiv, Schadenstyp,
 Herkunft, Entscheidungsstatus, Konfidenz mit Gültigkeit und Kennung des Eingabestands.
@@ -6402,12 +6402,12 @@ relative Verbesserung. Die identifizierbaren Pflichtfälle nach LH-QA-29 besitze
 und positiven Basisfehler. Ein späterer technischer Ausfall oder eine unterlassene Pflichtreparatur bleibt
 ein Fehlschlag im zugehörigen Korpus. Eine leere automatische Maske verkleinert die Sollmenge nicht.
 
-| Probe | Basisenergie des Fehlers | Fehlerenergie nach Bearbeitung | Verbesserung | Entscheidung |
-|---|---:|---:|---:|---|
-| Kurzer Impuls | 0,08 | 0,04 | 50 % | Grenze aus LH-FA-143 erreicht |
-| Übersteuerung | 0,10 | 0,07 | 30 % | Grenze aus LH-QA-29 erreicht |
-| Lücke | 0,10 | 0,071 | 29 % | Grenze aus LH-QA-29 verfehlt |
-| Identische fehlerbehaftete Ausgabe | 0,10 | 0,10 | 0 % | Keine Verbesserung |
+| Probe                              | Basisenergie des Fehlers | Fehlerenergie nach Bearbeitung | Verbesserung | Entscheidung                  |
+| ---------------------------------- | -----------------------: | -----------------------------: | -----------: | ----------------------------- |
+| Kurzer Impuls                      |                     0,08 |                           0,04 |         50 % | Grenze aus LH-FA-143 erreicht |
+| Übersteuerung                      |                     0,10 |                           0,07 |         30 % | Grenze aus LH-QA-29 erreicht  |
+| Lücke                              |                     0,10 |                          0,071 |         29 % | Grenze aus LH-QA-29 verfehlt  |
+| Identische fehlerbehaftete Ausgabe |                     0,10 |                           0,10 |          0 % | Keine Verbesserung            |
 
 Die Entscheidung verwendet die ungerundeten Energien. Bei einer erforderlichen Senkung um 30 % vergleicht
 der Prüfer $10Q_G(y)\le7Q_G(b)$. Die Klickprobe verlangt $2Q_G(y)\le Q_G(b)$.
@@ -6572,14 +6572,14 @@ Beobachtung gleicher Spitzenwerte. Ein einzelner Messwert am höchsten darstellb
 LH-FA-147.a einen zählbaren Grenztreffer. Für die Feststellung verlorener Information gelten zusätzlich
 die nachstehenden Evidenzregeln. Das Ereignis führt unabhängig voneinander Befund und Sicherheit der Ursache.
 
-| Beobachtung | Befund | Auswirkung auf die Freigabe |
-|---|---|---|
-| Explizite Verlustmeldung mit Originalintervall und Kanal | Bestätigter Dropout in L | Für die Reparatur wählbar, gesonderter Nachweis |
-| Zwei oder mehr aufeinanderfolgende Werte am selben belegten Anschlag | Clippingkandidat mit Polarität und Grenzwert | Bei bekanntem Begrenzungsprofil und gültigen Flanken lokal freigebbar |
-| Gleichbleibende Spitze bei unbekannter Herkunft | Verdacht mit offener Ursache | Technischen Verdacht ausweisen, automatische Reparatur sperren |
-| Abrupter Einbruch mit konsistenter Fortsetzung auf beiden Seiten | Dropoutkandidat | Nur bei bestandener Kontextprobe zur lokalen Reparatur anbieten |
-| Ruhiger Abschnitt ohne Grenz- oder Verlustbeleg | Kein gesicherter Aussetzer | PCM beibehalten, Stille zulassen |
-| Fehlender Nachbar am Dateirand | Vorhandene Evidenz mit einseitigem Kontext | Bestätigter Schaden bleibt sichtbar, zweiseitiges Referenzverfahren gesperrt |
+| Beobachtung                                                          | Befund                                       | Auswirkung auf die Freigabe                                                  |
+| -------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| Explizite Verlustmeldung mit Originalintervall und Kanal             | Bestätigter Dropout in L                     | Für die Reparatur wählbar, gesonderter Nachweis                              |
+| Zwei oder mehr aufeinanderfolgende Werte am selben belegten Anschlag | Clippingkandidat mit Polarität und Grenzwert | Bei bekanntem Begrenzungsprofil und gültigen Flanken lokal freigebbar        |
+| Gleichbleibende Spitze bei unbekannter Herkunft                      | Verdacht mit offener Ursache                 | Technischen Verdacht ausweisen, automatische Reparatur sperren               |
+| Abrupter Einbruch mit konsistenter Fortsetzung auf beiden Seiten     | Dropoutkandidat                              | Nur bei bestandener Kontextprobe zur lokalen Reparatur anbieten              |
+| Ruhiger Abschnitt ohne Grenz- oder Verlustbeleg                      | Kein gesicherter Aussetzer                   | PCM beibehalten, Stille zulassen                                             |
+| Fehlender Nachbar am Dateirand                                       | Vorhandene Evidenz mit einseitigem Kontext   | Bestätigter Schaden bleibt sichtbar, zweiseitiges Referenzverfahren gesperrt |
 
 **Grenzprüfung.** Das digitale PCM-Profil verwendet die tatsächlichen positiven und negativen Codes gemäß
 LH-FA-27.a. Bei bekanntem, separat vereinbartem hartem Clipping verwendet der Detektor die an das Eingaberaster
@@ -6630,13 +6630,13 @@ früher endenden Seite vor, bei gleichem Ende rücken beide vor. Die beiden Meng
 Gesamtlängen abzüglich der Schnittlänge. Die Auswertung summiert die drei Zähler vor der Berechnung von F1
 über alle Kanäle und Testfälle je Schadenstyp. Sie berichtet zusätzlich je Fall und Kanal die Einzelzähler.
 
-| Soll und Meldung auf derselben Spur | TP | FP | FN | F1 |
-|---|---:|---:|---:|---:|
-| Soll [100,200), erkannt [100,180) | 80 | 0 | 20 | 0,888889 |
-| Soll [100,200), erkannt [110,210) | 90 | 10 | 10 | 0,90 |
-| Soll [100,200), erkannt [200,300) | 0 | 100 | 100 | 0 |
-| Soll links [100,200), erkannt rechts [100,200) über beide Kanäle | 0 | 100 | 100 | 0 |
-| Zwei leere Masken | 0 | 0 | 0 | Ohne positiven Nenner |
+| Soll und Meldung auf derselben Spur                              |   TP |   FP |   FN |                    F1 |
+| ---------------------------------------------------------------- | ---: | ---: | ---: | --------------------: |
+| Soll [100,200), erkannt [100,180)                                |   80 |    0 |   20 |              0,888889 |
+| Soll [100,200), erkannt [110,210)                                |   90 |   10 |   10 |                  0,90 |
+| Soll [100,200), erkannt [200,300)                                |    0 |  100 |  100 |                     0 |
+| Soll links [100,200), erkannt rechts [100,200) über beide Kanäle |    0 |  100 |  100 |                     0 |
+| Zwei leere Masken                                                |    0 |    0 |    0 | Ohne positiven Nenner |
 
 Der letzte Fall zählt als geprüfte Negativkontrolle mit separat ausgewiesener Fehlalarmzahl.
 Eine Meldung auf einer leeren Sollspur trägt ihre volle Länge zum FP-Zähler bei.
@@ -6744,12 +6744,12 @@ bei positiver Tieftonenergie. Die Schwelle bezieht sich bei verschwindender Vorg
 Boden $10^{-12}$ FS². Die Auswertung zählt zusammenhängende Kandidatenfenster je Kanal.
 Sie prüft die folgenden Gegenhypothesen, bevor sie eine Bearbeitung freigibt.
 
-| Beobachtung | Entscheidung im technischen Vergleichsprofil |
-|---|---|
+| Beobachtung                                                                                                               | Entscheidung im technischen Vergleichsprofil                                             |
+| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Fortgesetzte stabile Partialspur in der Zielregion mit mindestens drei passenden harmonischen Ordnungen innerhalb 25 Cent | Das belegte Nutzband schützen. Bei untrennbarer Konkurrenz den Befund unbestimmt lassen. |
-| Ein bis acht Kandidatenfenster mit folgendem Sprachabschnitt | Plosivkandidat mit markiertem Einsatz und Ende |
-| Mindestens neun Kandidatenfenster mit breit verteilter, wechselnder Tieftonenergie | Windkandidat mit ausgewiesener Stütze |
-| Mehrdeutige Zuordnung zwischen Nutzbass und Luftstrom | Unbestimmt melden und den betroffenen Bereich durchreichen |
+| Ein bis acht Kandidatenfenster mit folgendem Sprachabschnitt                                                              | Plosivkandidat mit markiertem Einsatz und Ende                                           |
+| Mindestens neun Kandidatenfenster mit breit verteilter, wechselnder Tieftonenergie                                        | Windkandidat mit ausgewiesener Stütze                                                    |
+| Mehrdeutige Zuordnung zwischen Nutzbass und Luftstrom                                                                     | Unbestimmt melden und den betroffenen Bereich durchreichen                               |
 
 Die Sprachprobe verlangt innerhalb der folgenden zehn Fenster ein aktives, identifizierbares Sprachsegment
 der gebundenen Sprachspur. Die Windprobe verlangt in mindestens der Hälfte der Kandidatenfenster mindestens
@@ -6852,11 +6852,11 @@ Bei nächster Rundung mit Gleichstand zur geraden Zahl gehören beide halben Stu
 Bei einem ungeraden inneren Code sind beide Grenzen offen. Der Kontrollfall mit $\Delta=0{,}125$
 verwendet folgende Intervallgrenzen.
 
-| Code | Rekonstruktionswert | Zulässige Werte vor erneuter Quantisierung |
-|---:|---:|---|
-| 2 | 0,25 | [0,1875 bis 0,3125] einschließlich beider Grenzen |
-| 3 | 0,375 | Größer als 0,3125 und kleiner als 0,4375 |
-| −2 | −0,25 | [−0,3125 bis −0,1875] einschließlich beider Grenzen |
+| Code | Rekonstruktionswert | Zulässige Werte vor erneuter Quantisierung          |
+| ---: | ------------------: | --------------------------------------------------- |
+|    2 |                0,25 | [0,1875 bis 0,3125] einschließlich beider Grenzen   |
+|    3 |               0,375 | Größer als 0,3125 und kleiner als 0,4375            |
+|   −2 |               −0,25 | [−0,3125 bis −0,1875] einschließlich beider Grenzen |
 
 Bei Abschneiden gegen null umfasst ein positiver innerer Code das Intervall $[q\Delta,(q+1)\Delta)$,
 ein negativer das Intervall $((q-1)\Delta,q\Delta]$ und der Nullcode $(-\Delta,\Delta)$.
@@ -6895,12 +6895,12 @@ Das Einzeltongitter verlangt eine Grundfrequenz von 1000 Hz. Das Pflichtprofil d
 zwei bis einschließlich 20. Das Zweitongitter verwendet 5000 und 7000 Hz.
 Der Zweitonlauf verwendet folgende vorab festgelegten Mischprodukte mit tatsächlichen positiven Frequenzen.
 
-| Herkunft | Frequenz im Kontrollprofil | Bin |
-|---|---:|---:|
-| Differenz der Träger | 2000 Hz | 2000 |
-| Summe der Träger | 12 000 Hz | 12000 |
-| Zweimal unterer Träger minus oberer Träger | 3000 Hz | 3000 |
-| Zweimal oberer Träger minus unterer Träger | 9000 Hz | 9000 |
+| Herkunft                                   | Frequenz im Kontrollprofil |   Bin |
+| ------------------------------------------ | -------------------------: | ----: |
+| Differenz der Träger                       |                    2000 Hz |  2000 |
+| Summe der Träger                           |                  12 000 Hz | 12000 |
+| Zweimal unterer Träger minus oberer Träger |                    3000 Hz |  3000 |
+| Zweimal oberer Träger minus unterer Träger |                    9000 Hz |  9000 |
 
 Ein eigenes Profil darf weitere explizit deklarierte Ordnungen und andere Testpaare verwenden.
 Der Planer bildet alle angeforderten Frequenzen vor der Messung aus den ursprünglichen Frequenzen.
@@ -6925,10 +6925,10 @@ Die Abnahme hält diese Fälle von den analytischen Kontrollwerten auseinander.
 Der Prüfer verarbeitet exakt den gültigen Messabschnitt mit der Vorwärts-DFT aus LH-FA-90.a.
 Der Koeffizient X[k] enthält die unskalierte komplexe Summe. Für die einseitige Energie je Bin gilt
 
-| Position | Leistung P[k] |
-|---|---|
-| DC und bei geradem N auch Nyquist | Betrag von X[k] zum Quadrat geteilt durch N² |
-| Innere Bins mit 0 < 2k < N | Zweifaches Betragsquadrat von X[k] geteilt durch N² |
+| Position                          | Leistung P[k]                                       |
+| --------------------------------- | --------------------------------------------------- |
+| DC und bei geradem N auch Nyquist | Betrag von X[k] zum Quadrat geteilt durch N²        |
+| Innere Bins mit 0 < 2k < N        | Zweifaches Betragsquadrat von X[k] geteilt durch N² |
 
 Bei einem Sinus mit Spitzenamplitude 0,4 FS in einem inneren Bin entstehen Leistung 0,08 FS² und
 RMS 0,4 / √2 FS. Der Faktor zwei ergänzt den konjugierten Anteil in der Leistung.
@@ -6977,15 +6977,15 @@ Grenze überschritten. Der Vergleich benutzt den linearen Wert vor jeder Anzeige
 Ein gültiger Quotient null bleibt numerisch null. Sein Logpegel erhält einen fehlenden Zahlenwert und
 den Grund „Verhältnis null“. Für eine unbestimmte Messung fehlen beide Zahlen mit dem jeweiligen Grund.
 
-| Fall mit gültiger Konfiguration | Ergebnis je betroffener Größe |
-|---|---|
-| Leerer gültiger Ausschnitt | Keine Messframes und kein Quotient |
-| Digitale Stille mit gültiger Länge | DC und Peak null, Clippingzahl null, Quotienten unbestimmt wegen Stille |
-| Nur ein konstanter Offset | DC messbar, Wechselanteil fehlt, Quotienten unbestimmt |
-| Aktives Signal ohne hinreichenden Grundton | Unbestimmt wegen fehlender Anregung trotz messbarem Peak |
-| Nur einer der beiden Pflichtträger über dem Messboden | IMD unbestimmt mit Kennung des fehlenden Trägers |
-| Gültiger Träger und Energie null an sämtlichen Sollprodukten | Linearer Quotient null bei konfigurierten, gemessenen Produktpositionen |
-| Bekannte Kollision einer Pflichtlinie mit einer Aliaslinie im Eingang | Betroffene Zuordnung unbestimmt mit beiden Ursprungsfrequenzen |
+| Fall mit gültiger Konfiguration                                       | Ergebnis je betroffener Größe                                           |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Leerer gültiger Ausschnitt                                            | Keine Messframes und kein Quotient                                      |
+| Digitale Stille mit gültiger Länge                                    | DC und Peak null, Clippingzahl null, Quotienten unbestimmt wegen Stille |
+| Nur ein konstanter Offset                                             | DC messbar, Wechselanteil fehlt, Quotienten unbestimmt                  |
+| Aktives Signal ohne hinreichenden Grundton                            | Unbestimmt wegen fehlender Anregung trotz messbarem Peak                |
+| Nur einer der beiden Pflichtträger über dem Messboden                 | IMD unbestimmt mit Kennung des fehlenden Trägers                        |
+| Gültiger Träger und Energie null an sämtlichen Sollprodukten          | Linearer Quotient null bei konfigurierten, gemessenen Produktpositionen |
+| Bekannte Kollision einer Pflichtlinie mit einer Aliaslinie im Eingang | Betroffene Zuordnung unbestimmt mit beiden Ursprungsfrequenzen          |
 
 Der technische Kontrolllauf verlangt je benötigtem Träger einen RMS größer als 0,00000001 FS.
 Exakt null und positive Werte bis einschließlich dieser Grenze erhalten unterscheidbare Ursachen.
@@ -7003,23 +7003,23 @@ Für die N gültigen Samples mit Index n von 0 bis N − 1 gelten folgende Reche
 Die Funktion I(v) liefert 1, wenn v den unteren Anschlag erreicht oder unterschreitet oder den oberen
 Anschlag erreicht oder überschreitet. Für alle Werte dazwischen liefert sie 0.
 
-| Messgröße | Berechnung je Kanal |
-|---|---|
+| Messgröße         | Berechnung je Kanal              |
+| ----------------- | -------------------------------- |
 | Gleichanteil (DC) | Summe aller x[n] geteilt durch N |
-| Samplepeak | Größter Betrag aller x[n] |
-| Clippingzahl C | Summe aller I(x[n]) |
-| Clippingquote | C / N |
+| Samplepeak        | Größter Betrag aller x[n]        |
+| Clippingzahl C    | Summe aller I(x[n])              |
+| Clippingquote     | C / N                            |
 
 Bei N = 0 gilt der Status „Keine Messframes“. Der Bericht enthält positive und negative Zähler,
 ihre Summe und die Zahl der zusammenhängenden Läufe je Polarität.
 Der interpolierte True Peak läuft als getrennte Messung gemäß LH-FA-137.a.
 
-| Digitaler Vektor | Erwartete Auswertung vor Formatkonvertierung |
-|---|---|
-| Float (−1, −0,5, 0, 0,5, 1) | DC null, Peak eins, zwei Grenztreffer in fünf Frames und Quote 40 % |
-| Float (1, 1, 0, −1) | Zwei obere und ein unterer Treffer, zwei Läufe, DC 0,25 und Quote 75 % |
+| Digitaler Vektor                                  | Erwartete Auswertung vor Formatkonvertierung                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Float (−1, −0,5, 0, 0,5, 1)                       | DC null, Peak eins, zwei Grenztreffer in fünf Frames und Quote 40 %                           |
+| Float (1, 1, 0, −1)                               | Zwei obere und ein unterer Treffer, zwei Läufe, DC 0,25 und Quote 75 %                        |
 | PCM16 mit Codes (−32768, −32767, 0, 32766, 32767) | Je ein unterer und oberer Treffer. Positiver Spitzenwert 32767/32768 FS, absoluter Peak eins. |
-| Float (0,25, 0,25, 0,25, 0,25) | DC 0,25 und Peak 0,25, kein Treffer und kein verwertbarer Grundton |
+| Float (0,25, 0,25, 0,25, 0,25)                    | DC 0,25 und Peak 0,25, kein Treffer und kein verwertbarer Grundton                            |
 
 Ein Rastertreffer allein liefert die digitale Zählung. Der Nachweis einer verlorenen Signalspitze folgt
 dem getrennten Ursachenvertrag aus LH-FA-144.a. Bei bekannten Integercodes nennt die Ausgabe die Bittiefe,
@@ -7031,10 +7031,10 @@ Ein Floatblock ohne Metadaten über vorherige Wandlungen liefert keine gesichert
 Das Labor berichtet den Gesamt-RMS A(U) in FS sowie die mittlere spektrale Leistungsdichte für das
 Rechteckfenster mit Binbreite Δf = fₛ / N.
 
-| Größe | Rechenweg |
-|---|---|
-| Restleistung | Summe der Leistungen P[k] aller Bins in U |
-| Ausgewertete Bandbreite | Anzahl der Bins in U mal Δf |
+| Größe                              | Rechenweg                                                    |
+| ---------------------------------- | ------------------------------------------------------------ |
+| Restleistung                       | Summe der Leistungen P[k] aller Bins in U                    |
+| Ausgewertete Bandbreite            | Anzahl der Bins in U mal Δf                                  |
 | Mittlere spektrale Leistungsdichte | Restleistung geteilt durch ausgewertete Bandbreite in FS²/Hz |
 
 Der Zweitonpfad entfernt zusätzlich beide Träger, die reinen Harmonischen im Auswerteband und alle deklarierten
@@ -7048,17 +7048,17 @@ freigegebene Kalibrierung aus LH-FA-155.a voraus. Ohne sie bleiben die Pegel auf
 Jede Linie startet bei Phase null als Kosinus gemäß der Referenzzeitbasis. Die gemeinsame Länge von einer
 Sekunde hält alle aufgeführten Komponenten exakt auf dem Raster.
 
-| Frequenz | Spitzenamplitude | Zuordnung |
-|---:|---:|---|
-| 1000 Hz | 0,4 | Grundton |
-| 2000 Hz | 0,012 | Zweite Harmonische |
-| 3000 Hz | 0,016 | Dritte Harmonische |
-| 3750 Hz | 0,015 | Nicht harmonische Störlinie im Restband |
+| Frequenz | Spitzenamplitude | Zuordnung                               |
+| -------: | ---------------: | --------------------------------------- |
+|  1000 Hz |              0,4 | Grundton                                |
+|  2000 Hz |            0,012 | Zweite Harmonische                      |
+|  3000 Hz |            0,016 | Dritte Harmonische                      |
+|  3750 Hz |            0,015 | Nicht harmonische Störlinie im Restband |
 
-| Messgröße | Rechnung | Linearer Sollwert |
-|---|---|---|
-| THD | √(0,012² + 0,016²) / 0,4 | 0,05 |
-| THD+N | √(0,012² + 0,016² + 0,015²) / 0,4 | 0,0625 |
+| Messgröße | Rechnung                          | Linearer Sollwert |
+| --------- | --------------------------------- | ----------------- |
+| THD       | √(0,012² + 0,016²) / 0,4          | 0,05              |
+| THD+N     | √(0,012² + 0,016² + 0,015²) / 0,4 | 0,0625            |
 
 Die Sollwerte betragen 5 % und 6,25 % oder rund −26,0206 dB und −24,0824 dB.
 Der gemeinsame RMS-Faktor kürzt sich. Der Samplepeak beträgt 0,443 FS bei Frame null.
@@ -7089,9 +7089,9 @@ Linienamplituden bei orthogonalen Binpositionen. Die Blockaufteilungen mit 128, 
 einschließlich Rest müssen denselben zusammenhängenden DFT-Ausschnitt bilden.
 
 | Probe ohne zusätzliche Störlinien außer den vorgegebenen | Grundenergie je Frame in FS² | Gesamtenergie je Frame in FS² | Samplepeak bei gemeinsamer Kosinusphase null |
-|---|---:|---:|---:|
-| Einzelträger mit zwei Harmonischen und Restlinie | 0,08 | 0,0803125 | 0,443 FS |
-| Trägerpaar mit den zwei aktiven IM-Produkten | 0,125 | 0,1250125 | 0,707 FS |
+| -------------------------------------------------------- | ---------------------------: | ----------------------------: | -------------------------------------------: |
+| Einzelträger mit zwei Harmonischen und Restlinie         |                         0,08 |                     0,0803125 |                                     0,443 FS |
+| Trägerpaar mit den zwei aktiven IM-Produkten             |                        0,125 |                     0,1250125 |                                     0,707 FS |
 
 Die gemeinsame Kosinusphase liefert den Sollpeak bereits am ersten Frame.
 Zusätzlich zum Energienachweis prüft das Labor die exakte Anzahl gültiger Frames.
@@ -7105,14 +7105,14 @@ Die Sollwerte stammen aus unabhängigen Rechenwegen. Eine Wiederholung mit ander
 die Menge der gültigen Beobachtungen und die Zuordnung auf der Originalzeitachse nicht.
 Die folgenden Zahlen gelten je Fallgruppe. Je Priorität gilt das Lieferprofil aus LH-FA-03.a.
 
-| Anforderung | Prüfgruppe | Entscheidung |
-|---|---|---|
-| LH-FA-142 | Mindestens 60 positive Prüfungen und 20 weitere Negativ- oder Zweifelsfälle | SNR-Median, Brummenergie und Nichtzielpegel einzeln ausweisen |
-| LH-FA-143 | Mindestens 60 positive Prüfungen und 20 weitere Negativ- oder Zweifelsfälle | Ereignis-F1 sowie bei 60 Pflichtfällen mindestens 48 Fälle mit halbierter Fehlerenergie |
-| LH-FA-144 | Je 50 Vektoren zur Detektion und die identifizierbaren Gruppen nach LH-QA-29 | Beide Maskenquoten, beide Verbesserungsquoten und Schutzbereich getrennt bestehen |
-| LH-FA-145 | Mindestens 60 positive Prüfungen und 20 weitere Negativ- oder Zweifelsfälle | Störabsenkung und SI-SDR-Gewinn mit separatem Median |
-| LH-FA-146 | Bei Lieferung 60 Fälle mit Original- und Zielbandvergleich | Bei 60 identifizierbaren Fällen mindestens 45 Erfolge und Einhaltung der Erhaltungsgrenze |
-| LH-FA-147 | Mindestens 40 Verzerrungs- und Intermodulationsmessungen | Je gültigem Quotienten höchstens 0,5 Prozentpunkte Fehler sowie exakte Peak- und Grenzwertzählung |
+| Anforderung | Prüfgruppe                                                                   | Entscheidung                                                                                      |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| LH-FA-142   | Mindestens 60 positive Prüfungen und 20 weitere Negativ- oder Zweifelsfälle  | SNR-Median, Brummenergie und Nichtzielpegel einzeln ausweisen                                     |
+| LH-FA-143   | Mindestens 60 positive Prüfungen und 20 weitere Negativ- oder Zweifelsfälle  | Ereignis-F1 sowie bei 60 Pflichtfällen mindestens 48 Fälle mit halbierter Fehlerenergie           |
+| LH-FA-144   | Je 50 Vektoren zur Detektion und die identifizierbaren Gruppen nach LH-QA-29 | Beide Maskenquoten, beide Verbesserungsquoten und Schutzbereich getrennt bestehen                 |
+| LH-FA-145   | Mindestens 60 positive Prüfungen und 20 weitere Negativ- oder Zweifelsfälle  | Störabsenkung und SI-SDR-Gewinn mit separatem Median                                              |
+| LH-FA-146   | Bei Lieferung 60 Fälle mit Original- und Zielbandvergleich                   | Bei 60 identifizierbaren Fällen mindestens 45 Erfolge und Einhaltung der Erhaltungsgrenze         |
+| LH-FA-147   | Mindestens 40 Verzerrungs- und Intermodulationsmessungen                     | Je gültigem Quotienten höchstens 0,5 Prozentpunkte Fehler sowie exakte Peak- und Grenzwertzählung |
 
 **Zähler und Status.** Die Planung friert je Gruppe positive Fälle, Mehrdeutigkeiten, Gültigkeitsbedingungen
 und Bezugsintervalle vor dem ersten Lauf ein. Die Pflichtfälle bleiben bei fehlender Ausgabe im Nenner.
@@ -7397,13 +7397,13 @@ und Verzerrung entsprechend den Toleranzen des jeweiligen Prüfgegenstands ausge
 Die Prüffrequenz steigt oder fällt linear von f₀ auf f₁ (jeweils in Hz) über die Dauer T > 0 in Sekunden.
 Der Generator zählt die Frames n ab null. Die Abtastrate fₛ ist in Hz angegeben, die Startphase p₀ in Radiant.
 
-| Größe | Berechnung |
-|---|---|
-| Zeit seit Beginn | t = n / fₛ |
-| Frequenzänderung in Hz pro Sekunde | a = (f₁ − f₀) / T |
-| Momentanfrequenz in Hz | f(t) = f₀ + a · t |
-| Integrierte Phase in Radiant | p(t) = p₀ + 2π · (f₀ · t + a · t² / 2) |
-| Samplewert | x[n] = Prüfpegel · sin(p(t)) |
+| Größe                              | Berechnung                             |
+| ---------------------------------- | -------------------------------------- |
+| Zeit seit Beginn                   | t = n / fₛ                             |
+| Frequenzänderung in Hz pro Sekunde | a = (f₁ − f₀) / T                      |
+| Momentanfrequenz in Hz             | f(t) = f₀ + a · t                      |
+| Integrierte Phase in Radiant       | p(t) = p₀ + 2π · (f₀ · t + a · t² / 2) |
+| Samplewert                         | x[n] = Prüfpegel · sin(p(t))           |
 
 Bei gleichen Grenzfrequenzen ist a gleich null und die Prüffrequenz bleibt konstant.
 
@@ -7430,14 +7430,14 @@ und Zustände. Die Ausgabe kann fortlaufend abgeholt werden.
 
 ### SPEC-002 — Audioblock
 
-| Feld | Bedeutung |
-|---|---|
-| stream_id, section_id | Strom und Abschnitt mit konstantem Format |
-| start_frame, frame_count | Erste Position und gültige Länge in Frames der angegebenen Rate |
-| rate_hz, channels | Positive Abtastrate und geordnete Kanalbezeichnungen |
-| samples | Ein gleich langer Float32-Puffer je Kanal, gültig bis zur Rückgabe des Blocks |
-| Originalcodes | Der Export hält Integerwerte gemäß LH-FA-27.a unabhängig von der Blocklebensdauer |
-| origin, mapping | Zeitursprung und Abbildung auf die Quellzeit einschließlich Laufzeitkorrektur |
+| Feld                     | Bedeutung                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| stream_id, section_id    | Strom und Abschnitt mit konstantem Format                                         |
+| start_frame, frame_count | Erste Position und gültige Länge in Frames der angegebenen Rate                   |
+| rate_hz, channels        | Positive Abtastrate und geordnete Kanalbezeichnungen                              |
+| samples                  | Ein gleich langer Float32-Puffer je Kanal, gültig bis zur Rückgabe des Blocks     |
+| Originalcodes            | Der Export hält Integerwerte gemäß LH-FA-27.a unabhängig von der Blocklebensdauer |
+| origin, mapping          | Zeitursprung und Abbildung auf die Quellzeit einschließlich Laufzeitkorrektur     |
 
 Wer Daten über die Blockübergabe hinaus benötigt, übernimmt sie in eigenen Speicher.
 Eine Lücke trägt Start und Dauer in der Zeitbasis des Abschnitts. Ein Metadatenwechsel eröffnet nach
@@ -7445,17 +7445,17 @@ Validierung einen neuen Abschnitt oder führt zur Ablehnung.
 
 ### SPEC-003 — Ergebnisdatensatz
 
-| Feld | Semantik |
-|---|---|
-| schema_version, analysis_id, module_id | Schema, Auftrag und fachlicher Erzeuger |
-| event_id, revision | Stabile Ereigniskennung innerhalb des Moduls und aufsteigende Revision ab 0 |
-| kind | Messung, Detektion, Hypothese, Schätzung, Lücke oder Abschluss |
-| section_id, start_frame, end_frame, rate_hz | Halboffenes Intervall auf der ursprünglichen Zeitachse |
-| execution | ausgeführt, nicht ausgeführt oder technischer Fehler |
-| detection | Bei ausgeführten Detektoren erkannt, nicht erkannt oder unbestimmt |
-| values | Je Größe Name, Wert, Einheit und Gültigkeitsstatus |
-| confidence | Endlicher Wert in [0,1], bei fehlender Angabe null im JSON-Sinn |
-| final | Kennzeichnet die letzte Revision des Ereignisses |
+| Feld                                        | Semantik                                                                    |
+| ------------------------------------------- | --------------------------------------------------------------------------- |
+| schema_version, analysis_id, module_id      | Schema, Auftrag und fachlicher Erzeuger                                     |
+| event_id, revision                          | Stabile Ereigniskennung innerhalb des Moduls und aufsteigende Revision ab 0 |
+| kind                                        | Messung, Detektion, Hypothese, Schätzung, Lücke oder Abschluss              |
+| section_id, start_frame, end_frame, rate_hz | Halboffenes Intervall auf der ursprünglichen Zeitachse                      |
+| execution                                   | ausgeführt, nicht ausgeführt oder technischer Fehler                        |
+| detection                                   | Bei ausgeführten Detektoren erkannt, nicht erkannt oder unbestimmt          |
+| values                                      | Je Größe Name, Wert, Einheit und Gültigkeitsstatus                          |
+| confidence                                  | Endlicher Wert in [0,1], bei fehlender Angabe null im JSON-Sinn             |
+| final                                       | Kennzeichnet die letzte Revision des Ereignisses                            |
 
 Eine Aktualisierung ersetzt die frühere Revision desselben Schlüssels aus Analyse, Modul und Ereignis.
 Ein fehlender Wert trägt JSON-null und einen Grund. Eine gemessene Null bleibt numerisch.
@@ -7474,25 +7474,25 @@ Referenzen, Prüfsummen und Ressourcenlimits geprüft. Eingebetteter Code und im
 
 ## 3. Defaults und Konstanten
 
-| ID | Name | Wert | Begründung |
-|---|---|---|---|
-| SPEC-005 | PCM-Standard | 48 kHz, 1024 Frames | LH-FA-27, explizite Quellmetadaten bleiben maßgeblich |
-| SPEC-006 | Stimmung | A4 = 440 Hz | LH-FA-05 und LH-FA-69 |
-| SPEC-007 | Optimierung | 32 Schritte, 3 Fehlschläge in Folge, 0,1 % Mindestverbesserung | LH-FA-38 |
-| SPEC-008 | Gewichte R, C, P | 0,01 / 0,001 / 0,01 | LH-FA-47 |
-| SPEC-009 | Hypothesensuche | 64 Strukturen, 256 Auswertungen, 3 Effektstufen | LH-QA-27 je Auftrag |
-| SPEC-010 | Netzwerk | deaktiviert | LH-RB-03 und LH-QA-13 |
+| ID       | Name             | Wert                                                           | Begründung                                            |
+| -------- | ---------------- | -------------------------------------------------------------- | ----------------------------------------------------- |
+| SPEC-005 | PCM-Standard     | 48 kHz, 1024 Frames                                            | LH-FA-27, explizite Quellmetadaten bleiben maßgeblich |
+| SPEC-006 | Stimmung         | A4 = 440 Hz                                                    | LH-FA-05 und LH-FA-69                                 |
+| SPEC-007 | Optimierung      | 32 Schritte, 3 Fehlschläge in Folge, 0,1 % Mindestverbesserung | LH-FA-38                                              |
+| SPEC-008 | Gewichte R, C, P | 0,01 / 0,001 / 0,01                                            | LH-FA-47                                              |
+| SPEC-009 | Hypothesensuche  | 64 Strukturen, 256 Auswertungen, 3 Effektstufen                | LH-QA-27 je Auftrag                                   |
+| SPEC-010 | Netzwerk         | deaktiviert                                                    | LH-RB-03 und LH-QA-13                                 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
-| ID | Code | Bedingung | Aktion |
-|---|---|---|---|
-| SPEC-011 | INVALID_CONFIG | Unbekannter Schlüssel, ungültiger Graph oder Parameter | Start ablehnen |
-| SPEC-012 | INVALID_INPUT | Ungültiges Format oder nicht endliches PCM | Eingabe zurückweisen |
-| SPEC-013 | STREAM_GAP | Fehlende Frames mit bekanntem Zeitbezug | Lücke melden und Verlauf trennen |
-| SPEC-014 | LIMIT_REACHED | Zeit-, Speicher- oder Suchgrenze | Grund und besten gültigen Stand melden |
-| SPEC-015 | OUTPUT_FAILED | Ausgabeziel ausgefallen | Erfolgsmeldung unterdrücken und Fehler melden |
-| SPEC-016 | INCOMPATIBLE_MODEL | Unbekannte Version oder falsche Prüfsumme | Import vor Aktivierung ablehnen |
+| ID       | Code               | Bedingung                                              | Aktion                                        |
+| -------- | ------------------ | ------------------------------------------------------ | --------------------------------------------- |
+| SPEC-011 | INVALID_CONFIG     | Unbekannter Schlüssel, ungültiger Graph oder Parameter | Start ablehnen                                |
+| SPEC-012 | INVALID_INPUT      | Ungültiges Format oder nicht endliches PCM             | Eingabe zurückweisen                          |
+| SPEC-013 | STREAM_GAP         | Fehlende Frames mit bekanntem Zeitbezug                | Lücke melden und Verlauf trennen              |
+| SPEC-014 | LIMIT_REACHED      | Zeit-, Speicher- oder Suchgrenze                       | Grund und besten gültigen Stand melden        |
+| SPEC-015 | OUTPUT_FAILED      | Ausgabeziel ausgefallen                                | Erfolgsmeldung unterdrücken und Fehler melden |
+| SPEC-016 | INCOMPATIBLE_MODEL | Unbekannte Version oder falsche Prüfsumme              | Import vor Aktivierung ablehnen               |
 
 ### SPEC-017 — Diagnose
 
@@ -7503,12 +7503,12 @@ ein gültiges Ergebnis.
 
 ## 5. Metriken und Tracing-Felder
 
-| ID | Messung | Felder und Bezug | Quelle |
-|---|---|---|---|
-| SPEC-018 | Streaming | Beobachtungsdauer, Rechenzeit, erste Ausgabe, Rate und Lücken je Abschnitt | LH-QA-12 |
-| SPEC-019 | Ressourcen | RSS-Summe, CPU-Zeit, Pufferfüllstand und Abbruchgrund | LH-QA-07, LH-QA-18, LH-QA-27 |
-| SPEC-020 | Suche | Profil, Kandidat, Revision, Schritt, E, J soweit aktiv und Entscheidung | LH-FA-46 |
-| SPEC-021 | Betrieb | Modul, Zeitstempel, Frameposition, Überlauf, Unterlauf und Ausfall | LH-FA-154 |
+| ID       | Messung    | Felder und Bezug                                                           | Quelle                       |
+| -------- | ---------- | -------------------------------------------------------------------------- | ---------------------------- |
+| SPEC-018 | Streaming  | Beobachtungsdauer, Rechenzeit, erste Ausgabe, Rate und Lücken je Abschnitt | LH-QA-12                     |
+| SPEC-019 | Ressourcen | RSS-Summe, CPU-Zeit, Pufferfüllstand und Abbruchgrund                      | LH-QA-07, LH-QA-18, LH-QA-27 |
+| SPEC-020 | Suche      | Profil, Kandidat, Revision, Schritt, E, J soweit aktiv und Entscheidung    | LH-FA-46                     |
+| SPEC-021 | Betrieb    | Modul, Zeitstempel, Frameposition, Überlauf, Unterlauf und Ausfall         | LH-FA-154                    |
 
 ## 6. Externe Verträge
 
@@ -7596,32 +7596,32 @@ Die folgenden Zuordnungen ergänzen die Akzeptanzfälle in Abschnitt 1. Im Beric
 ursprüngliche Anforderungskennung und das ausgewertete Qualitätsziel. Ein Bereich umfasst beide Endpunkte.
 Für jedes gelieferte Modul gelten darüber hinaus die auftragsweiten Prüfungen aus der ersten Gruppe.
 
-| Funktionsbereich | Qualitätsziele | Auswertung |
-|---|---|---|
-| Auftragslauf | LH-QA-01, LH-QA-05 bis LH-QA-07, LH-QA-11 bis LH-QA-13 | Zeit, Zustand, RSS, Schutz |
-| LH-FA-05 bis LH-FA-07 | LH-QA-02 bis LH-QA-04 | Tonfenster, Detektion je Kanalmodus, gemeinsamer Parametererfolg |
-| LH-FA-11 bis LH-FA-25 | LH-QA-08, LH-QA-09 | Effekte, Akkorde, Noten, Quellen, Chorus und Refrain |
-| LH-FA-26 bis LH-FA-31 | LH-QA-10 | Unabhängige Decoder, Parser und Schema-Roundtrip |
-| LH-FA-32 bis LH-FA-38 | LH-QA-14 bis LH-QA-18 | Phase, Fehler, Summe, Revisionen und Limits |
-| LH-FA-39 bis LH-FA-43 | LH-QA-19 bis LH-QA-21 | Rendern, Zielbearbeitung und Resynthese |
-| LH-FA-44 bis LH-FA-55 | LH-QA-22 bis LH-QA-30 | Profile, Suchraum, Score, Rang, Ambiguität, Budget und Import |
-| LH-FA-56 bis LH-FA-67 | LH-QA-31 bis LH-QA-37 | Klangquellen, Modulation, Filter, Routing und Stabilität |
-| LH-FA-68 bis LH-FA-72 | LH-QA-38 bis LH-QA-41 | Stimmen, Ereigniszeit, Aliasenergie und Presets |
-| LH-FA-73 bis LH-FA-75 | LH-QA-42 bis LH-QA-44 | Familienlabels, Parameter, Struktur und Renderfehler |
-| LH-FA-76 bis LH-FA-77 | LH-QA-33, LH-QA-35, LH-QA-37 | Hybridpfade, Vektorgewichte und Kennlinien |
-| LH-FA-78 bis LH-FA-86 | LH-QA-45 bis LH-QA-50 | Ordnung, Modelle, Modulation, Resonanz und Topologie |
-| LH-FA-87 bis LH-FA-89 | LH-QA-51 bis LH-QA-54 | Referenz- und Blindvergleich, Verlauf, Ressourcen und Import |
-| LH-FA-90 bis LH-FA-96 | LH-QA-55 bis LH-QA-57 | Transformation, Summenfehler, Raten und Quantisierung |
-| LH-FA-97 bis LH-FA-103 | LH-QA-58, LH-QA-59 | Zuordnung, Trennung, Merkmalsfehler und lokaler Vergleich |
-| LH-FA-104 bis LH-FA-110 | LH-QA-60, LH-QA-61 | Kennlinie, Steuerzeiten, inverse Güte und Schutz |
-| LH-FA-111 bis LH-FA-116 | LH-QA-62, LH-QA-63 | Übertragung, Nachhall, Raumrichtung und Kanalzuordnung |
-| LH-FA-117 bis LH-FA-122 | LH-QA-64, LH-QA-65 | Framezahl, Tonhöhe, Formanten und Bandverläufe |
-| LH-FA-123 bis LH-FA-128 | LH-QA-66, LH-QA-67 | Raster, Zuordnungen, Klassen und Zeitgewichtung |
-| LH-FA-129 bis LH-FA-135 | LH-QA-68, LH-QA-69 | Vorwärtsmodelle, Seeds, Trigger und Stimmenbezug |
-| LH-FA-136 bis LH-FA-141 | LH-QA-70 | Unabhängige Metrikberechnung und Optimierungsverlauf |
-| LH-FA-142 bis LH-FA-147 | LH-QA-71, LH-QA-72 | Zielmaske, Signalbewahrung, Modellkennzeichnung und Verzerrung |
-| LH-FA-148 bis LH-FA-151 | LH-QA-73 | Laufzeit, Ratenwechsel, Routing und Zustandsübergabe |
-| LH-FA-152 bis LH-FA-155 | LH-QA-74 | Wiederaufnahme, Blockgrenzen, Diagnose und Messberichte |
+| Funktionsbereich        | Qualitätsziele                                         | Auswertung                                                       |
+| ----------------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| Auftragslauf            | LH-QA-01, LH-QA-05 bis LH-QA-07, LH-QA-11 bis LH-QA-13 | Zeit, Zustand, RSS, Schutz                                       |
+| LH-FA-05 bis LH-FA-07   | LH-QA-02 bis LH-QA-04                                  | Tonfenster, Detektion je Kanalmodus, gemeinsamer Parametererfolg |
+| LH-FA-11 bis LH-FA-25   | LH-QA-08, LH-QA-09                                     | Effekte, Akkorde, Noten, Quellen, Chorus und Refrain             |
+| LH-FA-26 bis LH-FA-31   | LH-QA-10                                               | Unabhängige Decoder, Parser und Schema-Roundtrip                 |
+| LH-FA-32 bis LH-FA-38   | LH-QA-14 bis LH-QA-18                                  | Phase, Fehler, Summe, Revisionen und Limits                      |
+| LH-FA-39 bis LH-FA-43   | LH-QA-19 bis LH-QA-21                                  | Rendern, Zielbearbeitung und Resynthese                          |
+| LH-FA-44 bis LH-FA-55   | LH-QA-22 bis LH-QA-30                                  | Profile, Suchraum, Score, Rang, Ambiguität, Budget und Import    |
+| LH-FA-56 bis LH-FA-67   | LH-QA-31 bis LH-QA-37                                  | Klangquellen, Modulation, Filter, Routing und Stabilität         |
+| LH-FA-68 bis LH-FA-72   | LH-QA-38 bis LH-QA-41                                  | Stimmen, Ereigniszeit, Aliasenergie und Presets                  |
+| LH-FA-73 bis LH-FA-75   | LH-QA-42 bis LH-QA-44                                  | Familienlabels, Parameter, Struktur und Renderfehler             |
+| LH-FA-76 bis LH-FA-77   | LH-QA-33, LH-QA-35, LH-QA-37                           | Hybridpfade, Vektorgewichte und Kennlinien                       |
+| LH-FA-78 bis LH-FA-86   | LH-QA-45 bis LH-QA-50                                  | Ordnung, Modelle, Modulation, Resonanz und Topologie             |
+| LH-FA-87 bis LH-FA-89   | LH-QA-51 bis LH-QA-54                                  | Referenz- und Blindvergleich, Verlauf, Ressourcen und Import     |
+| LH-FA-90 bis LH-FA-96   | LH-QA-55 bis LH-QA-57                                  | Transformation, Summenfehler, Raten und Quantisierung            |
+| LH-FA-97 bis LH-FA-103  | LH-QA-58, LH-QA-59                                     | Zuordnung, Trennung, Merkmalsfehler und lokaler Vergleich        |
+| LH-FA-104 bis LH-FA-110 | LH-QA-60, LH-QA-61                                     | Kennlinie, Steuerzeiten, inverse Güte und Schutz                 |
+| LH-FA-111 bis LH-FA-116 | LH-QA-62, LH-QA-63                                     | Übertragung, Nachhall, Raumrichtung und Kanalzuordnung           |
+| LH-FA-117 bis LH-FA-122 | LH-QA-64, LH-QA-65                                     | Framezahl, Tonhöhe, Formanten und Bandverläufe                   |
+| LH-FA-123 bis LH-FA-128 | LH-QA-66, LH-QA-67                                     | Raster, Zuordnungen, Klassen und Zeitgewichtung                  |
+| LH-FA-129 bis LH-FA-135 | LH-QA-68, LH-QA-69                                     | Vorwärtsmodelle, Seeds, Trigger und Stimmenbezug                 |
+| LH-FA-136 bis LH-FA-141 | LH-QA-70                                               | Unabhängige Metrikberechnung und Optimierungsverlauf             |
+| LH-FA-142 bis LH-FA-147 | LH-QA-71, LH-QA-72                                     | Zielmaske, Signalbewahrung, Modellkennzeichnung und Verzerrung   |
+| LH-FA-148 bis LH-FA-151 | LH-QA-73                                               | Laufzeit, Ratenwechsel, Routing und Zustandsübergabe             |
+| LH-FA-152 bis LH-FA-155 | LH-QA-74                                               | Wiederaufnahme, Blockgrenzen, Diagnose und Messberichte          |
 
 ### SPEC-029 — Prüfablauf und Vergleichbarkeit
 
@@ -7679,15 +7679,15 @@ Gesamtdauer, Zahl gültiger Frames und markierte Verlustdauer getrennt.
 Ein Modul wird unter einer eindeutigen Kennung mit Profil, Zustandsfabrik und den nachstehenden Operationen
 registriert. Doppelte Kennungen und unaufgelöste Pflichtports werden bei der Planung beanstandet.
 
-| Operation | Eingang | Ausgang und Zustandswirkung |
-|---|---|---|
-| Planen | Modulprofil und effektive Werte | Geprüfte Ports, Raten, Ressourcen und Laufzeiten |
-| Starten | Gebundener Plan, Abschnitt und Seed | Eigene leere Historie je aktivierter Instanz |
-| Verarbeiten | Audioblock und fällige Ereignisse | Verbrauchte Frames, Ausgaben, Bedarf für den nächsten Schritt |
-| Lücke | Position und Dauer | Getrennte Historie und markiertes Intervall |
-| Abschließen | Ende der gültigen Eingabe | Verbleibende Ausgaben und endgültiger Abschluss |
-| Abbrechen | Grund und Position | Bester verfügbarer Teilstand mit Kennzeichnung |
-| Zurücksetzen | Effektive Konfiguration | Unabhängiger Auftrag mit neuer Kennung |
+| Operation    | Eingang                             | Ausgang und Zustandswirkung                                   |
+| ------------ | ----------------------------------- | ------------------------------------------------------------- |
+| Planen       | Modulprofil und effektive Werte     | Geprüfte Ports, Raten, Ressourcen und Laufzeiten              |
+| Starten      | Gebundener Plan, Abschnitt und Seed | Eigene leere Historie je aktivierter Instanz                  |
+| Verarbeiten  | Audioblock und fällige Ereignisse   | Verbrauchte Frames, Ausgaben, Bedarf für den nächsten Schritt |
+| Lücke        | Position und Dauer                  | Getrennte Historie und markiertes Intervall                   |
+| Abschließen  | Ende der gültigen Eingabe           | Verbleibende Ausgaben und endgültiger Abschluss               |
+| Abbrechen    | Grund und Position                  | Bester verfügbarer Teilstand mit Kennzeichnung                |
+| Zurücksetzen | Effektive Konfiguration             | Unabhängiger Auftrag mit neuer Kennung                        |
 
 Eine Übergabe darf weniger Frames verbrauchen als angeboten. Der Aufrufer behält den unverbrauchten Rest.
 Bei null Fortschritt weist das Modul den fehlenden Eingang oder die blockierte Ausgabe aus. Ohne solchen Grund
@@ -7697,19 +7697,19 @@ Der Erweiterungsnachweis aus LH-QA-06 verwendet dasselbe Profilformat wie die au
 
 ### SPEC-034 — Vergleichsprofile und Prüfgrößen
 
-| Profil | Bindung | Prüfgröße |
-|---|---|---|
-| Offline-Build | LH-RB-02, LH-RB-03 | Containerlauf je Zielplattform mit deaktiviertem Netz |
-| Wiederholung | LH-QA-05, LH-QA-30 | Gleiche Revisionen bei festem Budget, Seeds und identischer Umgebung |
-| Quellen | LH-QA-09, LH-QA-20 | Eindeutige Paarung und getrennte Sollenergie je Spur |
-| Optimierung | LH-QA-24, LH-QA-28 | Unabhängige Nachrechnung von J und Akzeptanz je Schritt |
-| Lineare Filter | LH-QA-34, LH-QA-45 | Cutoff und Gain relativ zur unabhängigen digitalen Antwort |
-| Nichtlinearität | LH-QA-46, LH-QA-48 | Pegelreihen, Anregung, Zustand und Einschwingintervall |
-| Kaskaden | LH-QA-47, LH-QA-50 | Komplexes Produkt, kohärente Summen und Nullstellen |
-| Filtersteuerung | LH-QA-36, LH-QA-49 | Getrennte Auswertung von Triggern und zeitvariabler Antwort |
-| Paaranalyse | LH-QA-51, LH-QA-52 | Bekannte Anregung und blinde Hypothesen separat auswerten |
-| Terminierung | LH-QA-39, LH-QA-73 | Ereignisposition vor und nach Raten- und Latenzausgleich |
-| Faltung | LH-QA-56, LH-QA-62 | Länge, Ausrichtung, Impulsantwort und vollständiger Nachlauf |
+| Profil          | Bindung            | Prüfgröße                                                            |
+| --------------- | ------------------ | -------------------------------------------------------------------- |
+| Offline-Build   | LH-RB-02, LH-RB-03 | Containerlauf je Zielplattform mit deaktiviertem Netz                |
+| Wiederholung    | LH-QA-05, LH-QA-30 | Gleiche Revisionen bei festem Budget, Seeds und identischer Umgebung |
+| Quellen         | LH-QA-09, LH-QA-20 | Eindeutige Paarung und getrennte Sollenergie je Spur                 |
+| Optimierung     | LH-QA-24, LH-QA-28 | Unabhängige Nachrechnung von J und Akzeptanz je Schritt              |
+| Lineare Filter  | LH-QA-34, LH-QA-45 | Cutoff und Gain relativ zur unabhängigen digitalen Antwort           |
+| Nichtlinearität | LH-QA-46, LH-QA-48 | Pegelreihen, Anregung, Zustand und Einschwingintervall               |
+| Kaskaden        | LH-QA-47, LH-QA-50 | Komplexes Produkt, kohärente Summen und Nullstellen                  |
+| Filtersteuerung | LH-QA-36, LH-QA-49 | Getrennte Auswertung von Triggern und zeitvariabler Antwort          |
+| Paaranalyse     | LH-QA-51, LH-QA-52 | Bekannte Anregung und blinde Hypothesen separat auswerten            |
+| Terminierung    | LH-QA-39, LH-QA-73 | Ereignisposition vor und nach Raten- und Latenzausgleich             |
+| Faltung         | LH-QA-56, LH-QA-62 | Länge, Ausrichtung, Impulsantwort und vollständiger Nachlauf         |
 
 Das Auswertungsprofil führt für jede Hypothese Prüfabschnitt, Kennung, Terminierungsgrund und Abdeckung.
 Für dieselbe Referenz ist eine Auswertung bei abweichenden Grenzen nur mit eigenem Profil vergleichbar.
@@ -7786,15 +7786,15 @@ Ausgleichsverzögerung. Das Labor prüft das ausgerichtete Ergebnis im zugelasse
 
 ### SPEC-041 — Betriebs- und Abnahmebeispiele
 
-| Fall | Eingabe oder Bedingung | Prüfurteil |
-|---|---|---|
-| Ton und Effekt | Stille, Detektor erfolgreich ausgeführt | Keine gesicherte Note, Chorus unbestimmt |
-| Lücke | Frame 1024 fehlt bei 48 kHz | Getrennte Ereignisse und eine markierte Lücke |
-| Budget | Abbruch vor dem ersten gültigen Modell | Abbruchgrund und explizit kein Kandidat |
-| Blockende | Automation auf Frame 1024 bei Hop 1024 | Einmalig am ersten Frame des Folgeblocks |
-| Klassischer Patch | Gleicher Seed und lokale Ressourcen | Gleiche Ereigniszeit und Vergleich nach LH-QA-41 |
-| Eingangsschutz | Externe Bindung ohne Freigabe | Kein Listener und technischer Fehler |
-| Zeitachse | Unbekannter Versatz vor Residualbildung | Ablehnung vor der Subtraktion |
+| Fall              | Eingabe oder Bedingung                  | Prüfurteil                                       |
+| ----------------- | --------------------------------------- | ------------------------------------------------ |
+| Ton und Effekt    | Stille, Detektor erfolgreich ausgeführt | Keine gesicherte Note, Chorus unbestimmt         |
+| Lücke             | Frame 1024 fehlt bei 48 kHz             | Getrennte Ereignisse und eine markierte Lücke    |
+| Budget            | Abbruch vor dem ersten gültigen Modell  | Abbruchgrund und explizit kein Kandidat          |
+| Blockende         | Automation auf Frame 1024 bei Hop 1024  | Einmalig am ersten Frame des Folgeblocks         |
+| Klassischer Patch | Gleicher Seed und lokale Ressourcen     | Gleiche Ereigniszeit und Vergleich nach LH-QA-41 |
+| Eingangsschutz    | Externe Bindung ohne Freigabe           | Kein Listener und technischer Fehler             |
+| Zeitachse         | Unbekannter Versatz vor Residualbildung | Ablehnung vor der Subtraktion                    |
 
 ### SPEC-042 — Adaptergrenzen im Prüfprofil
 
@@ -7813,15 +7813,15 @@ dessen Vertrag ein Driven Adapter implementiert. Alle Ports verwenden die gemein
 Zeit-, Block- und Ereignistypen aus SPEC-001 bis SPEC-004. Ein Auftrag besitzt je Lauf eine eigene Kennung.
 Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kann.
 
-| Portrolle | Operation | Vertrag |
-|---|---|---|
-| Driving | Auftrag planen | Modulwahl, Parameter und Quellprofil ergeben Plan oder Diagnose vor Start |
-| Driving | Lauf steuern | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037 |
-| Driving | PCM übergeben | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch |
-| Driven | Audio lesen | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler |
-| Driven | Ressourcen auflösen | Kennung, Version und Fingerabdruck ergeben geprüfte lokale Daten oder Diagnose |
-| Driven | Ergebnis veröffentlichen | Das Ziel bestätigt die Übernahme eines Ereignisses oder meldet Rückstau oder Fehler |
-| Driven | Audio schreiben | Das Ziel bestätigt die übernommene Framezahl und den Abschluss des Mediums |
+| Portrolle | Operation                | Vertrag                                                                             |
+| --------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| Driving   | Auftrag planen           | Modulwahl, Parameter und Quellprofil ergeben Plan oder Diagnose vor Start           |
+| Driving   | Lauf steuern             | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037                    |
+| Driving   | PCM übergeben            | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch      |
+| Driven    | Audio lesen              | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler    |
+| Driven    | Ressourcen auflösen      | Kennung, Version und Fingerabdruck ergeben geprüfte lokale Daten oder Diagnose      |
+| Driven    | Ergebnis veröffentlichen | Das Ziel bestätigt die Übernahme eines Ereignisses oder meldet Rückstau oder Fehler |
+| Driven    | Audio schreiben          | Das Ziel bestätigt die übernommene Framezahl und den Abschluss des Mediums          |
 
 **Eingabehoheit.** Beim Planen bindet der Dienst je Eingabespur genau eine Betriebsart.
 Bei direkter Übergabe ruft der Driving Adapter den Driving Port für PCM auf. Im Lesebetrieb fordert der Dienst über
@@ -7846,17 +7846,17 @@ Ein ausgeführtes Modul meldet bei konkurrierenden, fachlich untrennbaren Erklä
 SPEC-003. Jeder Kandidat behält Kennung, Intervall, Evidenz und Gegenhypothese. Bei einer ausgelassenen
 Prüfung bleibt der Ausführungsgrund sichtbar. Für gelieferte Module gelten folgende Entscheidungsfälle.
 
-| LH-FA | Auslöser | Entscheidung und Kontrollfall |
-|---|---|---|
-| 14 | Gleichfrequente Quellen ohne trennende räumliche oder zeitliche Evidenz | Gemeinsame Energie als ungeklärt ausweisen. Ohne Quellenmerkmale bleibt die Liste sicherer Zuordnungen leer. |
-| 17–21 | Vibrato gegen Tonwechsel, Tremolo gegen Anschläge, Delay gegen Rhythmus, Reverb gegen Quellenausklang oder Distortion gegen Eigenobertöne | Bei fehlender Trennbarkeit erhält der betroffene Detektor das Urteil unbestimmt. Das Urteil anderer Detektoren bleibt erhalten. |
-| 22–23 | Überlagerte Effekte oder unaufgelöste Kopien | Alle plausiblen Erklärungen mit eigener Kennung erhalten. Jeder nicht identifizierbare Einzelparameter trägt null und den Grund. Ein gesicherter Gruppenbefund bleibt gültig. |
-| 25 | Instrumentalstück mit gleich plausiblen Wiederholungsgruppen | Die Gruppen erhalten Alternativstatus. Fehlt tragfähige Struktur, bleibt die Refrainentscheidung unbestimmt. |
-| 40 | Ziel und Begleitspur teilen einen untrennbaren Anteil | Für den Anteil unbestimmt melden und im Standardlauf die Originalsamples erhalten. |
-| 48 | Keine geprüfte Struktur erklärt die Beobachtung im vereinbarten Fehlerbereich | Bei ausgeschöpftem Modellraum Modellabweichung melden, bei unvollständiger Suche unbestimmt samt Abdeckung. |
-| 75 | Zwei verschiedene renderbare Patches sind gemäß LH-QA-26 gleichwertig | Beide Patchkennungen als Alternativen ausgeben. Die Sortierung wählt ausschließlich die Darstellungsfolge. |
-| 97 | Kreuzung mit gleichwertigen Spurfortsetzungen | Gesicherte Identitäten am letzten eindeutigen Fenster beenden und beide Anschlüsse als Kandidaten führen. Stille erzeugt keine gesicherten Partials. |
-| 128 | Ähnliche Abschnitte oder gleichzeitig aktive Instrumente | Überlappende Labels mit eigener Evidenz führen. Bei fehlender Trennbarkeit bleibt die Einzelzuordnung offen. |
+| LH-FA | Auslöser                                                                                                                                  | Entscheidung und Kontrollfall                                                                                                                                                 |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 14    | Gleichfrequente Quellen ohne trennende räumliche oder zeitliche Evidenz                                                                   | Gemeinsame Energie als ungeklärt ausweisen. Ohne Quellenmerkmale bleibt die Liste sicherer Zuordnungen leer.                                                                  |
+| 17–21 | Vibrato gegen Tonwechsel, Tremolo gegen Anschläge, Delay gegen Rhythmus, Reverb gegen Quellenausklang oder Distortion gegen Eigenobertöne | Bei fehlender Trennbarkeit erhält der betroffene Detektor das Urteil unbestimmt. Das Urteil anderer Detektoren bleibt erhalten.                                               |
+| 22–23 | Überlagerte Effekte oder unaufgelöste Kopien                                                                                              | Alle plausiblen Erklärungen mit eigener Kennung erhalten. Jeder nicht identifizierbare Einzelparameter trägt null und den Grund. Ein gesicherter Gruppenbefund bleibt gültig. |
+| 25    | Instrumentalstück mit gleich plausiblen Wiederholungsgruppen                                                                              | Die Gruppen erhalten Alternativstatus. Fehlt tragfähige Struktur, bleibt die Refrainentscheidung unbestimmt.                                                                  |
+| 40    | Ziel und Begleitspur teilen einen untrennbaren Anteil                                                                                     | Für den Anteil unbestimmt melden und im Standardlauf die Originalsamples erhalten.                                                                                            |
+| 48    | Keine geprüfte Struktur erklärt die Beobachtung im vereinbarten Fehlerbereich                                                             | Bei ausgeschöpftem Modellraum Modellabweichung melden, bei unvollständiger Suche unbestimmt samt Abdeckung.                                                                   |
+| 75    | Zwei verschiedene renderbare Patches sind gemäß LH-QA-26 gleichwertig                                                                     | Beide Patchkennungen als Alternativen ausgeben. Die Sortierung wählt ausschließlich die Darstellungsfolge.                                                                    |
+| 97    | Kreuzung mit gleichwertigen Spurfortsetzungen                                                                                             | Gesicherte Identitäten am letzten eindeutigen Fenster beenden und beide Anschlüsse als Kandidaten führen. Stille erzeugt keine gesicherten Partials.                          |
+| 128   | Ähnliche Abschnitte oder gleichzeitig aktive Instrumente                                                                                  | Überlappende Labels mit eigener Evidenz führen. Bei fehlender Trennbarkeit bleibt die Einzelzuordnung offen.                                                                  |
 
 **Prüfpaar.** Zwei identische Kopien mit identischer Kanalposition liefern dieselbe Mischung wie eine
 einzelne Kopie doppelten Pegels. Die Analyse darf daraus keine gesicherte Stimmenzahl ableiten.
@@ -7893,14 +7893,14 @@ stoppt die Reparatur vor dem ersten Schreibzugriff. Die Quelle bleibt als unver�
 
 ### SPEC-047 — Annahme von Suchschritten und Bewertungsfehler
 
-| LH-FA | Regel vor Übernahme einer Revision |
-|---|---|
-| 36 | Liefert ein vollständig ausgewerteter Durchgang keine zulässige zusätzliche Komponente mit ausreichender Verbesserung gemäß LH-FA-38.a, endet die Erweiterung mit dem bisherigen Modell und dem Grund „keine zusätzliche Evidenz“. |
-| 46 | Fehlt der vereinbarte Vergleichsausschnitt oder ist der Score ungültig, bleiben Rang und Score null mit Grund. Ein ausdrücklich geplantes In-Sample-Profil behält eine eigene Vergleichsgruppe. |
-| 52 | Die Planung zählt freie Kennungen nach der Bindung erneut. Ein abweichender Zähler oder ein unzulässiges Komplexitätsgewicht macht den Kandidaten ungültig und schließt ihn aus der Rangbildung aus. |
-| 53 | Eine unzulässige Störung oder undefinierte Zielfunktion liefert den Status „nicht auswertbar“ samt Parameter und Richtung. Die Probe ändert die Ausgangsrevision nicht. |
-| 88 | Fehlende Anregung lässt das Ergebnis unsicher. Unzulässige Annahmen stoppen die Planung mit SPEC-011. Beim Budgetende liefert SPEC-014 die beste gültige Hypothese mit Teilstatus oder ausdrücklich keinen Kandidaten. |
-| 109 | Im Paarmodus ist die zeitlich passende Referenz Pflicht. Fehlt sie, folgt SPEC-012 vor der Schätzung. Blindanalyse setzt einen eigenen Auftrag voraus. |
+| LH-FA | Regel vor Übernahme einer Revision                                                                                                                                                                                                 |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 36    | Liefert ein vollständig ausgewerteter Durchgang keine zulässige zusätzliche Komponente mit ausreichender Verbesserung gemäß LH-FA-38.a, endet die Erweiterung mit dem bisherigen Modell und dem Grund „keine zusätzliche Evidenz“. |
+| 46    | Fehlt der vereinbarte Vergleichsausschnitt oder ist der Score ungültig, bleiben Rang und Score null mit Grund. Ein ausdrücklich geplantes In-Sample-Profil behält eine eigene Vergleichsgruppe.                                    |
+| 52    | Die Planung zählt freie Kennungen nach der Bindung erneut. Ein abweichender Zähler oder ein unzulässiges Komplexitätsgewicht macht den Kandidaten ungültig und schließt ihn aus der Rangbildung aus.                               |
+| 53    | Eine unzulässige Störung oder undefinierte Zielfunktion liefert den Status „nicht auswertbar“ samt Parameter und Richtung. Die Probe ändert die Ausgangsrevision nicht.                                                            |
+| 88    | Fehlende Anregung lässt das Ergebnis unsicher. Unzulässige Annahmen stoppen die Planung mit SPEC-011. Beim Budgetende liefert SPEC-014 die beste gültige Hypothese mit Teilstatus oder ausdrücklich keinen Kandidaten.             |
+| 109   | Im Paarmodus ist die zeitlich passende Referenz Pflicht. Fehlt sie, folgt SPEC-012 vor der Schätzung. Blindanalyse setzt einen eigenen Auftrag voraus.                                                                             |
 
 **LH-FA-141.** Für Profilbindung, Teilwerte und Revisionsannahme gilt LH-FA-141.a.
 Die Planung prüft jedes Gewicht auf Endlichkeit und einen Wert ≥0. Für jedes positive
@@ -7914,31 +7914,31 @@ entsteht kein Score. Ein verworfener Versuch ersetzt niemals die beste gültige 
 Die folgenden Regeln präzisieren die Referenzprofile. Abweichende gelieferte Profile deklarieren ihre
 Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenzen.
 
-| LH-FA | Randbedingung und erwartete Zustandsänderung |
-|---|---|
-| 58 | Das Referenzprofil prüft 0,1 und 0,9 als eingeschlossene Grenzen. Der positive Bereich ist [0, Pulsweite). Reset setzt die normierte Startphase vor der Samplebildung. Bei 100 Positionen j/100 sind 10 bzw. 90 Positionen positiv. |
-| 63 | Bei Nullzustand und Nullanregung bleibt jede Verzögerungsleitung still. Bei positiver Dämpfung sinkt die Energie einer frei ausklingenden Referenzsaite je vollständigem Umlauf. |
-| 64 | Auch am oberen Resonanzrand gelten die vor Aktivierung gebundene Amplitudengrenze und LH-QA-37. Vor Freigabe eines Frames prüft der Schutzpfad Endlichkeit und den kleineren Wert aus Profilgrenze und Standardgrenze 16 im Standardprofil. |
-| 67 | Ein offener optionaler Audioeingang liefert Stille, ein additiver Steuerport null, ein multiplikativer Faktor eins. Bei Feedbackgain null wird der Rückführungsbeitrag null. Die Zyklusprüfung bleibt aktiv. |
-| 68 | Noten außerhalb 0–127 und unbekannte Freigabekennungen erzeugen eine Diagnose. Eine veraltete Kennung kann keine Ersatzstimme beenden. Am Abschnittsende werden alle noch zugeordneten Stimmen freigegeben. |
-| 78 | Ohne Vorgabe startet jede Kanalhistorie bei null. Für den Tiefpass mit Anfangswert v und Eingang null ist der erste Wert Pol mal v bei vorherigem Eingang null. Das Profil verlangt 0 < fc < fs/2 einschließlich gültiger innerer Profilgrenzen. |
-| 131 | Der autonome Zweig führt die Folge aus dem gespeicherten Startwert auch bei Nullanregung fort. Bei Startwert null bleibt die Folge null. Ein externer Anregungszweig mit Nullzustand und Eingang null bleibt still. |
-| 133 | Der Plan zählt alle gleichzeitig benötigten Unterstimmen und Module vor der Aktivierung. Überschreitet die Summe das Budget, meldet er SPEC-014 mit Bedarf und Limit und verwirft den neuen Plan. |
+| LH-FA | Randbedingung und erwartete Zustandsänderung                                                                                                                                                                                                     |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 58    | Das Referenzprofil prüft 0,1 und 0,9 als eingeschlossene Grenzen. Der positive Bereich ist [0, Pulsweite). Reset setzt die normierte Startphase vor der Samplebildung. Bei 100 Positionen j/100 sind 10 bzw. 90 Positionen positiv.              |
+| 63    | Bei Nullzustand und Nullanregung bleibt jede Verzögerungsleitung still. Bei positiver Dämpfung sinkt die Energie einer frei ausklingenden Referenzsaite je vollständigem Umlauf.                                                                 |
+| 64    | Auch am oberen Resonanzrand gelten die vor Aktivierung gebundene Amplitudengrenze und LH-QA-37. Vor Freigabe eines Frames prüft der Schutzpfad Endlichkeit und den kleineren Wert aus Profilgrenze und Standardgrenze 16 im Standardprofil.      |
+| 67    | Ein offener optionaler Audioeingang liefert Stille, ein additiver Steuerport null, ein multiplikativer Faktor eins. Bei Feedbackgain null wird der Rückführungsbeitrag null. Die Zyklusprüfung bleibt aktiv.                                     |
+| 68    | Noten außerhalb 0–127 und unbekannte Freigabekennungen erzeugen eine Diagnose. Eine veraltete Kennung kann keine Ersatzstimme beenden. Am Abschnittsende werden alle noch zugeordneten Stimmen freigegeben.                                      |
+| 78    | Ohne Vorgabe startet jede Kanalhistorie bei null. Für den Tiefpass mit Anfangswert v und Eingang null ist der erste Wert Pol mal v bei vorherigem Eingang null. Das Profil verlangt 0 < fc < fs/2 einschließlich gültiger innerer Profilgrenzen. |
+| 131   | Der autonome Zweig führt die Folge aus dem gespeicherten Startwert auch bei Nullanregung fort. Bei Startwert null bleibt die Folge null. Ein externer Anregungszweig mit Nullzustand und Eingang null bleibt still.                              |
+| 133   | Der Plan zählt alle gleichzeitig benötigten Unterstimmen und Module vor der Aktivierung. Überschreitet die Summe das Budget, meldet er SPEC-014 mit Bedarf und Limit und verwirft den neuen Plan.                                                |
 
 ### SPEC-049 — Messgültigkeit und Schutz bei Signalbearbeitung
 
-| LH-FA | Prüfung und Ergebnis |
-|---|---|
-| 91 | Bei zu kurzer Eingabe nennt der Bericht je Band die fehlende Fensterlänge. Ohne gültiges duales Fenster bleibt die Analyse verfügbar und der inverse Pfad gesperrt. |
-| 92 | Bei Betrag null sind Phase und alle angrenzenden Frequenzdifferenzen unbestimmt. Nicht endliche Eingaben ergeben SPEC-012. Nicht ganzzahlige, vertauschte oder außerhalb [1−N, M−1] konfigurierte Laggrenzen ergeben SPEC-011 vor der Suche. |
-| 94 | Eine nicht perfekt rekonstruierende Bank trägt den Profilstatus eingeschränkt. Der Bericht enthält nach Laufzeitausgleich maximale absolute Sampleabweichung, Testsignal und gültigen Bereich. |
-| 100 | Jeder Leistungsbin muss endlich und ≥0 sein. Ein negativer oder nicht endlicher Bin liefert SPEC-012 mit Kanal, Fenster und Bin vor jeder Normierung. |
-| 106 | Bei deaktivierter Dynamik eines Bandes durchläuft das Teilband den Latenzausgleich mit Gain eins. Der Vergleich gegen dieselbe neutrale Filterbank prüft die Summe gemäß LH-QA-60. |
-| 112 | Reicht der gültige Abfall für das gebundene Fitintervall nicht aus, bleibt die jeweilige Größe RT60 oder EDT unbestimmt. Eine erlaubte Hochrechnung trägt Messbereich und Status Extrapolation. |
-| 113 | Eine instabile inverse Hypothese beendet den Renderlauf vor Ausgabe der betroffenen Samples. Die Diagnose nennt die letzte stabile Position. Das Original bleibt erhalten. |
-| 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Widersprüchliche Markierungen desselben Samples ergeben SPEC-012 vor Bearbeitung. |
-| 147 | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung. |
-| 155 | Fehlende Pflichtreferenz, ungültige Anregungsdefinition oder unvereinbares Sollraster führen vor der Messung zum technischen Fehler SPEC-011. Ein gültiges Profil mit zu schwacher tatsächlicher Anregung liefert fachlich unbestimmt. |
+| LH-FA    | Prüfung und Ergebnis                                                                                                                                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 91       | Bei zu kurzer Eingabe nennt der Bericht je Band die fehlende Fensterlänge. Ohne gültiges duales Fenster bleibt die Analyse verfügbar und der inverse Pfad gesperrt.                                                                          |
+| 92       | Bei Betrag null sind Phase und alle angrenzenden Frequenzdifferenzen unbestimmt. Nicht endliche Eingaben ergeben SPEC-012. Nicht ganzzahlige, vertauschte oder außerhalb [1−N, M−1] konfigurierte Laggrenzen ergeben SPEC-011 vor der Suche. |
+| 94       | Eine nicht perfekt rekonstruierende Bank trägt den Profilstatus eingeschränkt. Der Bericht enthält nach Laufzeitausgleich maximale absolute Sampleabweichung, Testsignal und gültigen Bereich.                                               |
+| 100      | Jeder Leistungsbin muss endlich und ≥0 sein. Ein negativer oder nicht endlicher Bin liefert SPEC-012 mit Kanal, Fenster und Bin vor jeder Normierung.                                                                                        |
+| 106      | Bei deaktivierter Dynamik eines Bandes durchläuft das Teilband den Latenzausgleich mit Gain eins. Der Vergleich gegen dieselbe neutrale Filterbank prüft die Summe gemäß LH-QA-60.                                                           |
+| 112      | Reicht der gültige Abfall für das gebundene Fitintervall nicht aus, bleibt die jeweilige Größe RT60 oder EDT unbestimmt. Eine erlaubte Hochrechnung trägt Messbereich und Status Extrapolation.                                              |
+| 113      | Eine instabile inverse Hypothese beendet den Renderlauf vor Ausgabe der betroffenen Samples. Die Diagnose nennt die letzte stabile Position. Das Original bleibt erhalten.                                                                   |
+| 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Widersprüchliche Markierungen desselben Samples ergeben SPEC-012 vor Bearbeitung.                                                 |
+| 147      | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung.                               |
+| 155      | Fehlende Pflichtreferenz, ungültige Anregungsdefinition oder unvereinbares Sollraster führen vor der Messung zum technischen Fehler SPEC-011. Ein gültiges Profil mit zu schwacher tatsächlicher Anregung liefert fachlich unbestimmt.       |
 
 Für LH-FA-155 prüft ein Kontrollpaar denselben stummen Eingang. Mit gültiger Referenz bleibt die Messung
 unbestimmt. Ohne Pflichtreferenz scheitert bereits die Planung. Der Ergebnisvergleich prüft Ausführungsstatus
@@ -7969,10 +7969,10 @@ Bei EOF entsteht je angefangenem Fenster mit mindestens einem echten Frame eine 
 Die Ausgabe ordnet zuerst nach Fensterbeginn und dann nach Kanalindex ab null. Für diesen Auftrag entstehen
 genau zwei Messungen und ein Abschluss. Ein WAV mit leerem Datenbereich liefert nur den Abschluss [0,0).
 
-| Intervall | Gültige Frames | Quadratsumme | RMS in FS | Peak in FS | RMS in dBFS |
-|---|---:|---:|---:|---:|---:|
-| [0,1024) | 1024 | 128 | √(1/8) | 0,5 | −9,030899869919436 |
-| [1024,1025) | 1 | 0 | 0 | 0 | null mit Grund Stille |
+| Intervall   | Gültige Frames | Quadratsumme | RMS in FS | Peak in FS |           RMS in dBFS |
+| ----------- | -------------: | -----------: | --------: | ---------: | --------------------: |
+| [0,1024)    |           1024 |          128 |    √(1/8) |        0,5 |    −9,030899869919436 |
+| [1024,1025) |              1 |            0 |         0 |          0 | null mit Grund Stille |
 
 Die Kontrolle berechnet die Quadratsumme aus den Integercodes dividiert durch 32768².
 Der Vergleich verlangt exakte Positionen, Kanalindizes, Status und Ereigniszahlen. Für diese Probe gelten
@@ -7986,27 +7986,27 @@ Der Driven Adapter schreibt je bestätigtem Datensatz ein UTF-8-Objekt mit absch
 Die Schlüsselreihenfolge ist für den Vergleich unerheblich. Die nachstehenden Schreibweisen binden die
 Feldwerte des Referenzauftrags für Schema 1.0 gemäß SPEC-003 und SPEC-027.
 
-| Feld | Typ und Regel |
-|---|---|
-| schema_version | Zeichenkette „1.0“ |
-| analysis_id, module_id, event_id, section_id | Nicht leere Zeichenketten. Die Analysekennung ist je Lauf neu. |
-| revision, start_frame, end_frame | Nichtnegative Ganzzahlen mit start_frame ≤ end_frame |
-| rate_hz | Positive ganze Zahl der ursprünglichen Zeitbasis |
-| kind | Für diesen Auftrag „measurement“ oder „completion“ |
-| execution | „executed“, „not_executed“ oder „technical_error“ |
-| detection, confidence | Bei Pegelmessung und Auftragsabschluss jeweils JSON-null |
-| final | Boolescher Wert, bei beiden Messungen und beim Abschluss wahr |
-| values | Objekt mit eindeutigen Feldnamen. Jeder Messwert enthält value, unit, status und reason. |
-| completion_status | Bei Messungen null, beim Abschluss „complete“, „incomplete“, „cancelled“ oder „failed“ |
+| Feld                                         | Typ und Regel                                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| schema_version                               | Zeichenkette „1.0“                                                                       |
+| analysis_id, module_id, event_id, section_id | Nicht leere Zeichenketten. Die Analysekennung ist je Lauf neu.                           |
+| revision, start_frame, end_frame             | Nichtnegative Ganzzahlen mit start_frame ≤ end_frame                                     |
+| rate_hz                                      | Positive ganze Zahl der ursprünglichen Zeitbasis                                         |
+| kind                                         | Für diesen Auftrag „measurement“ oder „completion“                                       |
+| execution                                    | „executed“, „not_executed“ oder „technical_error“                                        |
+| detection, confidence                        | Bei Pegelmessung und Auftragsabschluss jeweils JSON-null                                 |
+| final                                        | Boolescher Wert, bei beiden Messungen und beim Abschluss wahr                            |
+| values                                       | Objekt mit eindeutigen Feldnamen. Jeder Messwert enthält value, unit, status und reason. |
+| completion_status                            | Bei Messungen null, beim Abschluss „complete“, „incomplete“, „cancelled“ oder „failed“   |
 
 **Lesebeispiel.** Die Tabelle stellt drei aufeinanderfolgende Zeilen mit der Beispielkennung „A“ dar.
 Alle tragen section_id „0“, rate_hz 48000, revision 0 und execution „executed“.
 
-| module_id | event_id | kind | start_frame | end_frame | completion_status |
-|---|---|---|---:|---:|---|
-| level | 0:0 | measurement | 0 | 1024 | null |
-| level | 1024:0 | measurement | 1024 | 1025 | null |
-| analysis | end | completion | 0 | 1025 | complete |
+| module_id | event_id | kind        | start_frame | end_frame | completion_status |
+| --------- | -------- | ----------- | ----------: | --------: | ----------------- |
+| level     | 0:0      | measurement |           0 |      1024 | null              |
+| level     | 1024:0   | measurement |        1024 |      1025 | null              |
+| analysis  | end      | completion  |           0 |      1025 | complete          |
 
 Die Kennung einer Pegelmessung kombiniert Fensterbeginn und Kanalindex als Dezimalzahlen mit Doppelpunkt.
 Das Profil verwendet einen durchgehenden Abschnitt. Das Abschlussereignis enthält ein leeres Werteobjekt.
@@ -8031,16 +8031,16 @@ zurück. Die Verbrauchsbestätigung bezieht sich auf den angebotenen Eingabebloc
 Driven Port für Ergebnisse bezieht sich auf die betreffende Revision. Beide Fortschrittsangaben gelten
 unabhängig voneinander. Der Dienst übernimmt ausstehende Resultate gemäß SPEC-037 in eigenen Speicher.
 
-| Zustand und Aufruf | Wirkung | Rückgabe |
-|---|---|---|
-| Aktiv, Ziel meldet Rückstau nach 1024 verbrauchten Frames | Revision 0 zurückhalten und weitere Leseanforderungen pausieren | 1024 verbraucht, Ziel blockiert |
-| Ziel blockiert, Verarbeitung fortsetzen | Zuerst dieselbe Revision erneut anbieten | Bei erneutem Rückstau null weitere Frames verbraucht |
-| Aktiv, reguläres Ende | Restfenster einmal bilden, danach Abschluss anbieten | Nach Bestätigung abgeschlossen |
-| Abschluss blockiert, erneut abschließen | Nur ausstehende Ausgaben zustellen | Keine erneute Fensterbildung |
-| Abgeschlossen, erneut abschließen | Gespeicherten Abschluss zurückgeben | Keine weitere Ausgabe |
-| Aktiv, Benutzerabbruch | Einlesen stoppen, vorläufige Befunde als Teilstand erhalten | Abgebrochen bei erreichbarem Ziel |
-| Terminaler Zustand, weitere PCM-Übergabe | Block unverändert zurückweisen | Null Verbrauch und SPEC-011 |
-| Terminaler Zustand, Reset | Historie leeren und neue Analysekennung vergeben | Bereit gemäß SPEC-033 |
+| Zustand und Aufruf                                        | Wirkung                                                         | Rückgabe                                             |
+| --------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------- |
+| Aktiv, Ziel meldet Rückstau nach 1024 verbrauchten Frames | Revision 0 zurückhalten und weitere Leseanforderungen pausieren | 1024 verbraucht, Ziel blockiert                      |
+| Ziel blockiert, Verarbeitung fortsetzen                   | Zuerst dieselbe Revision erneut anbieten                        | Bei erneutem Rückstau null weitere Frames verbraucht |
+| Aktiv, reguläres Ende                                     | Restfenster einmal bilden, danach Abschluss anbieten            | Nach Bestätigung abgeschlossen                       |
+| Abschluss blockiert, erneut abschließen                   | Nur ausstehende Ausgaben zustellen                              | Keine erneute Fensterbildung                         |
+| Abgeschlossen, erneut abschließen                         | Gespeicherten Abschluss zurückgeben                             | Keine weitere Ausgabe                                |
+| Aktiv, Benutzerabbruch                                    | Einlesen stoppen, vorläufige Befunde als Teilstand erhalten     | Abgebrochen bei erreichbarem Ziel                    |
+| Terminaler Zustand, weitere PCM-Übergabe                  | Block unverändert zurückweisen                                  | Null Verbrauch und SPEC-011                          |
+| Terminaler Zustand, Reset                                 | Historie leeren und neue Analysekennung vergeben                | Bereit gemäß SPEC-033                                |
 
 Ein technischer Zielausfall hat Vorrang vor einem noch unbestätigten Abschluss. Die Bibliothek gibt SPEC-015
 an den Aufrufer zurück. Die CLI schreibt die Diagnose auf stderr. Bei vollständig bestätigtem Erfolg gilt
@@ -8068,16 +8068,16 @@ Die Prüfsteuerung vergleicht die Mengen der Gruppenkennungen von Entwicklung un
 Ein gemeinsamer Ursprung sperrt das betroffene Prüfprofil. Unterschiedliche Dateinamen oder Prüfsummen allein
 belegen die Trennung der Gruppen nicht.
 
-| Feld im Fallmanifest | Inhalt und Prüfung |
-|---|---|
-| case_id, group_id | Eindeutiger Fall und ursprüngliche Quellgruppe |
+| Feld im Fallmanifest           | Inhalt und Prüfung                                                    |
+| ------------------------------ | --------------------------------------------------------------------- |
+| case_id, group_id              | Eindeutiger Fall und ursprüngliche Quellgruppe                        |
 | input_digest, reference_digest | Fingerabdrücke der tatsächlich gelesenen Eingabe und Sollbeschreibung |
-| profile_id, profile_version | Festes Auswerteprofil mit Fenstern, Grenzen und Zuordnungsregel |
-| rate_hz, channels, frame_count | Zeitbasis, geordnete Kanäle und erwartete Nutzlänge nach Dekodierung |
-| evaluation_frame | Vorab gebundener Auswertepunkt bei einem Clipurteil |
-| expected_intervals | Sollstatus und Kennung je halboffenem Intervall in Originalframes |
-| eligibility, exclusion_reason | Eignung je Messgröße mit vorab dokumentierter Begründung |
-| source_kind, seed | Herkunft und gegebenenfalls Startwert des Referenzgenerators |
+| profile_id, profile_version    | Festes Auswerteprofil mit Fenstern, Grenzen und Zuordnungsregel       |
+| rate_hz, channels, frame_count | Zeitbasis, geordnete Kanäle und erwartete Nutzlänge nach Dekodierung  |
+| evaluation_frame               | Vorab gebundener Auswertepunkt bei einem Clipurteil                   |
+| expected_intervals             | Sollstatus und Kennung je halboffenem Intervall in Originalframes     |
+| eligibility, exclusion_reason  | Eignung je Messgröße mit vorab dokumentierter Begründung              |
+| source_kind, seed              | Herkunft und gegebenenfalls Startwert des Referenzgenerators          |
 
 Eine fehlende Pflichtangabe stoppt die Freigabe des Korpus. Ein nachträglicher Ausschluss aufgrund einer
 schlechten Schätzung verändert die Bewertung. Deshalb gehört jede nachträgliche Korrektur der Referenz
@@ -8142,10 +8142,10 @@ eines Zweigs nur einmal verwendet werden. Die Vorhersageliste bleibt während di
 **Gegenbeispiel zur lokalen Wahl.** Bezogen auf dieselbe Referenz liegen Sollwerte bei 0 und 60 Cent,
 Vorhersagen bei 20 und −40 Cent. Die Kosten lauten wie folgt.
 
-| Sollposition | +20 Cent | −40 Cent |
-|---|---:|---:|
-| 0 Cent | 20 | 40 |
-| 60 Cent | 40 | 100, außerhalb der Toleranz |
+| Sollposition | +20 Cent |                    −40 Cent |
+| ------------ | -------: | --------------------------: |
+| 0 Cent       |       20 |                          40 |
+| 60 Cent      |       40 | 100, außerhalb der Toleranz |
 
 Die lokale Wahl der nächsten Vorhersage für 0 Cent ließe die zweite Sollposition frei.
 Die vollständige Zuordnung verbindet 0 mit −40 und 60 mit +20. Sie liefert zwei Treffer und einen
@@ -8170,12 +8170,12 @@ Eine leere Summe im Nenner ergibt „keine auswertbaren Ereignisse“.
 Die Medianbildung verwendet die absoluten Fehler aller Treffer aus stabilen Referenzintervallen.
 Bei gerader Trefferzahl gilt das arithmetische Mittel der beiden mittleren Fehler.
 
-| Fenster | Soll | Gesichert | Paare | TP | FP | FN |
-|---|---:|---:|---:|---:|---:|---:|
-| Akkord | 3 | 3 | 2 | 2 | 1 | 1 |
-| Einzelton mit unbestimmtem Urteil | 1 | 0 | 0 | 0 | 0 | 1 |
-| Tonloser Abschnitt mit falscher Note | 0 | 1 | 0 | 0 | 1 | 0 |
-| Stille ohne Befund | 0 | 0 | 0 | 0 | 0 | 0 |
+| Fenster                              | Soll | Gesichert | Paare |   TP |   FP |   FN |
+| ------------------------------------ | ---: | --------: | ----: | ---: | ---: | ---: |
+| Akkord                               |    3 |         3 |     2 |    2 |    1 |    1 |
+| Einzelton mit unbestimmtem Urteil    |    1 |         0 |     0 |    0 |    0 |    1 |
+| Tonloser Abschnitt mit falscher Note |    0 |         1 |     0 |    0 |    1 |    0 |
+| Stille ohne Befund                   |    0 |         0 |     0 |    0 |    0 |    0 |
 
 Dieses Beispiel liefert 4/(4+2+2) = 0,5. Der Bericht weist zusätzlich die Anzahl geprüfter Negativfenster
 und die Zahl solcher Fenster mit mindestens einem Fehlalarm aus. Dadurch bleibt die Prüfung von Stille
@@ -8194,10 +8194,10 @@ für diesen Prüfzeitpunkt freigegebene Revision. Ein späterer erfolgreicher Au
 Prüfzeitpunkt nicht verdrängen. Widersprechen sich zwei endgültige Urteile derselben fachlichen Detektion
 für denselben Zeitpunkt, meldet der Prüfer einen Vertragsfehler mit beiden Kennungen.
 
-| Erwartung | Erkannt | Nicht erkannt | Unbestimmt | Technischer Fehler oder fehlender Pflichtbefund |
-|---|---|---|---|---|
-| Positiv | TP | Verpasst | Unsicher positiv | Ausfall positiv |
-| Negativ | Fehlalarm | TN | Unsicher negativ | Ausfall negativ |
+| Erwartung | Erkannt   | Nicht erkannt | Unbestimmt       | Technischer Fehler oder fehlender Pflichtbefund |
+| --------- | --------- | ------------- | ---------------- | ----------------------------------------------- |
+| Positiv   | TP        | Verpasst      | Unsicher positiv | Ausfall positiv                                 |
+| Negativ   | Fehlalarm | TN            | Unsicher negativ | Ausfall negativ                                 |
 
 Pro Effekt und Kanalmodus zählen alle Einträge der ersten Zeile für den positiven Nenner P und alle Einträge
 der zweiten Zeile für den negativen Nenner $N$.
@@ -8246,10 +8246,10 @@ Für die Rate wird der Betrag der Abweichung in Hz gegen $\max(0{,}1r,0{,}05\,\m
 Die Nenner für relative Fehler beziehen sich auf die Sollrate.
 
 | Sollrate | Zulässige absolute Abweichung | Untere und obere zulässige Schätzung |
-|---|---:|---|
-| 0,2 Hz | 0,05 Hz | 0,15 und 0,25 Hz |
-| 0,5 Hz | 0,05 Hz | 0,45 und 0,55 Hz |
-| 2 Hz | 0,2 Hz | 1,8 und 2,2 Hz |
+| -------- | ----------------------------: | ------------------------------------ |
+| 0,2 Hz   |                       0,05 Hz | 0,15 und 0,25 Hz                     |
+| 0,5 Hz   |                       0,05 Hz | 0,45 und 0,55 Hz                     |
+| 2 Hz     |                        0,2 Hz | 1,8 und 2,2 Hz                       |
 
 Der Prüfer entscheidet pro Referenzfall gemeinsam über Rate, Grundverzögerung und Tiefe.
 Eine korrekte Rate und Verzögerung mit fehlender Tiefe ergeben einen Fehlschlag für diesen Fall.
@@ -8303,12 +8303,12 @@ Eine monotone Uhr erfasst den Eingang der letzten erforderlichen Evidenz und die
 am Ergebnisport. Die Prozessmessung erfasst den gesamten Auftrag einschließlich seiner beteiligten Prozesse.
 Datumsangaben und lokale Uhrzeit dienen ausschließlich der Zuordnung des Messberichts.
 
-| Messpunkt | Auslöser | Auswertung |
-|---|---|---|
-| Laufbeginn | Freigabe des vorbereiteten Referenzauftrags | Nullpunkt für die Auftragsdauer |
-| Evidenz bereit | Der letzte erforderliche Frame ist verfügbar | Beginn der Rechen- und Wartezeit je Befund |
-| Ereignis bestätigt | Der Driven Adapter bestätigt die Übernahme | Ende der gemessenen Bereitstellungszeit |
-| Laufende | Abschluss bestätigt und auftragsbezogene Arbeit beendet | Ende der Auftragsdauer |
+| Messpunkt          | Auslöser                                                | Auswertung                                 |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------ |
+| Laufbeginn         | Freigabe des vorbereiteten Referenzauftrags             | Nullpunkt für die Auftragsdauer            |
+| Evidenz bereit     | Der letzte erforderliche Frame ist verfügbar            | Beginn der Rechen- und Wartezeit je Befund |
+| Ereignis bestätigt | Der Driven Adapter bestätigt die Übernahme              | Ende der gemessenen Bereitstellungszeit    |
+| Laufende           | Abschluss bestätigt und auftragsbezogene Arbeit beendet | Ende der Auftragsdauer                     |
 
 Für 60 Sekunden bei 48 kHz entstehen 2 880 000 Frames je Kanal. Bei 1024 Frames je Block sind das 2812
 volle Blöcke und 512 Restframes. Ein Lauf mit 59 s Dekodierung und Analyse sowie 2 s ausstehender Ausgabe
@@ -8321,11 +8321,11 @@ Analyseprozesses und jedes zugehörigen Kindprozesses. Er kennzeichnet Prozesse 
 Der Spitzenwert ist das Maximum der gleichzeitig erhobenen Summen. Die Summe zeitlich getrennter Maxima
 ist als Vergleichswert ungeeignet. Das Messwerkzeug selbst läuft außerhalb der beobachteten Prozessgruppe.
 
-| Zeitpunkt | Hauptprozess | Kind A | Kind B | Summe |
-|---|---:|---:|---:|---:|
-| 0 s | 110 MiB | 40 MiB | 0 MiB | 150 MiB |
-| 1 s | 130 MiB | 65 MiB | 20 MiB | 215 MiB |
-| 2 s | 125 MiB | 35 MiB | 40 MiB | 200 MiB |
+| Zeitpunkt | Hauptprozess | Kind A | Kind B |   Summe |
+| --------- | -----------: | -----: | -----: | ------: |
+| 0 s       |      110 MiB | 40 MiB |  0 MiB | 150 MiB |
+| 1 s       |      130 MiB | 65 MiB | 20 MiB | 215 MiB |
+| 2 s       |      125 MiB | 35 MiB | 40 MiB | 200 MiB |
 
 Der Sollspitzenwert beträgt 215 MiB. Ein bereits beendeter Prozess trägt ab seinem Ende null bei.
 Eine fehlgeschlagene Messung eines noch laufenden Prozesses erzeugt eine markierte Messlücke.
@@ -8356,12 +8356,12 @@ Die Prüfung meldet den ersten abweichenden Feldpfad mit beiden Werten und der z
 Es addiert die tatsächlich verbrauchten Frames und veröffentlicht beim Abschluss den Gesamtwert.
 Die Planung bindet es neben der Pegelmessung und wiederholt den Auftrag anschließend ohne das Zählmodul.
 
-| Variante | Erwartete Beobachtung |
-|---|---|
-| Referenzeingabe aus SPEC-050 | Der Zähler meldet 1025 Frames, die Pegelwerte stimmen mit den beiden Sollfenstern überein. |
-| Leere gültige Datei | Der Zähler meldet beim Abschluss null. Das Pegelmodul erzeugt keine Messung. |
-| Doppelte Modulkennung | Die Planung lehnt die Registrierung vor dem ersten Quellenzugriff ab. |
-| Zähler wieder entfernt | Die Pegelrevisionen entsprechen wieder dem Einzelauftrag mit unveränderten Schlüsseln nach Normierung der Analysekennung. |
+| Variante                     | Erwartete Beobachtung                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Referenzeingabe aus SPEC-050 | Der Zähler meldet 1025 Frames, die Pegelwerte stimmen mit den beiden Sollfenstern überein.                                |
+| Leere gültige Datei          | Der Zähler meldet beim Abschluss null. Das Pegelmodul erzeugt keine Messung.                                              |
+| Doppelte Modulkennung        | Die Planung lehnt die Registrierung vor dem ersten Quellenzugriff ab.                                                     |
+| Zähler wieder entfernt       | Die Pegelrevisionen entsprechen wieder dem Einzelauftrag mit unveränderten Schlüsseln nach Normierung der Analysekennung. |
 
 Der Zähler belegt die Erweiterbarkeit der Registrierung. Zusätzlich führt jedes gelieferte Modul die drei
 eigenen Fälle aus dem Lastenheft mit den zugehörigen fachlichen Qualitätsprofilen aus.
@@ -8372,13 +8372,13 @@ Der Prüfauftrag legt einen Weg je Eingabeprofil, Ausgabeprofil und Konvertierun
 die unabhängige Lesekomponente und den erwarteten Vergleich. Ein Fehler im Import beendet den betreffenden Weg
 vor dem Export. Der Bericht hält die letzte erfolgreich geprüfte Grenze fest.
 
-| Weg | Unabhängiger Sollwert | Vergleich nach Rücklesung |
-|---|---|---|
-| PCM-Integer mit identischer Bittiefe | Ursprüngliche Codes je Frame und Kanal | Originalreihenfolge, Rate, Länge und Stufenabweichung nach LH-FA-31 |
-| Endliches Float32 im unveränderten Pfad | 32 Bits je Wert vor dem Dekodieren | Vergleich sämtlicher Bits einschließlich des Vorzeichens bei null |
-| PCM mit geänderter Bittiefe | Unabhängig skalierter und gerundeter Idealcode | Fehler in Zielstufen und separat gemeldete Übersteuerung |
-| Verlustbehafteter Datenstrom | Dekodierte Referenz mit bekannter Verzögerung und Auffüllung | Leserfolg, Kanalzahl und korrigierte Dauer gemäß LH-QA-10 |
-| JSON, JSONL und CSV | Fachliche Ereignisse vor dem Serializer | Schlüssel, Revisionsfolge, Typen, Einheiten, Status und Wertpfade |
+| Weg                                     | Unabhängiger Sollwert                                        | Vergleich nach Rücklesung                                           |
+| --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| PCM-Integer mit identischer Bittiefe    | Ursprüngliche Codes je Frame und Kanal                       | Originalreihenfolge, Rate, Länge und Stufenabweichung nach LH-FA-31 |
+| Endliches Float32 im unveränderten Pfad | 32 Bits je Wert vor dem Dekodieren                           | Vergleich sämtlicher Bits einschließlich des Vorzeichens bei null   |
+| PCM mit geänderter Bittiefe             | Unabhängig skalierter und gerundeter Idealcode               | Fehler in Zielstufen und separat gemeldete Übersteuerung            |
+| Verlustbehafteter Datenstrom            | Dekodierte Referenz mit bekannter Verzögerung und Auffüllung | Leserfolg, Kanalzahl und korrigierte Dauer gemäß LH-QA-10           |
+| JSON, JSONL und CSV                     | Fachliche Ereignisse vor dem Serializer                      | Schlüssel, Revisionsfolge, Typen, Einheiten, Status und Wertpfade   |
 
 **Kanalprobe.** Ein Stereoausschnitt besitzt links die Codes (1, 0, 0, −1) und rechts (0, 2, −2, 0).
 Die interleavte Reihenfolge ist (1, 0, 0, 2, 0, −2, −1, 0). Ein vertauschtes Paar hat dieselbe Gesamtdauer
@@ -8423,10 +8423,10 @@ Für drei positive Amplituden um ein isoliertes Maximum k setzt der Schätzer a,
 Logarithmen der Amplituden links, in der Mitte und rechts. Bei negativer Krümmung d = a − 2b + c ergibt sich
 für den Versatz δ und die verfeinerte Frequenz bei |δ| ≤ 0,5
 
-| Größe | Berechnung |
-|---|---|
-| Versatz in Bins | δ = (a − c) / (2 · d) |
-| Verfeinerte Frequenz in Hz | f̂ = (k + δ) · fₛ / K |
+| Größe                      | Berechnung            |
+| -------------------------- | --------------------- |
+| Versatz in Bins            | δ = (a − c) / (2 · d) |
+| Verfeinerte Frequenz in Hz | f̂ = (k + δ) · fₛ / K  |
 
 Bei ungültiger Krümmung, Nullamplitude eines
 Nachbarn oder Randlage bleibt die ganzzahlige Binposition mit ausgewiesenem Verfeinerungsstatus erhalten.
@@ -8510,12 +8510,12 @@ aus SPEC-058. Zeitaufbereitung, Beobachtung und Ausgabe verwenden dieselbe Zuord
 
 Für jeden fachlichen Befund hält die Auswertung vier Positionen fest.
 
-| Position | Bedeutung |
-|---|---|
-| t₀ | Erste nutzbare Übergabe des jeweiligen zusammenhängenden Abschnitts |
-| t₁ | Letzte für den konkreten Befund benötigte Evidenz am Eingang |
-| t₂ | Fachliche Revision für das Ergebnisziel bereit |
-| t₃ | Vollständige Übernahme der Revision vom Ziel bestätigt |
+| Position | Bedeutung                                                           |
+| -------- | ------------------------------------------------------------------- |
+| t₀       | Erste nutzbare Übergabe des jeweiligen zusammenhängenden Abschnitts |
+| t₁       | Letzte für den konkreten Befund benötigte Evidenz am Eingang        |
+| t₂       | Fachliche Revision für das Ergebnisziel bereit                      |
+| t₃       | Vollständige Übernahme der Revision vom Ziel bestätigt              |
 
 Die Beobachtungszeit beträgt t₁-t₀, die Zeit bis zur Bereitstellung im Kern t₂-t₁ und die Wartezeit am Ziel
 t₃-t₂. Für die beobachtete erste Ausgabe zählt t₃-t₀. Der Bericht hält die längste Verzögerung bis zur
@@ -8533,12 +8533,12 @@ alle 12 000 Frames benötigt, würde bei dieser Übergabe seine erste Frist bere
 Die Planung berücksichtigt daher die Liefergranularität und reserviert Rechenzeit vor dem ersten Fälligkeitspunkt.
 Ein früherer auswertbarer Ausschnitt oder rechtzeitig bereitgestellte Teilblöcke sind explizite Profilmerkmale.
 
-| Prüfpunkt bei Startzeit 0 | Grenze im Referenzlauf |
-|---|---|
-| Erste Grundanalyse | Bestätigung bis einschließlich 250 ms |
-| Erste Tonkandidaten | Bestätigung bis einschließlich 1 s |
-| Modulation bei 0,1 Hz und zusammenhängender ausreichender Evidenz | Drei volle Perioden bei 30 s und bewerteter Befund bis 31 s |
-| Fällige weitere Aktualisierung | Nach ausreichender Beobachtung mindestens eine je Sekunde und höchstens eine Sekunde Verarbeitung je fälligem Update |
+| Prüfpunkt bei Startzeit 0                                         | Grenze im Referenzlauf                                                                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Erste Grundanalyse                                                | Bestätigung bis einschließlich 250 ms                                                                                |
+| Erste Tonkandidaten                                               | Bestätigung bis einschließlich 1 s                                                                                   |
+| Modulation bei 0,1 Hz und zusammenhängender ausreichender Evidenz | Drei volle Perioden bei 30 s und bewerteter Befund bis 31 s                                                          |
+| Fällige weitere Aktualisierung                                    | Nach ausreichender Beobachtung mindestens eine je Sekunde und höchstens eine Sekunde Verarbeitung je fälligem Update |
 
 Eine bestätigte Lücke stoppt die betroffene Beobachtungsfolge an ihrem linken Rand.
 Bei fünf Sekunden vor einer Lücke und 25 Sekunden danach erreicht die zweite Folge erst nach weiteren
@@ -8557,14 +8557,14 @@ vergleicht die Dateigröße in Bytes gegen $4\cdot1024^3$ und prüft die Obergre
 zusammen mit den jeweiligen Formatgrenzen. Die allgemeine Höchstzahl an Kanälen erweitert kein engeres
 Codecprofil. Eine Datei mit zulässiger Größe kann nach Dekompression ein höheres Speicherbudget verlangen.
 
-| Gegenprobe | Erwartete Entscheidung und Nachweis |
-|---|---|
-| L=44, a=44, n=0 | Leerer Bereich an der letzten zulässigen Grenze |
-| L=44, a=43, n=2 | SPEC-012 vor dem Lesen des zweiten Bytes |
-| a größer als L und n=0 | SPEC-012 bereits bei der Positionsprüfung |
-| Pflichtmodell mit abweichender Prüfsumme | SPEC-016 vor Bindung an einen aktiven Auftrag |
-| Lokaler Auftrag mit gesperrtem Netzwerk | Vollständiger lokaler Durchlauf ohne Verbindungsversuch |
-| Externer Auftrag mit falscher Anmeldung | Ablehnung vor Übernahme des ersten Audioblocks |
+| Gegenprobe                               | Erwartete Entscheidung und Nachweis                     |
+| ---------------------------------------- | ------------------------------------------------------- |
+| L=44, a=44, n=0                          | Leerer Bereich an der letzten zulässigen Grenze         |
+| L=44, a=43, n=2                          | SPEC-012 vor dem Lesen des zweiten Bytes                |
+| a größer als L und n=0                   | SPEC-012 bereits bei der Positionsprüfung               |
+| Pflichtmodell mit abweichender Prüfsumme | SPEC-016 vor Bindung an einen aktiven Auftrag           |
+| Lokaler Auftrag mit gesperrtem Netzwerk  | Vollständiger lokaler Durchlauf ohne Verbindungsversuch |
+| Externer Auftrag mit falscher Anmeldung  | Ablehnung vor Übernahme des ersten Audioblocks          |
 
 Die negative Logprobe enthält eine eindeutige Testkennung als Zugangsdaten und eine zweite als Metadaten
 der Eingabe. Der Prüfer untersucht normalen Abschluss, Decoderfehler, abgewiesene Anmeldung und Abbruch.
@@ -8582,6 +8582,10 @@ Ein nachträgliches Verschieben der Schätzung würde eine Abweichung im Anfangs
 ##### Relativer Frequenzfehler und absoluter Pegelfehler
 
 ```math
+e_f = \frac{\lvert f_{\mathrm{ist}}-f_{\mathrm{soll}}\rvert}{f_{\mathrm{soll}}}
+```
+
+```math
 e_f = \frac{|f_{\mathrm{ist}}-f_{\mathrm{soll}}|}{f_{\mathrm{soll}}}
 ```
 
@@ -8596,12 +8600,12 @@ Die Phase wird durch Reduktion der Differenz auf [−180°,180°) und anschließ
 Eine Schätzung von −179° gegenüber 179° besitzt daher 2° Fehler.
 Die Auswertung vergleicht alle Kanäle einzeln mit den Grenzen aus LH-QA-14.
 
-| Soll und Schätzung | Prüfgröße | Ergebnis |
-|---|---|---|
-| 1000 Hz und 1001 Hz | 1/1000 | 0,1 % und damit auf der Grenze |
-| 1000 Hz und 1001,1 Hz | 1,1/1000 | 0,11 % und damit oberhalb der Grenze |
-| Amplituden 0,5 und 0,5 | Verhältnis eins | 0 dB |
-| Phase 178° und −176° | Kürzester Kreisbogen | 6° und damit oberhalb der Grenze |
+| Soll und Schätzung     | Prüfgröße            | Ergebnis                             |
+| ---------------------- | -------------------- | ------------------------------------ |
+| 1000 Hz und 1001 Hz    | 1/1000               | 0,1 % und damit auf der Grenze       |
+| 1000 Hz und 1001,1 Hz  | 1,1/1000             | 0,11 % und damit oberhalb der Grenze |
+| Amplituden 0,5 und 0,5 | Verhältnis eins      | 0 dB                                 |
+| Phase 178° und −176°   | Kürzester Kreisbogen | 6° und damit oberhalb der Grenze     |
 
 **Blockvergleich.** Für 8193 Frames entstehen bei Hop entsprechend der Übergabegröße 64 Blöcke à 128,
 acht Blöcke à 1024 oder ein Block à 8192, jeweils gefolgt von einem einzelnen Frame.
@@ -8650,13 +8654,13 @@ Eingabe. Die Annahme wechselt Modell, gerenderte Spur, Residuum und Fehlerberich
 Eine verworfene Probe darf weder die Phase des nächsten Versuchs noch die Zufallsfolge ihres Elternstands
 verändern. Diagnosezähler und bereits verbrauchtes Budget bleiben fortgeschrieben.
 
-| Schritt | Geprüftes E | Entscheidung im Beispiel | Aktiver Wert | Bester Wert |
-|---|---:|---|---:|---:|
-| Start | 0,08 | gültige Anfangsschätzung | 0,08 | 0,08 |
-| 1 | 0,06 | annehmen | 0,06 | 0,06 |
-| 2 | 0,07 | verschlechtert und verworfen | 0,06 | 0,06 |
-| 3 | 0,04 | annehmen | 0,04 | 0,04 |
-| 4 | undefiniert | verwerfen und Diagnose speichern | 0,04 | 0,04 |
+| Schritt | Geprüftes E | Entscheidung im Beispiel         | Aktiver Wert | Bester Wert |
+| ------- | ----------: | -------------------------------- | -----------: | ----------: |
+| Start   |        0,08 | gültige Anfangsschätzung         |         0,08 |        0,08 |
+| 1       |        0,06 | annehmen                         |         0,06 |        0,06 |
+| 2       |        0,07 | verschlechtert und verworfen     |         0,06 |        0,06 |
+| 3       |        0,04 | annehmen                         |         0,04 |        0,04 |
+| 4       | undefiniert | verwerfen und Diagnose speichern |         0,04 |        0,04 |
 
 Im Beispiel erreicht Schritt 3 exakt die geforderte Halbierung. Der unabhängige Nachrechner prüft
 $2E_{\mathrm{best}}\le E_{\mathrm{start}}$ bei positivem Ausgangsfehler.
@@ -8701,6 +8705,6 @@ Ein leeres, unlesbares oder fehlerhaft aufgebautes Inventar beendet die Prüfung
 
 ## 8. Historie
 
-| Datum | Änderung |
-|---|---|
+| Datum      | Änderung                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------- |
 | 2026-12-26 | Verfeinerungen für alle 155 Funktionen, gemeinsame Datenverträge und Zuordnung der Prüfprofile. |
