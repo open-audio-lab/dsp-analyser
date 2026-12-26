@@ -2231,8 +2231,8 @@ Tonhöhe mit Beobachtungszeit. Die fachliche Prüfung erfolgt gemäß DSP-QA-59.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given Bei definierter Rausch-/AM-Referenz, when die Funktion im definierten Referenzprofil ausgeführt
-  wird, then gilt: Bandpegelabweichung ≤3 dB in mindestens 80 % gültiger Bänder, Modulationsrate ≤max(0,05 Hz; 10 %
-  Soll).
+  wird, then gilt: Bandpegelabweichung ≤3 dB in mindestens 80 % gültiger Bänder, absolute Abweichung der
+  Modulationsrate vom Sollwert ≤max(0,05 Hz; 10 % Soll).
 - **Boundary:** Given Zu kurze Beobachtung oder fehlender Signalträger, when der Randfall verarbeitet wird, then gilt:
   unbestimmt.
 - **Negative:** Given Ungültige Bandwahl, when die Eingabe oder Konfiguration geprüft wird, then gilt: Fehler.
@@ -2426,8 +2426,8 @@ DSP-QA-62.
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given Bei linearer breitbandiger Referenz, when die Funktion im definierten Referenzprofil ausgeführt
-  wird, then gilt: IR-E ≤0,01 und Laufzeit ≤1 Sample bei ganzzahliger Soll-Laufzeit; Frequenzgang ±1 dB im angeregten
-  Band.
+  wird, then gilt: IR-E ≤0,01 und absolute Laufzeitabweichung ≤1 Sample bei ganzzahliger Soll-Laufzeit;
+  Frequenzgang ±1 dB im angeregten Band.
 - **Boundary:** Given Unangeregte Bänder oder nicht trennbare Geräte, when der Randfall verarbeitet wird, then gilt:
   Modellgrenze ausweisen.
 - **Negative:** Given Fehlende Referenz im Paarmodus oder unpassende Zeitachsen, when die Eingabe oder Konfiguration
@@ -2448,7 +2448,8 @@ bekannten oder ausreichend angeregten Daten. Die fachliche Prüfung erfolgt gem�
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given Bei bekannter IR, when die Funktion im definierten Referenzprofil ausgeführt wird, then gilt:
-  Faltung wie DSP-FA-93, RT60/EDT ≤max(0,1 s;15 % Soll), DRR ±2 dB, identifizierbare Resonanzfrequenz ±5 %.
+  Faltung wie DSP-FA-93, absolute Abweichung für RT60 und EDT jeweils ≤max(0,1 s; 15 % des jeweiligen Sollwerts),
+  DRR ±2 dB, identifizierbare Resonanzfrequenz ±5 %.
 - **Boundary:** Given Zu kurzer oder nicht ausreichend abklingender Tail, when der Randfall verarbeitet wird, then gilt:
   RT60/EDT unbestimmt bzw. als Extrapolation kennzeichnen.
 - **Negative:** Given Ungültige IR oder nicht definierter Referenzzeitpunkt, when die Eingabe oder Konfiguration geprüft
@@ -3622,7 +3623,9 @@ dürfen nicht in Logs erscheinen.
   ||y−n||²/||n||² ≤0,01 (beide Sollanteile nichtstumm); dies entspricht Fehlergrenzen relativ zu Ziel- und
   Nichtzielenergie, nicht einem Beweis perfekter Isolation. Für die Effektdämpfung gilt bei bekannter trockener Referenz
   s und Eingang x: ||y−s||²/||x−s||² ≤0,5 bei mindestens 80 % je Effekt der vorab als identifizierbar definierten
-  Blindfälle; zusätzlich E gegenüber s berichten. Bei veränderten Parametern muss der Fehler relativ zur unabhängigen
+  Blindfälle mit positiver Differenzenergie. Bei x = s entfällt der Quotient. Diese Fälle werden separat berichtet
+  und zählen weder zur 80-%-Quote noch zur Mindestzahl von 20 Bearbeitungsfällen je Effekt. Für alle Fälle zusätzlich
+  den Fehler gegenüber s gemäß DSP-QA-15 berichten. Bei veränderten Parametern muss der Fehler relativ zur unabhängigen
   neu parametrisierten Sollausgabe ≤0,1 bei mindestens 80 % dieser Fälle sein.
 - **Messmethode:** Mindestens 60 additive Fälle, einschließlich Noten, Instrumenten/Stimmen, Transienten und Rauschen
   mit bekannten Spuren; mindestens 20 identifizierbare Bearbeitungsfälle je Effekt (Mono/Stereo ausgeglichen). Trockene
