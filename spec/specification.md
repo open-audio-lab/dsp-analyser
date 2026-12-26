@@ -8658,11 +8658,12 @@ verändern. Diagnosezähler und bereits verbrauchtes Budget bleiben fortgeschrie
 | 3       |        0,04 | annehmen                         |         0,04 |        0,04 |
 | 4       | undefiniert | verwerfen und Diagnose speichern |         0,04 |        0,04 |
 
-Im Beispiel erreicht Schritt 3 exakt die geforderte Halbierung. Der unabhängige Nachrechner prüft
-$2E_{\mathrm{best}}\le E_{\mathrm{start}}$ bei positivem Ausgangsfehler.
+Bei positivem Ausgangsfehler prüft der unabhängige Nachrechner, ob der beste Fehler höchstens halb so groß
+wie der Ausgangsfehler ist. Schritt 3 erfüllt die Bedingung exakt mit **2 · 0,04 = 0,08**.
 Ein perfekter Start beendet die Fehlersuche.
-Für die Monotonieprüfung aus LH-QA-17 vergleicht er jeweils zwei aufeinanderfolgende akzeptierte Werte
-mit der absoluten Toleranz $10^{-8}$. Die intern strengere Entscheidung eines Optimierers bleibt zulässig.
+
+Für die Monotonieprüfung aus LH-QA-17 vergleicht der Prüfer jeweils zwei aufeinanderfolgende akzeptierte Werte.
+Die absolute Toleranz beträgt **0,00000001**. Ein Optimierer darf intern eine strengere Grenze verwenden.
 Bei einer gewichteten Suche weist das Protokoll die beiden Größen E und J getrennt aus.
 
 **Getrennte Fallmengen.** Die 60 Fälle mit gestörtem Start und die 60 Fälle mit schwacher Nebenkomponente
