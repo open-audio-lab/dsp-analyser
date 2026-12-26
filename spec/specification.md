@@ -8581,9 +8581,9 @@ Ein nachträgliches Verschieben der Schätzung würde eine Abweichung im Anfangs
 
 ##### Relativer Frequenzfehler und absoluter Pegelfehler
 
-```math
-e_f = \frac{\lvert f_{\mathrm{ist}}-f_{\mathrm{soll}}\rvert}{f_{\mathrm{soll}}}
-```
+
+$e_f = \frac{\lvert f_{\mathrm{ist}}-f_{\mathrm{soll}}\rvert}{f_{\mathrm{soll}}}$
+
 
 ```math
 e_f = \frac{|f_{\mathrm{ist}}-f_{\mathrm{soll}}|}{f_{\mathrm{soll}}}
