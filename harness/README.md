@@ -39,8 +39,6 @@ Diese Datei dupliziert sie nicht.
 
 ## Guides (Feedforward-Quellen)
 
-
-
 | Quelle | Inhalt |
 |---|---|
 | [`spec/lastenheft.md`](../spec/lastenheft.md) | Anforderungen, IDs, Akzeptanzkriterien |
@@ -56,32 +54,22 @@ Diese Datei dupliziert sie nicht.
 
 ## Sensors (Feedback-Gates)
 
-
-
 | Target | Vertrag | Bindung |
 |---|---|---|
-| `make docs-check` | Doku-Referenzen (d-check); das Gate, das die Vorlage mitbringt | — |
-| `<make-target>` | <was prüft es> | — |
-| `<make-target>` | <…> | — |
-| `<make-target>` | <…> | ADR-<NNNN> |
-| `<make-target>` | <…>, bootstrap-aware | Schwelle X %, M<n> → Y % |
-| `<make-target>` | <…> | bootstrap via `CO-<NNN>` bis <Slice/Welle> |
-| `make gates` | alle inneren Gates | — |
-| `<make-target>` | gates + extras | — |
-| `<make-target>` | volle Closure | Image-Hash `sha256:…` (Modul 14) |
-| `make <gate-mit-grenze>` | <…>; Grenze und Ausgänge in der verlinkten Datei | ADR-<NNNN> |
+| `make gates` | Umgebung, Baseline und Doku-Referenzen, danach der Gate-Nachweis | — |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 
 | Target | Tut was | Bindung |
 |---|---|---|
-| `make <mover>` | bewegt <…>, prüft nichts | kein Gate |
-| `make <messung>` | misst <…> gegen <Schwelle> | kein Gate, ADR-<NNNN> |
-| `make <vorschau>` | sagt, was <schreibender Lauf> täte; Ausgänge und Sperren in der verlinkten Datei | kein Gate |
+| `make docs-check` | prüft Doku-Referenzen (d-check) als Einzellauf; in den Gates läuft dieselbe Prüfung als `docs-check-host` | kein Gate |
 
-**Aktueller Lauf-Status:** CI-Badge bzw. lokal `make help` / `make gates`.
-**Rote Gates:** Begründung im verlinkten `CO-<NNN>` (siehe Bindung-Spalte), Modul 7.
-**Nicht behauptet** (geplant): `<make-target-1>`, `<make-target-2>` (Welle <n>).
+Weitere Gates und die Werkzeuge ohne Gate-Rolle stehen im Teil der
+Werkzeug-Fragmente, den diese Sektion unten verlinkt.
+
+**Aktueller Lauf-Status:** lokal `make gates`; eine CI besteht nicht.
+**Rote Gates:** keine Ausnahme vereinbart, `docs/plan/carveouts/` führt keinen Eintrag.
+**Nicht behauptet:** Build, Test, Lint, Coverage und Architekturprüfung für Go-Code.
 
 **Targets der Werkzeug-Fragmente:** [`mk/ai-harness-init.md`](mk/ai-harness-init.md)
 — der Teil dieses Index, den `ai-harness-init` bei jedem Lauf neu schreibt;
@@ -89,7 +77,7 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 
 ## Traceability rules
 
-- PRs/Commits **müssen** mindestens eine `<LH-*>` oder `ADR-*`-ID nennen.
+- PRs/Commits **müssen** mindestens eine `LH-*`- oder `ADR-*`-ID nennen.
 - Neue oder geänderte Anforderungen brauchen einen Beleg: Test, Gate, Demo oder ADR.
 - Neue ADRs müssen im ADR-Index ergänzt werden.
 - Änderungen an Planning-Dokumenten müssen die Lifecycle-Regeln beachten
@@ -97,10 +85,14 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 
 ## Safety and scope boundaries
 
-
-
-- <…>
-- <…>
+- Eine Implementierung liegt nicht vor. Zahlenwerte im Lastenheft sind
+  Abnahmeziele, keine gemessenen Leistungen.
+- Analyse und Ergebnisbereitstellung funktionieren ohne Netz und ohne
+  Cloud-Dienst (`LH-RB-03`).
+- Das Original bleibt unverändert, Bearbeitung erzeugt separate Ergebnisse.
+- Unsicherheit wird ausgewiesen. Eine Hypothese gilt nicht als Messung.
+- Der Prototyp unter `docs/ui/` ist kein Nachweis für ein Abnahmekriterium.
+- Normbezogene Messungen sind keine externe Zertifizierung.
 
 ## Minimal agent workflow
 
@@ -126,6 +118,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-harness-dateien.md`
 drei bis fünf **geordnete** Zeiger, was ein neuer Mensch zuerst liest und was
 bei Bedarf; eine Leseordnung, die alles nennt, ist keine.
 
-1. <zuerst — z. B. `AGENTS.md` §Hard Rules>
-2. <dann — z. B. `spec/lastenheft.md`>
-3. <bei Bedarf — z. B. `harness/conventions.md`>
+1. [`README.md`](../README.md) — Zweck und Ist-Stand.
+2. [`AGENTS.md`](../AGENTS.md) §3 — harte Regeln.
+3. [`spec/lastenheft.md`](../spec/lastenheft.md) §1 und §3 — Umfang und Anforderungen.
+4. Bei Bedarf [`spec/specification.md`](../spec/specification.md) — Lesewege je Aufgabe am Dateianfang.
+5. Bei Bedarf [`conventions.md`](conventions.md) — Kennungen und Strukturregeln.

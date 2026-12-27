@@ -1,8 +1,8 @@
-# Reviewer-Skill — <Repo-Name>
+# Reviewer-Skill — dsp-analyser
 
 * Status: Accepted
-* Bezug: <ADR-NNNN, AGENTS.md §"Review-Regeln"> · <!-- d-check:ignore (Kurs-/ADR-Referenzen; Anker gelten im Ziel-Repo) -->
-* Gilt für: `<agent-review-Make-Target>`
+* Bezug: AGENTS.md §3 und §6, Baseline-Regelwerk `modul-10-review-harness.md`
+* Gilt für: Review-Läufe der Rolle `.claude/agents/reviewer.md`, ein Make-Target besteht dafür nicht
 
 ## Kontext-Eingang (Pflicht)
 
@@ -31,7 +31,8 @@ bewusst kurz (Ergänzungs-Kanal, nicht Hauptkanal).
   aktive ADR akzeptiert genau diese Bedrohung an der berührten `ARC-*` und nennt
   sie im Kontext (Baseline-Regelwerk `modul-10-review-harness.md`
   §Finding-Kategorien)
-- Korrektheitsfehler im *kritischen* Pfad (<z. B. Index-Schreiben, Auth>)
+- Korrektheitsfehler im *kritischen* Pfad (Zeitbezug der Frames, Ergebnis-
+  revisionen und Abschluss, Schutz des Originals, Zugang der lokalen Websitzung)
 - Suppression eines Gates (`#noqa`, `//nolint`, `[SuppressMessage]`) ohne ADR
 - **Norm nur im Template-Kommentar** — eine Regel steht im `<!-- -->`-Block
   eines `.template.md` und nirgends sonst. Sie ist beim Adopter weg, sobald er
@@ -48,9 +49,16 @@ bewusst kurz (Ergänzungs-Kanal, nicht Hauptkanal).
   Schließungen und erreichte Meilensteine. Kein Gate fängt das (siehe
   Baseline-Regelwerk `grundlagen-harness-dateien.md` §Was ein Kommentar trägt,
   *Dieselbe Regel für Zustandsfelder*)
-- <**repo-spezifisch #1** — eine Regel, die ein generischer Skill nicht abdeckt,
-  z. B. „git mv + Inhalt = zwei Commits" oder „Accepted-ADRs immutable">
-- <**repo-spezifisch #2** — eine zweite solche Regel>
+- **Vorgeschriebenes Verfahren verfehlt Abnahmegrenze** — ein Rechenweg in
+  `spec/specification.md` erreicht die Grenze der zugehörigen `LH-QA-*` im
+  Pflichtbereich nachweislich nicht oder verwirft einen gültigen Pflichtfall. Der
+  Befund nennt die Gegenrechnung
+- **Spezifikation erweitert oder widerspricht dem Lastenheft** — ein Pflichtinhalt
+  ohne `LH-*`, oder eine Regel und ihr Kontrollfall liefern für dieselbe Eingabe
+  verschiedene Ergebnisse
+- **Abwärtsverweis im Spec-Stratum** — `spec/lastenheft.md` oder
+  `spec/specification.md` nennt eine `ARC-*`-Kennung. `make docs-check` meldet das
+  nicht
 
 **MEDIUM** — eines der folgenden:
 - unklare Fehlerbehandlung am Rand des Spec-Bereichs

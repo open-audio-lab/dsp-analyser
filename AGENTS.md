@@ -71,44 +71,36 @@ In dieser Reihenfolge:
 
 ## 3. Harte Regeln
 
-
-
 ### 3.1 Umgebung ist gepinnt
-
-
 
 Die Umgebung, in der ein Lauf stattfindet, ist festgelegt (gepinnt) und
 adressierbar (ein Beleg sagt, welche es war).
 
-**Variante A — Docker-Weg** (die Umgebung wird aus gepinnten Eingaben gebaut):
+**Prüf-Weg für die Harness-Gates.** Die Gates laufen am Host. Die Vorgaben je
+Werkzeug stehen in `tools/harness/environment-inventory.txt`, der Digest von
+d-check in `d-check.mk`. `make environment-check` vergleicht das Inventar mit
+dem Ist, bevor Gates laufen. d-check selbst prüft er nur auf Anwesenheit, den
+Digest prüft `make dcheck-fetch` beim Holen.
 
-Kein lokales <venv/SDK/Toolchain-Install>. Alles läuft über `make`
-(das Docker nutzt). Der Host braucht mindestens Docker und `make`; führt das
-Repo einen Tool-/Versions-Check, nennt dessen Inventar den Rest (Pfad in
-`harness/sensors/environment-check.md`).
+**Docker-Weg für Produktcode.** Build und Tests laufen nach `LH-RB-02` in einer
+versionierten Docker-Umgebung. Ein Target dafür besteht nicht. Der erste
+Produktcode bringt Image-Pin und Target mit.
 
-**Falsch:** <z.B. `pip install ...`>
-**Richtig:** <z.B. `<make-target>`>
-
-**Variante B — Prüf-Weg** (die vorhandene Umgebung wird gegen Pins geprüft):
-
-Die Pins stehen in <Soll-Quelle>; `make environment-check` vergleicht sie mit
-dem Ist, bevor Gates laufen (Grenze, Ausgänge und Ausführungsort; Pfad des
-Inventars in `harness/sensors/environment-check.md`).
-
-**Falsch:** <z.B. ein Werkzeug aktualisieren, ohne den Pin zu ändern>
-**Richtig:** <z.B. den Pin ändern, dann `make environment-check`>
+**Falsch:** `go install …` oder ein Paketmanager am Host
+**Richtig:** Pin oder Inventar ändern, dann `make environment-check`
 
 **Begründung:** Umgebungs-Zusage — ohne festgelegte und belegbare Umgebung
-sind lokale Gate-Läufe kein Vertrag. Träger ist je nach Variante das Image (A)
-oder der Pin mit seinem Check (B).
+sind lokale Gate-Läufe kein Vertrag.
 
 ### 3.2 Suppression-Verbot
 
+Inline-Suppression im Go-Code (`//nolint`) ist verboten. Ausnahmen stehen mit
+Begründung in der zentralen Konfiguration des Linters. Ein Suppression-Gate und
+eine Linter-Konfiguration bestehen nicht, bis dahin prüft der Reviewer.
 
-
-Inline-Suppression bricht das `<suppression>-gate`. Ausnahmen leben in
-<zentraler Konfigurations-Datei> mit Begründung.
+Für die Dokumentprüfung steht die zentrale Konfiguration in `.d-check.yml`. Der
+Zeilen-Marker `d-check:ignore` ist mit Grund in derselben Zeile nur für bewusst
+nicht auflösbare Pfade zulässig.
 
 ### 3.3 git mv + Inhaltsänderung = zwei Commits
 
@@ -157,12 +149,12 @@ Rang-Zeiger · Grenze** — und schreibt an den, der die Stelle *ändert*, nicht
 Entscheidung *trifft*. Regeln dieser Sektion: Baseline-Regelwerk
 `grundlagen-harness-dateien.md` §Was ein Kommentar trägt.
 
-**Falsch:** <z.B. „Ohne dieses Feld behauptete die Ausgabe eine Verteilung,
-die nicht stattgefunden hat"> — Konjunktiv über die verworfene Alternative.
-**Richtig:** <z.B. „Verteilt ist wahr, wenn die Splitting-Regel angewendet
-werden konnte"> — Indikativ über den Zustand.
+**Falsch:** „Ohne dieses Feld behauptete die Ausgabe eine Verteilung,
+die nicht stattgefunden hat" — Konjunktiv über die verworfene Alternative.
+**Richtig:** „Verteilt ist wahr, wenn die Splitting-Regel angewendet
+werden konnte" — Indikativ über den Zustand.
 
-**Falsch:** <z.B. „die frühere Fassung prüfte nur die Länge"> — beschreibt
+**Falsch:** „die frühere Fassung prüfte nur die Länge" — beschreibt
 abwesenden Text.
 **Richtig:** die geltende Zusage nennen; die vorige hält `git`.
 
@@ -175,10 +167,6 @@ Umplanungen, keine Schließungen und keine erreichten Meilensteine.
 Herkunft in **ein** auflösbares Feld (`LH-*`, `ADR-*`, `· seit wave-<Kennung>`).
 Was daneben steht, liest jeder Lauf mit und bezahlt es mit Kontext.
 
-
-
-
-
 ## 4. Quality Gates
 
 Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-harness-dateien.md`
@@ -190,8 +178,6 @@ Werkzeugs, den §Sensors verlinkt. Diese Datei führt die Liste nicht.
 Kein Target nennen, das im Makefile nicht existiert — auch nicht in Prosa.
 
 ## 5. Dokumentations-Regeln
-
-
 
 | # | Regel | Datei |
 |---|---|---|

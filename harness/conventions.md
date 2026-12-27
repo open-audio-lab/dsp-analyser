@@ -26,9 +26,9 @@ bringend für *Form*-Fragen, nicht autoritativ über Inhalt.
 
 
 
-- **Konvention:** <Name, z. B. "AI-Harness-Kurs", interner Standard, Industrie-Norm>
-- **Stand:** <Version/Tag des adoptierten Standes, z. B. "v5.13.1">
-- **Datum der Adoption:** <Datum>
+- **Konvention:** AI-Harness-Kurs
+- **Stand:** v7.2.0 (Kurs-Welle 172 · 2026-12-15)
+- **Datum der Adoption:** 2026-12-26
 
 
 
@@ -36,19 +36,18 @@ bringend für *Form*-Fragen, nicht autoritativ über Inhalt.
 
 
 
-- **Extern (Lehrmaterial):** <Pfad oder URL>
+- **Extern (Lehrmaterial):** https://github.com/pt9912/ai-harness-course/blob/v7.2.0/kurs/de/README.md
 - **Vendored Baseline (Regelwerk + Templates):** aus dem self-contained
   Release-Asset
   https://github.com/pt9912/ai-harness-course/releases/download/v7.2.0/lab-regelwerk.zip
   nach `.harness/baseline/<tag>/{regelwerk,templates}/` entpackt (netzlos,
-  `SHA256SUMS`) — adoptierten Stand notieren (Stand-Zeile in
-  `regelwerk/README.md`, z. B. „Kurs-Welle 24 · 2026-07-16"; Wellen-Register:
-  CHANGELOG.md im Kurs-Repo); für harte Reproduzierbarkeit das Asset eines Tags
-  ziehen statt `latest`.
-- **In-Repo (verkörperte Form):** <Pfade zu deinen kopiert-und-ausgefüllten
-  Artefakten> — die vendored `.harness/baseline/<tag>/templates/` sind die
-  Referenz-Form („Ziel-Form" des Regelwerks); deine eigenen Dateien sind daraus
-  kopiert und ausgefüllt.
+  `SHA256SUMS`). Den adoptierten Stand nennt die Stand-Zeile in
+  `regelwerk/README.md`: Kurs-Welle 172 · 2026-12-15. Das Asset stammt vom Tag
+  v7.2.0.
+- **In-Repo (verkörperte Form):** `spec/`, `docs/plan/`, `docs/reviews/`,
+  `harness/`, `AGENTS.md` und `.harness/skills/` — die vendored
+  `.harness/baseline/<tag>/templates/` sind die Referenz-Form („Ziel-Form" des
+  Regelwerks).
 
 ### Was der mitgelieferte Baum ist — und was er nicht verspricht
 
@@ -158,7 +157,7 @@ Agentenlauf — aufgelöste Adaptionen gehören nicht in diesen Pfad
 Bleibt hier: Sie ist keine Adaption, sondern die Adoptions-Erklärung, und
 sie gilt für jeden Lauf.
 
-- **Datum:** <Datum>
+- **Datum:** 2026-12-26
 - **Geltungsbereich:** gesamtes Repo
 - **Ersetzt-Baseline-Regel:** — *(keine; dieser Eintrag ist die
   Adoptions-Erklärung, keine Adaption)*
@@ -166,7 +165,7 @@ sie gilt für jeden Lauf.
   für Verzeichniskonvention, Lifecycle-Regeln, Carveout-Disziplin,
   ID-Schema (`<PREFIX>-FA-*`, `<PREFIX>-QA-*`, `<PREFIX>-RB-*`, `SPEC-<NNN>`, `ARC-<NNN>`,
   `ADR-<NNNN>`, `CO-<NNN>`, `slice-<Kennung>`, `MR-<NNN>`, `BEO-<KUERZEL>/<slug>`, `RC-<NNN>` — nur das
-  Vertrags-Präfix wird repo-weit festgelegt, z. B. `LH`; `SPEC-*` und
+  Vertrags-Präfix wird repo-weit festgelegt und lautet hier `LH`; `SPEC-*` und
   `ARC-*` kodieren das Stratum und sind fest, siehe Baseline-Regelwerk
   `grundlagen-source-precedence.md` §ID-Schema als Klammer;
   bei mehreren gleichzeitig schreibenden Entwicklern für die Artefakte mit
@@ -184,7 +183,7 @@ sie gilt für jeden Lauf.
 
 | MR | Titel | Geltungsbereich | Ersetzt-Baseline-Regel |
 |---|---|---|---|
-| \<NNN\> <a id="mr-<NNN>"></a> | <Titel> | <Dateien / Sub-Areas> | <§Abschnitt der Baseline> |
+| — | keine | — | — |
 
 ### Aufgelöste Adaptionen
 
@@ -192,7 +191,7 @@ sie gilt für jeden Lauf.
 
 | MR | aufgelöst durch |
 |---|---|
-| \<NNN\> <a id="mr-<NNN>"></a> | MR-\<NNN\> |
+| — | keine |
 
 ## Zusatzklassen-Deklaration für Sensors-Bindung
 
@@ -200,22 +199,21 @@ sie gilt für jeden Lauf.
 
 | Klasse | Form | Bedeutung | Beispiel |
 |---|---|---|---|
-| <z. B. LH-Bindung> | `LH-<...>` | <z. B. Gate prüft eine bestimmte LH-Anforderung> | <z. B. `LH-QA-01` für Determinismus-Gate> |
+| — | — | Keine Zusatzklassen, es gelten die vier kanonischen Klassen | — |
 
 
 
 ## Modus-Deklaration pro Sub-Area
 
-Die **Kürzel**-Spalte tragen nur Repos, deren Kennungen ein Bereichssegment
-führen (`ADR-<KUERZEL>-NNNN`, `slice-<KUERZEL>-NNN`); wer ohne Segment zählt,
-streicht sie. Regel: Baseline-Regelwerk `grundlagen-harness-dateien.md`
+Dieses Repo zählt ohne Bereichssegment, die Tabelle führt deshalb keine
+Kürzel. Regel: Baseline-Regelwerk `grundlagen-harness-dateien.md`
 §Konventionsspeicher.
 
 
 
-| Sub-Area (Pfad / Modul) | Kürzel | Modus | Begründung | Graduation-Bedingung / Folge-Slice |
-|---|---|---|---|---|
-| `*` (Default für gesamtes Repo) | `<KUERZEL>` | <Greenfield / Brownfield / Hybrid> | <warum> | <Bedingung oder "n/a (GF)" oder "permanent + slice-Ref"> |
+| Sub-Area (Pfad / Modul) | Modus | Begründung | Graduation-Bedingung / Folge-Slice |
+|---|---|---|---|
+| `*` (Default für gesamtes Repo) | Greenfield | Spezifikation und Harness entstehen vor dem ersten Produktcode | n/a (GF) |
 
 ## Glossar (optional)
 
@@ -223,4 +221,4 @@ streicht sie. Regel: Baseline-Regelwerk `grundlagen-harness-dateien.md`
 
 | Begriff | Bedeutung |
 |---|---|
-| <repo-spezifischer Begriff> | <Bedeutung in diesem Repo> |
+| Kontrollfall | Nachrechenbares Beispiel zu genau einer `LH-FA` in `spec/specification.md` §1 |
