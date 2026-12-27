@@ -1,6 +1,6 @@
 # Lastenheft — Modularer DSP-Analyser
 
-**Version:** 0.2.0<br>
+**Version:** 0.3.0<br>
 **Status:** Draft  
 **Autor:** Dietmar Burkard (Auftraggeber, Entwurf mit ChatGPT)  
 **Datum:** 2026-12-27
@@ -3425,9 +3425,42 @@ Für Übertragung und Diagnose gelten LH-FA-08, LH-FA-29 und LH-QA-13.
   liefern getrennt prüfbare Fehler. Der Nutzer kann nach einem korrigierbaren Eingabefehler erneut starten.
   Fremde Webseiten und andere Geräte erhalten keinen Zugriff auf Aufträge oder Ergebnisse.
 
-**Out-of-Scope:** Fernzugriff, dauerhafte Auftragshistorie und Mehrbenutzerbetrieb. Live-Aufnahme,
-Patch-Editor und Messlabor im Browser sind für eine spätere Erweiterung vorgesehen. Ihre jeweiligen
-Lieferpflichten an anderen Schnittstellen gelten weiter.
+**Out-of-Scope:** Fernzugriff, dauerhafte Auftragshistorie und Mehrbenutzerbetrieb. Hörprobe,
+Klangwerkstatt, Messansicht und Bedienwege im Browser regelt LH-FA-157. Die Lieferpflichten der
+zugehörigen Fachfunktionen an anderen Schnittstellen gelten weiter.
+
+---
+
+### LH-FA-157 — Erweiterte Werkstatt in der lokalen Web-GUI
+
+**Priorität:** Soll
+
+**Lieferumfang:** Im Full-Build als Erweiterung der Web-GUI nach LH-FA-156.
+
+**Beschreibung:** Die lokale Web-GUI soll folgende zusätzliche Ansichten anbieten:
+
+- Hörprobe der gewählten Datei mit Wiedergabeposition, Schleife und Sprung zu einem Befund.
+- Klangansicht mit Synthesizer- und Stimmenparametern einschließlich hörbarer Vorschau nach LH-FA-56 bis LH-FA-72.
+- Quellenvergleich zwischen Original, getrennten oder bearbeiteten Fassungen und deren Differenz.
+- Messansicht für Spektrum, Impulsantwort eines Filters, Raumantwort und Fehlermaße nach LH-FA-136 und LH-FA-140.
+- Aufgabenübersicht mit Bedienweg, Eingaben, Ergebnis und Gegenprobe je Fachaufgabe sowie Suche und Merkliste.
+
+Jede Ansicht unterscheidet gemessene Werte, Simulationen und mitgelieferte Beispieldaten sichtbar.
+Beispiele, Vorschau und Merkliste verändern weder die Quelldatei noch bestätigte Analyseergebnisse.
+Nicht gelieferte Fachfunktionen erscheinen als nicht verfügbar. Zugang, Sitzung und lokale
+Verarbeitung folgen LH-FA-156. Die fachliche Prüfung erfolgt gemäß LH-QA-76.
+
+**Akzeptanzkriterien:**
+
+- **Happy Path:** Given ein abgeschlossener Dateiauftrag mit Zeitbefunden, when der Nutzer einen Befund wählt und die
+  Schleife startet, then spielt die Hörprobe genau den zugehörigen Ausschnitt und zeigt Position und Befund gemeinsam.
+- **Boundary:** Given ein Beispiel ohne zugehörigen Auftrag, when seine Ansicht geöffnet wird, then ist es als Beispiel
+  gekennzeichnet und steht für den Export von Analyseergebnissen nicht zur Verfügung.
+- **Negative:** Given ein unzulässiger Klang- oder Messparameter, when er eingegeben wird, then nennt die Ansicht Feld
+  und Grenze und behält den letzten gültigen Stand.
+
+**Out-of-Scope:** Live-Aufnahme und Gerätezugriff im Browser, freie Bearbeitung des Patch-Graphen, Fernzugriff,
+dauerhafte Speicherung von Entwürfen und zertifizierte Messungen.
 
 ---
 
@@ -4271,9 +4304,9 @@ dürfen nicht in Logs erscheinen.
 
 - **Anforderung:** LH-FA-142/143/145 bei Lieferung: jeweilige SNR-/Stördämpfungs-, F1- und Signalbewahrungsgrenzen; bei
   mehrdeutigen Zielanteilen keine unmarkierte Reparatur. Original unverändert.
-- **Messmethode:** Je mindestens 60 unabhängige Denoise/De-Hum-, De-Click/Crackle- bzw. Wind-/Plosivfälle, darunter 20
-  Negativ-/mehrdeutige Fälle außerhalb des jeweiligen positiven Korpus; getrennte Störspur als Soll, nicht als
-  Blindinput. Nichtzielanteile gesondert beurteilen.
+- **Messmethode:** Je mindestens 60 unabhängige positive Denoise/De-Hum-, De-Click/Crackle- bzw. Wind-/Plosivfälle und
+  zusätzlich je mindestens 20 Negativ- oder mehrdeutige Fälle, zusammen je mindestens 80 Fälle; getrennte Störspur als
+  Soll, nicht als Blindinput. Nichtzielanteile gesondert beurteilen.
 
 ### LH-QA-72 — Informationsverlust und Verzerrungsmessung
 
@@ -4318,6 +4351,16 @@ dürfen nicht in Logs erscheinen.
   Zustellung, alle Fehlerfälle aus LH-FA-156 und einen Serverneustart mit altem Zugang.
   Er protokolliert die Zahl der Kernstarts, die gebundenen Adressen, temporäre Dateien und die Logausgabe.
   Jeder Pflichtfall muss sein Soll erfüllen. Für Diagnose und Ressourcenschutz gilt LH-QA-13.
+
+### LH-QA-76 — Zeitbezug und Trennung in der erweiterten Werkstatt
+
+- **Anforderung:** Bei Lieferung von LH-FA-157: Schleifengrenzen und Befundsprünge treffen die Originalposition auf
+  höchstens ein Sample im erzeugten Wiedergabepuffer. Angezeigte Messwerte stimmen innerhalb der Toleranzen des
+  jeweiligen Qualitätsziels mit einer unabhängigen Rechnung überein. Beispiel, Simulation und Messung sind in
+  jeder Ansicht unterscheidbar. Exporte nach LH-FA-156 bleiben nach Nutzung jeder Ansicht unverändert.
+- **Messmethode:** Mindestens 20 Schleifen- und Sprungfälle in Mono und Stereo, mindestens 20 Messansichten mit
+  bekannten Sollwerten einschließlich Stille und fehlender Referenz, je ein ungültiger Wert pro Parametergruppe.
+  Export vor und nach der Nutzung jeder Ansicht vergleichen. Ausführung bei gesperrtem externem Netz.
 
 ### LH-RB-01 — Programmiersprache
 
@@ -4449,3 +4492,4 @@ dürfen nicht in Logs erscheinen.
 | ------- | ---------- | ---------------- | ------- |
 | 0.1.0   | 2026-12-25 | Initiale Fassung | —       |
 | 0.2.0 | 2026-12-27 | Lokale Web-GUI ab erster Full-Auslieferung und Vergleich mit der CLI | LH-FA-156, LH-QA-75 |
+| 0.3.0 | 2026-12-27 | Erweiterte Werkstatt im Browser, Fallzahlen der Audiorestaurierung | LH-FA-157, LH-QA-71, LH-QA-76 |

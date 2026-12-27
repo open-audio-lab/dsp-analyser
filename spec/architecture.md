@@ -212,6 +212,7 @@ Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
 | LH-FA-147 | Signalqualität messen | Messband, RMS-Bezug und unabhängiger Sollvergleich |
 | LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
 | LH-FA-156 | Lokale Dateianalyse bedienen | Web-GUI, Fortschritt, Ergebnisanzeige und Export |
+| LH-FA-157 | Erweiterte Werkstatt bedienen | Hörprobe, Klangansicht, Messansicht und lokale Beispiele |
 
 ### Bedienwege und Portgrenzen
 
@@ -504,6 +505,15 @@ sequenceDiagram
 Der Dienst setzt den Lauf auch bei getrennter Browserverbindung fort. Der Statusabruf beobachtet die
 Verarbeitung. Die Bestätigung am Ergebnisport steuert den Rückstau. Bei einer erneuten Verbindung genügt
 die vorhandene Auftragskennung für den Vergleich der Stände innerhalb der autorisierten Sitzung.
+
+### LH-FA-157 — Erweiterte Werkstatt im Browser
+
+Die Werkstatt ist eine Präsentation im Driving Adapter ARC-019. Sie verwendet Sitzung und Ports der lokalen
+Dateianalyse. Messwerte liest sie über den Ergebniszugang von ARC-011. Hörprobe, Beispiele und Merkliste bleiben
+Zustand des Browsers und erreichen keinen fachlichen Port. Eine Klangberechnung im Kern läuft als eigener Auftrag
+über ARC-003 und ARC-004 mit ARC-008. Einen fachlichen Messvergleich führt ARC-010 mit neu gebundenen Eingängen aus.
+Die Ansicht führt die Herkunft Messung, Simulation oder Beispiel an jedem dargestellten Wert mit. Geräte und freie
+Bearbeitung des Patch-Graphen gehören zu anderen Adaptern.
 
 ### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
 
