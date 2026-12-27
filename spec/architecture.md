@@ -12,7 +12,9 @@ Detektoren. Die Modellsuche nutzt denselben Renderer wie die eigenständige Synt
 
 ```mermaid
 flowchart LR
-    Client["Aufrufer"] --> Entry["Auftragseingang"]
+    Client["CLI und Bibliothek"] --> Entry["Auftragseingang"]
+    Browser["Lokaler Browser"] --> Web["HTTP Driving Adapter"]
+    Web --> Entry
     Entry --> Plan["Planung"]
     Plan --> Run["Auftragssteuerung"]
     Input["Audio und Ereignisse"] --> Time["Zeitaufbereitung"]
@@ -56,6 +58,7 @@ Rückführungen innerhalb eines Patches liegen vollständig im Renderer.
 | ARC-011 | Ergebnisse | Bildet fachliche Revisionen, Status und Abschlüsse vor der Ausgabe |
 | ARC-012 | Adapterbindung | Verdrahtet beim Start Dienste, Portimplementierungen und Zugangspunkte |
 | ARC-018 | Prüfsteuerung | Bindet die Referenzfälle des Messlabors an Aufträge und unabhängige Sollwerte |
+| ARC-019 | Lokale Web-GUI | Bindet die Browsersitzung an dieselben Aufträge wie die CLI gemäß SPEC-067 |
 
 Die Verträge aus SPEC-001 bis SPEC-004 verbinden die Komponenten. Der lokale Kern umfasst die
 Signalverarbeitung und die ihm in LH-RB-04 zugewiesenen Profile. Full bindet zusätzliche Formate,
@@ -75,6 +78,7 @@ Geräte und gelieferte Erweiterungen über die Adapterbindung ein.
 | Rekonstruktion und Optimierung | ARC-009, ARC-010 | Revision, Score, Restspur und Unsicherheit |
 | Raten, Zeit und Diagnose | ARC-004, ARC-005 | Fällige Ereignisse und positionsgenaue Störungsmeldungen |
 | Virtuelles Messlabor | ARC-018 | Fallkennung, Sollprofil und ausgerichteter Ergebnisvergleich |
+| Lokale Web-GUI | ARC-019, ARC-002 | Modulwahl, Status, Abbruch, Ergebnisabruf und Export |
 
 ARC-018 bezeichnet die Prüfsteuerung des Messlabors aus LH-FA-155.a. Sie erzeugt eine definierte
 Anregung, legt das Auswerteprofil fest und betreibt den Prüfling über den regulären Auftragseingang.
@@ -96,7 +100,7 @@ bezeichnen statische Abhängigkeiten. Die Abläufe in Abschnitt 4 zeigen dagegen
 
 ```mermaid
 flowchart LR
-    D["Driving Adapters: CLI, Bibliotheksfassade, Messlabor"] --> I
+    D["Driving Adapters: CLI, Bibliotheksfassade, Messlabor, lokale Web-GUI"] --> I
     subgraph Kern["Hexagon"]
         I["Driving Ports"] --> M["Fachmodell"]
         S["Dienste: planen und ausführen"] -->|implementieren| I
@@ -116,7 +120,7 @@ flowchart LR
 | `src/hexagon/ports/driving` | Aufträge steuern gemäß SPEC-044 | Modell |
 | `src/hexagon/ports/driven` | Quellen, Ziele und Ressourcen gemäß SPEC-044 | Modell |
 | `src/hexagon/services` | ARC-003 bis ARC-011 | Modell, beide Portgruppen und unten genannte Dienste |
-| `src/adapters/driving` | ARC-002 und ARC-018 | Driving Ports und Modell |
+| `src/adapters/driving` | ARC-002, ARC-018 und ARC-019 | Driving Ports und Modell |
 | `src/adapters/driven` | ARC-013 bis ARC-017 einschließlich Berichtsexport | Driven Ports und Modell |
 | `src/bootstrap` | ARC-012 als einziger Ort der konkreten Verdrahtung | Dienste, Ports, Modell und beide Adaptergruppen |
 
@@ -136,7 +140,7 @@ ARC-003 entscheidet anhand der angebotenen Fähigkeiten über die fachliche Zul�
 ARC-004 hält die Bindungen für die Auftragsdauer. In den Sequenzdiagrammen bezeichnet „Adapterbindung“
 die gebundene Laufzeitschnittstelle. Der Aufbau selbst ist mit dem Start abgeschlossen.
 
-Ein Driving Adapter nimmt Aufträge über das Netz entgegen. Liest der Auftrag über denselben Transport
+ARC-016 nimmt optional Aufträge über das Netz entgegen. Liest der Auftrag über denselben Transport
 PCM oder schreibt er Ergebnisse, übernimmt ein getrennter Driven Adapter diese Rolle.
 Die Ressource kann gemeinsam genutzt werden. Der Kern erhält ausschließlich die Portverträge.
 Das Messlabor ruft denselben Eingang wie die CLI auf und verwendet unabhängige Sollwerte.
@@ -149,7 +153,9 @@ Auftrag. Zwei Aufträge können dieselbe unveränderliche Profildarstellung verw
 
 | Portrolle | Port im Kern | Adapter außerhalb des Kerns | Aufrufer |
 |---|---|---|---|
-| Driving | Auftrag planen und Lauf steuern | Driving Adapter für CLI, Bibliothek oder Messlabor | ARC-002 oder ARC-018 |
+| Driving | Auftrag planen und Lauf steuern | Driving Adapter für CLI, Bibliothek, Messlabor oder lokale Web-GUI | ARC-002, ARC-018 oder ARC-019 |
+| Driving | Module, Status und bestätigte Ergebnisse abrufen | CLI, Bibliothek und lokaler HTTP-Adapter | ARC-002 und ARC-019 |
+| Driven | Bestätigte Revisionen bereitstellen | Lokaler Ergebnisadapter mit Lesezugriff | ARC-011 |
 | Driving | PCM direkt übergeben | Driving Adapter für Bibliotheksaufrufe | ARC-002 |
 | Driven | Audio lesen oder schreiben | Driven Adapter für Datei, Gerät oder Netzwerk | ARC-004 |
 | Driven | Ressourcen auflösen | Driven Adapter für lokale Profile und Sollreferenzen | ARC-003 |
@@ -205,6 +211,7 @@ Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
 | LH-FA-142 bis LH-FA-146 | Störungen erkennen und behandeln | Reparaturmaske und Schutzstatus |
 | LH-FA-147 | Signalqualität messen | Messband, RMS-Bezug und unabhängiger Sollvergleich |
 | LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
+| LH-FA-156 | Lokale Dateianalyse bedienen | Web-GUI, Fortschritt, Ergebnisanzeige und Export |
 
 ### LH-FA-01, LH-FA-08 und LH-FA-28 — Dateianalyse über Driving und Driven Adapters
 
@@ -239,6 +246,89 @@ Der Driving Adapter übersetzt Argumente und setzt den Exitcode gemäß SPEC-052
 dekodiert Frames. Der Driven Adapter für JSONL serialisiert die bereits zugeordneten Revisionen.
 Bei Rückstau pausiert die Dateiquelle bis zur Bestätigung. Bei Schreibfehler endet der Versand gemäß SPEC-044.
 Die Diagnose erreicht die CLI über den Driving Port auch bei ausgefallenem Ziel.
+
+### LH-FA-156 — Lokale Dateianalyse aus dem Browser
+
+Die CLI startet im Full-Build mit `dsp-analyser web` die lokale Sitzung. ARC-012 verbindet den HTTP-Adapter
+ARC-019 mit denselben Driving Ports wie die CLI-Dateianalyse. Der Browser liefert die gewählte Datei und die
+fachlichen Eingaben. ARC-019 prüft Herkunft, Sitzung und Eingabegrenzen gemäß SPEC-067 und übersetzt das
+Formular in SPEC-001. ARC-003 entscheidet über die gültige Modulwahl. ARC-004 besitzt die Ausführung.
+
+ARC-019 verwaltet den lokalen Zugang und die Zuordnung zwischen Anforderungs- und Auftragskennung.
+Der Driven Adapter für das Ergebnisziel übernimmt über ARC-011 die Revisionen gemäß SPEC-052.
+Die Sitzung hält eine lesbare Sicht auf bestätigte Daten. Die Browseransicht ordnet diese Daten zeitlich
+nach LH-FA-156.a und zeichnet die Chorus-Simulation aus LH-FA-24.a mit eigenen Steuereingaben.
+Der Kern kennt Aufträge, Fortschrittsstände und Abschlussgründe. HTTP, Browserzustand und SSE gehören
+zum Adapter. Die lokale Dateianalyse über den Browser benötigt keine Aktivierung von ARC-016.
+
+```mermaid
+sequenceDiagram
+    actor U as Nutzer
+    participant C as CLI und Startbindung
+    participant B as Browser
+    participant W as ARC-019 · HTTP Driving Adapter
+    participant P as Driving Ports · Auftrag
+    participant S as Planung und Auftragsdienst
+    participant Q as Driven Adapter · lokale Datei
+    participant Z as Driven Adapter · Ergebnisablage
+    U->>C: dsp-analyser web
+    C->>W: Lokalen Listener und Sitzung starten
+    W-->>C: Adresse und einmaliger Zugang
+    C-->>U: Adresse und Startcode am Terminal
+    U->>B: Adresse öffnen und Code eingeben
+    B->>W: Sitzung öffnen und Module abfragen
+    W->>P: Verfügbare Profile anfordern
+    P-->>W: Module, Einheiten und Grenzen
+    W-->>B: Formular mit wirksamen Vorgaben
+    U->>B: Datei wählen, Module konfigurieren und starten
+    B->>W: POST /api/jobs mit Datei, Profil und Anforderungskennung
+    W->>P: Auftrag mit lokaler Medienreferenz planen
+    P->>S: Profil und Ressourcen prüfen
+    alt Planung abgelehnt
+        S-->>P: Diagnose mit Feld oder Eingang
+        P-->>W: Ablehnung
+        W-->>B: Korrigierbare Fehlermeldung
+    else Plan gültig
+        S-->>P: Gebundener Plan
+        P-->>W: Plan bestätigt
+        W->>P: Lauf einmal starten
+        P->>S: Auftrag ausführen
+        P-->>W: Auftragskennung
+        W-->>B: 202 mit Statusadresse
+        B->>W: Ereignisstrom öffnen
+        loop Bis zum Endzustand
+            S->>Q: Eingabeblock über Medienport lesen
+            Q-->>S: PCM, Ende oder Fehler
+            S->>Z: Revision über Ergebnisport veröffentlichen
+            Z-->>S: Bestätigung oder Rückstau
+            W->>P: Letzten Auftragsstand abfragen
+            P-->>W: Phase, Frameposition und Status
+            W-->>B: SSE mit aktuellem Stand
+            opt Nutzer fordert Abbruch an
+                B->>W: POST /api/jobs/{id}/cancel
+                W->>P: Abbruch für dieselbe Kennung
+                P->>S: Abbruch gemäß SPEC-052 verarbeiten
+            end
+        end
+        alt Erfolg mit bestätigtem Abschluss
+            B->>W: Ergebnis oder Export abrufen
+            W->>P: Freigegebenen Stand anfordern
+            P->>S: Ergebnis für die Auftragskennung lesen
+            S->>Z: Bestätigte Revisionen über Leseport abrufen
+            Z-->>S: Unveränderlicher Ergebnisstand
+            S-->>P: Daten nach SPEC-003
+            P-->>W: Bestätigte Ergebnisdaten
+            W-->>B: Zeitverlauf oder Export gemäß SPEC-027
+            B-->>U: Messwerte und getrennte Simulation anzeigen
+        else Abbruch oder technischer Fehler
+            W-->>B: Endstatus mit Diagnose und erreichtem Stand
+        end
+    end
+```
+
+Der Dienst setzt den Lauf auch bei getrennter Browserverbindung fort. Der Statusabruf beobachtet die
+Verarbeitung. Die Bestätigung am Ergebnisport steuert den Rückstau. Bei einer erneuten Verbindung genügt
+die vorhandene Auftragskennung für den Vergleich der Stände innerhalb der autorisierten Sitzung.
 
 ### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
 
@@ -1006,6 +1096,10 @@ Dateien frei. Der Ausführungszustand bleibt vom fachlichen Urteil des Detektors
 | ARC-015 | Fremde Dokumente und Ressourcen | Import und Planung | Profile, Graphen, Seeds und Ressourcen |
 | ARC-016 | Optionaler Kommunikationspartner | Driving Adapter für Aufträge und Driven Adapter für Daten | Authentisierung, Metadaten, Audio und Ergebnisstrom |
 | ARC-017 | Externes Modellpaket | Driven Adapter für Modelle | Modellressourcen, Eingabefenster und geschätzte Ausgaben |
+| ARC-019 | Lokaler Browser | HTTP Driving Adapter an der Loopback-Grenze | Sitzung, Upload, Plan, Status und Ergebnis |
 
-Die Netzwerkgrenze folgt SPEC-023. Lokale Aufträge benötigen ausschließlich die ausgewählten lokalen Eingänge.
+ARC-019 akzeptiert ausschließlich die lokale Browserherkunft und eine gültige Sitzung für Auftragsdaten.
+Ein kontrollierter Stopp über die CLI entzieht den Zugriff und gibt den Auftragsbereich frei.
+Die Netzwerkgrenze folgt SPEC-023. Für ARC-019 gilt zusätzlich SPEC-067.
+Lokale Aufträge benötigen ausschließlich die ausgewählten lokalen Eingänge.
 Diagnosen verlassen den Auftrag über den getrennten Diagnosekanal gemäß SPEC-017.

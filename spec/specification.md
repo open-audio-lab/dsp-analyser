@@ -16,6 +16,7 @@ und die vom Modul ausgewiesene Betriebsart.
 | Rekonstruktion optimieren                | LH-FA-32.a bis LH-FA-38.a           | SPEC-035, SPEC-036, SPEC-047                  | SPEC-065 und SPEC-066, PCM und Annahmehistorie    |
 | Eigenes Modul einbinden                  | LH-FA-03.a                          | SPEC-001, SPEC-033                            | SPEC-059, Zählmodul und Wiederholung              |
 | Prüfauftrag vorbereiten                  | LH-FA-155.a                         | SPEC-025, SPEC-039, SPEC-049                  | SPEC-053 und SPEC-064, Korpus und Eingangsprüfung |
+| Lokale Web-GUI bedienen | LH-FA-156.a | SPEC-022, SPEC-067 und SPEC-068 | LH-QA-75, CLI-Vergleich und Sitzungsende |
 
 Die fachlichen Abschnitte legen Eingaben und Entscheidungen fest. Bei einer Gegenprobe berechnet der Prüfer
 den Sollwert aus den angegebenen Ausgangsdaten. Ein Rechenbeispiel belegt jeweils die beschriebene Regel.
@@ -9052,6 +9053,33 @@ LH-FA-111.a. Der Messlauf mit zwei ausgewählten Produkten folgt dem analytische
 Bei unveränderter Konfiguration und digitaler Stille bleibt das Urteil unbestimmt. Das Entfernen der
 erforderlichen Sollreferenz von der Ressourcenliste verhindert gemäß SPEC-049 bereits den Planungsabschluss.
 
+### Lokale Weboberfläche
+
+#### LH-FA-156.a — Lokale Web-GUI zur Dateianalyse · Muss
+
+Die erste Full-Auslieferung enthält die Ansicht und ihre lokalen Ressourcen. Der Nutzer startet
+`dsp-analyser web`, öffnet die ausgegebene Adresse und gibt den einmaligen Startcode aus dem Terminal ein.
+Die Auswahl bietet die verfügbaren Dateimodule mit Einheiten, Wertebereichen und wirksamen Grenzen an.
+Das Formular übernimmt die aufgelösten Vorgaben aus LH-FA-09.a. Explizite Formularwerte entsprechen der
+Priorität expliziter CLI-Werte. Die Vorschau zeigt vor dem Start das wirksame Profil.
+
+Für die gemeinsame Darstellung aus LH-FA-24.a verwendet die Ansicht die Originalposition aus SPEC-003.
+Bei einem Ausschnitt [a,b) von W Spalten gehört Frame n zur Spalte abgerundet(W · (n − a) / (b − a)).
+Der Cursor zeigt den Zeitwert n / Abtastrate in Sekunden. Das Fensterende gehört zum nächsten Ausschnitt.
+Die Simulation berechnet ausschließlich die modellierte Kurve. Lücken und fachlich unbestimmte Werte behalten
+ihren Status. Die drei Downloadaktionen beziehen sich auf denselben bestätigten Abschlussstand.
+
+Die drei Ansichten, ihre Zustände und die Bedienproben folgen SPEC-068.
+
+##### Kontrollfall 156
+
+Bei 48 kHz, 96000 bekannten Nutzframes und 24000 bestätigten Frames zeigt der Browser 25 % Eingabefortschritt.
+In einer Ansicht mit 800 Spalten über die gesamte Aufnahme liegt Frame 24000 in Spalte 200 bei 0,5 s.
+Nach einem Neuladen bei 48000 bestätigten Frames meldet dieselbe Kennung 50 % und genau einen Kernstart.
+Bei 96000 Frames und ausstehender Ergebnisbestätigung zeigt die Ansicht die Abschlussphase.
+Erst die Freigabe aus SPEC-052 aktiviert die Downloads. Ein zweiter Versuch mit einer ungültigen Einstellung
+liefert die Felddiagnose vor dem ersten Kernstart. Für den Sitzungsablauf gilt SPEC-067.
+
 ## 2. Datenstrukturen und Schemas
 
 ### SPEC-001 — Modulprofil und Auftrag
@@ -9155,6 +9183,8 @@ als Array, JSONL je Zeile einen vollständigen Datensatz. CSV verwendet eine Ere
 aus SPEC-003 einschließlich Revision. Eine Wertetabelle referenziert ihn und trägt Feldpfad, Typ, Wert,
 Einheit und Status. Arrayindizes im Feldpfad erhalten Reihenfolgen. Alle drei Ausgaben verwenden UTF-8.
 
+Der Full-Befehl `dsp-analyser web` startet die lokale Bedienung nach SPEC-067.
+
 ### SPEC-023 — Adapter und Betriebsprofile
 
 Go-Bibliothek und CLI laufen lokal ohne Netzwerk. Core verarbeitet PCM und zeitgestempelte MIDI-Ereignisse
@@ -9166,6 +9196,9 @@ Für Dateiimport und Audioexport gelten die Profile aus LH-FA-26 und LH-FA-31. R
 Integerexport meldet Übersteuerung und Konvertierung. Der Float32-Pfad bewahrt endliche Samples bitgenau
 beim unveränderten Roundtrip. Der optionale Netzwerkadapter prüft bei externer Bindung Freigabe, TLS und
 Authentisierung vor dem Austausch von Nutzdaten. WebSocket verwendet extern WSS.
+
+Der lokale Web-Modus aus SPEC-067 ist im Full-Build an den expliziten Start und Loopback gebunden.
+Die optionalen Transportprofile aus LH-FA-28.a haben eine eigene Aktivierung und Freigabe.
 
 ### SPEC-024 — Lokale Datenhaltung
 
@@ -9181,6 +9214,10 @@ Bei Lieferung von LH-FA-152 erfasst ein Snapshot an einer gemeinsamen Verarbeitu
 Modulzustände, Stimmen, Phasen, Zufallszustände und Profil. Die Wiederaufnahme prüft Version und Ressourcen
 vor dem Zustandswechsel. Ein optionaler lokaler Abgleich nach LH-FA-103 kann einen aus autorisierten
 Referenzen erzeugten Dateiindex mit Profilkennung und Quell-IDs verwenden.
+
+Die lokale Browsersitzung hält einen bestätigten Ergebnisstand nach SPEC-067 vor.
+Ein abgebrochener Lauf behält die Kennung bis zur nächsten Annahme. Der Adapter entfernt nach Prozessabsturz
+verwaiste Auftragsdateien beim nächsten Start nach Prüfung der eigenen Besitzmarke und exklusiver Sperre.
 
 ### SPEC-025 — Prüfaufträge und Ergebnisvergleich
 
@@ -9256,6 +9293,7 @@ Für jedes gelieferte Modul gelten darüber hinaus die auftragsweiten Prüfungen
 | LH-FA-142 bis LH-FA-147 | LH-QA-71, LH-QA-72                                     | Zielmaske, Signalbewahrung, Modellkennzeichnung und Verzerrung   |
 | LH-FA-148 bis LH-FA-151 | LH-QA-73                                               | Laufzeit, Ratenwechsel, Routing und Zustandsübergabe             |
 | LH-FA-152 bis LH-FA-155 | LH-QA-74                                               | Wiederaufnahme, Blockgrenzen, Diagnose und Messberichte          |
+| LH-FA-156 | LH-QA-75 | Lokale Bedienung, Isolation und Vergleich mit der CLI |
 
 ### SPEC-029 — Prüfablauf und Vergleichbarkeit
 
@@ -9451,11 +9489,19 @@ Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kan
 | --------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | Driving   | Auftrag planen           | Modulwahl, Parameter und Quellprofil ergeben Plan oder Diagnose vor Start           |
 | Driving   | Lauf steuern             | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037                    |
+| Driving   | Profile abfragen         | Verfügbare Module, Fähigkeiten und wirksame Vorgaben aus SPEC-001 abrufen |
+| Driving   | Lauf beobachten          | Kennung liefert Phase, bestätigte Eingabeposition und Abschlussgrund nach SPEC-052 |
+| Driving   | Ergebnis lesen           | Auftragskennung liefert den bestätigten fachlichen Stand über den gebundenen Leseport |
+| Driven    | Ergebnisstand lesen      | Lokales Ergebnisziel liefert eine unveränderliche Sicht auf bestätigte Revisionen |
 | Driving   | PCM übergeben            | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch      |
 | Driven    | Audio lesen              | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler    |
 | Driven    | Ressourcen auflösen      | Kennung, Version und Fingerabdruck ergeben geprüfte lokale Daten oder Diagnose      |
 | Driven    | Ergebnis veröffentlichen | Das Ziel bestätigt die Übernahme eines Ereignisses oder meldet Rückstau oder Fehler |
 | Driven    | Audio schreiben          | Das Ziel bestätigt die übernommene Framezahl und den Abschluss des Mediums          |
+
+Der HTTP-Adapter übergibt dem Auftragsdienst die lokale Medienreferenz gemäß SPEC-067.
+Status und Ergebnisabfrage ändern weder die Zahl verbrauchter Frames noch die letzte bestätigte Revision.
+Die Bibliothek und die CLI können dieselben Operationen ohne aktive Browsersitzung aufrufen.
 
 **Eingabehoheit.** Beim Planen bindet der Dienst je Eingabespur genau eine Betriebsart.
 Bei direkter Übergabe ruft der Driving Adapter den Driving Port für PCM auf. Im Lesebetrieb fordert der Dienst über
@@ -9573,6 +9619,7 @@ Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenze
 | 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Widersprüchliche Markierungen desselben Samples ergeben SPEC-012 vor Bearbeitung.                                                 |
 | 147      | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung.                               |
 | 155      | Fehlende Pflichtreferenz, ungültige Anregungsdefinition oder unvereinbares Sollraster führen vor der Messung zum technischen Fehler SPEC-011. Ein gültiges Profil mit zu schwacher tatsächlicher Anregung liefert fachlich unbestimmt.       |
+| 156 | Bei ungültiger Modulwahl greift SPEC-011. Transportfehler und Wiederverbindung folgen SPEC-067. |
 
 Für LH-FA-155 prüft ein Kontrollpaar denselben stummen Eingang. Mit gültiger Referenz bleibt die Messung
 unbestimmt. Ohne Pflichtreferenz scheitert bereits die Planung. Der Ergebnisvergleich prüft Ausführungsstatus
@@ -10317,6 +10364,322 @@ keinen Platz. Andere Abschnitte behalten ihre eigenen Schrittzähler und unterli
 Auftragsgrenze. Ein Reset verwirft alle auftragsbezogenen Kandidaten und gibt temporäre Ressourcen nach
 SPEC-037 frei. Ein Folgelauf mit identischer Eingabe prüft die Unabhängigkeit vom vorherigen Abbruch.
 
+### SPEC-067 — Lokale Browsersitzung und Auftragssteuerung nach LH-FA-156
+
+**Start und Zugriff.** Das Unterkommando `web` bindet im Full-Build einen freien TCP-Port auf 127.0.0.1.
+Erst nach erfolgreicher Bindung erscheint die vollständige Adresse `http://127.0.0.1:<Port>/` im Terminal.
+Bei Bindefehler meldet die CLI die Ursache und beendet sich mit Fehler. Der Server liefert die statische
+Ansicht mit lokal eingebetteten Ressourcen aus. Der Listener bleibt bei CLI-Dateianalysen aus.
+Der Start ohne lokale Pflichtressourcen scheitert vor Freigabe. Der Adapter nutzt keine externen Skripte,
+Fonts oder Telemetriedienste.
+
+Der Server erzeugt einen einmaligen zufälligen Startcode mit 128 Bit Entropie und zeigt ihn separat am
+interaktiven Terminal an. Die Seite tauscht ihn per `POST /session` gegen ein zufälliges Sitzungstoken
+mit mindestens 128 Bit Entropie. Der Austausch verbraucht den Code atomar. Ein zweiter Versuch scheitert.
+Die Oberfläche hält das Token im sitzungsgebundenen Speicher des Tabs und sendet es als Bearer-Header.
+Dadurch übersteht der Zugang das Neuladen. Bei verlorenem Token startet der Nutzer den Server neu.
+Fehlende oder ungültige Codes liefern 401. Host und Origin werden auch beim Codeaustausch geprüft.
+
+Der Adapter prüft auf allen Routen den Host einschließlich gebundenem Port und bei vorhandenem Origin
+die exakte lokale Herkunft. Schreibende Aufrufe benötigen diesen Origin. Für die API unter `/api` prüft er
+zusätzlich vor dem Lesen der Nutzdaten die Sitzung. Fremde Ursprünge erhalten keine CORS-Freigabe.
+Die Seite sperrt fremde Ressourcen und Einbettung per Content Security Policy. Antworten nutzen
+`Cache-Control: no-store`. Zugangsdaten, Audiodaten und Nutzinhalte bleiben aus URL, Logs und Diagnosen heraus.
+
+**HTTP-Vertrag.** Alle folgenden Pfade liegen unter `/api`. Eine Sitzung hält im Basisprofil genau einen
+Ausführungsplatz. Nach dem Abschluss bleibt der letzte Stand bis zum nächsten gültigen Start oder Sitzungsende
+abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Sitzung benötigt keine Datenbank.
+
+| Methode und Pfad | Eingabe und Antwort |
+|---|---|
+| GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
+| GET /jobs | Belegung, letzte Auftragskennung und nächste Startnummer |
+| POST /jobs | Multipart mit genau einer Datei und einem JSON-Auftragsprofil. Antwort 202 mit Kennung und Statusadresse nach Annahme |
+| GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose |
+| GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
+| POST /jobs/{id}/cancel | 202 bei angenommenem Abbruch, bei bereits terminalem Lauf 200 mit bestehendem Endstand |
+| GET /jobs/{id}/result | Freigegebene Datensätze aus SPEC-003 mit Zeitachse und Modulstatus |
+| GET /jobs/{id}/export?format={format} | `json`, `jsonl` oder `csv` als Einzelstrom nach SPEC-022 und SPEC-027 |
+
+**Wiederholung eines Starts.** Der Browser liest über `GET /api/jobs` den reservierten Start,
+den letzten angenommenen Lauf und die nächste freie Startnummer. Bei leerem Platz sind beide Einträge leer.
+Das Formular sendet die freie Nummer als `Idempotency-Key` und merkt sie sich vor dem Versand.
+Der Server beginnt bei eins. Er reserviert
+die Nummer atomar vor dem Lesen der Datei und erhöht den Zähler um eins. Bei fehlendem Schlüssel gilt 400.
+
+- Eine Wiederholung der reservierten oder zuletzt angenommenen Nummer liefert 200 mit dem vorhandenen
+  Stand. Die zuerst gebundene Auswahl bleibt maßgeblich. Eine neue Auswahl benötigt die nächste freie Nummer.
+- Eine veraltete, übersprungene oder bei belegtem Platz neu angeforderte Nummer liefert 409.
+  Die Ansicht übernimmt nach einer unterbrochenen Antwort die Kennung anhand der gespeicherten Nummer.
+- Bei unvollständiger Übertragung oder Ablehnung entfernt der Adapter Teilinhalt und Reservierung.
+  Die Nummer ist verbraucht. Das letzte bestätigte Ergebnis bleibt erhalten. Der Nutzer kann die Datei
+  nach dem Neuladen erneut auswählen und den nächsten freien Platz nutzen.
+
+**Speicher und Medien.** Für eine Datei reserviert der Adapter höchstens das deklarierte Dateilimit aus
+SPEC-026. Uploads werden stückweise in ein privates Verzeichnis geschrieben. Das Basisprofil begrenzt
+die laufende und die noch verfügbare Ergebnisablage gemeinsam auf 64 MiB je Sitzung. Vor Freigabe des
+Folgeplans berücksichtigt die Planung den bestehenden Stand beim Ressourcennachweis. Modulgrenzen und die
+RSS-Grenzen des Auftrags gelten zusätzlich. Die Ansicht zeigt die wirksamen Grenzen vor dem Versand.
+Der Modulabruf liefert diese Grenzen zusammen mit der Profilversion. Bei vorzeitigem Ende bleibt der
+zuletzt bestätigte Teilstand gemäß SPEC-052 bis zum nächsten angenommenen Auftrag zugänglich.
+
+Für konfigurierte Grenzwerte gelten die kleineren wirksamen Grenzen je Ressource. Der Modulabruf enthält
+die geltenden Limits. Ein blockierter oder geschlossener Ereignisstrom belegt keinen Ausführungsplatz.
+
+Der Adapter zählt Nutzbytes beim Empfang und prüft das deklarierte und dekodierte Profil gemäß
+SPEC-026 und SPEC-039. Er legt den Upload unter eigener Kennung mit privatem Zugriff im lokalen Auftragsbereich
+ab. Ein Dateiname ist nur Anzeigetext. Die Oberfläche akzeptiert weder Serverpfade noch URLs als Medienquelle.
+Konfiguration und Abhängigkeiten durchlaufen dieselbe Planung wie bei der CLI. Die Übergabe an den Kern
+erfolgt erst nach Eingang der vollständigen Datei und gültiger Planung. Bei unterstütztem RAW verlangt das Formular
+die Metadaten nach LH-FA-26.a und LH-FA-27.a. Diagramme und Meldungen behandeln Nutztexte als Text.
+
+**Zustände und Fortschritt.** Die Oberfläche unterscheidet Übertragung, Planung, Analyse, Abschlussphase,
+laufenden Abbruch und die Endzustände erfolgreich, abgebrochen oder fehlgeschlagen. Die Ansicht zeigt beim Upload
+die vom Browser versandten Bytes relativ zur Uploadgröße. Die Annahme bestätigt erst der Server.
+Während der Analyse zählt n die lückenlos übernommenen Eingabeframes nach SPEC-052 genau einmal über alle
+Kanäle. Für bekannte positive Länge N gilt 100 · n / N in Prozent.
+Bei unbekannter Länge zeigt die Ansicht die verarbeitete Zeit und die Phase. Bei leerem gültigem Eingang
+gilt der Abschluss aus SPEC-050. Ein unbestimmtes fachliches Urteil bleibt ein auswertbarer Modulstatus.
+
+Der Browser liest SSE per Fetch mit Sitzungsheader. Die Ansicht zeigt bei Verbindungsverlust den
+letzten Stand mit Hinweis und bietet die Wiederverbindung an. Bei verlorenem Token (401) verweist die Seite
+auf den lokalen Neustart.
+Der Abbruchknopf sendet eine Abbruchanforderung für die ausgewählte Auftragskennung.
+
+Das Feld `id` steigt je veröffentlichtem Statuswechsel innerhalb des Auftrags.
+Das Feld `data` enthält den vollständigen Status als JSON. Der Adapter sendet bei
+Verbindungsaufbau den aktuellen Stand, bei Phasenwechsel sofort und bei laufendem Fortschritt spätestens
+nach einer Sekunde den neuesten Stand. Ein langsamer Betrachter benötigt nur den letzten Stand.
+Statusnummer und fachliche Revision sind getrennt. Bei Wiederverbindung fragt die Ansicht
+den Auftrag erneut ab und übernimmt pro Kennung nur neuere Stände. Das Ende der HTTP-Verbindung löst
+keinen fachlichen Abbruch aus. Beim Endzustand schließt der Adapter die Ereignisfolge.
+
+**Abbruch und Aufräumen.** Ein Abbruch folgt SPEC-052. Der erste verbindliche Endzustand gewinnt auch bei
+gleichzeitigem Abschluss. Nach erfolgreicher Übergabe an das lokale Ergebnisziel aus SPEC-022 stehen die
+abgeschlossenen Daten für Ansicht und Export bereit. Bei fehlgeschlagenem oder abgebrochenem Lauf bleibt die
+Diagnose mit dem belegten Teilstatus sichtbar. Der vollständige Download setzt Erfolg voraus. Das Sitzungsbudget
+begrenzt auch die Ergebnisablage. Eine Überschreitung beendet den Auftrag kontrolliert gemäß SPEC-026.
+Die Eingabedatei wird nach der letzten Nutzung freigegeben. Ein neuer angenommener Lauf ersetzt den alten
+Ergebnisstand und entfernt dessen Bindung. Ein kontrolliertes Serverende per Strg+C sperrt neue Starts,
+bricht aktive Arbeit ab, schließt Ereignisströme und entfernt temporäre Dateien und Sitzungszugang.
+Bereits heruntergeladene Dateien gehören dem Nutzer.
+
+**Fehlerzuordnung und Kontrolle gemäß LH-QA-75**
+
+| Auslöser | HTTP-Reaktion | Prüferwartung |
+|---|---|---|
+| Sitzung fehlt oder ist abgelaufen | 401 | Gesperrter Zugriff vor Nutzdatenannahme |
+| Fremder Host oder Ursprung | 403 | Null gestartete Aufträge |
+| Fehlendes Feld, defekte Konfiguration oder Medienfehler vor Annahme | 400 bzw. 422 mit fachlicher Diagnose | Fehlerort im Formular, erneuter Versuch möglich |
+| Upload überschreitet die Bytegrenze | 413 | Teilinhalt entfernt, kein Start |
+| Falsche oder belegte Startnummer | 409 | Kein zusätzlicher Kernstart |
+| Unbekannter oder ersetzter Auftrag | 404 | Keine fremden Ergebniswerte |
+| Noch keine gültige Abschlussrevision | 409 beim Ergebnisabruf | Weiterhin Statusabfrage möglich |
+| Decoderfehler nach Annahme | Fehler im Auftragsstatus nach SPEC-012 | Diagnose auch nach Wiederverbindung |
+
+**Gegenprobe.** Der Auftrag aus SPEC-050 dient als erste unabhängige Messung. Nach dem Neuladen
+prüft das Labor die Fenster [0,1024) und [1024,1025) mit den dortigen Sollpegeln einschließlich des
+Stillestatus. Eine doppelte Übertragung des Startschlüssels darf nur eine Auftragskennung liefern.
+Die Wiederholung nach Neustart mit altem Token am neuen Port muss 401 liefern. Eine Anfrage mit fremdem
+Origin und gültigem Token erhält 403, bevor der Adapter einen Auftrag plant.
+
+Der Abnahmelauf liest die drei Downloads je Fall mit unabhängigen Lesern nach SPEC-060 ein und bildet
+den Vergleichsschlüssel gemäß SPEC-003. Er ordnet laufabhängige Auftragskennungen gemäß SPEC-059 zu.
+Bei gleichen effektiven Eingaben stimmen Kanal, Zeitbezug, fachliche Schlüssel, Revisionen, Status,
+Einheiten und Reihenfolge nach dem jeweiligen Exportvertrag überein. Zahlen folgen der Toleranz der
+jeweiligen Messgröße. Der Prüfer exportiert vor und nach einer Änderung der Simulation im selben Lauf.
+Beide Exporte müssen fachlich übereinstimmen. Der Offline-Lauf sperrt externe Verbindungen und lässt nur
+Loopback zum Web-Prozess zu.
+
+### SPEC-068 — Bedienung und Ansichten der lokalen Web-GUI
+
+Die drei Ansichten aus LH-FA-156.a beziehen sich auf dieselbe Sitzung und denselben Ausführungsplatz
+nach SPEC-067. Sie bilden die Schritte **Einrichten**, **Analyse** und **Ergebnisse** ab. Die Kopfzeile
+zeigt den lokalen Betrieb und den Sitzungsstatus. Die Schrittnavigation markiert die aktuelle Ansicht
+mit Text und Unterstreichung. Nur erreichbare Ziele sind bedienbar. Ein Wechsel der Ansicht erzeugt keinen
+Auftrag. Bei 1280 × 864 CSS-Pixeln stehen die Schritte in der oberen Navigationsleiste und die verfügbaren
+Aktionen direkt bei der jeweiligen Aufgabe. Alle Zahlen der folgenden Beispielansichten sind lokale Prüfwerte.
+
+**Sitzung öffnen.** Vor dem ersten Schritt zeigt die Seite ein beschriftetes Feld „Startcode“, die Herkunft
+des Codes und die Aktion „Sitzung öffnen“. Das Formular erlaubt Einfügen und Absenden mit Enter. Der Code
+verschwindet nach dem Austausch. Bei falschem Code erhält das Feld den Fokus und eine Korrekturmeldung.
+Bei vorhandenem Zugang lädt die Seite nach SPEC-067 den Auftragsstand. Die leere Sitzung führt zur Einrichtung,
+ein laufender Auftrag zur Analyse und ein erfolgreicher Abschluss zu den Ergebnissen. Ein Abbruch oder
+Fehler öffnet den zugehörigen Endstand in der Laufansicht.
+
+#### Einrichten
+
+| Datei und Module | Wirksames Profil |
+|---|---|
+| Dateiauswahl und Medienangaben | Dauer, Rate und Framezahl |
+| Modulsuche, Auswahl und Parameter | Angeforderte Ergebnisse, Abhängigkeiten und Startfreigabe |
+
+Die Dateiauswahl steht an erster Stelle. Im leeren Zustand bietet „Datei auswählen“ den lokalen Dateidialog
+an. „Datei wechseln“ ersetzt die Vorschau erst nach bestätigter Wahl. Wo die Dateiinformationen lokal
+auslesbar sind, erscheinen Name, Format, Kanalzahl, Rate und Dauer. Bis dahin steht dort „Noch ungeprüft“.
+Die serverseitige Prüfung gemäß SPEC-039 entscheidet über die tatsächliche Zulassung.
+
+Die Suche filtert die Modulliste nach Anzeigename oder Kennung. Ein Kontrollkästchen wählt das Modul aus.
+Die Modulbezeichnung öffnet seine Einstellungen unabhängig von der Auswahl. Die Suche erhält alle gesetzten
+Häkchen und Werte. Verborgene Pflichtabhängigkeiten nennt die Vorschau getrennt von angeforderten Ergebnissen.
+Der Modulabruf nach SPEC-067 liefert die möglichen Eingaben. Die gezeigten Fensterwerte sind lokale Beispiele.
+„Vorgaben wiederherstellen“ setzt nur die Eingaben des geöffneten Moduls auf die wirksamen Vorgaben zurück.
+
+Die Vorschau führt die tatsächlichen Werte der gewählten Module mit Einheit je Modul auf. Änderungen
+aktualisieren die Vorschau vor dem Start. „Analyse starten“ setzt eine Datei, mindestens ein ausgewähltes
+Modul und gültige Pflichtfelder voraus. Bei einem Konflikt nennt ein sichtbarer Hinweis das betroffene
+Feld und den zulässigen Bereich. Der erste fehlerhafte Eintrag ist aus der Fehlerübersicht erreichbar.
+Bei Start sperrt die Ansicht weitere Starts bis zur Klärung der Antwort nach SPEC-067.
+
+#### Analyse
+
+| Verarbeitung | Auftragsdetails |
+|---|---|
+| Datei, Phase und Fortschritt | Kennung und gebundene Modulwerte |
+| Abgeschlossene und ausstehende Schritte | Verbindungsstatus, Diagnose und Abbruch |
+
+Die Laufansicht trennt Upload, Planung, Eingabefortschritt und Bestätigung des Abschlusses. Die Beschriftung
+des Fortschrittsbalkens nennt die Bezugsgröße der aktuellen Phase. Für die Phasen ohne bekannte Gesamtlänge
+zeigt ein Text die letzte bestätigte Position. Ein Verbindungsverlust markiert den Stand als veraltet.
+„Erneut verbinden“ übernimmt die vorhandene Kennung gemäß SPEC-067. Eine zwischenzeitlich eingetroffene
+Endmeldung ersetzt die Fortschrittsanzeige.
+
+„Analyse abbrechen“ öffnet eine Rückfrage mit Dateiname und Kennung. Die sichere Vorauswahl lautet
+„Weiterlaufen lassen“. Nach Bestätigung bleibt „Abbruch angefordert“ bis zur verbindlichen Rückmeldung
+sichtbar. Ein regulärer Abschluss während der Rückfrage führt zur Ergebnisansicht. Bei einem abgebrochenen
+oder fehlgeschlagenen Lauf zeigt die Ansicht die erreichte Position, den Abschlussgrund und gegebenenfalls
+die letzte bestätigte Teilrevision mit Kennzeichnung „Unvollständig“. „Einstellungen prüfen“ öffnet die
+vorherige Modulauswahl. Nach Freigabe der Quelldatei ist vor dem nächsten Start eine neue Dateiwahl nötig.
+
+#### Ergebnisse
+
+| Zeitverlauf | Details zum gewählten Befund |
+|---|---|
+| Zeitachse, Zoom und Spurauswahl | Modul, Zeitbereich und Status |
+| Pegel, Spektrum, Töne und Effekte | Werte am Cursor mit Einheit |
+| Verzögerungskurven und Differenz | Schätzung, Regler und Übernahme der Messwerte |
+
+Oben rechts liegen „Neue Analyse“ und „Exportieren“. Der Export bezieht sich auf die im Kopf genannte Datei.
+Die Ergebnisansicht zeigt die zur aktuellen Datei gehörende Auftragskennung beim Öffnen des Exportmenüs.
+
+**Spuren und Zeitbezug.** Die Ansicht öffnet die gesamte Originaldauer. „Spuren“ enthält die angeforderten
+Ergebnisspuren mit Modulkürzel, Kanal und Sichtbarkeit. Bei Stereo lässt sich je Spur die Kanalansicht
+wählen. Die Spurauswahl verändert ausschließlich die Anzeige. Jeder belegte Zeitpunkt bleibt über den
+Frameindex adressierbar. Der Cursor verweist in jeder sichtbaren Spur auf dieselbe Originalposition nach
+SPEC-003. Bei überlappenden Befunden zeigt die Werteliste alle gültigen Kennungen an dieser Position.
+
+| Spur | Darstellung | Wert am Cursor |
+|---|---|---|
+| Pegel | Minima und Maxima je Zeitspalte nach LH-FA-24.a | RMS und Peak mit Einheit und Kanal |
+| Spektrum | Zeit horizontal, Frequenz in Hz vertikal, Pegelskala mit Legende | Binmitte und Pegel der gewählten Zelle |
+| Töne | Zeitintervalle nach Spurkennung mit Frequenzbeschriftung | Frequenz, Beginn, Ende und Gültigkeit |
+| Effekte | Zeitbänder mit Urteil je Detektor | Effektfamilie, Status und vorhandene Konfidenz |
+| Chorus | Gemessene Verzögerung mit durchgezogener Linie und Kreis, Simulation gestrichelt mit Quadrat | Beide Werte in ms sowie Simulation minus Messung |
+
+„Keine Treffer“ bezeichnet eine gültige leere Liste. „Unbestimmt“ trägt den gemeldeten Grund.
+Eine fehlende Beobachtung unterbricht die Messkurve. Der Cursor zeigt in einer Lücke „Keine Messung“.
+Ein leeres Ergebnis mit erfolgreichem Abschluss zeigt seinen Abschlussstatus und erlaubt den Export.
+Bei null Nutzframes bleiben Zoom und Cursor inaktiv. Eine Messung von null bleibt als Zahl sichtbar.
+
+**Zeitachse.** Für eine Auswahl per Maus oder Berührung verwendet die Ansicht die Umkehrabbildung aus
+LH-FA-24.a. Ein Klick setzt den Cursor an den ersten gültigen Frame der Zeitspalte. Leere Rasterspalten
+erhalten keine künstlichen Daten. Die direkte Eingabe akzeptiert ganze Frames von 0 bis N − 1.
+„+“ halbiert die aktuelle Fensterlänge mit Aufrundung bis mindestens ein Frame. „−“ verdoppelt sie
+bis zur vollen Aufnahmelänge. „Gesamt“ zeigt wieder alle Frames. Alle Spuren übernehmen jede Änderung.
+
+Für N > 0 Gesamtframes, Cursor c und neue Länge L in Frames gilt im Zoomprofil folgende Rechnung.
+
+- Start = max(0, min(N − L, c − abgerundet(L / 2)))
+- Ende = Start + L, exklusiv
+- Ein Verschieben bewegt das Fenster um die halbe aktuelle Länge, aufgerundet und an beiden Rändern begrenzt.
+  Liegt der Cursor danach außerhalb, wechselt er auf den nächstgelegenen enthaltenen Frame.
+- Für N = 96000 und c = 24000 liefert der erste Zoom [0,48000), der zweite [12000,36000).
+  Der Zeitpunkt bleibt 0,500 s. Am letzten Frame c = 95999 liefert der erste Zoom [48000,96000).
+
+Bei vergrößertem Ausschnitt erscheinen „Zurück“ und „Vor“ an der Zeitachse. Beim ersten Zoom auf
+Frame 24000 bleibt im Kontrollfall die Position erhalten. Ist ein Cursor in einer Lücke, gilt dies auch
+nach dem Zoom. Die Differenzanzeige folgt allein der fachlichen Gültigkeit an dieser Position.
+
+**Chorus-Vergleich.** Die Ansicht trennt die beobachtete Verzögerung von der Schätzung nach LH-FA-07.a
+und der Simulation nach LH-FA-24.a. Neben der Messspur stehen Schätzintervall und verfügbare Konfidenzen.
+„Messwerte übernehmen“ kopiert Rate, Tiefe und Grundverzögerung des gewählten gültigen Befunds in die
+Simulation. Bei fehlender Schätzung bleibt die manuelle Simulation verfügbar. Die Übernahme und die
+Differenzanzeige verlangen jeweils eine gültige Quelle. Die Oberfläche zeigt den Grund für eine Sperre.
+
+Jeder Regler hat ein synchrones Zahlenfeld mit Einheit und Grenzen aus dem aktiven Profil. Bei einem
+ungültigen Wert bleiben die letzte gültige Kurve und die Eingabe zur Korrektur erhalten. Die Zeit t zählt
+seit Beginn des gebundenen Referenzintervalls. Für die Beispielprobe gilt Phase null bei Frame null.
+
+**Simulierte Verzögerung in ms** = Grundverzögerung + Tiefe · sin(2π · Rate in Hz · t in Sekunden)
+
+Die technische Probe verwendet 0,1 bis 5 Hz, 1 bis 5 ms Tiefe und 10 bis 30 ms Grundverzögerung.
+Die Zeitauflösung des Werts am Cursor bleibt bei jedem Zoom erhalten.
+
+Die erste Darstellung bindet für die Simulation eine gültige Schätzung oder, falls diese fehlt, die
+Profilvorgaben. Der aktive Vergleich bleibt beim Verschieben des Cursors an dasselbe Referenzintervall
+gebunden. Ein Wechsel des Befunds fordert die ausdrückliche Übernahme der neuen Parameter.
+Für die Gegenprobe stammen Rate 2 Hz, Tiefe 3 ms, Grundverzögerung 20 ms und Anfangsphase null aus
+derselben Testschätzung. Der Prüfer stellt anschließend Rate und Tiefe der Simulation auf 1,5 Hz und 4 ms.
+
+Bei t = 0,5 s ergeben die Werte 20 ms, 4 ms und 1,5 Hz die Verzögerung 20 + 4 · sin(1,5π) = 16 ms.
+Die unabhängige Messspur liefert hier 20 ms. Die Differenz beträgt −4 ms. Ab 1,5 s fehlt im Beispiel die
+gemessene Spur. Dort bleibt die Simulation sichtbar und die Differenz offen. Die Simulation verändert weder die
+Auftragsparameter noch die gespeicherten Ergebnisse.
+
+**Export und Folgeauftrag.** „Exportieren“ öffnet die Wahl JSON, JSONL und CSV nach SPEC-027.
+Jede Auswahl nennt die Kennung und den Umfang. Der reguläre Download umfasst den vollständigen Auftrag
+einschließlich der ausgeblendeten Spuren. Ein optionaler Ausschnittsexport bindet die Intervalle
+gemäß LH-FA-24.a und kennzeichnet seinen Umfang. Fehlgeschlagene Downloads lassen den Ergebnisstand erhalten.
+„Neue Analyse“ öffnet das Formular mit den bisherigen Einstellungen und leerer Dateiauswahl. Die Ansicht
+weist vor dem nächsten Start auf die Ablösung des bisherigen Ergebnisses hin. Bis zur Annahme des Folgeauftrags
+kann der Nutzer zur bisherigen Auswertung zurückkehren.
+
+#### Bedienung mit Tastatur und schmalem Fenster
+
+Das Formular verwendet beschriftete Standardfelder mit Einheiten und Fehlerzuordnung. Tab durchläuft die
+sichtbaren Aktionen in Leserichtung. Enter bestätigt die fokussierte Aktion, Leertaste schaltet Kontrollfelder.
+Escape schließt eine offene Auswahl oder Rückfrage und setzt den Fokus zurück auf den Auslöser.
+Der Fokus bleibt sichtbar. Ein Phasenwechsel aktualisiert die Statusmeldung für assistive Technik.
+Fortlaufende Zahlenänderungen unterbrechen die Eingabe nicht.
+
+| Fokus auf der Zeitachse | Aktion |
+|---|---|
+| Pfeil links / rechts | Ein Originalframe zurück oder vor, bis zur Aufnahmegrenze |
+| Pos1 / Ende | Erster oder letzter enthaltener Frame |
+| Bild auf / Bild ab | Ausschnitt zurück oder vor |
+| Plus / Minus | Zeitachse um den Cursor vergrößern oder verkleinern |
+| 0 | Gesamte Aufnahme anzeigen |
+
+Beim Verlassen des Ausschnitts per Pfeiltaste folgt das Fenster dem Cursor bei gleicher Länge.
+Die Tasten gelten nur bei fokussierter Zeitachse. Ein Tabellenmodus bietet dieselben Werte mit Zeit,
+Spur, Einheit und Status zur Tastaturnavigation. Messung und Simulation unterscheiden sich in Farbe,
+Linienart, Markierung und Bezeichnung. Das Layout verwendet dunkle Schrift auf hellen Flächen, Petrol
+für bestätigte Werte, Violett für die Simulation und Rot mit Fehlertext für Ablehnungen.
+
+Ab 1100 CSS-Pixeln stehen Inhalt und Detailbereich nebeneinander. Darunter folgt der Detailbereich
+unter der Hauptansicht. Ab 320 CSS-Pixeln bis unter 720 stehen Eingaben und Aktionen einspaltig.
+Die Zeitachse nutzt die verfügbare Breite und behält die Originalposition bei einer Größenänderung.
+Zusätzliche Tabellenbreite erhält einen eigenen horizontalen Scrollbereich.
+
+#### Bedienproben zu LH-QA-75
+
+Der Prüfer wiederholt Kontrollfall 156 mit einer Breite von 1280 und 360 CSS-Pixeln sowie mit reiner
+Tastaturbedienung. Die Abnahme verwendet je einen lokalen Chromium- und Firefox-Lauf unter Linux amd64.
+Die Fallliste fixiert vor dem Lauf die genauen Browserversionen. Das Protokoll enthält je einen Screenshot
+der drei Ansichten und den zugehörigen Auftragsstand. Bei jeder Variante müssen folgende Fälle stimmen.
+
+| Probe | Beobachtbares Ergebnis |
+|---|---|
+| Startcode erneut senden | Zugang verweigert, bisherige Sitzung bleibt gültig |
+| Modul suchen und Auswahl ändern | Ausgeblendete Auswahl bleibt erhalten, Vorschau zeigt alle aktiven Werte |
+| Ungültige Eingabe korrigieren | Feld mit Grund erreichbar, bisherige gültige Eingaben bleiben erhalten |
+| Neuladen und Doppelklick | Genau ein Kernstart, bestehende Auftragskennung und jüngster bestätigter Stand |
+| Abbruch bestätigen und Verbindung erneuern | Derselbe Endstatus wie am Port, vollständiger Export nur bei Erfolg |
+| Cursor zoomen und eine Spur ausblenden | Zeitmarke und Ergebnisrevision bleiben erhalten |
+| Simulation ändern und Messwerte übernehmen | Erst −4 ms Differenz im Beispiel, nach Übernahme bei gleicher Phase null |
+| Cursor auf 1,750 s im Beispiel | Simulation sichtbar, Messwert und Differenz fehlen mit fachlichem Grund |
+| Folgeauftrag vor Annahme abweisen | Vorheriges Ergebnis bleibt über seine Kennung zugänglich |
+
 ## 7. Festlegungen der Harness-Werkzeuge
 
 ### SPEC-043 — Dokumentprüfung
@@ -10339,3 +10702,4 @@ Ein leeres, unlesbares oder fehlerhaft aufgebautes Inventar beendet die Prüfung
 | Datum      | Änderung                                                                                        |
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | 2026-12-26 | Verfeinerungen für alle 155 Funktionen, gemeinsame Datenverträge und Zuordnung der Prüfprofile. |
+| 2026-12-27 | LH-FA-156.a, SPEC-067 und SPEC-068 für lokale Bedienung, Ansichten und CLI-Vergleich. |

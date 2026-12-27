@@ -1,9 +1,9 @@
 # Lastenheft — Modularer DSP-Analyser
 
-**Version:** 0.1.0  
+**Version:** 0.2.0<br>
 **Status:** Draft  
 **Autor:** Dietmar Burkard (Auftraggeber, Entwurf mit ChatGPT)  
-**Datum:** 2026-12-25
+**Datum:** 2026-12-27
 
 ---
 
@@ -85,7 +85,7 @@ ist Rückstau oder expliziter Abbruch/Lückenmeldung erforderlich; stiller Daten
 **Beschreibung:** Analysemodule müssen einzeln und kombiniert nutzbar sein. Neue Module müssen über eine dokumentierte
 Schnittstelle integrierbar sein, ohne bestehende Detektoren zu ändern.
 
-Alle bisherigen LH-FA-01–89 sind Muss, soweit einzelne Teilleistungen ausdrücklich Soll oder Kann sind. LH-FA-90–155
+Alle bisherigen LH-FA-01–89 sind Muss, soweit einzelne Teilleistungen ausdrücklich Soll oder Kann sind. LH-FA-90–156
 besitzen jeweils eine ausdrücklich angegebene Priorität. Muss bedeutet verpflichtend; Soll bedeutet erwarteter
 Lieferumfang mit dokumentierter Zustimmung des Auftraggebers bei Abweichung; Kann ist freiwillig. Eine als Soll/Kann
 bewertete zusätzliche Funktion senkt nie ein bestehendes Muss ab. Wird ein Soll-/Kann-Modul geliefert, gelten seine
@@ -212,8 +212,8 @@ dürfen maschinenlesbare Standardausgabe nicht verunreinigen.
 - **Negative:** Given ein nicht unterstütztes Ausgabeformat, when es angefordert wird, then meldet die CLI einen Fehler
   und liefert einen von null verschiedenen Exitcode.
 
-**Out-of-Scope:** Datenbank und allgemeiner Webservice außerhalb der expliziten Streaming-Adapter; Visualisierung siehe
-LH-FA-24.
+**Out-of-Scope:** Datenbank und allgemeiner Webservice. Für die lokalen Bedienwege gelten
+LH-FA-24 und LH-FA-156 sowie für die Streaming-Adapter LH-FA-28.
 
 ### LH-FA-09 — Analyse konfigurieren und zurücksetzen
 
@@ -507,6 +507,9 @@ Verpflichtend ist eine grafische Darstellung einschließlich veränderbarer Chor
 genannten Ausgabeformate; die Wahl des konkreten Formats ist frei. Alle drei einzeln genannten Formate bleiben Soll. Die
 Simulation muss Rate, Tiefe und Grundverzögerung verändern und die resultierende Verzögerungskurve anzeigen.
 
+Im Full-Build gehört die interaktive Ansicht nach LH-FA-156 zum ersten Lieferumfang.
+Die Wahl des separaten Berichtsformats bleibt gemäß LH-FA-29 frei.
+
 **Akzeptanzkriterien:**
 
 - **Happy Path:** Given ein Analyseergebnis mit Zeitverlauf, when es angezeigt wird, then Noten und Effekte zeitlich
@@ -606,6 +609,9 @@ Bei Netzwerkbetrieb sind verschlüsselte externe WebSocket-Verbindungen (WSS) ve
 geliefert wird. Metadatenwechsel innerhalb eines Streams erfordern einen neuen Abschnitt mit eigener Zeitreferenz oder
 eine explizite Ablehnung. Bei stdin werden Metadaten vorab per Konfiguration bereitgestellt; EOF schließt die Analyse
 regulär ab.
+
+Die lokale Bedienung nach LH-FA-156 verwendet einen eigenen Zugang auf dem Rechner.
+Die Freigabe der Streaming-Adapter und die Priorität der Netzwerkübertragung gelten getrennt davon.
 
 **Akzeptanzkriterien:**
 
@@ -3385,6 +3391,46 @@ fachliche Prüfung erfolgt gemäß LH-QA-74.
 
 ---
 
+### LH-FA-156 — Lokale Web-GUI zur Dateianalyse
+
+**Priorität:** Muss
+
+**Lieferumfang:** Ab der ersten Auslieferung im Full-Build gemäß LH-RB-04.
+
+**Beschreibung:** Nutzer müssen die lokale Web-GUI mit `dsp-analyser web` starten und die ausgegebene
+Browseradresse auf demselben Rechner öffnen können. Die Anwendung bindet ausschließlich an 127.0.0.1.
+Sie liefert alle benötigten Inhalte lokal aus. CLI und Go-API bleiben unabhängig vom Browser nutzbar.
+
+Die Oberfläche bietet Dateiauswahl gemäß LH-FA-26, Modulwahl und Parametereingabe gemäß LH-FA-03 und
+LH-FA-09, Start, Fortschritt, Fehleranzeige und Abbruch. Spektrum, Pegel, erkannte Töne und Effekte
+teilen eine Zeitachse. Die Chorus-Simulation aus LH-FA-24 reagiert auf Rate, Tiefe und Grundverzögerung
+getrennt vom gemessenen Verlauf. Nutzer können abgeschlossene Ergebnisse als JSON, JSONL und CSV herunterladen.
+
+Beim Web-Start gibt die CLI zusätzlich einen einmaligen Zugangscode für den Browser aus. Nach Eingabe des
+Codes bleibt die Sitzung beim Neuladen im selben Tab aktiv. Die Sitzung verarbeitet jeweils einen Auftrag.
+Das Ergebnis bleibt bis zur Annahme des Folgeauftrags oder zum Serverende abrufbar.
+Für Übertragung und Diagnose gelten LH-FA-08, LH-FA-29 und LH-QA-13.
+
+**Akzeptanzkriterien:**
+
+- **Happy Path:** Bei deaktiviertem externem Netz startet der Nutzer den Web-Befehl, öffnet die angezeigte
+  Adresse und wählt eine lokale Datei, zwei verfügbare Module und einen gültigen Parameterwert aus.
+  Nach dem Start sieht er den Fortschritt und anschließend die Ergebnisse. Alle drei Exportformate
+  entsprechen fachlich demselben CLI-Auftrag gemäß LH-QA-75. Eine Simulation verändert die angezeigte
+  Modellkurve. Die exportierten Analysewerte bleiben dabei erhalten.
+- **Boundary:** Beim Neuladen im selben Tab bleibt der laufende Auftrag unter derselben Kennung erreichbar.
+  Die Ansicht übernimmt seinen aktuellen Stand. Ein Abbruch hat einen eigenen Abschlussstatus. Nach Ende
+  des Servers sind die Sitzung und ihre Ergebnisse über die bisherige Adresse unzugänglich.
+- **Negative:** Ein ungültiger Parameter, eine defekte oder zu große Datei und ein unzulässiger Browserzugriff
+  liefern getrennt prüfbare Fehler. Der Nutzer kann nach einem korrigierbaren Eingabefehler erneut starten.
+  Fremde Webseiten und andere Geräte erhalten keinen Zugriff auf Aufträge oder Ergebnisse.
+
+**Out-of-Scope:** Fernzugriff, dauerhafte Auftragshistorie und Mehrbenutzerbetrieb. Live-Aufnahme,
+Patch-Editor und Messlabor im Browser sind für eine spätere Erweiterung vorgesehen. Ihre jeweiligen
+Lieferpflichten an anderen Schnittstellen gelten weiter.
+
+---
+
 ## 4. Nichtfunktionale Anforderungen und Randbedingungen
 
 Die Muss-/Soll-/Kann-Regel aus FA-03 gilt dokumentweit. Die folgenden Zahlenwerte sind Abnahmeziele, keine bereits
@@ -4259,6 +4305,20 @@ dürfen nicht in Logs erscheinen.
   allgemeine Tests nicht ohne zusätzlichen Auftrag gleichzeitig aktivieren. Vorhandene LH-QA-07/12/18/27/38/54 und
   Core-/Full-Verträge gelten weiterhin.
 
+### LH-QA-75 — Gleichwertigkeit und Isolation der lokalen Web-GUI
+
+- **Anforderung:** Für alle vollständig ausgewerteten Pflichtfälle aus LH-FA-156 ergeben dieselbe Datei,
+  effektive Konfiguration, Profilversion und Seeds in CLI und Browser dieselben fachlichen Ergebnisse
+  gemäß LH-QA-05 und LH-QA-10. Die Gegenprobe bindet ein deterministisches Schrittbudget.
+  Das Neuladen im selben Tab erhält die Framefolge und die Kennung des laufenden Auftrags.
+  Ohne expliziten Start bleibt der Listener geschlossen. Im Web-Modus gilt ausschließlich Loopback.
+- **Messmethode:** Der Abnahmelauf verwendet den Full-Build in einem lokalen Browser mit gesperrtem externem
+  Netz. Er vergleicht je einen Mono- und Stereofall pro Pflichtformat nach LH-FA-26 in allen drei
+  Ergebnisformaten. Er prüft zusätzlich einen abgebrochenen Lauf, einen Verbindungsverlust, eine erneute
+  Zustellung, alle Fehlerfälle aus LH-FA-156 und einen Serverneustart mit altem Zugang.
+  Er protokolliert die Zahl der Kernstarts, die gebundenen Adressen, temporäre Dateien und die Logausgabe.
+  Jeder Pflichtfall muss sein Soll erfüllen. Für Diagnose und Ressourcenschutz gilt LH-QA-13.
+
 ### LH-RB-01 — Programmiersprache
 
 - **Art:** technisch
@@ -4280,7 +4340,8 @@ dürfen nicht in Logs erscheinen.
 - **Art:** technisch
 - **Vorgabe:** Lokale Audioanalyse und Ergebnisbereitstellung funktionieren ohne Netzwerkzugriff oder externe
   Cloud-Dienste. Explizit gewählte Netzwerk-Ein- und -Ausgaben dürfen Netzwerkzugriff benötigen; sie sind keine
-  Voraussetzung für lokale Analysen.
+  Voraussetzung für lokale Analysen. Die lokale Web-GUI nach LH-FA-156 nutzt ausschließlich
+  den explizit gestarteten Loopback-Zugang. CLI und Bibliothek funktionieren bei deaktiviertem Netzwerk.
 - **Nachweis:** Abnahmetests bei deaktiviertem Netzwerk.
 
 ### LH-RB-04 — Build-Varianten
@@ -4299,7 +4360,8 @@ dürfen nicht in Logs erscheinen.
   Softwaremessungen sind keine externe Zertifizierung. Full enthält alle Muss-Funktionen und gelieferten
   Soll-/Kann-Funktionen einschließlich entsprechender Adapter; Full ergänzt Audio- und Geräteadapter. Full stellt
   zusätzlich Live-MIDI-Geräteanbindung sowie die verpflichtende Dateiformat-/Audioadapterintegration bereit; physische
-  Klangerzeuger sind nicht erforderlich.
+  Klangerzeuger sind nicht erforderlich. Die lokale Web-GUI nach LH-FA-156 gehört ab der ersten Auslieferung
+  zum Full-Build.
 - **Nachweis:** Separate Docker-Builds und automatisierte Tests für Core und Full; Format- und Adaptertests für Full.
 
 ---
@@ -4386,3 +4448,4 @@ dürfen nicht in Logs erscheinen.
 | Version | Datum      | Änderung         | Verweis |
 | ------- | ---------- | ---------------- | ------- |
 | 0.1.0   | 2026-12-25 | Initiale Fassung | —       |
+| 0.2.0 | 2026-12-27 | Lokale Web-GUI ab erster Full-Auslieferung und Vergleich mit der CLI | LH-FA-156, LH-QA-75 |
