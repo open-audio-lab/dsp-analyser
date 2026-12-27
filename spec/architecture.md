@@ -213,6 +213,181 @@ Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
 | LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
 | LH-FA-156 | Lokale Dateianalyse bedienen | Web-GUI, Fortschritt, Ergebnisanzeige und Export |
 
+### Bedienwege und Portgrenzen
+
+[Die Aufgaben aus SPEC-069](specification.md#spec-069--bedienwege-und-ergebnisse-je-fachaufgabe)
+binden je einen Hauptweg. Die bestehenden Driving Ports für Planung, Laufsteuerung und Ergebnisabruf
+tragen die fachlichen Eingaben. Die Portwahl folgt dem fachlichen Vorgang. Eine Bildschirmseite kann mehrere
+Vorgänge bedienen, etwa eine Filterantwort betrachten und anschließend zwei gemessene Signale vergleichen.
+
+#### Wer den Zustand besitzt
+
+| Zustand | Zuständig | Übergabe und Gültigkeit |
+|---|---|---|
+| Suche, Bereich, Fokus, Cursor, Zoom | Präsentation im jeweiligen Driving Adapter | Lokale Navigation, keine neue Fachrevision |
+| Varianten und Merkliste | Lokale Bedienprobe im Adapter | Deklarative Beispieldaten, direkter Download innerhalb der Ansicht |
+| Auswahl, Eingabefehler, Vorschau | Aufrufender Adapter | Sendet nur fachliche Eingaben an die Planung. Geräte und Dateien bleiben an ihren Zugang gebunden. |
+| Aufgelöstes Profil | ARC-003 | Prüft Abhängigkeiten, Ressourcen und Fähigkeiten erneut und liefert Plan oder Diagnose |
+| Reservierung und Zugang | ARC-019 für die lokale Dateisitzung | Bindet Sitzung und Anforderungskennung an höchstens eine aktive Auftragskennung |
+| Ausführung | ARC-004 | Besitzt Zeitposition, Budget, Abbruch, Schaltgrenzen und Laufende |
+| Stimmen und wirksamer Patch | ARC-008 im Ausführungskontext von ARC-004 | Schaltet nur geprüfte Graphen und quittiert Ereignisse mit Identität und Position |
+| Kandidat und Bewertung | ARC-009 und ARC-010 | Suche besitzt den Kandidaten, Vergleich liefert unabhängige Terme mit Referenzbezug |
+| Bestätigter Ergebnisstand | ARC-011 und gebundene Ergebnisablage | Veröffentlicht Revision, Gültigkeit und Abschluss. Der Adapter liest über den Ergebniszugang. |
+| Kontrollurteil des Messlabors | ARC-018 | Verknüpft freigegebene Messdaten mit separat gebundenen Sollwerten und Prüfprofil |
+
+Lokale Beispiele nutzen keine fachlichen Ports. Der Wechsel zur Berechnung erzeugt einen getrennten
+Entwurf im Driving Adapter. Der Messvergleich im HTML-Prototyp verwendet lokale Signalpaare. Für eine
+fachliche Messung bindet ARC-010 die beiden Eingänge erneut anhand ihrer Herkunft. Ein Bericht liest die
+bestätigte Revision. Ansichtszustand, Modellkurve und Beispielvergleich gelangen weder in die Rangbildung
+noch in den Ergebnisport. Ein lokaler Dateiname verleiht keine Leseberechtigung auf dem Server.
+
+#### Zuordnung der Wege aus SPEC-069
+
+Die Tabelle benennt pro Weg den zuständigen Dienst nach der Eingangsprüfung und den Rückweg.
+ARC-012 bindet die benötigten Adapter beim Start. Die Präfixe der Aufgaben stehen ausschließlich in
+der Dokumentation. Ein Aufruf übergibt die fachliche Modulwahl und das Profil gemäß SPEC-001.
+
+| Weg | Driving Port und fachlicher Pfad | Rückweg und Konflikt |
+|---|---|---|
+| E | Eingaben planen. ARC-003 prüft das Profil, ARC-004 liest über den Medienport und ARC-005 bildet die Zeitachse. | ARC-011 liefert Medienbefund oder Decoderdiagnose. Ein defekter Eingang erreicht keinen Detektor. |
+| P | Profil planen. ARC-003 löst Regeln und lokale Ressourcen über ARC-015 auf. | Wirksame Bindung oder Feldkonflikt zurück zum Adapter. Die Planung schaltet keinen aktiven Graphen um. |
+| A | Analyse beauftragen. ARC-004 führt ARC-005 und ARC-007 mit den Operatoren aus ARC-006 aus. | ARC-011 publiziert Befunde und Gültigkeit. Ein fehlender Befund bleibt vom Modulfehler unterscheidbar. |
+| T | Transformation beauftragen. ARC-004 bindet Raster aus ARC-005 und die Operatorfolge aus ARC-006. | ARC-011 gibt Koeffizienten, Zeitbezug oder Signal frei. Ein unzulässiger Bereich stoppt den betroffenen Plan. |
+| R | Rendering beauftragen. ARC-004 übergibt Graph und geordnete Ereignisse an ARC-008 mit ARC-006. | ARC-011 bestätigt Ausgang und Schutzstatus. Ein ungültiger Graph bleibt außerhalb des Renderers. |
+| C | Vergleich beauftragen. ARC-005 ordnet Zeitachsen zu, ARC-010 prüft Ausrichtung und Referenz und nutzt ARC-006. | ARC-011 veröffentlicht Fehlerterme mit Gültigkeit. Fehlende Überdeckung erzeugt keinen numerischen Gewinner. |
+| S | Suche beauftragen. ARC-009 nutzt ARC-007 für Evidenz, ARC-008 für Kandidaten und ARC-010 zur Bewertung. | ARC-004 begrenzt das gemeinsame Budget. ARC-011 veröffentlicht angenommene Revisionen und den Abschlussgrund. |
+| L | Lauf und Ereignisse steuern. ARC-004 koordiniert Blockgrenzen und Bestätigungen, ARC-005 ordnet den Ereigniszeitpunkt zu. | ARC-011 liefert Status und Endstand. Der Diagnosekanal führt Ressourcenbefunde getrennt. |
+| B | Stand abrufen oder gebundenes Dokument übertragen. ARC-003 prüft Importe, ARC-004 steuert den Transfer, ARC-011 bestätigt den Stand. | Ein Lese- oder Schreibfehler ändert keine bestätigte Quellrevision. Der Zieladapter meldet den Übertragungsstatus. |
+| V | Vorhandene Ergebnisse lesen. Der Adapter legt Ansicht und lokale Modellkurve über die Daten von ARC-011. | Rückkehr verwirft die Ansichtsänderung und erhält die Messdaten. |
+| I | Status oder Nachweise lesen. ARC-004 liefert Laufbezug, ARC-011 die belegten Daten. Der Diagnosekanal folgt SPEC-017. | Fehlende Protokolle bleiben offen. Die Ansicht hat keinen schreibenden Zugriff auf Echtzeitzustand. |
+| M | ARC-018 stößt über den Driving Port einen Prüflauf an. ARC-003 bindet das Sollprofil und ARC-010 bewertet die Antwort. | ARC-011 liefert Messdaten. ARC-018 bildet das unabhängige Urteil oder nennt die fehlende Referenz. |
+| W | ARC-019 bindet die Dateisitzung an Planung, Laufsteuerung und Lesezugang gemäß SPEC-067. | Status per SSE oder Abruf und Download derselben Revision. Ein Sitzungsfehler bleibt an der HTTP-Grenze. |
+
+#### Bindung von Quellen, Senken und Ereignissen
+
+| Aufgabe | Zusätzlicher Übergang | Entscheidung bei Störung |
+|---|---|---|
+| LH-FA-01, LH-FA-26 und LH-FA-30 | ARC-013 liest die angegebene Datei. ARC-005 übernimmt auch das Zeitraster der Referenzereignisse. | Fehlende RAW-Angaben oder eine ungültige Zeitkarte stoppen die jeweilige Bindung. |
+| LH-FA-02 und LH-FA-28 | Die Bibliothek übergibt Blöcke direkt. Bei gebundenem Transport liest oder schreibt ARC-004 über den jeweiligen Driven Port. | Der bestätigte Verbrauch und die bestätigte Ausgabe bleiben getrennt. |
+| LH-FA-10, LH-FA-69 und LH-FA-134 | ARC-014 liefert lokal freigegebene Geräteereignisse. Der Dateipfad nutzt ARC-013. ARC-005 ordnet beide Zeitquellen. | Geräteverlust löst Freigabe und Diagnose aus. Ein verlorener Browserkontakt hat keine Gerätehoheit. |
+| LH-FA-08, LH-FA-13, LH-FA-29 und LH-FA-31 | ARC-011 übergibt die Revision an den Ergebnisadapter. Für gerenderte Samples nutzt ARC-004 die Audiosenke. | Nur der gewählte Schreiber besitzt den Ausgabestrom. Ein Abbruch hinterlässt einen erkennbaren Teilstand. |
+| LH-FA-42 bis LH-FA-44, LH-FA-54 und LH-FA-72 | ARC-015 liefert deklarative Ressourcen an die Planung. Der Export nutzt die bestätigte Modellbeschreibung. | Versions- und Ressourcenfehler beenden die Prüfung vor dem Ersetzen. |
+| LH-FA-87, LH-FA-93, LH-FA-111 und LH-FA-112 | ARC-003 prüft Rollen und Kanalpaare. ARC-005 führt die Achsen zusammen. ARC-006 berechnet die Signaloperation. | Bei fehlender Referenz bleibt die Messung gesperrt. Eine vorhandene IR kann getrennt zur Faltung dienen. |
+| LH-FA-148, LH-FA-149 und LH-FA-153 | ARC-005 liefert die Zeitabbildung, ARC-004 protokolliert Blockgrenzen und Abschluss. ARC-010 prüft vergleichbare Läufe. | Fehlender Beleg und nachgewiesene Abweichung bleiben getrennte Zustände. |
+| LH-FA-150 bis LH-FA-152 | ARC-003 prüft den Steuerweg, die Zielversion oder den Snapshot. ARC-004 koordiniert die sichere Grenze mit ARC-008. | Eine abgelehnte Änderung lässt Zustand und wirksame Revision unangetastet. |
+| LH-FA-154 und LH-FA-155 | Die Laufdiagnose beobachtet ARC-004. ARC-003 bindet die Sollwerte über den Ressourcenport für den von ARC-018 angeforderten Messlauf. | Diagnoseverlust markiert eine Lücke. Ein unvollständiges Messprofil liefert kein positives Urteil. |
+
+Die lokale Web-GUI verwendet ausschließlich die nach SPEC-067 erlaubten Operationen und Dateimodule.
+Die Adapter für Geräte, Mehrfacheingänge und Prüfsteuerung behalten ihre eigenen Fähigkeiten.
+Bei einem nur intern benötigten Übergang wie LH-FA-27 liefert der vorhandene Auftrag die Diagnose.
+Die Oberfläche zeigt die für die Entscheidung nötige Kanal- und Zeitinformation.
+
+#### Vom Beispiel zur bestätigten Revision
+
+```mermaid
+sequenceDiagram
+    actor U as Nutzer
+    participant UI as Bedienansicht
+    participant D as Driving Adapter
+    participant P as Auftragseingang und Planung
+    participant L as Auftragssteuerung über Driving Port
+    participant F as Fachlicher Dienst
+    participant O as Ergebnisdienst
+    U->>UI: Variante wählen und merken
+    UI-->>U: Gekennzeichneten Beispielfall zeigen
+    U->>UI: Werkzeug öffnen
+    UI->>D: Zugang und verfügbare Profile prüfen
+    alt Benötigter Zugang fehlt
+        D-->>UI: Grund und geeignete Betriebsart
+    else Zugang vorhanden
+        U->>UI: Eigene Eingaben bestätigen
+        UI->>D: Konfiguration und Eingabebindung
+        D->>P: Über Driving Port prüfen und planen
+        alt Plan ungültig
+            P-->>D: Feld und Diagnose
+            D-->>UI: Entwurf erhalten
+        else Plan gültig
+            P-->>D: Aufgelöster Plan
+            U->>UI: Start bestätigen
+            UI->>D: Geprüften Stand starten
+            D->>L: Auftrag mit wirksamer Bindung
+            L->>F: Fachoperation im Auftragskontext
+            alt Ausführung erfolgreich
+                F-->>L: Signal oder Befund mit Gültigkeit
+                L->>O: Revision und Abschluss bestätigen
+            else Abbruch oder Fehler
+                L->>O: Grund und bestätigten Umfang festhalten
+            end
+            D->>O: Stand über Leseport abrufen
+            O-->>D: Kennung, Revision und Status
+            D-->>UI: Zugehörigen Stand anzeigen
+        end
+    end
+```
+
+Der Ablauf zeigt die fachliche Reihenfolge. Im Dateiprofil erstellt die Ansicht zunächst die Vorschau
+aus den Modulbeschreibungen. Der Server prüft den Entwurf beim Start innerhalb von SPEC-067.
+Die Planprüfung und Annahme verwenden dort denselben Startversuch. Der Wechsel des Werkstattbereichs
+ändert ausschließlich die Ansicht. Eine ältere Meldung darf keine neuere Revision verdrängen.
+Nach Verbindungsverlust fragt ARC-019 den Stand über die bestehende Zuordnung ab. Ein Abbruch konkurriert
+mit dem fachlichen Abschluss ausschließlich in ARC-004. Die Ansicht übernimmt das bestätigte Urteil.
+
+#### Ereignisse, Annahme und Wiederherstellung
+
+Bei einem offenen Lauf bezeichnet die Ansicht die aktive Graphversion und die letzte bestätigte Position.
+Änderungen an einem Entwurf und Änderungen im laufenden Signalweg haben unterschiedliche Lebenszeiten.
+Eine bestätigte Planung kann erneut scheitern, wenn der Lauf vor der Umschaltgrenze endet.
+
+```mermaid
+sequenceDiagram
+    actor U as Bediener
+    participant A as Freigegebener Driving Adapter
+    participant D as Auftragsdienst
+    participant P as Planung
+    participant Z as Zeitaufbereitung
+    participant R as Renderer
+    participant E as Ergebnisdienst
+    U->>A: Patch oder Sicherungsstand auswählen
+    A->>D: Änderung mit Laufbezug und Zielposition
+    D->>P: Ressourcen, Graph und Kompatibilität prüfen
+    alt Eingabe oder Profil ungültig
+        P-->>D: Diagnose
+        D-->>A: Aktiven Stand erhalten
+    else Zulässig
+        P-->>D: Geprüfter Plan
+        D->>Z: Zulässige Ereignisgrenze bestimmen
+        Z-->>D: Position auf der wirksamen Zeitachse
+        alt Lauf bereits beendet
+            D-->>A: Bestehender Abschluss
+        else Grenze erreicht
+            D->>R: Geprüften Übergang ausführen
+            R-->>D: Wirksamer Zustand oder Ablehnungsgrund
+            D->>E: Tatsächliche Version und Position bestätigen
+            E-->>D: Veröffentlichten Stand melden
+            D-->>A: Bestätigung mit Ereignisbezug
+        end
+    end
+    A-->>U: Aktive Version und Diagnose anzeigen
+```
+
+Der Dienst ist der von ARC-004 gesteuerte Anwendungsfall. Die Darstellung fasst ihn mit seinem Driving Port
+zusammen. Eine eingereichte Änderung bleibt bis zur Bestätigung als ausstehend markiert. Der Snapshot bindet
+den Zustand an seiner konsistenten Grenze. Erst nach vollständiger Prüfung dürfen Phasen, Stimmen, Puffer und
+Zufallszustände gemeinsam übernommen werden. Bei einem fehlgeschlagenen Wechsel liefert der Ergebnisdienst
+die tatsächlich wirksame Version. Ein verspätetes Ereignis für eine ersetzte Stimme trifft auf die bisherige
+Ereigniskennung und erhält eine Diagnose gemäß LH-FA-68.a.
+
+#### Lesefehler, Navigationswechsel und Wiederholung
+
+| Situation | Entscheidung an der Grenze | Beobachtbares Ergebnis |
+|---|---|---|
+| Zwei Ansichten zeigen unterschiedliche Stände | Der Driving Adapter prüft Auftragskennung und Revisionsfolge vor der Übernahme. | Der ältere Stand kann einen neuen Abschluss nicht verdrängen. |
+| Quelle oder Profil seit Vorschau geändert | ARC-003 prüft die tatsächliche Bindung beim Start. | Der Adapter zeigt den betroffenen Eingang oder Feldfehler und bewahrt die letzte gültige Ausgabe gemäß SPEC-067. |
+| Gültiges Signal ohne Messgrundlage | ARC-007 oder ARC-010 liefert den fachlichen Status über ARC-011. | Die Zeitstelle bleibt auswählbar. Der Export enthält den fachlichen Grund. |
+| Anwender wechselt von Messung zu Modell | Der Adapter hält die Quellrevision fest und verändert ausschließlich die Modellansicht. | Die Rückkehr rekonstruiert die Messansicht aus derselben Revision. |
+| Laufender Vergleich verliert eine Ressource | ARC-004 beendet die betroffene Berechnung gemäß Profil und meldet den Grund an ARC-011. | Die Ansicht trennt abgeschlossene Vergleiche von offenen Fällen und zeigt den letzten bestätigten Stand. |
+| Übertragung des Berichts bricht ab | Der Ergebnisadapter beendet die Übertragung und gibt die Lesebindung frei. | Ein erneuter Abruf derselben verfügbaren Revision löst keine DSP-Ausführung aus. |
+
 ### LH-FA-01, LH-FA-08 und LH-FA-28 — Dateianalyse über Driving und Driven Adapters
 
 ```mermaid

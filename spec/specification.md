@@ -17,6 +17,7 @@ und die vom Modul ausgewiesene Betriebsart.
 | Eigenes Modul einbinden                  | LH-FA-03.a                          | SPEC-001, SPEC-033                            | SPEC-059, Zählmodul und Wiederholung              |
 | Prüfauftrag vorbereiten                  | LH-FA-155.a                         | SPEC-025, SPEC-039, SPEC-049                  | SPEC-053 und SPEC-064, Korpus und Eingangsprüfung |
 | Lokale Web-GUI bedienen | LH-FA-156.a | SPEC-022, SPEC-067 und SPEC-068 | LH-QA-75, CLI-Vergleich und Sitzungsende |
+| Bedienwege je Aufgabe entwerfen | LH-FA-01.a bis LH-FA-156.a | SPEC-069 | Gültige Aktion und Gegenprobe je Zeile |
 
 Die fachlichen Abschnitte legen Eingaben und Entscheidungen fest. Bei einer Gegenprobe berechnet der Prüfer
 den Sollwert aus den angegebenen Ausgangsdaten. Ein Rechenbeispiel belegt jeweils die beschriebene Regel.
@@ -10680,6 +10681,471 @@ der drei Ansichten und den zugehörigen Auftragsstand. Bei jeder Variante müsse
 | Cursor auf 1,750 s im Beispiel | Simulation sichtbar, Messwert und Differenz fehlen mit fachlichem Grund |
 | Folgeauftrag vor Annahme abweisen | Vorheriges Ergebnis bleibt über seine Kennung zugänglich |
 
+#### Entwurfsvariante für Hörprobe und Befundnavigation
+
+Für LH-FA-156.a und LH-QA-75 konkretisiert diese Variante den Bedienversuch an einer abgeschlossenen
+Dateianalyse. Sie dient der Erprobung vor der Entscheidung über den Lieferumfang. Die vorhandene
+Abnahme nach LH-QA-75 bleibt unabhängig davon möglich. Der Vergleich zweier Aufträge erfordert eine
+eigene Entscheidung über die Aufbewahrung von Ergebnissen.
+
+**Quelle im Browser.** Für diesen Versuch hält der Tab die beim Start gewählte Datei als lokale
+Dateireferenz bis zur Ablösung des Ergebnisses oder zum Sitzungsende. Der Server gibt die Eingabe nach
+SPEC-067 frei. Die Wiedergabe bezieht sich auf das Original. Ein Abspielkopf zeigt die aktuelle Position
+gleichzeitig in den sichtbaren Spuren. Ein Wechsel der Simulationsparameter aktualisiert nur Modellkurve
+und Vergleichswerte. Ein erneuter Analysestart und das Rendern eines bearbeiteten Tonträgers entfallen.
+
+Nach einem Neuladen bleibt die Ergebnisansicht nutzbar. Fehlt die lokale Referenz, zeigt sie „Datei zum
+Anhören erneut auswählen“. Die Variante vergleicht den lokal berechneten SHA-256-Wert der vollständigen
+Datei mit dem beim ersten Versand im Tab gebundenen Fingerabdruck der betreffenden Auftragskennung.
+Derselbe Dateiname oder dieselbe Länge allein reicht für die Bindung nicht aus. Bei fehlendem Vergleich,
+abweichendem Inhalt oder unpassender Zeitachse bleiben Hörfunktionen gesperrt. Die Analyseansicht erklärt
+den Grund. Die Seite gibt bei einer neuen Annahme alte Audiopuffer und Objektreferenzen frei.
+Die Gegenprobe bindet Mono-PCM mit 48 kHz aus Kontrollfall 156. Für andere Formate
+muss der lokale Decoder die Originalachse einschließlich des Beschnitts aus LH-FA-26.a sicher zuordnen.
+
+**Bedienfolge.** „Abspielen“ beginnt am Cursor. „Pause“ hält ihn an der aus der Audio-Uhr ermittelten Position.
+Am regulären Ende wechselt der Prototyp auf Frame null. Ein Sprung hält zunächst die Wiedergabe an.
+Ein Klick setzt nur den Cursor. Beim Ziehen verwendet die Auswahl alle berührten Spalten gemäß
+LH-FA-24.a. Sie beginnt beim ersten zugeordneten Frame der linken und endet hinter dem letzten Frame der
+rechten Spalte. Die Auswahl ist in beiden Zugrichtungen gleich. Der Cursor wechselt an ihren Anfang.
+Die Zahleneingabe benennt den eingeschlossenen Anfang a und das ausgeschlossene Ende b.
+Für N Frames muss 0 ≤ a < b ≤ N gelten. Eine fehlerhafte Eingabe erhält die letzte gültige Auswahl.
+„Auswahl löschen“ deaktiviert die Schleife. Eine Markierung allein verändert die lineare Abspieldauer
+ab dem Cursor nicht. Bei deaktivierter Schleife läuft der Kopf bis zum Aufnahmeende.
+
+Die Schleife nutzt die Quellgrenzen a / Abtastrate und b / Abtastrate in Sekunden. Liegt der Cursor
+außerhalb, startet sie bei a. Bei einem Start an der gültigen Position c und k verstrichenen Quellframes
+lautet die zugehörige Position **a + ((c − a + k) modulo (b − a))**. Die Audio-Uhr führt den Cursor.
+Die Bildwiederholrate beeinflusst nur die Anzeige. Eine Änderung der Grenzen oder des Schleifenmodus pausiert
+den laufenden Ton. Zoom und Spurwechsel erhalten die Markierung. Eine Messlücke betrifft nur die angezeigte
+Beobachtung. Die Hörprobe läuft dort mit den vorhandenen Originalframes fort.
+
+**Befundnavigation.** „Alle Befunde“, „Treffer“, „Messlücken“ und „Unbestimmt“ filtern die Befundliste.
+Das Labor sortiert zuerst nach Beginn und dann nach Modul- und Ereigniskennung. Vor und zurück durchlaufen
+die sichtbaren Befunde zyklisch. Bei leerer Trefferliste entfallen die beiden Sprungaktionen. Die Auswahl
+eines Befunds pausiert, setzt den Cursor an dessen Beginn, markiert sein Intervall und schaltet die Schleife
+zunächst aus. Die Detailansicht nennt Kennung, Zeitraum, Messwerte, verfügbare Konfidenz und den Grund
+für fehlende Evidenz. Das Filtern der Liste allein erhält Cursor und Markierung.
+
+**Prüfwerte der Variante.** Die Probe verwendet 96 000 Frames und die Grenzwerte der Zeitachse aus
+Kontrollfall 156. Alle Positionen sind nullbasiert.
+
+| Eingriff | Erwarteter Zustand |
+|---|---|
+| Bereich [12000,36000) | Von 0,250 bis exklusiv 0,750 s, Länge 24000 Frames |
+| Schleife ab Frame 24000 | Nach 11999 Frames steht der Kopf bei 35999, nach 12000 bei 12000 |
+| Ein Frame [95999,96000) | Jede Wiederholung bleibt am letzten gültigen Frame |
+| Befund bei Frame 72000 aufrufen | Messlücke, manuelle Simulation verfügbar, Differenz fehlt |
+| Weiter zu Frame 81600 | Unbestimmt wegen zu kurzer Beobachtung, 0,300 s verbleibend |
+| Zurück zum Treffer | Erkanntes Intervall [0,72000), Start bei null und ein unveränderter Auftrag |
+| Neuladen mit anschließend abweichender Datei | Analyse bleibt sichtbar, Wiedergabe bleibt gesperrt |
+
+#### Erweiterte Bedienproben im lokalen Prototyp
+
+Die zusätzlichen Ansichten dienen der fachlichen Erprobung über den Dateiauftrag aus LH-FA-156 hinaus.
+Die Navigation benennt Aufgaben und öffnet direkt deren Bedienelemente. Der Synthesizer und die
+Stimmenverwaltung sind wechselseitig erreichbar. Die Rückkehr erhält die eingestellten Klangparameter.
+Anforderungskennungen, technische Build-Vorgaben und Abnahmebeschreibungen gehören in die Dokumentation.
+Die Oberfläche zeigt die für die jeweilige Aktion wirksamen Grenzen und Gründe für Ablehnungen.
+
+**Synthese und Vergleich.** Die Probe für LH-FA-58, LH-FA-60 und LH-FA-65 zeigt 32 harmonische Pegel
+oder einen Oszillator mit optionalem Tiefpass. Die lineare ADSR steuert den Ausgang. Für LH-FA-45,
+LH-FA-46 und LH-FA-75 vergleicht die Ansicht die erzeugte Quelle vor den Effekten bei bekannter
+Grundfrequenz und bekannter Hüllkurve. Das Budget zählt jede geprüfte Variante. Die Suche prüft zuerst
+Sinus, danach additive Synthese und dann die gewählten subtraktiven Varianten nach steigender Grenzfrequenz.
+Bei stummer Referenz im ersten Abschnitt entfällt der Rang. Die Kontrolle nutzt die zweite Sekunde.
+
+**Messansicht.** Die Bedienprobe für LH-FA-90 zeigt das einseitige Amplitudenspektrum bei 48 kHz.
+Für die Filterprobe gemäß LH-FA-79 speist der Prüfer einen Einheitsimpuls in den isolierten Filter.
+Die FFT der abgeschnittenen Antwort zeigt den Betrag ohne Verdopplung der inneren Bins.
+LH-FA-93 und LH-FA-111 führen eigene Prüfbedingungen für Faltung und Systemidentifikation.
+
+**Stimmen.** Die Probe für LH-FA-68 zeigt die Zuordnung von Tastenereignis und Voice-ID auf Kanal eins.
+Die Ereignisliste meldet Ersetzung und Ablehnung. Das manuelle Release-Ende macht die Priorität bei
+voller Belegung prüfbar. Die zeitliche Abnahme des Referenzpatches folgt LH-QA-38.
+
+### SPEC-069 — Bedienwege und Ergebnisse je Fachaufgabe
+
+**Geltung.** LH-FA-156.a und SPEC-067 bis SPEC-068 bestimmen den Lieferumfang der lokalen Dateianalyse.
+Die folgenden Bedienwege beschreiben das Zielbild je ausgewiesener Betriebsart. Die Priorität und die
+vorgeschriebenen Zugänge stehen im Lastenheft. Live-Aufnahme, Patch-Editor und Messlabor sind spätere
+Browsererweiterungen. Ein Gerät, eine zweite Datei oder ein Ereignisstrom erfordern eine dafür freigegebene
+Bindung. Die Dateisitzung akzeptiert weiterhin genau eine Datei je Auftrag. Fehlt der Zugang, nennt die
+Ansicht die benötigte Betriebsart und einen verfügbaren Zugang gemäß Modulprofil. Sie sendet keinen Teilauftrag.
+
+**Aufgabe wählen.** Die Werkstatt öffnet den gewählten Arbeitsbereich. Die Suche berücksichtigt Tätigkeit,
+Verfahrensnamen, Parameter und Einheiten. Bereich und Suchtext wirken gemeinsam. Bei leerem Trefferfeld
+entfallen die Detailaktionen. „Alle anzeigen“ entfernt beide Filter. Die Wahl der nächsten Aufgabe behält
+den Filter und wechselt nach dem letzten Treffer zum ersten. Rückkehr und Vorwärtsnavigation behalten
+die zuletzt gewählte Variante je Aufgabe während der laufenden Ansichtssitzung. Sichtbare Namen kommen aus
+der jeweiligen Fachaufgabe. Die Kennungen in den Tabellen dienen der Zuordnung beim Prüfen.
+
+**Beispiel ausprobieren.** „Bedienprobe“ zeigt vor der Auswahl die Herkunft der Daten. Jede Variante bindet
+Einstellungen und eine vorbereitete Antwort. Auch eine Ablehnung lässt sich so untersuchen. Der Wechsel
+ersetzt ausschließlich diese Antwort. Ein Sprung zum lokalen Werkzeug öffnet dessen tatsächliche Eingaben.
+Ausgewählte Beispielwerte werden nur nach expliziter Übernahme und erfolgreicher Profilprüfung wirksam.
+Bei fehlendem Auftrag führt der Weg zum Export zuerst zur Einrichtung. Der Wechsel startet keine Ausführung.
+
+**Varianten vergleichen.** „Variante merken“ bindet Aufgabe, Auswahlfeld, Wert und Beispielantwort einmalig.
+Die Merkliste erlaubt mehrere unterschiedliche Varianten derselben Aufgabe. „Öffnen“ stellt Bereich und
+Auswahl wieder her und löscht den Suchtext. „Entfernen“ löst nur diesen Eintrag. „Liste leeren“ erhält
+die aktuelle Auswahl. Eine leere Liste sperrt den Download. Die JSON-Datei enthält die Kennzeichnung
+`example=true` und die Liste `comparisons` mit `area`, `task`, `parameter`, `option` und `outcome`.
+Bei einem Schreibfehler bleibt die Liste erhalten. Schließen der Seite beendet die lokale Probe.
+Ein Vergleich erscheint weder als Messung noch als importierbarer Patch oder fachlicher Auftragsbericht.
+
+#### Vom Entwurf zur Ausführung
+
+1. **Vorbereiten.** Für eine freigegebene Aufgabe wählt der Nutzer Quelle oder bestätigte Revision,
+   Kanalrollen, Intervall und Profil. Eine neue Quelle verwirft ungültige Zuordnungen nach Hinweis.
+   Jede nachfolgende Zeile ergänzt diese Grunddaten. Der zugehörige Fachabschnitt mit dem Suffix `.a` liefert
+   die Einheiten, Wertebereiche, Pflichtfelder, Rechenregeln und unabhängigen Kontrollfälle.
+2. **Prüfen.** Die Ansicht zeigt die aufgelösten Werte und die betroffenen Module. Fehler nennen Feld,
+   Ursache und erlaubte Korrektur. Fokus und Eingaben bleiben beim ersten Fehler. Eine Änderung nach der
+   Prüfung entzieht die Startfreigabe bis zur erneuten Prüfung. Der bisherige Ergebnisstand behält seine Kennung.
+3. **Ausführen.** „Starten“ bindet den geprüften Entwurf. Nach Annahme zeigt die Ansicht Kennung, aktuellen
+   Abschnitt und Fortschritt mit Einheit. Bei offenem Ende zeigt sie die verarbeitete Zeit. Ein Doppelklick
+   erzeugt keinen zweiten Lauf. Für die Dateisitzung regelt SPEC-067 Reservierung, Wiederholung und Neuladen.
+4. **Beenden.** „Abbrechen“ bietet Fortsetzen oder Bestätigen. Nach Bestätigung wartet die Ansicht auf den
+   tatsächlichen Endstatus. Ein vorher eingetroffener Abschluss bleibt maßgeblich. Ein fachlicher Budgetstopp
+   hat einen eigenen Grund. Ein abgelehnter Parameterwechsel lässt den gültigen Lauf bestehen.
+5. **Auswerten.** Der Nutzer wählt eine Spur oder Revision und prüft das genannte Zielbild. Einheiten,
+   Zeitbasis, Kanal und Gültigkeit bleiben beim Zoomen und Umschalten erhalten. Anzeigen unterscheiden
+   gültige Null, fehlende Beobachtung, unbestimmte Schätzung und technische Störung. Ein Befund ohne
+   ausreichende Evidenz darf als solcher veröffentlicht werden. Jede Korrektur öffnet einen neuen Entwurf.
+6. **Weitergeben.** Ein Folgeauftrag bindet die gewählte Quelle oder einen zuvor gesicherten Stand erneut.
+   Vor Ablösung des letzten Web-Ergebnisses kann der Nutzer es herunterladen. Ein Export meldet Umfang,
+   Profil und Erfolg oder Fehler. Eine Wiederholung nutzt dieselbe bestätigte Revision.
+
+#### Ablaufarten und Zustand
+
+Die Spalte „Weg“ bindet die Aufgabe an die folgende Bedienfolge und den zugehörigen Zustand.
+Für die Wege E und P endet die Prüfung am freigegebenen Entwurf. Die Schritte für den Rechenlauf
+gelten ab der anschließenden Ausführung. L ordnet sich bei einer Änderung dem bereits aktiven Lauf zu.
+V und I lesen einen vorhandenen Stand. W umfasst die Sitzung und darin die Auswahl der Dateimodule.
+
+| Weg | Bedienfolge und maßgeblicher Zustand |
+|---|---|
+| E | Eingang wählen → prüfen → gültige Quelle in den Entwurf übernehmen. Abwahl verwirft die Auswahl. |
+| P | Profil bearbeiten → auflösen → wirksame Konfiguration bestätigen. Zurücksetzen stellt die gültigen Vorgaben her. |
+| A | Analyse starten → Fortschritt beobachten → Befund an der Quellposition öffnen. |
+| T | Transformation planen → berechnen → Achsen, Rand und Skala prüfen → Ergebnis zur Weiterverarbeitung wählen. |
+| R | Signalweg vorbereiten → Vorschau prüfen → Renderauftrag bestätigen → Eingang und Ausgang vergleichen. |
+| C | Referenz und Prüfsignal binden → Ausrichtung prüfen → Abweichung und Messgültigkeit lesen. |
+| S | Suchraum binden → Suche starten → Verlauf prüfen → bestätigten Kandidaten auswählen oder verwerfen. |
+| L | Lauf oder Verbindung öffnen → Ereignisse mit Bestätigung beobachten → geordnet stoppen oder abbrechen. |
+| B | Stand und Ziel prüfen → Übertragung bestätigen → Abschluss kontrollieren. Beim Import erst nach Prüfung ersetzen. |
+| V | Vorhandenen Befund öffnen → Ansicht verändern → zum Messstand zurückkehren. |
+| I | Diagnose eines vorhandenen Laufs öffnen → Nachweis oder betroffene Stelle lesen → zum Auftrag zurückkehren. |
+| M | Prüfprofil binden → Messung ausführen → unabhängiges Urteil und Messprotokoll prüfen. |
+| W | Sitzung nach SPEC-067 eröffnen → Dateiauftrag nach SPEC-068 bedienen → Sitzung beenden. |
+
+**Leseregel.** Jede Zeile ist eine Bedienprobe. Die Spalte „Aktion“ nennt die aufgabenspezifische Eingabe.
+„Ergebnis“ bezeichnet die sichtbare Antwort. Für die Gegenprobe wird nur die genannte Bedingung
+geändert. Eine Ablehnung vor Start erhält den Entwurf. Ein unbestimmter Messwert betrifft den ausgewiesenen
+Bereich. Das Fachprofil entscheidet über die Fortsetzung der übrigen Berechnung. Für Diagnosen liefert der
+Auftrag den Prüfgegenstand, bei den vier internen Nachweisen entfällt ein eigener Startknopf.
+
+#### Aufnahme und Befunde
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-01 | Datei prüfen | E | Datei wählen und Kopf prüfen | Dauer, Kanäle und Startfreigabe | Defekten Header melden und Ersatz wählen |
+| LH-FA-02 | Stream verfolgen | L | Quelle und Fenster binden, Empfang starten | Fortlaufende Frames und Lücken | Bei Unterbrechung Lücke auf der Zeitachse markieren |
+| LH-FA-03 | Module kombinieren | P | Module aktivieren und registrierte Erweiterung prüfen | Wirksame Auswahl mit Herkunft | Unverträgliche Kombination vor Start markieren |
+| LH-FA-04 | Pegel und Spektrum | A | Kanal, Fenster und Hop wählen | RMS, Peak und Spektrum mit Einheit und Frame | Stille kennzeichnen, leeren Ausschnitt ablehnen |
+| LH-FA-05 | Gleichzeitige Töne | A | Polyphonieprofil für Intervall setzen | Gleichzeitige Tonspuren mit Sicherheit | Unaufgelöste Paare markieren |
+| LH-FA-06 | Chorus suchen | A | Chorus je Fenster prüfen | Effektstatus mit Belegintervall | Bei Messlücke Urteil offenlassen |
+| LH-FA-07 | Chorus schätzen | A | Gültige Chorus-Spur auswählen | Rate, Tiefe und Grundverzögerung | Nicht bestimmbare Parameter einzeln ausweisen |
+| LH-FA-08 | Befunde ausgeben | B | Abschluss und Ziel wählen | Status und Ergebnis je Modul in API oder CLI | Fehlgeschlagene Ausgabe am selben Stand wiederholen |
+| LH-FA-09 | Analyseprofil | P | YAML laden, CLI-Werte setzen oder neuen Lauf vorbereiten | Effektive Werte mit Herkunft und frischem Zustand | Ungültigen Wert am Feld korrigieren |
+| LH-FA-10 | Aufnahme starten | L | Gerät, Kanäle und Rate wählen, aufnehmen und stoppen | Erfasste Frames und Ausfälle | Bei verweigertem Zugriff Gerät neu wählen |
+| LH-FA-11 | Tonspur verfolgen | A | Tonspur und Zeitbereich markieren | Tonhöhe, relativer Pegel und Grenzen | Unstimmhafte Lücke offenlassen |
+| LH-FA-12 | Akkorde prüfen | A | Erkennungsbereich festlegen und Akkord anklicken | Intervall, Tonklassen und Alternativen | Uneindeutigen Wechsel markieren |
+| LH-FA-13 | Noten übertragen | B | Tonereignisse und Zielraster wählen | Lesbare Ereignisse und SMF mit Dauer und Anschlag | Unspielbare Zuordnung vor Export melden |
+| LH-FA-14 | Stimmen trennen | A | Stimm- und Instrumentenspuren auswählen | Überlappende Quellen mit Spurkennung | Unsichere Trennung markieren |
+
+#### Effekte und Zeitachse
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-15 | Flanger | A | Flanger-Suche auf Laufzeitbereich begrenzen | Veränderliche Kammstruktur und Rückkopplung | Bei Mehrdeutigkeit Chorus als Alternative zeigen |
+| LH-FA-16 | Phaser | A | Phasermodell und Frequenzband wählen | Kerben und zeitlicher Verlauf | Unzureichend belegte Stufenzahl offenlassen |
+| LH-FA-17 | Vibrato | A | Trägerton und Beobachtungsfenster wählen | Modulationsrate und Tonhöhenhub | Bei fehlendem Träger Schätzung sperren |
+| LH-FA-18 | Tremolo | A | Pegelspur und Modulationsband wählen | Rate und Modulationstiefe | Stille aus der Tiefenschätzung ausschließen |
+| LH-FA-19 | Echozeiten | A | Echo-Suchintervall wählen | Wiederholungen mit Abstand und Stärke | Außerhalb des Fensters liegende Echos offenlassen |
+| LH-FA-20 | Hall erkennen | A | Abklingabschnitt markieren | Hallbefund und Abklingdauer | Abgeschnittenen Nachlauf kennzeichnen |
+| LH-FA-21 | Verzerrung erkennen | A | Anregung und Auswerteband festlegen | Verzerrungshinweise mit Spektralbezug | Übersteuerung der Quelle als Störung melden |
+| LH-FA-22 | Effektkombination | A | Effektfamilien gemeinsam prüfen | Einzelurteile und kombinierter Status | Widersprüchliche Befunde nebeneinander erhalten |
+| LH-FA-23 | Stereobreite | A | Kanalpaar und erweitertes Chorus-Profil wählen | Breite und kanalbezogene Modulation | Bei Mono räumliche Aussage sperren |
+| LH-FA-24 | Zeitachsen koppeln | V | Cursor setzen, Messung und Simulation überlagern | Synchrone Spuren und Verzögerungskurve | Bei Lücke nur das Modell fortzeichnen |
+| LH-FA-25 | Refrain finden | A | Mindestlänge und Wiederholungen wählen | Anspringbare Refrainsegmente | Bei fehlender Wiederholung leere Trefferliste zeigen |
+
+#### Medien und Berichte
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-26 | Datei dekodieren | E | Format erkennen oder Rohdatenprofil setzen | Geprüfte Rate, Wortbreite und Kanalzahl | Bei RAW fehlende Angaben nachfordern |
+| LH-FA-27 | Kanalbezug prüfen | I | Importdiagnose aufklappen | Kanalrollen, Framebezug und Zeitursprung | Bei unbekannter Belegung keine Rollen erfinden |
+| LH-FA-28 | Stream verbinden | L | Quelle, Senke und Blockprofil verbinden | Bestätigte Abschnitte und Restblock | Rückstau anzeigen, ausstehende Ausgabe erhalten |
+| LH-FA-29 | Bericht erstellen | B | Format und Umfang bestätigen | Bericht mit Profil, Einheiten und Endstatus | Unzulässiges Format vor Ausgabe sperren |
+| LH-FA-30 | Referenz ausrichten | E | MIDI und Zeitkarte laden oder Prüfsignal konfigurieren | Ereignispositionen oder Signal mit bekannten Sollwerten | Bei fehlender Zeitbasis Zuordnung stoppen |
+| LH-FA-31 | Audio ausgeben | B | Signal, Format, Rate und Kanäle wählen | Audiodatei mit tatsächlichem Ausgabeprofil | Unzulässige Kodierung vor Schreiben melden |
+
+#### Rekonstruktion
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-32 | Quelle aufbauen | R | Quellen und Effektbausteine verbinden | Gerendertes Signal und aktiver Graph | Fehlenden Ausgang am Graphen markieren |
+| LH-FA-33 | Parameter anpassen | S | Referenz, Komponenten und Startwerte binden | Parameter und Rekonstruktion im A/B-Vergleich | Unbestimmte Parameter offenhalten |
+| LH-FA-34 | Phase ausrichten | R | Anfangsphase und absolute Zeit festlegen | Phasenverlauf über Blockgrenzen | Widersprüchlichen Zeitursprung melden |
+| LH-FA-35 | Rest abhören | C | Referenz und Modell ausrichten, Differenz wählen | Original, Modell und Rest auf derselben Achse | Fehlende Überdeckung melden |
+| LH-FA-36 | Rest erneut analysieren | S | Rest und Iterationsgrenze festlegen | Neue Komponenten und Rest je Schritt | Bei fehlender Verbesserung letzten gültigen Stand zeigen |
+| LH-FA-37 | Parameter nachführen | S | Freie Parameter und Schrittregel wählen | Geprüfte und angenommene Werte | Unzulässigen Schritt mit Grund verwerfen |
+| LH-FA-38 | Suche beenden | S | Toleranzen und Suchgrenzen setzen | Abbruchgrund und beste bestätigte Revision | Ungültige Bewertung getrennt von Konvergenz führen |
+| LH-FA-39 | Effekt rekonstruieren | S | Effektmodell und Zielaufnahme wählen | Rekonstruierte Kette und Abweichung | Bei gleichwertigen Modellen Alternativen belassen |
+| LH-FA-40 | Komponente isolieren | R | Komponente markieren und stummschalten | Isolat und verbleibende Mischung | Bei geteilter Energie Zuordnung prüfen lassen |
+| LH-FA-41 | Effekt reduzieren | R | Erkannten Effekt und Zielstärke wählen | Vergleich von Original und Bearbeitung | Irreversiblen Anteil kennzeichnen |
+| LH-FA-42 | Modell speichern | B | Bestätigtes Modell und Umfang wählen | Versioniertes Modell mit Zeitbasis | Unvollständige Bindung vor Export melden |
+| LH-FA-43 | Modell laden | R | Modell mit Ressourcen laden und rendern | Wiedergabe und Abweichung zur Referenz | Inkompatible Modellversion abweisen |
+
+#### Modellsuche
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-44 | Annahmen festlegen | P | Quelltyp, Kettenregeln und Grenzen festlegen | Versioniertes Annahmenprofil | Leeren Wertebereich am Parameter markieren |
+| LH-FA-45 | Kandidaten bilden | S | Beobachtung, Befunde und Suchbudget wählen | Kandidaten mit Herkunft und Kette | Leeren Suchraum begründen |
+| LH-FA-46 | Modelle vergleichen | S | Vergleichsprofil und Kontrollintervall fixieren | Rang, Fehlerterme und Gleichstände | Abweichende Profile getrennt führen |
+| LH-FA-47 | Inverse Lösung stabilisieren | S | Inversmodell und Regularisierung wählen | Restfehler und Verstärkungsgrenzen | Schlecht konditionierte Bänder markieren |
+| LH-FA-48 | Reihenfolge prüfen | S | Stufen erlauben und Reihenfolgen prüfen | Gerichtete Ketten und Rangabstand | Ununterscheidbare Folgen gemeinsam ausweisen |
+| LH-FA-49 | Quelle und Kette abstimmen | S | Quelle und Effektparameter freigeben | Gemeinsamer Verlauf und Kontrollfehler | Bei Verschlechterung letzte Annahme behalten |
+| LH-FA-50 | Lücke ergänzen | S | Lücke und Kontext markieren | Ergänzung mit Herkunft und Unsicherheit | Bei fehlendem Kontext Lücke erhalten |
+| LH-FA-51 | Suche verfeinern | S | Kandidaten und Restbudget festlegen | Verfeinerte Nachfolger mit Elternbezug | Budgetende als Teilabdeckung anzeigen |
+| LH-FA-52 | Komplexität prüfen | C | Kandidaten nebeneinander auswählen | Stufen, freie Parameter, Quellen und Strafe getrennt vom Fehler | Fehlende Modellstruktur melden |
+| LH-FA-53 | Empfindlichkeit | C | Parameter und Störintervall wählen | Fehleränderung und Vertrauensbereich | Nicht identifizierbare Richtung markieren |
+| LH-FA-54 | Annahmen übertragen | B | Annahmen speichern, erneut laden und prüfen | Versions- und Profilvergleich | Unbekannte Version vor Übernahme abweisen |
+| LH-FA-55 | Suchraum begrenzen | P | Quellenzahl, Festwerte und Verbote setzen | Verbleibende Freiheitsgrade | Widerspruch an beiden Regeln markieren |
+
+#### Klangerzeugung
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-56 | Analoges Modell | R | Oszillator, Rauschen, Filter und Verstärker koppeln | Signalweg und Ausgangspegel | Unzulässigen Arbeitspunkt anzeigen |
+| LH-FA-57 | Digitale Quelle | R | Digitale Klangquellen auswählen und summieren | Zweigsignale und Gesamtklang | Fehlende Quelle je Zweig melden |
+| LH-FA-58 | Oszillator einstellen | R | Welle, Phase, Frequenz und Pulsbreite setzen | Schwingungsverlauf und wirksame Stimmung | Ungültige Pulsbreite zurückweisen |
+| LH-FA-59 | Modulation | R | Träger, Modulator und AM, FM, PM oder Ring wählen | Seitenbänder und Modulationssignal | Nicht darstellbare Bänder kennzeichnen |
+| LH-FA-60 | Teiltöne formen | R | Teiltonfrequenzen, Phasen und Pegel oder Filter setzen | Teiltonsummen oder gefilterte Quelle | Ausgeblendete Teiltöne oberhalb der Bandgrenze nennen |
+| LH-FA-61 | Wavetable | R | Tabelle, Position und Interpolation wählen | Interpolierter Zyklus und Spektrum | Leere Tabelle ablehnen |
+| LH-FA-62 | Sample und Körner | R | Sample, Schleife, Körnerdauer und Dichte wählen | Kornpositionen und Vorschau | Schleife außerhalb des Samples abweisen |
+| LH-FA-63 | Resonanzkörper | R | Anregung, Material und Resonanzmodell wählen | Moden und Ausschwingverlauf | Instabiles Modell vor Ausgabe stoppen |
+| LH-FA-64 | Resonator | R | Modus, Frequenz und Güte einstellen | Resonanzen und Übertragungsverlauf | Unzulässige Güte markieren |
+| LH-FA-65 | Modulation erzeugen | R | ADSR, freie Segmente oder LFO mit Zeitbasis setzen | Hüllkurve und wirksame Modulation | Widersprüchliche Segmentzeiten markieren |
+| LH-FA-66 | Modulationsmatrix | P | Quelle, Ziel und Modulationstiefe verbinden | Matrix mit Polarität und Zielbereich | Unzulässiges Ziel sperren |
+| LH-FA-67 | Signalfluss | P | Anschlüsse verbinden und Plan prüfen | Ausführbare Pfade und Rückführungen | Unverzögerten Zyklus am Pfad melden |
+| LH-FA-68 | Stimmen zuteilen | R | Modus, Kapazität und Überlastregel wählen, Noten senden | Voice-ID, Sustain, Release und Ersetzungen | Fremdes Note-off melden, aktive Stimmen schützen |
+| LH-FA-69 | Automation | L | MIDI-Kanal, Ereigniszeit und Parameter binden | Angewandte Ereignisse mit Sampleposition | Ungültige Zuordnung zurückweisen |
+| LH-FA-70 | Bauteiltoleranzen | R | Drift, Toleranzen und Startwert setzen | Wiederholbarer Verlauf je Stimme | Nicht reproduzierbare Konfiguration kennzeichnen |
+| LH-FA-71 | Aliasing prüfen | R | Oversampling und Schutzprofil wählen | Interne Rate und Aliasvergleich | Zu teures Profil vor Start ablehnen |
+| LH-FA-72 | Patch übertragen | B | Patch speichern oder in Entwurf laden | Module, Verbindungen und Versionsprüfung | Bei Importfehler bisherigen Patch erhalten |
+| LH-FA-73 | Syntheseart erkennen | S | Aufnahme und zugelassene Synthesefamilien wählen | Plausible Verfahren mit Evidenz | Unbekannte Quelle offenlassen |
+| LH-FA-74 | Patch schätzen | S | Parameterbereiche und Zielsignal festlegen | Geschätzte Werte und Nachrendering | Unbestimmte Werte mit Intervall zeigen |
+| LH-FA-75 | Patchvarianten | S | Patchfamilien und Suchbudget setzen | Gerenderte Varianten, Residuum und Abdeckung | Bei Budgetende offene Alternativen nennen |
+| LH-FA-76 | Quellen mischen | R | Synthesezweige und Mischgewichte setzen | Einzelbeiträge und Summe | Ungültige Zweigreferenz markieren |
+| LH-FA-77 | Klang formen | R | Spektralmaske, Vektorposition oder Waveshaping setzen | Geformtes Spektrum und Pegel | Fehlende Eckquelle benennen |
+
+#### Filterentwurf
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-78 | RC-Glied | R | Widerstand, Kapazität und Hoch- oder Tiefpass wählen | Grenzpunkt und Phasengang | Nicht positive Bauteilwerte ablehnen |
+| LH-FA-79 | Flankensteilheit | R | Ordnung zwei bis vier, Profil und Grenzfrequenz wählen | Flanke und gemessene Bandgrenzen | Unerfüllbare Ordnung melden |
+| LH-FA-80 | Transistor-Ladder | R | Transistorstufen, Ansteuerung und Resonanz setzen | Sättigungsverlauf und Frequenzgang | Unsicheren Betriebsbereich sperren |
+| LH-FA-81 | Dioden-Ladder | R | Diodenkennlinie und Pegel wählen | Arbeitspunkt und Obertonbild | Fehlende numerische Konvergenz melden |
+| LH-FA-82 | OTA-Filter | R | Steuerstrom und OTA-Profil setzen | Wirksame Grenzfrequenz und Ausgang | Strom außerhalb des Profils markieren |
+| LH-FA-83 | Kaskade | R | Stufen und Filtermodi zusammenstellen | Einzelantworten und Kaskade | Nicht unterstützten Modus je Stufe melden |
+| LH-FA-84 | Selbstoszillation | R | Selbstoszillation ausdrücklich aktivieren und begrenzen | Schwingungspegel und Schutzstatus | Bei Grenzverletzung Ausgabe sicher stoppen |
+| LH-FA-85 | Keytracking | R | Bezugston, Tracking und Hüllkurve setzen | Grenzfrequenz über die Zeit | Überschreitung der Bandgrenze anzeigen |
+| LH-FA-86 | Filterzweige | R | Zweige seriell oder parallel verbinden | Zweigpegel und Summenantwort | Fehlende Laufzeitanpassung melden |
+| LH-FA-87 | Filter messen | S | Anregung und Filterantwort ausrichten | Filterwerte und Anpassungsfehler | Unangeregte Bänder ausnehmen |
+| LH-FA-88 | Blindschätzung | S | Beobachtung und mögliche Topologien wählen | Plausible Filter und Unsicherheit | Bei Stille keine Rangfolge behaupten |
+| LH-FA-89 | Filterfahrt | S | Fenster und zulässige Parameteränderung setzen | Zeitspur der Filterwerte | Messlücken von konstanten Werten unterscheiden |
+
+#### Spektren und Merkmale
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-90 | Transformation | T | Richtung, Länge, Fenster und Hop wählen | Komplexe Bins oder Rücksignal mit Zeitbezug | Ungültige Überlappung am Hop melden |
+| LH-FA-91 | Skalen vergleichen | T | CQT- oder Wavelet-Raster bestimmen | Koeffizienten je Skala und gültiger Zeitbereich | Nicht gestützte Randbereiche markieren |
+| LH-FA-92 | Signalbezug | T | Hilbert, Korrelation oder Cepstrum und Bezug wählen | Analytisches Signal, Lag oder Quefrenz | Bei Nullnorm normierten Wert offenlassen |
+| LH-FA-93 | Impulsantwort falten | T | Eingang, IR und Kanalpaare binden, Tail ausgeben | Gefaltete Kanäle samt letztem Frame | Fehlende Kanalroute vor Start melden |
+| LH-FA-94 | Filter entwerfen | T | Sollbänder, Ordnung und Entwurfsart wählen | Koeffizienten, Antwort und Verzögerung | Instabile Pole vor Anwendung melden |
+| LH-FA-95 | Zeitbasis ändern | T | Zielrate und Teilverzögerung setzen | Neue Länge und Bezug zur Eingangsachse | Unzulässige Zielrate zurückweisen |
+| LH-FA-96 | Wortbreite reduzieren | T | Wortbreite, Dither, Seed und DC-Modus setzen | Quantisierter Ausgang und Offsetvergleich | Unvereinbare Quantisierungsregeln sperren |
+| LH-FA-97 | Teiltöne verfolgen | A | Grundtonspur und Teiltonfenster wählen | Teiltonbahnen und Inharmonizität | Kreuzende Spuren als unsicher markieren |
+| LH-FA-98 | Formanten messen | A | Sprachintervall und LPC-Ordnung wählen | Spektralhülle und Formantfrequenzen | Instabile Schätzung pro Fenster ausweisen |
+| LH-FA-99 | Mel und MFCC | A | Mel-Bänder, Frequenzgrenzen und Koeffizientenzahl setzen | Mel-Karte und MFCC je Frame | Leeres Dreiecksband melden |
+| LH-FA-100 | Klangfarbe messen | A | Frequenzbereich und Merkmale wählen | Schwerpunkt, Flachheit und Roll-off | Bei Nullenergie Schwerpunkt offenlassen |
+| LH-FA-101 | Anschläge finden | A | Einsatzschwelle und Trennprofil wählen | Anschläge sowie harmonische und perkussive Spur | Unklare Ereignisse mit Unsicherheit führen |
+| LH-FA-102 | Rauschprofil | A | Rauschintervall und Modulationsband markieren | Rauschprofil und Modulationsspitzen | Zu kurze Referenz nachfordern |
+| LH-FA-103 | Aufnahmen abgleichen | A | Abfrage und Vergleichsbestand binden | Ähnlichkeit und lokalisierte Treffer | Treffer unter Schwelle auslassen |
+
+#### Dynamik
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-104 | Kompression | R | Detektor, Knie, Schwelle, Verhältnis und Zeitkonstanten setzen | Pegelkennlinie und zeitliche Reduktion | Unzulässiges Verhältnis am Feld anzeigen |
+| LH-FA-105 | Pegel regeln | R | Regeltyp, Schwellen und Zielpegel setzen | Verstärkungsverlauf und Schaltzustände | Vertauschte Hysteresegrenzen ablehnen |
+| LH-FA-106 | Bänder bearbeiten | R | Trennfrequenzen und Zischlautband wählen | Reduktion je Band und Summensignal | Überkreuzte Bandgrenzen markieren |
+| LH-FA-107 | Transienten formen | R | Attack- und Sustain-Anteil dosieren | Hüllkurve vor und nach dem Eingriff | Bei fehlender Transiente Bypass ausweisen |
+| LH-FA-108 | Steuersignal | R | Steuerquelle, Detektor und Vorlauf einstellen | Steuerspur und zusätzliche Verzögerung | Fehlenden Steuerkanal melden |
+| LH-FA-109 | Kennlinie schätzen | S | Trocken- und Nassspur binden | Geschätzte Schwelle, Verhältnis und Zeitkonstanten | Bei fehlender Pegelvariation Schätzung begrenzen |
+| LH-FA-110 | Dynamik zurückgewinnen | R | Dynamikmodell und maximale Anhebung setzen | Rekonstruktion und begrenzte Bereiche | Verlorene Spitzen als unsicher führen |
+
+#### Raum und Kanäle
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-111 | Raumantwort messen | A | Anregung und Antwort mit gemeinsamer Zeitbasis wählen | IR mit Laufzeit und komplexer Übertragung | Nicht angeregte Bänder ausblenden |
+| LH-FA-112 | Nachhall untersuchen | T | Raumantwort und Auswerteband wählen | Faltung, Nachlauf und Nachhallmaße | Bei kurzem Abklingen ungültige Schätzung begründen |
+| LH-FA-113 | Raum korrigieren | R | Aufnahme, Raumantwort und Korrekturziel binden | Korrigierte Fassung und wirksame Begrenzung | Instabile Inversion verhindern |
+| LH-FA-114 | Stereobild prüfen | T | Kanalpaar, Panorama und M/S-Richtung festlegen | Korrelation und getrennte Kanalpegel | Bei Mono Paaranalyse sperren |
+| LH-FA-115 | Räumlich rendern | R | Richtung, Hörerprofil und Raumformat wählen | Ohrsignale oder räumliche Kanäle | Unpassende Kanalordnung melden |
+| LH-FA-116 | Richtung schätzen | A | Mikrofonpositionen und Zielrichtung eintragen | Ortung und ausgerichteter Strahl | Mehrdeutige Geometrie anzeigen |
+
+#### Zeit und Tonhöhe
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-117 | Dauer ändern | R | Zeitfaktor und Anker setzen | Neue Länge und Tonhöhenvergleich | Unvereinbare Zeitanker melden |
+| LH-FA-118 | Tonhöhe versetzen | R | Intervall und Längenerhalt wählen | Tonhöhenverhältnis und Ausgabedauer | Unzulässige Zielhöhe markieren |
+| LH-FA-119 | Formanten behandeln | R | Hüllkurve erhalten oder verschieben | Formantpositionen vor und nach Eingriff | Unstimmhafte Fenster getrennt behandeln |
+| LH-FA-120 | Stimmung korrigieren | R | Zielskala und Zusatzstimmen wählen | Korrektur je Ereignis und Harmoniestimmen | Unsichere Tonhöhe ausnehmen |
+| LH-FA-121 | Vocoder | R | Träger, Modulator und Bänder verbinden | Übertragene Hüllkurven und Ausgang | Fehlenden Träger melden |
+| LH-FA-122 | Spektren überblenden | R | Zwei Quellen ausrichten und Mischkurve zeichnen | Spektraler Übergang mit Endpunkten | Leere Überdeckung melden |
+
+#### Rhythmus und Struktur
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-123 | Tempo messen | A | Tempobereich und Puls wählen | Beatpositionen und BPM-Alternativen | Halb- und Doppeltempo bei Gleichstand zeigen |
+| LH-FA-124 | Taktkarte | A | Beatspur und zulässige Takte wählen | Taktanfänge und Tempokarte | Fehlende Beats als Lücke erhalten |
+| LH-FA-125 | Groove messen | A | Referenzraster und Unterteilung wählen | Swing-Verhältnis und lokale Zeitfehler | Bei zu wenigen Paaren Wert offenlassen |
+| LH-FA-126 | Tonvorrat | A | Intervall und zulässige Modi wählen | Tonart und alternative Skalen | Bei geringer Evidenz keine Festlegung treffen |
+| LH-FA-127 | Harmonie prüfen | A | Akkordspur und Tonartkontext wählen | Harmonische Funktion je Abschnitt | Fehlenden Kontext kennzeichnen |
+| LH-FA-128 | Abschnitte gliedern | A | Struktur-, Percussion- oder Instrumentenspur wählen | Abschnitte und zugehörige Ereignisse | Nicht zuordenbare Quelle offenlassen |
+
+#### Weitere Klangquellen
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-129 | Sprachmodell | R | Anregung, Formanten und LPC-Modell festlegen | Quell- und Filteranteil | Instabile Koeffizienten ablehnen |
+| LH-FA-130 | Impulsform | R | Pulsdichte oder Phasenkennlinie einstellen | Pulsfolge oder verzerrter Phasenlauf | Ungültige Kennliniengrenze markieren |
+| LH-FA-131 | Textur erzeugen | R | Prozess, Startzustand und Rauschfarbe wählen | Reproduzierbare Textur mit Startwert | Divergierenden Zustand stoppen |
+| LH-FA-132 | Samplezonen | R | Samples auf Tasten- und Anschlagzonen verteilen | Getroffene Zone je Ereignis | Unbelegte Zone vor Wiedergabe melden |
+| LH-FA-133 | Stimmen bündeln | R | Stimmenzahl, Spreizung und Gleitzeit setzen | Stimmverläufe und Übergang | Kapazitätsgrenze vor Aktivierung anzeigen |
+| LH-FA-134 | Stimmung und Ausdruck | L | Stimmungstabelle und Ausdruckskanäle zuordnen | Tonabweichung und Ausdruck je Stimme | Kanalüberschneidung melden |
+| LH-FA-135 | Arpeggiator | R | Gehaltene Tasten, Richtung und Raster wählen | Zeitgeordnete Ereignisse und Freigaben | Bei leerer Eingabe verbleibende Noten beenden |
+
+#### Qualität und Reparatur
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-136 | Rekonstruktion bewerten | C | Ziel und Rekonstruktion mit Skalenprofil wählen | Spektralabstände je Auflösung und Gesamtfehler | Bei abweichender Normierung Vergleich sperren |
+| LH-FA-137 | Lautheit messen | A | Messprofil und Programmbereich wählen | LUFS je Zeitmaß und True Peak in dBTP | Bei fehlenden gültigen Blöcken Grund nennen |
+| LH-FA-138 | Maskierung | T | Hörskala und Maskierer wählen | Schwellen und Abstand je Hörband | Leere Bänder kennzeichnen |
+| LH-FA-139 | Fehler lokalisieren | C | Referenz und Prüfsignal zeitlich ausrichten | Transientenfehler und räumliche Abweichung | Bei Mono räumliche Terme ausnehmen |
+| LH-FA-140 | Referenzqualität | C | Referenz, Schätzung und Kanalregel festlegen | SNR, SDR und SI-SDR mit Sonderstatus | Nullreferenz von perfekter Rekonstruktion trennen |
+| LH-FA-141 | Optimierungsziel | S | Gewichte, Referenzskalen und harte Grenzen festlegen | Zielbeiträge und akzeptierte Revisionen | Nichtpositive Skala ablehnen |
+| LH-FA-142 | Rauschen entfernen | R | Rauschprobe oder Brummreihe wählen | Bereinigtes Signal und entfernter Anteil | Verunreinigte Probe zur Korrektur markieren |
+| LH-FA-143 | Klicks reparieren | R | Klickmaske prüfen und Eingriffe bestätigen | Reparierte Frames und Differenz | Unsichere Treffer überspringen |
+| LH-FA-144 | Defekte reparieren | R | Übersteuerung oder Aussetzer markieren und Vorschau prüfen | Ersetzte Intervalle und Vertrauensstatus | Unzureichenden Kontext melden |
+| LH-FA-145 | Luftstöße reduzieren | R | Wind- oder Plosivbereich markieren | Lokale Dämpfung und Reststörung | Unbeteiligte Bereiche unverändert lassen |
+| LH-FA-146 | Band ergänzen | S | Zielband und Rekonstruktionsprofil wählen | Gemessene und geschätzte Anteile getrennt | Bei fehlender Evidenz Ergänzung auslassen |
+| LH-FA-147 | Verzerrung messen | A | Prüftöne, Messband und Stützstellen wählen | THD, THD+N und IMD mit Bezugspegel | Kollidierende Linien als unbestimmt führen |
+
+#### Betrieb und Messlabor
+
+| Bezug | Aufgabe | Weg | Aktion | Ergebnis | Gegenprobe oder Reaktion |
+|---|---|---|---|---|---|
+| LH-FA-148 | Ratenübergang prüfen | I | Zweig in der Ratenansicht öffnen | Ein- und Ausgangsrate mit Frameabbildung | Unzulässiges Verhältnis am Übergang melden |
+| LH-FA-149 | Kanäle synchronisieren | I | Kanalgruppe und Latenzansicht öffnen | Ausgleich je Kanal und Restversatz | Fehlende Zeitreferenz ausweisen |
+| LH-FA-150 | Steuerweg glätten | P | Sidechain und Glättungsdauer zuordnen | Steuerpfad und wirksame Rampe | Unzulässige Schleife vor Freigabe melden |
+| LH-FA-151 | Patch wechseln | L | Patchänderung planen und zum Zielzeitpunkt anwenden | Aktive Version und Übergangsstatus | Bei Ablehnung alten Patch weiterführen |
+| LH-FA-152 | Zustand fortsetzen | L | Sicherung anfordern, kompatiblen Stand wählen und fortsetzen | Versionsbezug und nächster Frame | Bei Profilkonflikt aktuellen Zustand behalten |
+| LH-FA-153 | Rendering vergleichen | I | Nachweis desselben Profils mit zwei Blockteilungen öffnen | Blockteilung, EOF und erste Abweichung | Fehlenden Nachweis als ungeprüft führen |
+| LH-FA-154 | Auslastung überwachen | L | Zeitfenster und Ressourcenansicht wählen | Fristverletzungen, Last und Pufferstände | Verlorene Diagnosen als Lücken markieren |
+| LH-FA-155 | Messsignal vorbereiten | M | Referenz, Signalprofil und Prüfling auswählen | Anregung, Soll-Ist-Abweichung und Messurteil | Fehlende Sollreferenz vor Messbeginn melden |
+| LH-FA-156 | Sitzung öffnen | W | Sitzung öffnen, Datei konfigurieren, starten und exportieren | Fortschritt, Zeitspuren und Download | Verbrauchten Startcode ablehnen und Neustart erklären |
+
+#### Entscheidungen beim Wechsel der Aufgabe
+
+| Ausgangspunkt und Aktion | Entscheidung der Ansicht | Rückkehr und Gegenprobe |
+|---|---|---|
+| Hilfetext oder Beispiel → Eingabewerkzeug | Profil und zugelassene Quelle ermitteln, Beispielherkunft auflösen und eigene Eingaben verlangen | Ohne Berechtigung bleibt die Auswahl erhalten. Ein Beispiel kann keinen Messstatus setzen. |
+| Eingabe → andere Aufgabe | Kompatible Werte mit Einheit übernehmen, geänderte Felder hervorheben und Abhängigkeiten prüfen | Bei einem Konflikt beide Werte im Entwurf zeigen. „Zurück“ öffnet den ursprünglichen Entwurf. |
+| Lauf → andere Ansicht | Den laufenden Auftrag weiter anzeigen und einen konkurrierenden Start gemäß SPEC-067 sperren | Wechsel der Anzeige und Abbruch bleiben getrennte Aktionen. |
+| Ergebnis → Messung | Quelle, Revision und Cursor übernehmen. Bei einer abgeleiteten Achse die Zuordnung zur Quelle anzeigen. | Ein Cursor ohne gültige Zuordnung sperrt den Ausschnitt und bietet die Gesamtansicht an. |
+| Ergebnis → Bearbeitung | Original als unveränderliche Referenz binden und eine neue Bearbeitungsfassung anlegen | „Verwerfen“ löscht nur den Entwurf. Eine Vorschau überschreibt keine Eingangsdatei. |
+| Vergleich → Folgeauftrag | Profil, Parameter und Herkunft der ausgewählten Variante als Eingaben prüfen | Ist ein Vorläufer abgelöst, fordert die Ansicht seine erneute Bereitstellung an. |
+| Betrieb → Zustandswechsel | Zielzeit und geplante Änderung anzeigen. Bestätigung mit wirksamer Position abwarten. | Nach Ablehnung zeigt die Ansicht die noch aktive Version und lässt die Korrektur zu. |
+| Diagnose → Befund | Ausgewiesene Stelle auf der Originalachse öffnen und betroffene Kanäle hervorheben | Fehlt der Zeitbezug, bleibt die Einzeldiagnose mit ihrem Laufbezug lesbar. |
+| Ergebnis → Übertragung | Gewählte Revision und Ziel gemeinsam bestätigen. Bei lokaler Ausgabe die Übergabe an den Browser melden. | Bei unterbrochener Übertragung dieselbe Revision erneut anbieten, solange sie verfügbar ist. |
+
+**Abnahme je Weg.** Der Prüfer öffnet das zugehörige Referenzprofil des Fachabschnitts, stellt den
+Ausgangszustand her und protokolliert Aktion, wirksame Werte, sichtbaren Endstand und Gültigkeit. Er vergleicht
+die Fachwerte mit dem unabhängigen Soll gemäß dem zugeordneten Qualitätsprofil. Bei der Gegenprobe kontrolliert
+er zusätzlich, welche Eingabe erhalten bleibt und ob eine Revision entstehen darf. Eine Bedienprobe mit
+vorbereiteten Anzeigen belegt die Navigation. Den Nachweis der Berechnung liefert der ausgeführte Fachauftrag.
+Für rein lesende Ansichten vergleicht der Prüfer vor und nach der Aktion dieselbe bestätigte Revision.
+
+#### Zusammenhängende Bedienproben
+
+**Von der Klangquelle zum Patch.** „Synthesizer“ öffnet die zuletzt aktive Quelle. Beim Wechsel von
+additiv zu subtraktiv bleiben die Teiltonwerte im Entwurf. Die Vorschau verwendet die wirksame Quelle.
+Eine ungültige Filtergrenze verhindert den Start des subtraktiven Zweigs. Nach der Korrektur öffnet
+„Stimmen verwalten“ die Belegung. Der Nutzer lädt 16 überlappende Ereignisse und löst ein weiteres aus.
+Die Ereignisliste benennt das neue Ereignis und gegebenenfalls die ersetzte Voice-ID. Die Freigabe über
+die alte Ereigniskennung lässt die neue Stimme laufen. Zwei gleiche Noten mit regulärem Note-off geben
+zuerst die ältere gedrückte Stimme frei. Bei Sustain bleibt die Zuordnung bis zum Pedalende bestehen.
+„Alle Klänge aus“ beendet die betroffenen Stimmen. Die Rückkehr erhält Hüllkurve und Quelle.
+Die Ereignissimulation kennzeichnet ihre manuelle Release-Grenze. Das hörbare Zielprofil bindet für
+LH-FA-68 dieselben Ereignisse an den Renderer und prüft den Referenzpatch gemäß LH-QA-38.
+
+**Vom Modell zum Prüfintervall.** Der Nutzer bindet eine unveränderte Zielquelle, trennt Anpassung
+und Kontrolle und fixiert das Budget. „Vergleichen“ zeigt je Kandidat Struktur, geprüfte Werte,
+Fehler und Abdeckung. Die Auswahl eines Kandidaten öffnet seine Rekonstruktion und den Rest gemäß
+LH-FA-35.a. Ein Wechsel der Modellannahmen führt zurück in den Entwurf. Die vorige Rangfolge behält
+ihr Profil. Eine gesperrte Familie bleibt auch bei Verfeinerung ausgeschlossen. Wird das Budget vor
+Vollabdeckung verbraucht, zeigt die Ansicht die Zahl geprüfter und offener Varianten. Bei gleicher
+Bewertung bleiben die Alternativen erreichbar. Nur bestätigte Modelle gelangen in den regulären Export.
+
+**Von der Datei zur Raumantwort.** Der Cursor eines abgeschlossenen Auftrags bestimmt den Anfang des
+FFT-Fensters. Der Nutzer prüft Eingang und Ausgang mit identischem Raster. „Filter-IR“ verwendet den
+geprüften Einzelentwurf mit Nullzustand. Seine Herkunft bleibt beim Wechsel vom Auftrag zum Filter sichtbar.
+Für die gemessene IR wählt der Nutzer im geeigneten Paarprofil Anregung und Antwort, prüft die Zeitbasis
+und übernimmt die bestätigte IR samt Laufzeit in die Faltung. Bei fehlender Anregung bleibt die Messung
+gesperrt. Das Ergebnis der Faltung umfasst den ausgewiesenen Nachlauf. Eine Rückkehr zur Filteransicht
+erhält getrennte Kennungen für berechnete Filterantwort und gemessene Raumantwort.
+
+**Auftragsmessung im Entwurf.** Die lokale Messansicht verwendet Mono-Eingang und Ausgang desselben
+abgeschlossenen Auftrags vor der Dateikodierung. Sie zeigt RMS beider Signale und ihrer Differenz,
+Sample-Peak, Mittelwert, Anzahl der Samples ab Vollaussteuerung und den ersten größten absoluten Fehler.
+Die Quotienten verwenden den Eingang als Referenz. Die Anzeige nennt bei SI-SDR die Auswertung ohne Mittelwertabzug.
+Am Ergebniscursor stehen 256, 1024 oder 4096 Frames zur Wahl. Die Ansicht zeigt die Differenzkurve und
+die Log-Spektraldistanz des Rechteckfensters. Sie ergänzt fehlende Endframes mit Nullen, nennt deren Anzahl,
+normiert die FFT auf Fensterlänge und verdoppelt nur innere Amplituden des einseitigen Spektrums.
+Der Pegelboden beträgt −120 dBFS. Der RMS-Wert der Pegeldifferenzen umfasst DC und Nyquist.
+Der Wechsel der Fenstergröße erhält die Gesamtwerte. Ein Einheitsimpuls gegen den halbierten Impuls liefert
+bei gleichem Start rund 6,0206 dB Abstand. Die vollständigen Messprofile regeln LH-FA-136.a und LH-FA-140.a.
+
+**Wiederanlauf und Fehlerprüfung.** Eine zweite Eingabe mit ungültigem Profil darf einen laufenden Auftrag
+oder sein bestätigtes Ergebnis nicht ersetzen. Der Prüfer trennt während des Laufs die Statusverbindung,
+lädt den Tab neu und vergleicht Kennung und Revision. Nach einem bestätigten Abbruch unterbleibt der
+reguläre Ergebnisexport. Nach einem erfolgreichen Lauf vergleicht er JSON, JSONL und CSV mit der CLI.
+Eine geänderte Simulation, ein gespeicherter Beispielfall und das Schließen der Merkliste verändern keine
+dieser Ausgaben. Für Aufgaben außerhalb der Dateisitzung prüft er den ausgewiesenen Adapter und dessen
+eigenen Abschlussvertrag.
+
 ## 7. Festlegungen der Harness-Werkzeuge
 
 ### SPEC-043 — Dokumentprüfung
@@ -10703,3 +11169,4 @@ Ein leeres, unlesbares oder fehlerhaft aufgebautes Inventar beendet die Prüfung
 | ---------- | ----------------------------------------------------------------------------------------------- |
 | 2026-12-26 | Verfeinerungen für alle 155 Funktionen, gemeinsame Datenverträge und Zuordnung der Prüfprofile. |
 | 2026-12-27 | LH-FA-156.a, SPEC-067 und SPEC-068 für lokale Bedienung, Ansichten und CLI-Vergleich. |
+| 2026-12-27 | SPEC-069 ordnet den Fachaufgaben Bedienwege und Gegenproben zu. |
