@@ -26,7 +26,7 @@ Diese Datei dupliziert sie nicht.
 | 4 | [`docs/plan/adr/`](../docs/plan/adr/) | Architekturentscheidungen |
 | 5 | [`docs/plan/planning/in-progress/roadmap.md`](../docs/plan/planning/in-progress/roadmap.md) | Wellen-Sequenz |
 | 6 | `docs/user/*` *(falls vorhanden)* | Operations, Quality, Releasing | <!-- d-check:ignore (Verzeichnis optional; entlinkt, da im frischen Repo selten vorhanden) -->
-| 7 | [`README.md`](../README.md) | Projekt-Überblick |
+| 7 | [`README.md`](../README.md) (englisch), [`README.de.md`](../README.de.md) (deutsch) | Projekt-Überblick |
 | 8 | [`AGENTS.md`](../AGENTS.md) | Agent-Briefing |
 | 9 | diese Datei | Harness-Einstieg |
 
@@ -118,7 +118,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-harness-dateien.md`
 drei bis fünf **geordnete** Zeiger, was ein neuer Mensch zuerst liest und was
 bei Bedarf; eine Leseordnung, die alles nennt, ist keine.
 
-1. [`README.md`](../README.md) — Zweck und Ist-Stand.
+1. [`README.de.md`](../README.de.md) — Zweck und Ist-Stand.
 2. [`AGENTS.md`](../AGENTS.md) §3 — harte Regeln.
 3. [`spec/lastenheft.md`](../spec/lastenheft.md) §1 und §3 — Umfang und Anforderungen.
 4. Bei Bedarf [`spec/specification.md`](../spec/specification.md) — Lesewege je Aufgabe am Dateianfang.

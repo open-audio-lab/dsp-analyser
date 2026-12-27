@@ -1,0 +1,57 @@
+# Modularer DSP-Analyser
+
+[English](README.md) · **Deutsch**
+
+**Rolle:** Rang 7 der Source Precedence — verweist auf die kanonischen
+Quellen, dupliziert sie nicht. Regeln: Baseline-Regelwerk
+`modul-02-harness-bootstrap.md` §Ziel-Form: Projekt-README.
+
+## Was ist der Modulare DSP-Analyser?
+
+Der Modulare DSP-Analyser ist als Go-Bibliothek, Kommandozeilenprogramm und
+lokale Web-GUI für Linux spezifiziert. Er untersucht Audiosignale auf Töne,
+Klangeigenschaften und Effekte und rekonstruiert Klänge mit eigenen
+Synthesemodellen. Er richtet sich an Entwickler von Audioanwendungen und an
+Anwender, die Audiosignale automatisiert untersuchen.
+
+## Was kann ich heute tun?
+
+Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
+geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
+
+Das Repository enthält Spezifikation, Harness und einen Bedienprototyp. Eine
+Implementierung von Bibliothek, CLI oder Web-GUI liegt nicht vor.
+
+- [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
+  je Fachaufgabe ein nachrechenbarer Kontrollfall.
+- [Bedienprototyp](docs/ui/README.md) herunterladen und offline im Browser
+  öffnen. Er berechnet Pegel, Filterung und Spektren lokal, die Chorus-Befunde
+  sind Beispieldaten.
+- `make gates` prüft Umgebung, Baseline und Dokumentverweise. Ein frischer Klon
+  braucht vorher einmal `make dcheck-fetch` mit Netzzugang.
+- `make help` listet alle vorhandenen Targets.
+
+## Warum der Modulare DSP-Analyser?
+
+Analyse, Synthese und Effektrekonstruktion sollen dieselbe Zeitachse, dieselben
+Datensätze und dieselben Prüfregeln verwenden. Jedes Ergebnis soll zeitlich
+zuordenbar sein und seine Unsicherheit ausweisen. Die Verarbeitung soll lokal
+ohne Cloud-Dienst laufen, damit Aufnahmen auf dem eigenen Rechner bleiben.
+
+## Kerngedanke
+
+Das Eingangssignal bleibt unverändert die Referenz. Jede Aussage darüber ist
+messbar, einer Position zugeordnet und unabhängig nachrechenbar. Fehlt die
+Grundlage, lautet das Ergebnis „unbestimmt“.
+
+## Was macht es vertrauenswürdig?
+
+- **Prozess:** [`AGENTS.md`](AGENTS.md) (Hard Rules),
+  [`harness/README.md`](harness/README.md) (Source Precedence, Gates).
+- **Verträge:** [`spec/lastenheft.md`](spec/lastenheft.md) (`LH-*`-IDs mit
+  Akzeptanzkriterien).
+- **Gates:** `make gates` umfasst `make environment-check`,
+  `make baseline-verify` und `make docs-check-host`. Gates für Produktcode
+  bestehen nicht.
+- **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
+  `docs/plan/planning/`, Reviews in `docs/reviews/`.

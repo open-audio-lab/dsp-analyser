@@ -1,55 +1,58 @@
-# Modularer DSP-Analyser
+# Modular DSP Analyser
 
-**Rolle:** Rang 7 der Source Precedence — verweist auf die kanonischen
-Quellen, dupliziert sie nicht. Regeln: Baseline-Regelwerk
-`modul-02-harness-bootstrap.md` §Ziel-Form: Projekt-README.
+**English** · [Deutsch](README.de.md)
 
-## Was ist der Modulare DSP-Analyser?
+**Role:** Rank 7 of the source precedence. This file points to the canonical
+sources and does not duplicate them. Those sources are written in German.
+Rules: baseline rulebook `modul-02-harness-bootstrap.md`, section
+"Ziel-Form: Projekt-README".
 
-Der Modulare DSP-Analyser ist als Go-Bibliothek, Kommandozeilenprogramm und
-lokale Web-GUI für Linux spezifiziert. Er untersucht Audiosignale auf Töne,
-Klangeigenschaften und Effekte und rekonstruiert Klänge mit eigenen
-Synthesemodellen. Er richtet sich an Entwickler von Audioanwendungen und an
-Anwender, die Audiosignale automatisiert untersuchen.
+## What is the Modular DSP Analyser?
 
-## Was kann ich heute tun?
+The Modular DSP Analyser is specified as a Go library, a command-line program
+and a local web GUI for Linux. It examines audio signals for notes, sound
+characteristics and effects, and reconstructs sounds with its own synthesis
+models. It is intended for developers of audio applications and for users who
+want to examine audio signals automatically.
 
-Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
-geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
+## What can I do today?
 
-Das Repository enthält Spezifikation, Harness und einen Bedienprototyp. Eine
-Implementierung von Bibliothek, CLI oder Web-GUI liegt nicht vor.
+Rule for this section: it describes what works **now**, not what is planned.
+No claim of success without runnable evidence.
 
-- [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
-  je Fachaufgabe ein nachrechenbarer Kontrollfall.
-- [Bedienprototyp](docs/ui/README.md) herunterladen und offline im Browser
-  öffnen. Er berechnet Pegel, Filterung und Spektren lokal, die Chorus-Befunde
-  sind Beispieldaten.
-- `make gates` prüft Umgebung, Baseline und Dokumentverweise. Ein frischer Klon
-  braucht vorher einmal `make dcheck-fetch` mit Netzzugang.
-- `make help` listet alle vorhandenen Targets.
+The repository contains the specification, the harness and an interactive
+prototype. There is no implementation of the library, CLI or web GUI yet.
 
-## Warum der Modulare DSP-Analyser?
+- [Read the specification](spec/specification.md) (German): calculation
+  methods, data formats and a verifiable worked example for each function.
+- Download the [prototype](docs/ui/README.md) (German) and open it offline in a
+  browser. It calculates levels, filtering and spectra locally. The chorus
+  findings are sample data.
+- `make gates` checks the environment, the baseline and document references. A
+  fresh clone first needs a single `make dcheck-fetch` with network access.
+- `make help` lists all available targets.
 
-Analyse, Synthese und Effektrekonstruktion sollen dieselbe Zeitachse, dieselben
-Datensätze und dieselben Prüfregeln verwenden. Jedes Ergebnis soll zeitlich
-zuordenbar sein und seine Unsicherheit ausweisen. Die Verarbeitung soll lokal
-ohne Cloud-Dienst laufen, damit Aufnahmen auf dem eigenen Rechner bleiben.
+## Why the Modular DSP Analyser?
 
-## Kerngedanke
+Analysis, synthesis and effect reconstruction should share the same time axis,
+the same data records and the same verification rules. Every result should be
+traceable to a point in time and state its uncertainty. Processing should run
+locally without a cloud service, so that recordings stay on your own computer.
 
-Das Eingangssignal bleibt unverändert die Referenz. Jede Aussage darüber ist
-messbar, einer Position zugeordnet und unabhängig nachrechenbar. Fehlt die
-Grundlage, lautet das Ergebnis „unbestimmt“.
+## Core idea
 
-## Was macht es vertrauenswürdig?
+The input signal remains the unchanged reference. Every statement about it is
+measurable, tied to a position and independently verifiable. Where the evidence
+is missing, the result is "undetermined".
 
-- **Prozess:** [`AGENTS.md`](AGENTS.md) (Hard Rules),
-  [`harness/README.md`](harness/README.md) (Source Precedence, Gates).
-- **Verträge:** [`spec/lastenheft.md`](spec/lastenheft.md) (`LH-*`-IDs mit
-  Akzeptanzkriterien).
-- **Gates:** `make gates` umfasst `make environment-check`,
-  `make baseline-verify` und `make docs-check-host`. Gates für Produktcode
-  bestehen nicht.
-- **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
-  `docs/plan/planning/`, Reviews in `docs/reviews/`.
+## What makes it trustworthy?
+
+- **Process:** [`AGENTS.md`](AGENTS.md) (hard rules),
+  [`harness/README.md`](harness/README.md) (source precedence, gates).
+- **Contracts:** [`spec/lastenheft.md`](spec/lastenheft.md) (requirements with
+  `LH-*` IDs and acceptance criteria).
+- **Gates:** `make gates` comprises `make environment-check`,
+  `make baseline-verify` and `make docs-check-host`. There are no gates for
+  product code.
+- **Auditability:** decisions in `docs/plan/adr/`, planning in
+  `docs/plan/planning/`, reviews in `docs/reviews/`.
