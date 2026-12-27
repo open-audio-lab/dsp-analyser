@@ -86,6 +86,28 @@ Der Prüfer vergleicht Zwischenwerte vor der Anzeigerundung und prüft Status un
 Für Abnahmegrenzen und Toleranzen gelten die zugeordneten Qualitätsanforderungen.
 LH-FA-142 bis LH-FA-147 führen ihre Rechenproben direkt bei den einzelnen Verfahrensschritten.
 
+**Umsetzung und unabhängige Gegenrechnung**
+
+Für jede Kennung gilt die Priorität aus dem Lastenheft. Die nachfolgenden Kleinprofile konkretisieren die
+Gegenrechnung für die jeweils beschriebene Konfiguration. Die produktspezifische Verfahrenswahl bleibt an
+die expliziten Referenzprofile, den Ergebnisvertrag und die fachlichen Grenzen der Kennung gebunden.
+Die Fallliste friert vor der Ausführung Einheiten, Profilversion, gültige Positionen, Parameter, optionale
+Funktionen und Sollwerte ein. Das Labor gewinnt die Sollwerte aus den gebundenen Eingaben unabhängig vom
+zu prüfenden Pfad. Zahlen im Fließtext dienen dem Nachrechnen. Die Entscheidung verwendet ungerundete Werte.
+
+- **Berechnung.** Der Prüfer bindet Rate, Kanäle und Ausschnitt, kontrolliert Zwischenergebnisse in
+  Originaleinheiten und prüft das Endergebnis über den regulären Port. Interne Fithilfen erhalten einen
+  eigenen Test. Grenzpositionen beziehen sich auf die Originalachse gemäß SPEC-046.
+- **Zustandswechsel.** Der Prüfer vergleicht Vorzustand, Ereignis, freigegebene Ausgabe und Folgezustand.
+  Eine Fehlermeldung allein belegt weder die Erhaltung des Vorzustands noch das korrekte Aufräumen.
+- **Evidenz.** Eine Rechnung mit fehlendem Bezug führt den fachlichen Grund nach SPEC-045 mit. Der
+  Prüfer behandelt einen solchen Pflichtfall nach der zugeordneten Zählregel des Lastenhefts. Nur vorab
+  zulässig ausgeschlossene Fälle entfallen aus dem Nenner.
+- **Abnahme.** Bei gefordertem Mindestanteil p an N gültigen Fällen sind mindestens aufgerundet(p · N)
+  Treffer nötig. Mehrere gleichzeitig verlangte Grenzen gelten für denselben Fall. Getrennte Quoten
+  behalten ihre jeweiligen Korpora. Bei N = 0 fehlt der Nachweis.
+  Die Gegenrechnung folgt der Lieferpriorität der zugehörigen Kennung.
+
 ### Aufträge und Eingang
 
 #### LH-FA-01.a — Audiodateien analysieren
@@ -108,6 +130,16 @@ o(n,c)=(nC+c)w,\quad (N,r)=\mathrm{divmod}(B,Cw).
 
 Der Leser übernimmt aus $B$ Nutzbytes genau $N$ Frames. Der Rest $r$ bleibt bis zum nächsten Zugriff
 erhalten.
+
+##### Leseposition
+
+Im PCM-Pfad prüft der Leser zuerst die deklarierte Datenlänge gegen die verfügbaren Bytes. Bei Zielposition n
+und Blocklänge H liest er min(H, N − n) Frames. Bei n = N endet die Ausgabe. Bei n > N scheitert die
+Positionierung. Für 1025 Frames und H = 512 folgen 512, 512 und 1. Die Kanalindizes starten bei null.
+
+Die Gegenprobe für den Durchsatz erfasst die Zeit t vom Start bis zur vereinbarten Ergebnisgrenze nach
+LH-QA-01 und gibt t · fₛ / N als Echtzeitfaktor bei N > 0 aus. Bei 30 Sekunden gültigem Eingang und 6
+Sekunden Messzeit beträgt er 0,2. Der leere Auftrag behält ausschließlich seine Abschlussmessung.
 
 ##### Kontrollfall 01
 
@@ -154,6 +186,13 @@ K=\max(0,1+\lfloor(N-W)/H\rfloor).
 ```
 
 Die nächste Startposition ist $KH$ relativ zum Abschnitt. Eine Lücke beendet diese Zählung vor dem Neustart.
+
+##### Fortsetzung über Blockgrenzen
+
+Nach Ausgabe eines Fensters verwirft der Ring genau H verbrauchte Positionen und behält die Überdeckung. Bei
+W = 8 und H = 3 liefern die Teillängen 5 und 6 zusammen Starts bei 0 und 3. Ab Frame 6 bleiben fünf echte
+Werte. Der Abschluss kennzeichnet die Länge vor jeder zulässigen Auffüllung. Nach einer Lücke beginnt die
+Historie leer.
 
 ##### Kontrollfall 02
 
@@ -205,6 +244,12 @@ A_0=A,\qquad A_{k+1}=A_k\cup\bigcup_{m\in A_k}D(m).
 ```
 
 Er entnimmt jeweils das erste bereite Modul nach Kennung. Ein blockierter Rest zeigt einen Zyklus an.
+
+##### Planfreigabe
+
+Der Planer markiert je Knoten ungesehen, in Arbeit oder fertig. Ein Besuch eines Knotens in Arbeit liefert
+die Folge der Zykluskanten. Bei zwei Verbrauchern eines fertigen Vorprodukts erhöht sich nur die Leserzahl.
+Für A → B und A → C mit gleichem Profil entstehen drei Auswertungen und zwei Bestätigungen für A.
 
 ##### Kontrollfall 03
 
@@ -284,6 +329,17 @@ Beim periodischen Hann-Profil liegt Bin 100 mit 2048 Frames und 48 kHz bei 2343,
 ohne ungültigen Nachbarzugriff bewertet. Die Sinusprüfung vergleicht den Pegel mit den tatsächlichen Samples
 statt mit einem angenommenen idealen Spitzenwert.
 
+##### Skalierung am Fensterrand
+
+Die Prüfsumme über gültige Samples verwendet die tatsächliche Belegung. Ein belegter Wert 0,5 und drei
+Paddingwerte ergeben Zeit-RMS 0,5. Der Spektralpfad führt die vier Positionen samt Maske. Er verdoppelt bei
+gerader Länge nur die inneren positiven Amplitudenbins. Bei Fenstersumme null entfällt die
+Amplitudenschätzung.
+
+Das Referenzraster für Plateaus wählt den mittleren Bin mit Abrundung, sofern auf beiden Seiten kleinere
+Werte vorliegen. Für einen isolierten inneren Peak mit Nachbarbins gilt SPEC-061. Der Labortest verschiebt
+den Eingangsstart und zieht vor dem Vergleich die durch die Verschiebung verursachte Phase ab.
+
 ##### Kontrollfall 04
 
 **Fenstersumme und einseitiger Pegel**
@@ -331,6 +387,28 @@ Das Auswerteraster aus LH-QA-02 umfasst stabile Sollintervalle sowie stumme und 
 Überlappungen ist die Zuordnung eineindeutig. Aus zwei korrekt zugeordneten Tönen, einem verpassten Ton und
 einem Fehlalarm ergibt sich $F_1=4/6$.
 
+##### Auswahl mehrerer Grundtöne
+
+Die Vorschläge aus SPEC-061 bilden eine endliche Kandidatenmenge. Im kleinen Gegenversuch prüft der Rechner
+alle zulässigen Teilmengen. Je Peak verteilt er die gemessene Leistung proportional zu den positiven
+Modellansprüchen bis zur Summe dieser Ansprüche. Der kleinere Wert aus Anspruchssumme und verfügbarer
+Leistung begrenzt die Zuteilung. Er vergleicht ungebundene Leistung und Modellkosten nach dem fixierten
+Profil. Ein zusätzlicher Ton ohne eigene Evidenz bleibt Alternative.
+
+Im unabhängigen Kleinstprofil erzeugt jeder Peak p Kandidaten p / j für j von eins bis zur freigegebenen
+Ordnung. Für einen Kandidaten f hat die Ordnung j das Prüfgewicht 1 / j². Die Summe seiner Gewichte über
+messbare Ordnungen normiert die Vorlage auf eins. Je Kandidat dient der Median aus Peakleistung geteilt durch
+zugehöriges normiertes Gewicht als Leistungsskala. Unbesetzte erwartete Positionen zählen mit null, außerhalb
+des Messbands liegende Positionen entfallen. Bei mehreren Peaks im gleichen Fangbereich erhält der nächste in
+Cent die Bindung. Der Kontrollscore ist der nicht erklärte Leistungsanteil plus die profilierte Strafe pro
+Grundton. Eine stumme Eingabe verlässt den Pfad vor der Skalierung.
+
+Zur festen Probe setzt der Prüfer die Kandidatenzahl auf höchstens drei, die zulässigen Ordnungen auf 1 bis
+6 und die Kosten je aktivem Ton auf 0,01 bezogen auf die Gesamtleistung im Prüfband. Als Modellanspruch
+gilt das normierte Gewicht mal geschätzter Leistungsskala. Bei Gesamtleistung zehn und von einer, zwei und
+drei Komponenten erklärten Leistungen 6, 9 und 9 folgen die Scores 0,41, 0,12 und 0,13. Das Zweiermodell
+gewinnt diesen Vergleich.
+
 ##### Kontrollfall 05
 
 **Zuordnung bei mehr Kandidaten als Plätzen**
@@ -373,6 +451,23 @@ R(f)=\min_{a,b,c}\sum_n(d_n-c-a\cos(2\pi ft_n)-b\sin(2\pi ft_n))^2.
 
 Das Minimum liefert die Rate. Bei konstantem Verlauf fehlt die Evidenz für eine Modulation.
 
+##### Modulationssuche
+
+Aus den gültigen Fenstern bildet der Detektor die Lagspur nach SPEC-062. Für jede gebundene Rate löst er das
+dortige lineare System per QR und vergleicht die Restquadratsumme mit dem konstanten Fit. Die relative
+Abnahme ist eins minus Rest durch konstanten Fehler. Null im Nenner lässt keine Periodizität erkennen. Das
+Raster enthält beide Profilgrenzen. Ein Sieger benötigt auch die Konkurrenzprüfung aus SPEC-055.
+
+Für die unabhängige Gegenrechnung setzt der Prüfer bei jedem gültigen Zeitpunkt die Zeile (1, cos(2πft),
+sin(2πft)) an. Er verwirft rangdefiziente Designs und berechnet die Summe der quadrierten Abweichungen nach
+Rückprojektion. Im Paarvergleich erzeugt er mit den ermittelten Lags die verzögerte trockene Spur und löst
+den Mischfit aus LH-FA-23.a. Die konstante Gegenprobe verwendet dasselbe Intervall und dieselbe Zahl gültiger
+Beobachtungen.
+
+Für den äquivalenten Kontrollfit nach LH-FA-07.a setzt der Prüfer d in Frames ein. Der Zeitpunkt t steht
+in Sekunden. Die Rate f steht in Hz. Eine Verschiebung des Zeitursprungs erfordert eine neue Phasenreferenz
+vor dem Koeffizientenvergleich.
+
 ##### Kontrollfall 06
 
 **Beobachtungsende der langsamsten Modulation**
@@ -400,13 +495,29 @@ Auswertung.
 
 ##### Tiefe und Phase
 
-Für die Cosinus- und Sinuskoeffizienten der Verzögerung in Frames aus LH-FA-06.a gilt
+Im Cosinusfit in Frames steht a für den Cosinusanteil, b für den Sinusanteil und c für den konstanten Term.
 
 ```math
 D_{ms}=1000\sqrt{a^2+b^2}/f_s,\quad d_{ms}=1000c/f_s,\quad \phi=\mathrm{atan2}(b,a).
 ```
 
 Das Profil schreibt die Bewegung als Cosinus mit abgezogener Phase. Bei Tiefe null entfällt die Phase.
+
+##### Rückweg zur Zeitachse
+
+SPEC-062 liefert die Beobachtung in Sekunden. Der Prüfer multipliziert jede gültige Verzögerung für den
+Sinusfit mit 1000 und für den Cosinusfit mit der Abtastrate in Hz. Die drei Koeffizienten des Cosinusfits
+heißen hier a, b und c. Für den Sinuskoeffizienten u, den Cosinuskoeffizienten v und den Grundwert des
+Millisekundenfits gilt
+
+- a = v · fₛ / 1000
+- b = u · fₛ / 1000
+- c = Grundwert in ms · fₛ / 1000
+
+Bei u = 3 ms, v = 0 und 48 kHz ergibt der Cosinusfit a = 0 und b = 144 Frames.
+Der Cosinus mit abgezogener Phase π/2 entspricht dem Sinus mit addierter Phase null.
+Der Prüfer vergleicht beide modellierten Verzögerungen in ms an denselben Zeitpunkten.
+Ohne messbare Tiefe bleiben Rate und Phase offen.
 
 ##### Kontrollfall 07
 
@@ -447,6 +558,16 @@ r_k=\max\lbrace r:(k,r)\text{ vollständig empfangen}\rbrace.
 ```
 
 Identische Wiederholungen zählen einmal. Abweichender Inhalt bei gleicher Revision ist ein Vertragsfehler.
+
+##### Abschluss je Schlüssel
+
+Der Empfänger speichert pro Auftrag und Schlüssel die höchste übernommene Revision und das Abschlussmerkmal.
+Nach den Revisionen 1, 3 und 2 bleibt 3 sichtbar. Nach dem Abschluss endet die Änderbarkeit. Ein identisches
+Duplikat bleibt wirkungslos. Eine widersprechende Abschlussmeldung wird als Protokollfehler ausgewiesen.
+
+Der Modulabschluss führt je ausgewähltem Modul den letzten bestätigten Stand mit. Für eine Revision mit
+Ereignissen an zwei Zielen protokolliert der Auftrag die vom jeweiligen Ziel bestätigte Revision getrennt.
+Nur eine erfolgreiche Bestätigung gibt den zugehörigen Versandplatz nach SPEC-052 frei.
 
 ##### Kontrollfall 08
 
@@ -497,6 +618,13 @@ i^*=\max\lbrace i:k\in Q_i\rbrace,\qquad v(k)=Q_{i^*}(k).
 Bei leerer Menge fehlt der Parameter. Ein Reset verwirft den Laufzustand und bindet das gültige Startprofil
 neu.
 
+##### Reset-Gegenprobe
+
+Der Test verarbeitet A, setzt zurück und verarbeitet B. Er vergleicht B mit einem frischen Auftrag für B
+unter denselben aufgelösten Werten und Seeds. Vor dem Vergleich ersetzt er nur die laufabhängigen Kennungen
+gemäß SPEC-059. Ein durch A gefüllter Restpuffer darf weder die erste Zeitmarke noch einen Pegel von B
+ändern.
+
 ##### Kontrollfall 09
 
 **Effektive Einstellung und Reset**
@@ -527,6 +655,12 @@ g_i=p_i-(p_{i-1}+N_{i-1}).
 
 Positive Werte markieren verlorene Frames. Negative Werte erfordern vor der Ausgabe eine Klärung der
 Zeitbasis.
+
+##### Position nach Überlauf
+
+Folgt auf Start 960 mit 480 Frames die Geräteposition 1536, endet der gültige Block bei 1440. Der Adapter
+meldet [1440,1536) mit 96 verlorenen Frames und beginnt den Folgeabschnitt bei 1536. Die Umrechnung 96 /
+48000 ergibt 2 ms. Bei unbekannter Dauer entfällt die Fortschreibung der Position.
 
 ##### Kontrollfall 10
 
@@ -559,6 +693,17 @@ f(u)=f_0(f_1/f_0)^u,\qquad v=1200\log_2(f_1/f_0)/T.
 ```
 
 Die Geschwindigkeit steht in Cent/s. Über Spurabbrüche hinweg entfällt die Interpolation.
+
+##### Pegel aus Teilspuren
+
+Der Prüfer summiert die zugeordneten komplexen Beiträge einer Spur vor der Rücktransformation. Aus den
+rekonstruierten Werten berechnet er die Wurzel des Mittels der Quadrate nach LH-FA-04.a. Zwei
+gegenphasige Beiträge gleicher Stärke in derselben Zelle ergeben null. Bei fehlender Trennung bleibt der
+Pegel als Schätzung markiert.
+
+Ein Verlauf mit Werten bei 0 und 100 ms und Frequenzverhältnis zwei hat in der Mitte den Faktor √2, die
+Geschwindigkeit beträgt 12000 Cent/s. Die Oktavspanne ergibt sich dabei aus dem Frequenzquotienten,
+unabhängig vom absoluten Ausgangston.
 
 ##### Kontrollfall 11
 
@@ -596,6 +741,18 @@ s(m)=\frac{e^\top m}{\|e\|_2\|m\|_2}.
 ```
 
 Bei Gesamtenergie null entfällt die Division. Gleiche Höchstwerte behalten alle beteiligten Vorlagen.
+
+##### Oktavfaltung
+
+Die Klassennummer ist der nichtnegative Rest der Notennummer bei Division durch zwölf. Bei Evidenz 2 und 1 in
+zwei Oktaven derselben Klasse stehen vor der Normierung drei Einheiten in diesem Feld. Eine fehlende Terz
+ergibt für die beiden sonst identischen Dreiklangmasken gleiche Skalarprodukte und gleiche Normen. Das
+Bassmerkmal wird erst nach der Qualitätsentscheidung angewandt.
+
+Zur zeitlichen Stabilisierung rechnet der kleine Prüfpfad für jede Schablone die lokale Ähnlichkeit plus den
+besten vorherigen Wert abzüglich der gebundenen Wechselkosten bei Klassenwechsel. Der Startwert ist die erste
+gültige Ähnlichkeit. Der Rückweg beginnt beim besten Endzustand. Ein als stumm markierter Abschnitt trennt
+die Pfade.
 
 ##### Kontrollfall 12
 
@@ -636,6 +793,23 @@ z=P\sum_j t_j b_j/60.
 ```
 
 Der Export rundet erst die Gesamtposition. Delta-Ticks sind Differenzen der gerundeten absoluten Positionen.
+
+##### Temposprung
+
+Der Leser zerlegt das Intervall am Tempowechsel. Eine Sekunde bei 120 BPM und eine halbe bei 60 BPM ergeben
+bei 960 Ticks je Viertel 1920 + 480 = 2400 Ticks. Beginn und Ende verwenden dieselbe Karte. Ergibt die
+Rundung für beide denselben Tick, meldet der Export die Kollision und prüft eine zulässige Mindestdauer gegen
+die Zeitgrenze.
+
+Die lineare Pegelprobe setzt für gemessenen Pegel L und festgelegte Enden l < h den Anteil u auf (L − l) / (h
+− l), begrenzt auf 0 bis 1. Die Anschlagsstärke beträgt 1 plus die gerundeten 126 · u. Die Mitte ergibt 64.
+Der Sollprüfer integriert exportierte Tickdifferenzen mit der ausgelesenen Tempokarte zurück zu absoluten
+Sekunden.
+
+Für die SMF-Kleinprobe entsprechen 0,5 s bei 120 BPM und 960 Ticks je Viertel genau 960 Ticks. Als laufende
+Differenz zweier Ereignisse mit den absoluten Positionen 127 und 255 schreibt der Export den Wert 128 als
+variable Bytefolge 81 00 in Hex. Das erste Byte trägt die Fortsetzung. Der unabhängige Leser multipliziert
+den bisherigen Wert je Byte mit 128 und addiert dessen untere sieben Bits.
 
 ##### Kontrollfall 13
 
@@ -709,6 +883,18 @@ X_i=X\frac{P_i}{\sum_jP_j}.
 
 Ohne zugeordnete Leistung geht die gesamte Zelle ins Residuum. Die Gegenprobe summiert Quellen und Rest.
 
+##### Maskenprüfung je Zelle
+
+Bei Leistungen 3 und 1 erhält die erste Quelle ¾ des komplexen Werts und die zweite ¼. Die beiden inversen
+Transformationen verwenden identische Fenster und Nenner. Der Prüfer bildet das Rest-PCM als Original minus
+Summe aller freigegebenen Spuren. Negative Masken oder ein Kanalwechsel zwischen den Spuren sperren die
+Zusammenführung.
+
+Für jede belegte Zelle lautet die Maske der Quelle j im Leistungsprofil Pⱼ / Summe aller Ansprüche
+einschließlich Restanspruch. Der Prüfpfad führt die Subtraktion im Zeitbereich nach dem gemeinsamen
+Overlap-Add aus, um den Rundungsrest zu erfassen. Bei durchweg null in den Ansprüchen übernimmt die
+Restspur den gesamten Eingang.
+
 ##### Kontrollfall 14
 
 **Verlust und Unsicherheit pro Zeit-Frequenz-Punkt**
@@ -744,6 +930,13 @@ b=\mathrm{median}_i(f_{i+1}-f_i),\quad \tau=1/b,\quad e_i=|f_{i+1}-f_i-b|.
 
 Nur positive Abstände zählen. Ein einzelnes Minimum liefert keine Abstandsprobe.
 
+##### Kerbenverfolgung
+
+Bei 400, 900 und 1400 Hz liefern beide Differenzen 500 Hz. Die Laufzeit ist 1000 / 500 = 2 ms. Für jedes
+Folgefenster vergleicht der Detektor die vorhergesagten Kerben mit den gültigen Minima in aufsteigender
+Ordnung. Mindestens drei Minima sind für die Abstandsprüfung zweier Lücken nötig. Eine zeitlich feste
+Struktur allein belegt keine Modulation.
+
 ##### Kontrollfall 15
 
 **Kammabstand aus mehreren Kerben**
@@ -770,6 +963,13 @@ A(z)=\prod_i\frac{a_i+z^{-1}}{1+a_i z^{-1}},\quad H(z)=g_d+g_w A(z).
 ```
 
 Lokale Minima des Betrags werden mit den gemessenen Kerben in Hz verglichen. Reiner Allpass hat Betrag eins.
+
+##### Anpassung des Phasennetzes
+
+Das Prüfprofil durchsucht die zugelassenen Stufenzahlen und stabilen Koeffizientensätze. Es sortiert
+vorhergesagte und gemessene Kerben und summiert die quadrierten Frequenzdifferenzen eindeutig gepaarter
+Minima. Fehlende Kerben tragen die vorab festgelegten Ausfallkosten. Bei gleicher Evidenz für einen Kamm
+greift SPEC-045.
 
 ##### Kontrollfall 16
 
@@ -806,6 +1006,16 @@ c_n=1200\log_2(f_n/g_n),\qquad D=\sqrt{a^2+b^2}.
 ```
 
 Für Teilton $k$ ersetzt $f_n$ der gemessene Teiltonwert geteilt durch $k$. Unstimmige Spuren bleiben separat.
+
+##### Phasenkontrolle
+
+Je gültigem Oberton zieht die Analyse den Trend in Cent ab und passt dieselbe Modulationsrate an. Für zwei
+Fitschätzungen berechnet sie die gekürzte Phasendifferenz über atan2 von Sinus und Cosinus der Differenz.
+179° und −179° liegen zwei Grad auseinander. Ohne messbare Tiefe fehlt die Phasenaussage.
+
+Im linearen Trendprofil passt der Schätzer eine Gerade nach LH-FA-112.a an die gültigen Centwerte einer
+einzelnen durchgehenden Spur an. Die inverse Umrechnung der Trendwerte c relativ zu fᵣ ergibt g = fᵣ · 2
+hoch (c / 1200). Ein konstanter Anstieg ohne periodischen Anteil liefert im idealen Kleintest Rest null.
 
 ##### Kontrollfall 17
 
@@ -857,6 +1067,18 @@ das stationäre Frequenzpaar die Schwankung vollständig. Allein aus dem Hüllku
 gesichertes Tremolo entstehen. Bleiben die Erklärungen gleich plausibel, gilt SPEC-045.
 Der Negativfall bleibt im Nenner der Spezifität gemäß SPEC-055.
 
+##### Abgrenzung der Schwebung
+
+Für zwei isolierte Linien bestimmt der Prüfer den Betrag ihrer Frequenzdifferenz und vergleicht ihn mit der
+Hüllkurvenrate. 400 und 404 Hz ergeben 4 Hz. Bei konkurrierender Erklärung prüft der Detektor zusätzlich die
+gemeinsame Modulation anderer Träger. Eine einzelne passende Periodendauer reicht bei gleicher Evidenz beider
+Modelle für kein eindeutiges Urteil.
+
+Für Bandhüllkurve e und zulässige Frequenz f berechnet der Prüfer das Betragsquadrat der komplexen Summe aus
+zentrierten Hüllwerten mal exp(−2πi · f · t). Die Summe gültiger Bandwerte liefert den Rasterrang. Für den
+Gewinner vergleicht der Pfad die Phasen der Bandprojektionen mit der gemeinsamen Phase. Die Gegenprobe aus
+LH-FA-17.a läuft auf denselben Zeitgrenzen.
+
 ##### Kontrollfall 18
 
 **Modulationsgrad bei Stille und konstanter Energie**
@@ -887,6 +1109,18 @@ T=\mathrm{median}_j(n_{j+1}-n_j)/f_s,\quad g=\mathrm{median}_j(A_{j+1}/A_j).
 
 Eine einzelne Wiederholung liefert einen Versatz. Für die Rückkopplung sind zwei Wiederholungen erforderlich.
 
+##### Vorhersage weiterer Kopien
+
+Ab Einsatz n₀ liegt Kopie j bei n₀ + j · T · fₛ. Ihr erwarteter Betrag ist A₀ · gʲ. Jede Vorhersage verwendet
+den ursprünglichen Einsatz und eine einmalige Rundung. Das Prüfprofil vergleicht normalisierte Wellenformen
+nach Ausrichtung. Bei g = 0 fehlt eine messbare Folge. Ein abgeschnittenes Ende liefert keine Negativprobe
+für spätere Kopien.
+
+Bei mehr als zwei Kopien verwendet der Prüfer für die Pegelreihe zusätzlich die Ausgleichsgerade aus
+LH-FA-112.a mit Wiederholungsnummer als Abszisse und Pegel in dB als Ordinate. Zur Steigung m gehört der
+Betragsfaktor 10 hoch (m / 20). Die Polarität erhält er aus dem Vorzeichen der Kreuzkorrelation nach
+Laufzeitausgleich.
+
 ##### Kontrollfall 19
 
 **Wiederholungsfolge und Konkurrenzhypothese**
@@ -915,6 +1149,17 @@ P_b(t+T)/P_b(t)=10^{m_bT/10}.
 Das Prüfprofil vergleicht den Median gültiger Abklingzeiten über Ereignisse. Fehlende Intervalle bleiben
 offen.
 
+##### Auswahl der Ausklänge
+
+Der Prüfer endet mit dem letzten gültigen Punkt vor dem nächsten Einsatz oder dem Rauschboden. Für jede
+verwertbare Bandgerade mit Steigung m in dB/s gilt T₆₀ = −60 / m. Bei −120 dB/s ergeben sich 0,5 s. Diskrete
+Wiederholungen durchlaufen zusätzlich LH-FA-19.a. Die Bewertung trennt periodische Spitzen von einem diffusen
+Abfall.
+
+Mit erkannten Wiederholungspositionen aus LH-FA-19.a prüft die Gegenprobe die Bandgerade sowohl auf dem
+ursprünglichen als auch auf dem um diese diskreten Kopien verminderten Verlauf. Bei vollständigem
+Verschwinden der verwertbaren Energie trägt dieser Ausklang keine zusätzliche diffuse Evidenz.
+
 ##### Kontrollfall 20
 
 **Abklinggerade und Gültigkeit**
@@ -941,6 +1186,13 @@ q=\sqrt{\sum_{k\in D}|Y_k|^2/\sum_{k\in C}|Y_k|^2}.
 ```
 
 Bereits im Eingang belegte Produkte scheiden aus der Zusatzprobe aus. Ohne Trägerleistung fehlt der Bezug.
+
+##### Pegelabhängigkeit
+
+Im Paarversuch normiert der Prüfer jedes Ausgangsprodukt auf seine Träger nach LH-FA-147.a. Er vergleicht
+zwei bekannte Eingangspegel bei gleicher Frequenzmaske. Verdopplung von Träger und Produkt hält das
+Verhältnis konstant. Vervierfachung des Produkts bei doppeltem Träger erhöht es um 20 · log₁₀(2) ≈ 6,02 dB.
+Überlappende Pflichtlinien bleiben unbestimmt.
 
 ##### Kontrollfall 21
 
@@ -973,6 +1225,13 @@ U=A\setminus(P\cup N).
 ```
 
 Der Bericht führt $U$ als offen. Bei Überschneidung von $P$ und $N$ scheitert die Konsistenzprüfung.
+
+##### Konkurrenzprobe
+
+Die Gegenrechnung rendert die volle Kette und danach je eine Variante mit einer überbrückten Stufe. Die
+Differenz aus Fehler der Variante und Fehler der Vollkette misst die zusätzliche Evidenz. Bei 0,08 und 0,03
+beträgt sie 0,05. Das Ergebnis annotiert den Einzelbefund. Eine nicht unterscheidbare Reihenfolge bleibt
+gesondert offen.
 
 ##### Kontrollfall 22
 
@@ -1014,6 +1273,16 @@ D_\Delta=\sqrt{D_L^2+D_R^2-2D_LD_R\cos p}.
 
 Gleichphasige gleiche Tiefen löschen sich in der Differenz aus. Gegenphase ergibt ihre Summe.
 
+##### Mischanteil
+
+Für trockenen Vektor x und vollständig nassen Vektor v setzt der Prüfer d = v − x. Die kleinste quadratische
+Abweichung zum Messwert y liefert w = begrenze(Skalarprodukt(y − x, d) / Energie(d), 0, 1). Bei Energie null
+sind alle Mischwerte gleichwertig. Beide Kanäle gehen vor der Division in die gemeinsamen Summen ein.
+
+Das beschränkte Profil projiziert den unbeschränkten Mischwert auf das vereinbarte Intervall. Bei
+Beobachtung 0,9, trockenem Wert null und nassem Wert eins ergibt sich zunächst 0,9. Für die Suche von 0,1
+bis 0,5 liegt das Minimum bei 0,5 und der Rest bei 0,4. Der Bericht hält die Grenzbindung fest.
+
 ##### Kontrollfall 23
 
 **Wet-Anteil und nicht trennbare Kopien**
@@ -1054,6 +1323,12 @@ j=\lfloor W(n-a)/(b-a)\rfloor.
 
 Jede Spalte führt Minimum und Maximum der zugeordneten Werte. Leere Spalten bleiben als Lücken sichtbar.
 
+##### Rückabbildung der Ansicht
+
+Spalte j enthält die ganzzahligen Frames ab a + aufgerundet(j · (b − a) / W) bis exklusiv a + aufgerundet((j
++ 1) · (b − a) / W). Bei fünf Frames und zwei Spalten entfallen drei auf die erste und zwei auf die zweite.
+Eine Auswahl nutzt diese Grenzen auch beim Export. W und die Ausschnittlänge müssen positiv sein.
+
 ##### Kontrollfall 24
 
 **Pixelintervall und sichtbarer Zustand**
@@ -1082,6 +1357,22 @@ s(i,j,L)=\frac1L\sum_{k=0}^{L-1}v_{i+k}^\top v_{j+k}.
 
 Nur vollständig belegte Folgen mit positivem $L$ und zugelassenem Abstand zählen. Stille liefert keine
 Evidenz.
+
+##### Gruppierung
+
+Der Prüfer verbindet benachbarte Treffer einer Diagonalen bis zur ersten nicht belegten Position. Er entfernt
+Selbsttreffer und spiegelgleiche Paare über die Bedingung i < j. Für jedes Intervall zählt er verschiedene
+Wiederholungspositionen einmal und misst den Kontrast als mittlere Innenähnlichkeit minus mittlere
+Ähnlichkeit zum Umfeld. Ohne gültiges Umfeld fehlt der Kontrastterm.
+
+Für Startpaar i,j und Länge L bestimmt der unabhängige Prüfer die Diagonalsumme aus Präfixwerten. Zu Beginn
+gilt Q(0) = 0, danach Q(k + 1) = Q(k) + Ähnlichkeit(i + k, j + k). Der Abschnittsmittelwert von r bis
+exklusiv s beträgt (Q(s) − Q(r)) / (s − r). Das Verfahren verwirft unterbrochene Pflichtfolgen vor dem
+Längenvergleich.
+
+Zur unabhängigen Kontrolle des Wiederholungsrangs summiert der Prüfer die inneren Zeit-Frequenz-Paare auf
+der Diagonalen des Wiederholungsbilds nach LH-FA-128.a mit demselben normierten Merkmalsprofil. Die
+Gruppenwertung behandelt mehrere Nachbarfenster derselben Wiederholung als ein Vorkommen.
 
 ##### Kontrollfall 25
 
@@ -1117,6 +1408,16 @@ N=\sum_i N_i-a-b.
 
 Der Adapter zieht bereits vom Decoder entfernte Ränder nur einmal ab. Negative Nutzlänge ist ein
 Formatfehler.
+
+##### PCM-Lesereferenz
+
+Für ein vorzeichenbehaftetes Little-Endian-Wort bildet der Leser aus den Bytes bⱼ die Summe bⱼ · 256ʲ ab j =
+0. Ab dem gesetzten Vorzeichenbit zieht er 2 hoch Bitbreite ab. FF FF FF ergibt 16 777 215 − 16 777 216 = −1.
+Erst danach greift die Skalierung aus LH-FA-27.a. Gepackte Formate durchlaufen zuerst ihren Decoder.
+
+Ein Codec mit verifiziertem Vorlauf 576 und Nachlauf 144 bei 48000 dekodierten Frames vor Beschnitt liefert
+47280 Nutzframes. Der externe Zeitursprung liegt beim ersten Nutzframe. Bei fehlender belastbarer
+Beschnittangabe dokumentiert die Gegenprobe den tatsächlich gebundenen Decoderbezug.
 
 ##### Kontrollfall 26
 
@@ -1183,6 +1484,12 @@ Bei einer expliziten Anforderung von Stereo ohne gültige Kanalzuordnung scheite
 letzter Teilblock löst ausschließlich den Abschluss aus. Die Rundung der Zeitpositionen geschieht einmalig
 an der externen Framegrenze.
 
+##### Positionsprobe
+
+Bei verschachteltem Stereo liegen die Werte des Frames 3 an den skalaren Positionen 6 und 7 ab null. Für eine
+planare Sicht mit Ebenenabstand 8 sind es 3 und 11. Die Rücklesung vergleicht jedes Paar nach Kanal und
+Frame. Kapazität hinter dem gültigen Ende bleibt aus Dauer, Pegel und Prüfsumme ausgeschlossen.
+
 ##### Kontrollfall 27
 
 **Kanalkontrolle bei Integerimport**
@@ -1216,6 +1523,13 @@ k=\lfloor(r+B)/F\rfloor,\quad r'=r+B-kF.
 
 Nur $k$ vollständige Frames gelangen zur Verarbeitung. Bei kurzem Schreiben verbleibt der unbestätigte
 Suffix.
+
+##### Fortschritt am Ausgang
+
+Für 12 Nutzbytes und bestätigte Schreibmengen 5, 3 und 4 verschiebt der Adapter den Startoffset auf 5, 8 und
+12. Erst dort ist der Block bestätigt. Bei vorübergehender Blockade wartet er auf Bereitschaft unter dem
+Auftragslimit. Ein endgültiger Abbruch protokolliert den bestätigten Präfix und verhindert eine zweite
+Ausgabe desselben Präfixes.
 
 ##### Kontrollfall 28
 
@@ -1251,6 +1565,22 @@ D=(A\setminus B)\cup(B\setminus A).
 
 Jeder Eintrag in $D$ ist ein Befund. Gemeinsame Schlüssel durchlaufen den Feldvergleich nach SPEC-060.
 
+##### Feldvergleich
+
+Vor der Mengenbildung prüft der Leser die Eindeutigkeit aller Schlüssel. Zwei gleiche Schlüssel in drei
+Datensätzen bleiben ein Fehler, auch wenn die Mengen beider Dateien gleich sind. Er dekodiert die Formate in
+die Typen aus SPEC-003 und vergleicht Zeitachsen, Kanal, Revision und Gültigkeit vor den Zahlen gemäß
+SPEC-060.
+
+Die textuelle CSV-Kontrolle liest zuerst die Spaltenfolge des Schemas. Sie öffnet das Zitat am Feldanfang,
+behandelt zwei aufeinanderfolgende Anführungszeichen innerhalb des Zitats als ein Zeichen und beendet den
+Datensatz erst am Zeilenende außerhalb eines Zitats. Dadurch bleibt die Feldzahl auch bei eingebetteten
+Trennzeichen prüfbar.
+
+Für JSONL ersetzt der Serializer einen Zeilenumbruch im Feld durch die zugehörige Escape-Sequenz. Erst das
+physische Zeilenende schließt den Datensatz ab. Ein leeres Ereignisintervall behält seinen Auftragsstatus
+unabhängig von der Zahl der fachlichen Zeilen.
+
 ##### Kontrollfall 29
 
 **Rücklesen einer fehlenden und einer gemessenen Größe**
@@ -1278,6 +1608,12 @@ x[n]=A\sin(p+2\pi f(n-a)/f_s).
 ```
 
 Der Referenzrechner verwendet absolute Frameabstände. Die Blockgrenze setzt die Phase fort.
+
+##### Unabhängige Sollspur
+
+Für ein Intervall [a,b) erzeugt der Sollrechner b − a gültige Werte. Bei Startphase null und vier Frames pro
+Periode lauten die ersten vier normierten Werte 0, 1, 0, −1. Die Zeitmarke des ersten Maximums ist a + 1. Ein
+zusätzliches Ereignis am Frame b zählt ausschließlich im Folgeintervall.
 
 ##### Kontrollfall 30
 
@@ -1320,6 +1656,13 @@ B=NCw,\qquad B_{pad}=B\bmod 2.
 
 Bei WAV zählt das Ausrichtungsbyte außerhalb der Datenlänge. RAW endet direkt nach dem Nutzbereich.
 
+##### Rückleselänge
+
+Nach dem Schließen öffnet der Prüfer das Ziel neu und dekodiert bis EOF. Bei bekannter Nutzlänge N vergleicht
+er je Kanal die Position N − 1 und verlangt anschließend das reguläre Ende. Für N = 0 prüft er direkt den
+Abschluss. Eine aus Containergröße und Header abgeleitete Länge ersetzt bei Kompression die Dekodierprobe
+nicht.
+
 ##### Kontrollfall 31
 
 **Codevergleich bei oberem Anschlag**
@@ -1354,6 +1697,17 @@ Die Startphase folgt dem Profil. Die Interpolation von Harmonischen folgt dem
 Phasenzuwachs der Grundkomponente, multipliziert mit der jeweiligen Teiltonordnung. Für additive Summen
 wird die Kanalposition je Komponente vor dem Mischen festgelegt.
 
+##### Summenreferenz
+
+Je Kanal beginnt die Summe bei null. Der Prüfer sortiert aktive Komponenten nach Kennung, berechnet ihre
+Werte jeweils in eigener Lokalzeit und addiert erst nach Anwendung von Hüllkurve und Kanalgewicht. Beiträge
+0,7 und −0,2 mit Gewichten 0,5 und 1 liefern 0,15. Die Gegenrechnung greift vor der Ausgabequantisierung.
+
+Für die kleine Zufallsreferenz bindet das Manifest je Instanz einen Startzustand und den Zufallsschritt aus
+dem jeweiligen Quellprofil. Die additive Gegenprobe liest die absoluten Phasen aus LH-FA-34.a. Bei einem
+isolierten Transienten mit Abklingzeit τ und Startwert A gilt im abfallenden Exponentialprofil A · exp(−i /
+(τ · fₛ)) ab lokalem Index i = 0. Die letzte gültige Stützstelle liegt bei Länge minus eins.
+
 ##### Kontrollfall 32
 
 **Phase am Start eines Teilblocks**
@@ -1383,6 +1737,17 @@ c=\arg\min_v\|x-Bv\|_2^2,\quad A_i=\sqrt{c_{2i}^2+c_{2i+1}^2}.
 Für Cosinus mit addierter Phase gilt atan2 des negierten Sinusanteils und des Cosinusanteils. Rangverlust
 bleibt offen.
 
+##### Lösung und Rückrechnung
+
+Die Spalten für eine Phase null am Start zweier orthogonaler Quadraturen erhalten die Koeffizienten durch
+getrennte Projektion. Bei den Fitwerten 0,3 und −0,4 ergibt sich Amplitude 0,5 mit Phase atan2(0,4; 0,3).
+Eine Nullamplitude trägt keine bestimmbare Phase. Der Rückweg rekonstruiert beide Koeffizienten vor der
+Freigabe.
+
+Bei fehlender Orthogonalität verwendet der Rechner sämtliche Spalten gemeinsam. In der Zweispaltenprobe mit
+Gram-Matrix ((2,1),(1,2)) und rechter Seite (3,3) lösen die Koeffizienten (1,1) beide Gleichungen. Getrennte
+Projektion ergäbe jeweils 1,5 und verletzt die Gegenprobe.
+
 ##### Kontrollfall 33
 
 **Spurzerlegung und Zeitbindung**
@@ -1408,6 +1773,17 @@ Für eine zeitvariable Frequenz $f(t)$ in Hz gilt am Frame $n$ mit Rate $f_s$
 Der Folgeblock übernimmt den Endzustand einschließlich kanalweiser Laufzeit und Interpolationsphase. Vor
 einer Subtraktion prüft der Renderer die gemeinsame Zeitbasis. Bei unbekanntem Versatz stoppt die
 Subtraktion. Der Phasenvergleich erfolgt zirkulär ohne nachträgliche Ausrichtung gemäß LH-QA-14.
+
+##### Phasenrest am Anker
+
+Der Prüfer reduziert die Differenz aus Sollphase und integrierter Phase auf das Intervall von −π
+einschließlich bis π exklusiv. Zwischen zwei fixierten Ankern verteilt der lineare Korrekturpfad den Rest
+proportional zum Frameabstand vom ersten Anker. Bei 0,2 rad über 100 Frames sind es 0,002 rad zusätzlich je
+Schritt. Ein Sprung auf demselben Frame verlangt eine explizite Resetregel.
+
+Für einen linearen Frequenzanstieg von fₐ auf fᵦ über D Frames ist die Zahl durchlaufener Perioden im
+Intervall gleich D · (fₐ + fᵦ) / (2 · fₛ). Eine kumulierte Phase bleibt bis zur Auswertung erhalten. Bei
+einem Profil mit festem Sollverlauf sperrt die Prüfung eine zusätzliche freie Phasenkorrektur.
 
 ##### Kontrollfall 34
 
@@ -1442,6 +1818,12 @@ r=x-h,\quad \|r\|^2=\|x\|^2+\|h\|^2-2\langle x,h\rangle.
 
 Der Kreuzterm bleibt bei korrelierten Anteilen erhalten. Für identische Vektoren verschwindet das Residuum.
 
+##### Vorzeichen und Kanäle
+
+Der Prüfer bildet h + r vor jedem Dateiexport und testet jede Position einzeln nach SPEC-065. Für x = −0,5
+und h = 0,25 ist r = −0,75. Die Rücksumme ist −0,5. Eine vertauschte Stereoseite mit derselben Gesamtenergie
+fällt durch den Positionsvergleich.
+
 ##### Kontrollfall 35
 
 **Schutz der Originalachse bei jeder Modelländerung**
@@ -1473,6 +1855,18 @@ a=\langle r,u\rangle/\langle u,u\rangle,\qquad r'=r-au.
 Die Gegenprobe verlangt Orthogonalität zum neuen Anteil vor einer Begrenzung. Danach zählt der vollständige
 Render.
 
+##### Auswahl im Rest
+
+Das Prüfprofil erzeugt je noch unbelegtem Maximum eine Einheitskomponente und berechnet die erwartete
+Energieabnahme als quadriertes Skalarprodukt mit dem Rest geteilt durch Komponentenenergie. Bei den
+Projektionen 0,3 und −0,4 auf Einheitsvektoren gewinnt 0,16 vor 0,09. Nach Annahme wird der Rest aus dem
+Original und der gesamten Revision neu gebildet.
+
+Für Rest r und Komponente u mit positiver Energie begrenzt der Rechner a = Skalarprodukt(r,u) / Energie(u)
+auf den freigegebenen Verstärkungsbereich. Die tatsächliche Energieabnahme berechnet er
+als 2 · a · Skalarprodukt(r,u) − a² · Energie(u). Diese Probe entfällt bei gemeinsamer nichtlinearer
+Nachbearbeitung. Dort entscheidet das vollständige Rendering.
+
 ##### Kontrollfall 36
 
 **Restkomponente gegen bestehenden Gesamtstand**
@@ -1503,6 +1897,18 @@ p_\pm=\min(b,\max(l,p\pm h)).
 
 Zusammenfallende Kandidaten zählen einmal. Bei ausbleibender Verbesserung halbiert das Prüfprofil die
 Schrittweite.
+
+##### Dimensionslose Schrittweite
+
+Der endliche Bereich wird über u = (p − l) / (b − l) auf das Einheitsintervall abgebildet. Das kleine
+Suchprofil beginnt mit ¼ der Breite und prüft je Kennung zuerst die negative Richtung. Aus 100 bis 500 und
+Start 300 entstehen 200 und 400. Kreisgrößen laufen modulo ihrer Periode. Gleiche Grenzen nehmen die Größe
+aus der Suche.
+
+Der Profilversuch mit halbierter Breite endet an der gebundenen Mindestschrittweite oder früher nach
+LH-FA-38.a. Besteht ein Ganztakt aus mehreren Koordinaten, fließt jede vollständige neue Zielauswertung
+einzeln in das gemeinsame Budget. Beim Wechsel der Koordinate bildet der zuletzt angenommene Stand das neue
+Zentrum.
 
 ##### Kontrollfall 37
 
@@ -1545,6 +1951,13 @@ q_k=(E_{k-1}-E_k)/E_{k-1}.
 Ein Rückschritt hat negatives Vorzeichen. Eine verworfene Probe überschreibt den letzten akzeptierten Wert
 nicht.
 
+##### Getrennte Zähler
+
+Der Prüfer zählt begonnene vollständige Bewertungen getrennt von akzeptierten Änderungen. Für Startwert 0,08
+und den Pfad aus SPEC-066 bleibt nach der ungültigen vierten Probe der beste Fehler 0,04. Restbudget und
+Frist laufen auch bei Ablehnung weiter. Bei mehreren Stopps berichtet der Lauf den ersten beobachteten Grund
+und die gleichzeitig belegten Grenzen.
+
 ##### Kontrollfall 38
 
 **Abbruchgrenze bei exakt erreichter Mindestverbesserung**
@@ -1582,6 +1995,18 @@ v[n]=(1-u)x[n-k]+ux[n-k-1],\quad y[n]=g_dx[n]+g_wv[n].
 
 Die Vergangenheit ist beim Kaltstart null. Eine Rückkopplung liest den gebundenen verzögerten Zustand.
 
+##### Vorwärtsreferenz
+
+Das Messlabor legt den trockenen Anteil, die Startzustände und den Nachlauf vor dem Rendern fest. Es bildet
+pro Effekt die Summe der quadratischen Abweichungen geteilt durch die Sollenergie nach SPEC-065. Für 20
+gültige Fälle einer Familie bestehen 18 Treffer genau die 90-Prozent-Grenze. Eine andere Familie erhält
+eigene Zähler.
+
+Für eine kurze technische Gegenprobe mit positivem Feedbackabstand k berechnet das Labor zuerst den
+Speicherwert v[n] = x[n] + g · v[n−k] mit null als Vorgeschichte. Bei Einheitsimpuls und g = −0,5 folgen an
+den Positionen 0, k und 2k die Werte 1, −0,5 und 0,25. Für das modulierte Profil liegt der gebrochene
+Lesezugriff aus diesem Abschnitt im Rückweg.
+
 ##### Kontrollfall 39
 
 **Selektives Vorwärtsrendern mit externem Nachlauf**
@@ -1612,6 +2037,13 @@ Die Prüfung nutzt für eine vollständige Entfernung den geschätzten Rest y. G
 Nichtzielanteil n wird dieselbe Fehlerenergie getrennt auf die Energie des Ziels und die Energie des
 Nichtziels bezogen. Nur wenn beide Quotienten im selben Fall die Grenzen aus LH-QA-20 erreichen, zählt der
 Fall als Erfolg.
+
+##### Doppelte Schutzprüfung
+
+Für vollständige Entfernung bildet der Prüfer B als Energie von y − n. Er vergleicht gleichzeitig B ≤ 0,1 ·
+Energie(z) und B ≤ 0,01 · Energie(n). Bei Zielenergie 4 und Nichtzielenergie 9 begrenzt die zweite Bedingung
+auf 0,09. Der Fall zählt nur einmal, auch wenn beide Bedingungen erfüllt sind. Für stumme Sollanteile gilt
+LH-QA-20.
 
 ##### Kontrollfall 40
 
@@ -1648,6 +2080,16 @@ y=x-F_{alt}(s)+F_{neu}(s).
 
 Bei identischer Kette ist die Änderung null. Der Bericht weist den mitgeführten Modellrest separat aus.
 
+##### Wirksamkeit der Bearbeitung
+
+Für den Dämpfungsversuch ist der Nenner die Energie von x − s. Bei Nenner 8 und Ausgangsrestenergie 4 ergibt
+sich genau 0,5. Die Gegenprobe mit unveränderter Kette hat bei positivem Nenner den Wert eins. Die Quoten
+werden je Effekt aus dem vorab gebundenen Korpus gebildet.
+
+Bei einer neu gebundenen Stufe rendert der Prüfer alle Nachfolger ab der frühesten betroffenen Position
+erneut. Der Direktvergleich für die Restdifferenz aus diesem Abschnitt entspricht bei Zielkette ohne Effekt
+der trockenen Quelle plus dem beobachteten Vorwärtsfehler.
+
 ##### Kontrollfall 41
 
 **Kontrollierte Absenkung eines bekannten Effektanteils**
@@ -1679,6 +2121,17 @@ D=R\setminus V.
 
 Ein Pflichtverweis in $D$ verhindert die Freigabe. Der Export sortiert die Einträge nach stabiler Kennung.
 
+##### Exportabschluss
+
+Der Schreiber erzeugt je Komponente zuerst die Liste aller Vorgänger und prüft sie gegen die Menge der
+exportierten Kennungen. Für A vor B mit B abhängig von A ist die Reihenfolge gültig. Eine zusätzliche
+Rückkante sperrt den Export eines unmittelbaren Zyklus. Erst nach erfolgreicher Wiederöffnung des temporären
+Manifests wird die Zieldatei freigegeben.
+
+Für die kleine Referenzliste A → B → C entstehen nach topologischer Sortierung die Positionsnummern 0, 1, 2.
+Der zweite Eintrag bindet Position 0 und der dritte Position 1. Die Rücklesung prüft die Originalkennungen
+nach Auflösung der Positionen. Die Reihenfolge freier Geschwister folgt der gespeicherten Renderordnung.
+
 ##### Kontrollfall 42
 
 **Manifest vor dem ersten Schreibzugriff**
@@ -1709,6 +2162,13 @@ i=n-b,\qquad 0\le i\lt e-b,\quad n\ge a.
 ```
 
 Ein späterer Einstieg benötigt den Zustand an dieser Position oder Vorlauf ab dem gespeicherten Ursprung.
+
+##### Roundtrip gegen Quellstand
+
+Die Kontrollausführung beginnt mit neuen Laufzeitobjekten, lädt die exportierten Parameter und rendert
+dieselbe absolute Framefolge. Sie bildet pro Kanal das Maximum der Beträge beider Sampledifferenzen über alle
+Positionen. Bei drei Werten mit Differenzen 0, −0,000002 und 0,000001 ist der Maximalfehler 0,000002. Länge
+und Kanalkarte sind eigene Vorbedingungen.
 
 ##### Kontrollfall 43
 
@@ -1757,6 +2217,12 @@ l=\max_i l_i,\qquad b=\min_i b_i.
 
 Bei $l=b$ ist der Wert fest. Bei $l>b$ meldet der Plan die widersprechenden Quellen vor der Kandidatensuche.
 
+##### Feste und bevorzugte Werte
+
+Der Prüfer schneidet zuerst die harten Mengen aus LH-FA-55.a. Eine weiche Präferenz mit Ziel m, positiver
+Skala s und Gewicht w ergibt im quadratischen Profil w · ((p − m) / s)². Eine Abweichung um zwei Skalen bei
+Gewicht 0,25 kostet eins. Ein hart fixierter Wert erhält keinen Suchschritt.
+
 ##### Kontrollfall 44
 
 **Mengenbildung im Profil**
@@ -1786,6 +2252,17 @@ K=1+\sum_{j=1}^L m^j.
 
 Bei zwei Typen und Länge zwei entstehen sieben Folgen. Einschränkungen entfernen ungültige Präfixe vor der
 Expansion.
+
+##### Kanonischer Schlüssel
+
+Der Generator hängt jeden erlaubten Typ ans rechte Ende der Kette an und nummeriert gleiche Typen nach
+Auftreten. Bei A,A,B unterscheiden sich die Bindungen der beiden A-Stufen über ihren Platz. Der Schlüssel
+enthält die geordnete Liste samt Bindungen. Eine bereits besuchte identische Struktur erhält nur eine weitere
+Herkunft.
+
+Die kanonische Erzeugung führt eine Warteschlange pro Länge. Jede Expansion prüft die gebundenen Mindest-
+und Höchstzahlen, verbleibende Pflichtstufen und die erlaubte Nachfolge. Bei noch zwei fehlenden
+Pflichtstufen und nur einem freien Platz endet der betreffende Zweig bereits vor dem Quellfit.
 
 ##### Kontrollfall 45
 
@@ -1820,6 +2297,13 @@ E_V=\sum_i B_i/\sum_i A_i.
 ```
 
 Anpassungsframes bleiben aus beiden Summen ausgeschlossen. Bei stummer Gesamtvorlage gilt die Stille-Regel.
+
+##### Grenze des Fits
+
+Ein Fenster mit Stützbereich [a,b) gehört nur dann zur Validierung, wenn der gesamte genutzte Eingang
+einschließlich Vorlauf und Zielwerte im zulässigen Bereich liegt. Im unabhängigen Kontrollprofil mit Trennung
+bei 1000 scheidet [992,1008) aus. Alle Kandidaten teilen dieselbe vorab ermittelte Maske. Eine leere
+Validierung ergibt keinen Validierungsrang.
 
 ##### Kontrollfall 46
 
@@ -1891,6 +2375,12 @@ Parameterstrafen. Ein leeres Strafenprofil ergibt null. Bei $E=0{,}01$, $R=P=0$ 
 aktiven Quelle und einem freien Parameter ergeben sich $C=2{,}2$ und $J=0{,}0122$. Die erneute Berechnung verwendet
 die gespeicherten Zähler statt aus dem Rang abgeleiteter Größen.
 
+##### Nachrechnung der Zielfunktion
+
+Der Prüfer rendert die Stufen aus dem gebundenen Anfangszustand. Er kontrolliert die harten Grenzen und die
+Endlichkeit der aktiven Terme vor der Rangbildung. Bei E = 0,02 und R = 0,03 mit Regularisierungsgewicht
+0,5 und allen anderen Beiträgen null erhält er J = 0,02 + 0,5 · 0,03 = 0,035.
+
 ##### Kontrollfall 47
 
 **Gegenrechnung der Kosten und Schranken**
@@ -1924,6 +2414,13 @@ d=F_2(F_1(x))-F_1(F_2(x)).
 Bei verschwindender Differenz liefert dieser Versuch keine Reihenfolge. Beide Varianten behalten eigene
 Kennungen.
 
+##### Rangtreffer
+
+Der Prüfer vergleicht die vollständigen Typfolgen positionsweise. Für die Sollfolge A,B zählt B,A als
+Fehlschlag. Auf 120 Fällen erfordern 60 % mindestens 72 eindeutige erste Treffer und 85 % mindestens 102
+Treffer in den ersten fünf gemäß LH-QA-25. Ein Kandidat mit zwei gleichen Stufen belegt einen Rang und zwei
+Stufenpositionen.
+
 ##### Kontrollfall 48
 
 **Beobachtbare Reihenfolge und gleichwertige Ketten**
@@ -1954,6 +2451,13 @@ J_0=J(s,F),\quad J_1=J(s',F),\quad J_2=J(s',F').
 Die zweite Suche startet mit dem akzeptierten Quellstand. Bei verworfener Quelle bleibt die alte Bindung
 aktiv.
 
+##### Zustand je Teilversuch
+
+Für jeden Quellversuch kopiert der Renderer die gleiche gebundene Effektgeschichte. Erst die Wahl des
+Quellstands eröffnet den Effektversuch. Bei J von 0,08 über 0,06 auf 0,09 übernimmt der Vergleich im strikt
+absteigenden Profil die Quelle mit 0,06 und verwirft den Effektversuch. Beide Auswertungen belasten das
+Budget.
+
 ##### Kontrollfall 49
 
 **Gemeinsamer Skalierungsfreiheitsgrad**
@@ -1982,6 +2486,18 @@ a=\arg\min_v\sum_{n:m_n=1}(x_n-(Bv)_n)^2,\quad y_n=m_nx_n+(1-m_n)(Ba)_n.
 
 Bei Rangmangel bleibt die Lücke offen. Fehlende Werte werden vor der Rechnung durch endliche Platzhalter
 ersetzt.
+
+##### Kontrolle verdeckter Werte
+
+Für eine lokale Gerade mit Stützpunkten (0, 0,2) und (3, 0,8) ist die Steigung 0,2 je Frame. An den
+maskierten Frames 1 und 2 folgen 0,4 und 0,6. Der Test ersetzt die verdeckten Eingabewerte durch andere
+Platzhalter und verlangt dieselbe Lösung. Bei Clipping prüft er zusätzlich die Unter- oder Obergrenze des
+jeweiligen Anschlags.
+
+Für eine harmonische Fortsetzung setzt das Kontrollprofil je zugelassenem Teilton eine Cosinus- und
+Sinusspalte nach LH-FA-33.a auf den unbeschädigten Frames an. Nach dem Fit liest es dieselben Spalten auf der
+Lücke. Liegen für das Modell weniger unabhängige Beobachtungen als freie Spalten vor, kommt die explizite
+Rückfallregel des Maskenprofils zum Einsatz.
 
 ##### Kontrollfall 50
 
@@ -2017,6 +2533,13 @@ R=B-\sum_i c_i.
 Nur eine Probe mit gebundenen Kosten bis einschließlich $R$ darf starten. Elternrevision und Kind zählen
 getrennt.
 
+##### Anker und Wiederaufnahme
+
+Die Verfeinerung bildet die Ranggruppen nach SPEC-047 erneut aus den gültigen Ergebnissen. Bei sechs
+unterschiedlichen gerankten Modellen enthält die Ausgabe höchstens die ersten fünf. Ein Abbruch im sechsten
+Render belässt bereits vollständige Ränge und markiert die Suche als begrenzt. Die Wiederaufnahme übernimmt
+die verbrauchten Zähler aus LH-FA-55.a.
+
 ##### Kontrollfall 51
 
 **Suche mit disjunkten Teilbudgets**
@@ -2044,14 +2567,15 @@ Ein nachträglich fixierter Parameter ist im Vergleichsprotokoll sichtbar.
 
 ##### Komplexitätsbeitrag
 
-Mit aktiven Stufen $s$, freien kontinuierlichen Parametern $p$ und aktiven Quellkomponenten $a$ gilt
+Für s aktive Stufen, p freie kontinuierliche Parameter und a aktive Quellkomponenten gilt im Standardprofil
 
-```math
-J_C=\lambda_C(s+0{,}1p+0{,}1a).
-```
+- **Rohwert** C = s + 0,1 · p + 0,1 · a
+- **Beitrag zu J** = Komplexitätsgewicht · C gemäß LH-FA-47.a
 
-Ein zusätzlich freier Parameter erhöht den Beitrag um ein Zehntel des Gewichts. Fixierte Werte zählen hier
-null.
+Die Bindung eines Parameters an eine bereits vorhandene freie Kennung entfernt einen Freiheitsgrad. Für
+drei aktive Stufen, vier freie Parameter und zwei aktive Quellkomponenten sinkt dadurch der Rohwert von 3,6
+auf 3,5. Bei unveränderter Gewichtung 0,001 sinkt der Beitrag um 0,0001. Jede freie Kennung zählt über die
+gesamte Hypothese einmal.
 
 ##### Kontrollfall 52
 
@@ -2081,6 +2605,13 @@ h=0{,}01(b-l),\quad p_+=\min(b,p+h),\quad p_-=\max(l,p-h),\quad \Delta J_\pm=J(p
 
 Nur tatsächlich veränderte Positionen zählen. An der Grenze bleibt der gültige Differenzwert einzeln
 sichtbar.
+
+##### Ausgabe der Empfindlichkeit
+
+Bei p = 99,5 im Intervall von 0 bis 100 liegen die Proben bei 98,5 und 100. Der Prüfer dividiert für eine
+zusätzlich ausgewiesene Steigung jede Scoreänderung durch den tatsächlich genutzten signierten Abstand, hier
+−1 und 0,5. Bei Schritt null entfällt die Richtung. Der Sensitivitätslauf verändert den gewählten
+Kandidatenstand nicht.
 
 ##### Kontrollfall 53
 
@@ -2115,6 +2646,12 @@ D=\lbrace k:v_{alt}(k)\ne v_{neu}(k)\rbrace.
 
 Fehlende Felder tragen eine eigene Markierung. Eine Änderung des Bewertungsprofils trennt die Ranglisten.
 
+##### Änderung einer Annahme
+
+Der Import bildet die Vereinigung aller Schlüssel beider aufgelöster Profile und prüft je Feld Präsenz vor
+Gleichheit. Für ein geändertes Intervall vergleicht er beide Enden in derselben Einheit. 10 ms und 0,01 s
+sind nach zulässiger Umrechnung gleich. Eine fehlende benötigte Einheit sperrt den gemeinsamen Vergleich.
+
 ##### Kontrollfall 54
 
 **Profilrücklesung bei geänderter Eingabe**
@@ -2148,6 +2685,18 @@ A'=(A\cap\bigcap_iP_i)\setminus\bigcup_jV_j.
 
 Ohne positive Vorgabe beginnt die Prüfung bei $A$. Eine leere Schnittmenge verhindert jede Bewertung.
 
+##### Vorrang und Konflikt
+
+Der Plan prüft die manuelle Festlegung gegen sämtliche harten Bereiche vor Erzeugung des ersten Fits. Ein
+zulässiger Bereich 1 bis 5 mit ausgeschlossener 3 und Vorgabe 3 ergibt null Kandidaten. Der Bericht enthält
+die beiden kollidierenden Regeln und null neue Bewertungen. Eine bloße Präferenz kann den Konflikt nicht
+auflösen.
+
+Das Prüflabor zählt jedes neue Rendering mit vollständiger Bewertung gegen die Obergrenze des aktiven
+Profils. Ein Schritt für zwei Richtungen kostet zwei Bewertungen, wenn beide vollständig ausgeführt werden.
+Eine feste Grenze auf dem letzten verbleibenden Platz lässt nur die erste Probe der festgelegten
+Reihenfolge zu.
+
 ##### Kontrollfall 55
 
 **Vorgaben vor dem ersten Suchschritt**
@@ -2179,6 +2728,18 @@ f=f_{ref}2^{kv},\quad y[n]=e[n]F(g_o o[n]+g_r r[n]).
 
 Der Filter erhält die Mischung aus Oszillator und Rauschen. Die Ausgangshüllkurve folgt dem Filter.
 
+##### Arbeitspunkt
+
+Das Referenzpatch rechnet zuerst Tonhöhensteuerung, dann Phasenfortschritt, Quellmischung, Filter und
+Verstärker je internem Schritt. Für k = 1 und v = −1 halbiert sich die Referenzfrequenz. Der Oszillator läuft
+auch bei geschlossener Ausgangshüllkurve nach der gebundenen Phasenregel weiter. Der Prüfer liest den
+Filterzustand vor der Ausgangsstufe.
+
+Für die PWM-Kontrolle setzt der Prüfer die Schwelle pro Auswertungszeitpunkt auf Basisbreite plus LFO mal
+Modulationsbetrag und begrenzt sie danach auf die gültigen Pulsweiten. Bei einem Masterumlauf bestimmt der
+Bruchteil bis zum Übergang die Restdauer des Folgeoszillators nach Reset. Ein Übergang genau am Frameende
+ergibt Restdauer null.
+
 ##### Kontrollfall 56
 
 **Signalweg bei abgeschalteter Abweichung**
@@ -2206,6 +2767,12 @@ y[n]=\sum_{i:a_i\le n\lt a_i+N_i}g_i x_i[n-a_i].
 ```
 
 Die Summe folgt der Modulkennung. Eine leere Belegung gibt null aus.
+
+##### Zustand je Quelle
+
+Zwei Instanzen derselben Tabelle teilen die unveränderlichen Werte und führen eigene Adressen. Bei
+Startpositionen 0 und ½ Periode sowie Schritt ¼ lauten die Folgepositionen ¼ und ¾. Ein Reset der ersten
+Instanz lässt die zweite auf ¾. Eine nicht aufgelöste Pflichtquelle verhindert den ersten Render.
 
 ##### Kontrollfall 57
 
@@ -2269,6 +2836,18 @@ Bei 480 Hz und 48 kHz umfasst eine Periode genau 100 Frames. Für $w=0{,}1$ sind
 für $w=0{,}9$ die Frames 0 bis 89. Die Prüfung misst die Pulsweite des bandbegrenzten Ausgangs nach LH-QA-31.
 Für die Spektralprüfung gilt zusätzlich LH-FA-71.a. Der interne Schaltzustand dient der Flankenprüfung.
 
+##### Auswertung vor Fortschritt
+
+Das einheitliche Phasenprofil liest zuerst den aktuellen Wert und schreibt anschließend den Rest nach Abzug
+der abgerundeten Gesamtphase. Für 0,9 und Schritt 0,25 ergibt sich 0,15. Bei negativem Schritt −0,25 ab 0,1
+ergibt sich 0,85, sofern das Quellprofil Rücklauf erlaubt. Die Tabellenwahl benutzt die tatsächliche
+Frequenz.
+
+Für die neutrale Kleinprobe mit Phase p zwischen null und eins sind Sägezahn, Dreieck und Puls vor der
+Bandbegrenzung 2p − 1, 1 − 4 · abs(p − ½) und je nach p unterhalb der Pulsbreite +1 oder sonst −1. Die
+Gegenrechnung der bandbegrenzten Ausgabe nutzt die komplexen Koeffizienten aus LH-FA-71.a. Die Profilphase
+und das Vorzeichen werden vor dem Abgleich gebunden.
+
 ##### Kontrollfall 58
 
 **Grenzposition der Reset-Flanke**
@@ -2296,6 +2875,22 @@ Der normierte Modulator $m$ verändert den Träger $x$ mit Tiefe $D$. FM integri
 $\Delta f$ in Hz. PM nutzt den Index $I$ in Radiant. Kaskaden verwenden den berechneten
 Operatorausgang als Folgemodulator. Bei Modulationsfrequenz null entfällt die Division für den FM-Index. Die
 Referenz vergleicht Seitenbänder und Zeitverlauf gemäß LH-QA-32.
+
+##### Unabhängige Produktprobe
+
+Das Labor prüft den Ringpfad mit zwei Einheitscosinussen auf kohärentem Raster. Die Produktidentität liefert
+je 0,5 Spitzenamplitude bei Differenz und Summe, sofern beide Linien verschieden und innerhalb des Messbands
+liegen. Beim reinen Ringversuch entfällt die Trägerlinie. Die FM-Gegenprobe summiert die Abweichung in Hz vor
+jeder Phasenauswertung des Folgeframes.
+
+Die Gegenprobe für den sinusförmigen FM-Pfad verwendet den Index aus Spitzenhub in Hz geteilt durch
+Modulationsfrequenz in Hz. Für Modulationswert cos(2π · r · t) folgt ein additiver Phasenterm Index mal
+sin(2π · r · t). Der Integraltest arbeitet mit kontinuierlicher Referenzzeit. Bei Rate null gilt unmittelbar
+die konstante Frequenzverschiebung.
+
+Für das FM-Gegenprofil bei Frequenz null des Modulators ist die Abweichung gleich Spitzenhub mal konstantem
+Modulatorwert. Im PM-Gegenprofil verändert derselbe konstante Eingang nur den Startwinkel. Der Prüfer
+differenziert die ausgepackte Phase nach dem ersten Schritt zur Trennung beider Fälle.
 
 ##### Kontrollfall 59
 
@@ -2340,6 +2935,17 @@ Bei Frame 6 ist die Summe $\sqrt{2}/4+1/4$, also rund 0,60355339. Bei Frame 12 b
 Der Kontrolllauf mit nur dem zweiten Teilton ergibt bei Frame 6 genau 0,25 und bei Frame 12 null.
 Der Vergleich erfolgt vor der subtraktiven Stufe. Die nachgeschaltete Prüfung verwendet denselben Block
 als Eingang des separat initialisierten Filters aus LH-FA-64.a.
+
+##### Teiltonenergie
+
+Für orthogonale innere Rasterlinien mit Spitzenamplituden 0,6 und 0,8 ergibt sich (0,36 + 0,64) / 2 = 0,5 als
+mittlere Leistung. Gleichfrequente Anteile werden vor dem Quadrieren komplex addiert. Die subtraktive
+Gegenprobe multipliziert jede Linienamplitude mit dem Betrag der linearen Filterantwort.
+
+Für festes Frequenzraster ohne Drift erzeugt der Prüfer je Teilton die komplexe Amplitude aus Pegel mal
+Einheitszeiger der Anfangsphase. Er summiert diese Werte je gleicher Frequenz und rendert den Realteil der
+fortgeschriebenen Summe. Beim Wechsel von Sinus auf Cosinus als Bezug subtrahiert er π/2 vom Startwinkel der
+Sinusquelle.
 
 ##### Kontrollfall 60
 
@@ -2391,6 +2997,18 @@ Bei Phase 255,5/256 liefert die erste Tabelle null und die zweite 0,25. Bei Tabe
 beträgt das Ergebnis 0,0625. Bei Position eins liefert der Pfad exakt 0,25. Ein Phasenwechsel auf eins
 führt zurück zu Index null. Die Probe vergleicht den Tabellenleser vor der nachgeschalteten Bandbegrenzung.
 
+##### Tabellennaht
+
+Für Länge 256 und Adresse 255,75 lauten die Gewichte 0,25 für Position 255 und 0,75 für Position 0. Bei zwei
+Tabellen interpoliert der Renderer zuerst je Tabelle periodisch und anschließend zwischen beiden Ergebnissen.
+Der Tabellenindex am letzten erlaubten Rand bleibt fest. Fehlende Nachbartabellen außerhalb der Bank
+entfallen.
+
+Bei einer Periodentabelle mit K Einträgen liegt die erste Harmonische bei Index eins der vollständigen DFT.
+Für eine gebundene obere Wiedergabefrequenz f entfernt das unabhängige Sollprofil vor der
+Rücktransformation alle Harmonischen j mit j · f ab der halben internen Rate samt Spiegelposition. Der
+überlappende Bereich beider Tabellen muss gemeinsam zulässig sein.
+
 ##### Kontrollfall 61
 
 **Exklusiver Tabellenrand**
@@ -2431,6 +3049,22 @@ Der Start mit Index 48 liegt bei 44 100. Das erste Korn mit 5 ms endet exklusiv 
 Bei 200 ms und 50 Körnern/s sind ohne Zeitvariation im eingeschwungenen Zustand zehn Körner aktiv.
 Der Plan reserviert Speicher für Sampledaten und Überlappungen gemeinsam.
 
+##### Kornüberdeckung
+
+Für alle am aktuellen Frame gültigen Körner bildet der Prüfer die Summe aus Fensterwert mal interpoliertem
+Sample mal Korngain in Startreihenfolge. Bei zwei Beiträgen 0,5 · 0,8 und 0,25 · (−0,4) ergibt sich 0,3.
+Außerhalb eines Loops begrenzt das Profil die Adressierung auf gültige Ressourcenframes und die erklärte
+Randfortsetzung.
+
+Bei konstanter Dichte ρ liegen die Kornstarts im Prüfprofil bei R(j · fₛ / ρ) relativ zum Trigger. Das
+Fenster der Länge L > 1 lautet 0,5 − 0,5 · cos(2π · n / (L − 1)) auf 0 bis L − 1. Bei 20 Körnern je Sekunde
+und 100 ms Länge beträgt die Schrittweite die halbe Kornlänge. Die Referenz prüft den letzten auslaufenden
+Anteil separat.
+
+Bei periodischer Interpolation im Intervall [l,h) mit positiver Länge L = h − l setzt der Prüfer die Adresse
+nach Erreichen der Schleife auf l + d − L · abgerundet(d / L) mit d = Adresse − l. Für l = 4, h = 8 und
+Adresse 9,5 liest er an Position 5,5. Der rechte Interpolationsnachbar an Position 7,5 ist 4.
+
 ##### Kontrollfall 62
 
 **Schleifenende bei gebrochenem Schritt**
@@ -2461,6 +3095,22 @@ A_k=A_0|g|^k,\qquad T_{60}=-3T/\log_{10}|g|.
 
 Die Abklingformel gilt für Beträge zwischen null und eins. Null beendet den Umlauf, eins hält den Betrag.
 
+##### Diskrete Modalsumme
+
+Je Mode mit T₆₀ und Frequenz f berechnet der Prüfer den Radius gemäß LH-FA-129.a. Er skaliert den Eingang je
+Mode mit dem Anregungsgewicht und summiert die Zustände mit den Abnahmegewichten. Für die Saite löst er die
+Phasensumme aus Laufstrecke, Reflexionen und Dämpfungsfilter auf ein ganzzahliges Vielfaches von 2π. Bei
+Phasendrehung π im Umlauf verschiebt sich das Raster um eine halbe Ordnung.
+
+Für die diskrete Mode j mit Resonanzfrequenz fⱼ, positiver T₆₀ und Rate fₛ ist der Radius 10 hoch (−3 / (T₆₀
+· fₛ)). Das Resonanzpaar folgt der Rekursion aus LH-FA-64.a. Für die Delayline zerlegt der Prüfer die
+gewünschte Periodenlänge in ganze Frames und einen Bruchteil. Er zieht die Phasenlaufzeit der gebundenen
+Filter am Sollton vor dieser Zerlegung ab.
+
+Bei reeller Modalanregung mit Gewicht eins und stationärem Parameterstand erhält der direkte Prüfer für
+Impulsantwortindex k den Wert Radius hoch k mal sin((k + 1) · θ) / sin(θ) mit θ = 2π · f / fₛ. Die
+Gleichung folgt aus den beiden konjugierten Polen und setzt 0 < θ < π voraus.
+
 ##### Kontrollfall 63
 
 **Umlaufdämpfung einer Resonanz**
@@ -2490,6 +3140,13 @@ r=10^{-3/(Tf_s)},\quad y_n=x_n+2r\cos(2\pi f/f_s)y_{n-1}-r^2y_{n-2}.
 ```
 
 Beide Speicher starten bei null. Positive endliche Zeiten ergeben Pole innerhalb des Einheitskreises.
+
+##### Frequenzbindung
+
+Das Kontrollprofil bildet für jede Sektion die Antwort aus LH-FA-94.a am Sollwinkel und normiert einen
+verlangten Referenzbetrag durch Multiplikation aller Zählerkoeffizienten mit Zielbetrag durch Istbetrag. Bei
+Istbetrag null und positivem Ziel scheitert die Bindung. Das Nachmessen umfasst die komplette Kaskade
+einschließlich der Resonanzstufe.
 
 ##### Kontrollfall 64
 
@@ -2578,6 +3235,16 @@ direkt vor Frame 1056. Er vergleicht die Segmentgrenzen und den maximalen absolu
 nach LH-QA-36. Der Ereignisverlauf muss blockunabhängig bleiben. Die Gegenproben ergänzen die geforderten
 Referenzgruppen für Modulationsgeneratoren und Matrix.
 
+##### Segmentwechsel
+
+Am Zielframe schließt der Generator zuerst alle fälligen Nullsegmente in Profilreihenfolge ab. Bei Attack
+null und Decay null erscheint direkt der Sustainwert. Ein Release vom Wert 0,6 über drei Schritte liefert
+linear 0,4, 0,2 und 0. Die Stimme wird erst nach der letzten erforderlichen Zustandsauswertung frei.
+
+Der gebundene LFO-Probezweig verwendet die Phasenachse aus LH-FA-58.a und wechselt bei Sample-and-Hold den
+Zufallswert nur beim Periodenübertritt. Ein Schrittraster mit M Werten liest Index abgerundet(M · p) für
+normierte Phase p unter eins. Für p = ½ und acht Werten erscheint Index vier.
+
 ##### Kontrollfall 65
 
 **Zeitraster der LFO- und Step-Quelle**
@@ -2604,6 +3271,12 @@ v=\mathrm{clip}(v_0+\sum_i d_i P_i(x_i),l,b).
 ```
 
 Die Begrenzung erfolgt nach der Summe. Gegenläufige gleich große Beiträge lassen den Basiswert bestehen.
+
+##### Reihenfolge der Abbildung
+
+Für bipolaren Eingang x setzt das unipolare Kontrollprofil u = (x + 1) / 2. Invertierung liefert 1 − u. Bei x
+= −0,5 und Tiefe 4 beträgt der invertierte Beitrag 3. Das Ziel erhält die Summe in seiner Modulationseinheit.
+Ein Ziel in Oktaven wandelt erst danach gemäß LH-FA-85.a in Hz um.
 
 ##### Kontrollfall 66
 
@@ -2645,6 +3318,13 @@ s(v)=1+\max_{u\in D(v)}s(u).
 
 Quellen beginnen bei null. Der Renderer liest alte Speicher vor dem Schritt und schreibt neue erst nach der
 Auswertung.
+
+##### Kausaler Zyklus
+
+Nach Entfernen der Kanten mit mindestens einem Frame Speicher berechnet der Plan die Zahl der unmittelbaren
+Eingänge je Knoten. Jede erledigte Quelle vermindert die Zähler ihrer Nachfolger um eins. Bei A → B → A ohne
+Speicher bleiben beide Zähler eins. Ein Speicher zwischen B und A ermöglicht die Folge Lesen, A, B,
+Schreiben.
 
 ##### Kontrollfall 67
 
@@ -2733,6 +3413,13 @@ k_i=(\mathbf1_{aktiv},t_i,ID_i).
 Für freigegebene Stimmen zählt der Freigabeframe, sonst der Startframe. Die kleinere Kennung löst
 Gleichstand.
 
+##### Ereignis nach Ersatz
+
+Beim Ersetzen entfernt der Plan die alte Voice-ID aus allen Pedal- und Freigabelisten und ordnet die neue ID
+dem neuen Ereignis zu. Ein verspäteter adressierter Abschluss der alten ID trifft keine neue Stimme. Bei
+gleichen Startframes entscheidet die aufsteigende ID. Vor dem ersten neuen Wert gilt der Reset des
+Stimmprofils.
+
 ##### Kontrollfall 68
 
 **Stimmenalter bei identischem Startframe**
@@ -2775,6 +3462,13 @@ n=\mathrm{round}\left(f_s\sum_i60z_i/(Pb_i)\right).
 
 Am Tempowechsel endet das alte Intervall exklusiv. Die Rundung folgt dem Zeitprofil des Auftrags.
 
+##### Frame aus Tickdifferenzen
+
+Mit Tickanzahl z, Mikrosekunden je Viertel μ und Auflösung P trägt jeder Abschnitt z · μ · fₛ / (P · 1000000)
+Frames bei. Mit 480 Ticks bei P = 960 und μ = 500000 ergeben sich 12000 Frames bei 48 kHz. Die Summation hält
+die Brüche bis zur letzten Rundung. Das letzte Ereignis gleicher Position bestimmt den anschließenden
+Steuerzustand.
+
 ##### Kontrollfall 69
 
 **Automationsereignis mit Tempoabschnitt**
@@ -2802,6 +3496,16 @@ d_n=a d_{n-1}+b u_n,\quad p_n=p_0(1+e+d_n).
 ```
 
 Die zentrierte Zufallsfolge stammt aus dem eigenen Seed-Zweig. Der Anfangswert der Drift ist null.
+
+##### Zeitkonstante der Drift
+
+Für ein exponentielles Kontrollprofil mit Dauer τ > 0 und stationärer Standardabweichung σ wählt der Prüfer a
+= exp(−1 / (τ · fₛ)) und b = σ · √(1 − a²) für unabhängige Zufallswerte mit Varianz eins. Damit ergibt die
+Varianzrekursion a² · σ² + b² wieder σ². Der aktivierte Driftpfad verwendet eine separate Folge je Stimme.
+
+Die entsprechende Driftaktualisierung addiert zum a-Fachen des vorigen Werts das b-Fache der frischen
+standardisierten Zufallszahl. Bei Konstantwert σ = 0 stirbt ein anfänglicher Offset mit der angegebenen
+Zeitkonstante ab. Die Prüfung speichert den Zustand vor und nach Reset getrennt.
 
 ##### Kontrollfall 70
 
@@ -2863,6 +3567,18 @@ Dieses Beispiel prüft die Laufzeitrechnung. Für die Spektralabnahme muss der P
 Filterantworten und das wirksame Nutzband ausweisen. Bei Faktor eins entfallen beide Ratenübergänge.
 Eine direkt mit interner Rate erzeugte Quelle trägt ausschließlich die tatsächlich durchlaufenen Filterwege.
 
+##### Aliasspiegel
+
+Eine isolierte Linie bei f landet nach Abtastung bei abs(f − fₛ · runden(f / fₛ)). Bei 48 kHz fällt 30 kHz
+auf 18 kHz. Der Prüfer vereinigt die markierten Zielbins vor der Leistungssumme. Bei Kollision mit einer
+gewollten Linie greift die Ersatzmessung nach LH-QA-40. Ein Filter mit L Taps trägt bei linearer Phase (L −
+1) / 2 lokale Frames bei.
+
+Für eine Sättigungsstufe bildet die Referenz das Signal erst im höher abgetasteten Zweig, verarbeitet die
+Nichtlinearität pro internem Frame und faltet vor der Entnahme mit der gebundenen Tiefpassantwort. Der
+Prüfer testet den neutralen Zweig zusätzlich mit einer konstanten Eins zur Kontrolle der Skalierung nach der
+Nulleinfügung.
+
 ##### Kontrollfall 71
 
 **Filterzeitbezug vor und nach Ratenänderung**
@@ -2891,6 +3607,12 @@ U=P\setminus V.
 
 Jeder Port in $U$ benötigt einen erlaubten Default. Der Rückimport vergleicht die effektiven Bindungen je
 Kennung.
+
+##### Roundtrip des Graphen
+
+Nach Defaultauflösung vergleicht der Prüfer Kanten als Liste aus Quellmodul, Ausgang, Zielmodul, Eingang und
+Routengewicht einschließlich Mehrfachvorkommen. Zwei gleichartige Routen mit Tiefe 0,25 liefern gemeinsam
+0,5. Ein Verlust einer Route ist selbst bei zufällig stummer Quelle ein Strukturfehler.
 
 ##### Kontrollfall 72
 
@@ -2922,6 +3644,19 @@ D=\sum_i w_i((x_i-a_i)/s_i)^2/\sum_i w_i.
 
 Alle Familien nutzen dieselben gültigen Merkmale. Bei Gewichtssumme null bleibt die Zuordnung offen.
 
+##### Mehrfachentscheidung
+
+Das Vergleichsprofil vereinigt äquivalente Darstellungen je Intervall vor der Zählung. Bei den Sollfamilien A
+und B und den Vorhersagen A und C entstehen ein Treffer, eine zusätzliche und eine fehlende Familie. Der
+Micro-F1 über dieses Intervall ist 2 / (2 + 1 + 1) = 0,5. Eine zusätzliche gleichwertige Darstellung von A
+erhöht die Trefferzahl nicht.
+
+Im Kleinprofil berechnet der Prüfer den Abstand für die trockene Quelle und jede zulässige Familie auf
+derselben Merkmalsmaske. Er akzeptiert jede Familie innerhalb der vorab fixierten Distanzgrenze und prüft
+beim Hybrid zusätzlich den Rest nach Entfernen jedes belegten Anteils. Konstanten, Masken und Vorlagen
+stammen aus der Anpassungsgruppe. Ein zweiter Lauf mit den zurückgehaltenen Intervallen liefert die
+Trefferstatistik.
+
 ##### Kontrollfall 73
 
 **Evidenz für mehrere Synthesefamilien**
@@ -2950,6 +3685,18 @@ g=\max(0,u^\top x/(u^\top u)).
 
 Eine stumme Stimme liefert keine Pegelschätzung. Der nichtlineare Folgeschritt bewertet erneut das ganze
 Patch.
+
+##### Getrennte Einheiten
+
+Die Prüfung ordnet Stimmen vor dem Parametervergleich einmal zu. Für positive Frequenzen verwendet sie den
+Centbetrag aus SPEC-054, für positive Amplituden die dB-Differenz aus SPEC-065. Bei einer Testgruppe mit drei
+ausgewählten Zielen und zwei bestandenen Zielen zählt der Fall als verfehlt. Ungebundene Mehrdeutigkeiten
+erscheinen im Bericht.
+
+Eine kleine unabhängige Rasterprobe verwendet zwei zulässige Frequenzen je Oszillator, zwei gebundene
+Hüllkurven und zwei Filterprofile. Für einen Oszillator folgen acht Zustandskombinationen. Je Kombination
+wird der Gain neu bestimmt. Der Prüfer vergleicht den gerenderten Fehler mit dem tatsächlich kleinsten
+gültigen Rasterfehler und kennzeichnet die Suchabdeckung.
 
 ##### Kontrollfall 74
 
@@ -2980,6 +3727,18 @@ N=\sum_{s\in S}|F(s)|.
 ```
 
 Eine zulässige leere Effektfolge zählt einmal. Doppelte kanonische Graphen werden vor der Zählung vereinigt.
+
+##### Graphschlüssel
+
+Die Gegenprobe ersetzt lokale Modulnamen in Auswertungsreihenfolge durch Positionsnummern. Bei mehreren
+zulässigen Nummerierungen vergleicht sie im kleinen Prüfgraphen alle typverträglichen Umbenennungen und
+verwendet die lexikografisch kleinste Serialisierung. Porttyp, Kantenrichtung, geteilte Parameter und
+Speicher bleiben Teil des Schlüssels.
+
+Der Kleinraum mit zwei zulässigen Quellenplänen und den Erweiterungsmengen (leer, A, B) und (leer, B)
+enthält 3 + 2 = 5 Strukturen. Eine sechste Struktur, die sich nur durch die lokale Benennung von der ersten
+unterscheidet, hält die Anzahl bei fünf. Die Prüfliste belegt die Gleichheit durch eine portweise
+Abbildung.
 
 ##### Kontrollfall 75
 
@@ -3014,6 +3773,16 @@ y=G\left(\sum_i F_i(x_i)\right).
 
 Der globale Zustand schreitet einmal je Frame fort. Beim Ausklang ohne Stimmen erhält er null als Eingang.
 
+##### Zweiglaufzeiten
+
+Bei stimmgebundener Latenz 3 und 7 Frames sowie gemeinsamem Nachlaufpfad mit 2 Frames erhält der erste Zweig
+vier zusätzliche Frames. Der gemeinsame Ausgang erscheint nach 9 Frames. Der Prüfer speist jede Stimme
+separat und kontrolliert danach die Mischung mit genau einem gemeinsamen Zustand nach LH-FA-149.a.
+
+Bei Verwendung einer gemeinsam genutzten Zufallsquelle bindet das Profil die Quelle vor der Aufteilung.
+Eine gemeinsame Instanz liest genau einen Wert je absolutem Schritt. Zwei Verbraucher mit den Gewichten +1
+und −1 löschen diesen Beitrag bei ausgerichteter Ausgabe vollständig aus.
+
 ##### Kontrollfall 76
 
 **Geteilte Module im Hybridgraphen**
@@ -3042,6 +3811,13 @@ w=((1-u)(1-v),u(1-v),(1-u)v,uv),\quad y=\sum_i w_i x_i.
 
 Die Mitte liefert vier Viertel. Im nachgeschalteten Waveshaper interpoliert der Renderer benachbarte
 Kennlinienwerte.
+
+##### Kennlinienadresse
+
+Für die gleichmäßig verteilten K Punkte einer Kennlinie über −1 bis +1 gilt q = (x + 1) · (K − 1) / 2. Der
+Renderer interpoliert zwischen abgerundetem q und dem nächsten gültigen Index. Bei K = 5 und x = 0,25 liegt q
+bei 2,5. Am rechten Ende liefert der letzte Punkt allein den Wert. Das Profil bindet die Behandlung außerhalb
+des Definitionsbereichs.
 
 ##### Kontrollfall 77
 
@@ -3077,6 +3853,13 @@ $\tau$ ist die analoge Zeitkonstante in Sekunden, $p$ der digitale Pol. Die Zäh
 Tief- und Hochpass. Der Startzustand wird je Kanal gesetzt. Die Prüfung umfasst Sprung und Frequenzgang
 nach LH-QA-45.
 
+##### Differenzengleichung am Rand
+
+Bei normiertem Nenner 1 − p · z⁻¹ ergibt ein Schritt y[n] = b₀ · x[n] + b₁ · x[n−1] + p · y[n−1]. Für K = 1
+verschwindet p. Ein Einheitsimpuls erzeugt im Tiefpass 0,5 und 0,5, im Hochpass 0,5 und −0,5. Beide Summen
+ergeben zusammen den Originalimpuls. Das Kontrollprofil setzt die beiden Vergangenheitswerte zunächst auf
+null.
+
 ##### Kontrollfall 78
 
 **Einheitsimpuls mit definiertem Speicher**
@@ -3106,6 +3889,14 @@ Für den digitalen Butterworth-Tiefpass der Ordnung $p$ ergibt die bilineare Abb
 Am Cutoff ergibt sich halbe Leistung. Bei identischen Einzelpolen gilt für das Betragsquadrat $(1+r^2)^{-p}$
 mit dem Tangensverhältnis $r$.
 
+##### Sektionen aus den Polen
+
+Für j ab null bis p − 1 verwendet der Tiefpass die Polwinkel π · (2j + p + 1) / (2p). Er multipliziert die
+komplexen Einheitszeiger mit tan(π · f_c / fₛ) und bildet aus jedem Ergebnis u den Pol (1 + u) / (1 − u). Für
+das Paar z und sein Konjugiertes gilt der Nenner (1, −2 · Realteil(z), Betrag(z)²). Zwei Nullstellen bei −1
+liefern (1, 2, 1). Die Normierung erfolgt bei DC. Bei ungerader Ordnung bleibt der einzelne reelle Pol mit
+einer Nullstelle.
+
 ##### Kontrollfall 79
 
 **Einzelpole gegen vorgegebenen Gesamtpunkt**
@@ -3134,6 +3925,20 @@ Im symmetrischen Kontrollmodell mit $v_0=x-ky_4$ und $v_i=y_i$ beträgt der Zust
 
 Alle vier Gleichungen verwenden denselben Zeitstand. Bei gleichen Eingangswerten und Zuständen ruht die
 Stufe.
+
+##### Zeitdiskrete Lösung der Leiter
+
+Für LH-FA-80.a bis LH-FA-82.a verwendet die unabhängige Kleinprobe einen impliziten Mittelpunkt. Für Zustand
+s und Ableitung F löst sie z − s − Δt · F((s + z) / 2) = 0 mit Start z = s. Pro Newtonschritt löst sie das
+System mit Matrix Einheitsmatrix minus Δt / 2 mal Jacobi-Matrix von F und zieht die Lösung für das aktuelle
+Residuum ab. Rückführung zählt zur Matrix. Δt ist der Kehrwert der internen Rate. Nur bei erfüllter
+Profiltoleranz vor dem Iterationslimit übernimmt sie alle Stufen gemeinsam. Für tanh gilt die Steigung 1 −
+tanh².
+
+Die kleine Referenz verwendet höchstens 32 Schritte und verlangt eine maximale absolute Restkomponente von
+höchstens 10⁻¹² in normierten Zustandswerten. Bei nicht sinkender Restnorm halbiert sie den Korrekturvektor
+bis zu achtmal. Ein singuläres System, fehlende Verbesserung oberhalb der Grenze oder ein nicht endlicher
+Zwischenwert beendet die Probe mit Diagnose und erhält den letzten gültigen Stand.
 
 ##### Kontrollfall 80
 
@@ -3167,6 +3972,17 @@ I_i=2I_s\sinh((v_{i-1}-v_i)/V),\quad C_i\dot v_i=I_i-I_{i+1}.
 
 Am offenen Ende ist der ausgehende Strom null. Das Profil bindet die Spannungsnormierung vor der Auswertung.
 
+##### Ableitung der Kopplung
+
+Der differentielle Leitwert der antiparallelen Kennlinie ist 2 · Iₛ · cosh(Δv / V) / V. Je Strom liefert die
+Ableitung nach der linken Spannung diesen Wert und nach der rechten sein Negatives. Am Ursprung mit Iₛ = 0,5
+und V = 2 beträgt der Leitwert 0,5 in den gebundenen Einheiten. Die Knotenbilanz teilt die Differenz der
+Ströme durch die jeweilige Kapazität vor dem Schritt nach LH-FA-80.a.
+
+Die Leitfähigkeit geht in die Diagonalpositionen beider beteiligten Knoten mit dem negativen und in die
+jeweils gekoppelte Spalte mit dem positiven Vorzeichen ein. Die Skalierung der beiden Zeilen erfolgt
+getrennt nach ihrer Kapazität. Am offenen Ende entfällt der Beitrag eines weiteren Nachbarn.
+
 ##### Kontrollfall 81
 
 **Belastete Innenstufe gegen offenen Abschluss**
@@ -3199,6 +4015,13 @@ C\dot y=g_mV\tanh((x-y)/V).
 
 Die Kleinsignalzeitkonstante beträgt $C/g_m$. Nur positive Bauteilwerte sind zulässig.
 
+##### Kalibrierung der Steilheit
+
+Im linearen Einzelpol mit implizitem Mittelpunkt gilt gₘ = 2 · C · fᵢ · tan(π · fₚ / fᵢ) bei interner Rate fᵢ
+und Polfrequenz fₚ. Für p gleiche Stufen teilt der Plan den Tangens am Gesamtcutoff durch √(2 hoch (1/p) − 1)
+und setzt diesen Quotienten anstelle des Einzeltangens ein. Bei zwei Stufen hat jede am Gesamtcutoff die
+Leistung 1 / √2. Gemeinsam ergeben sie 0,5.
+
 ##### Kontrollfall 82
 
 **Verdopplung der Transkonduktanz**
@@ -3227,6 +4050,12 @@ N=L+H,\qquad y=g_L L+g_H H+g_B B.
 
 Die Kerbe verwendet die Summe der beiden äußeren Abgriffe. Alle Abgriffe teilen denselben
 Integrationsschritt.
+
+##### Abgriff mit Dämpfung
+
+Ist B der unskalierte Bandzustand und k sein Dämpfungsfaktor mit x = L + k · B + H, gelten Notch = x − k · B
+und Allpass = x − 2 · k · B. Bei x = 1 und k · B = 0,25 ergeben sich 0,75 und 0,5. Das Referenzprofil prüft
+die Allpassamplitude über das Frequenzraster und den einmaligen Zustandsschritt unabhängig voneinander.
 
 ##### Kontrollfall 83
 
@@ -3527,6 +4356,17 @@ Schrittgrenze übergeben. Er kontrolliert die folgenden Reaktionen vor einer Ver
 | Kein akzeptabler Newton-Schritt im vorgegebenen Suchraster                                              | Technische Diagnose mit letztem gültigem Frame und Grund |
 | Nullzustand und Nullanregung ohne Selbstoszillation                                                     | Kein künstlicher Startimpuls und RMS höchstens 10⁻⁶      |
 
+##### Oszillationsnachweis
+
+Nach Abschalten der Startanregung erfasst der Prüfer aufsteigende Nulldurchgänge mit linear interpolierter
+Position. Für m komplette Perioden zwischen erster und letzter Position beträgt f = m · fₛ / (letzte −
+erste). Er berechnet den stationären RMS ausschließlich im vorab gebundenen Auswertefenster. Ohne zwei
+geeignete Durchgänge fehlt die Frequenz. Ein Schutzereignis bleibt bei gültigem Ton sichtbar.
+
+Für die Gegenprobe mit konstanter Periodendauer D und einer Anregung am Frame null liefert der Schätzer nach
+21 verwertbaren Nulldurchgängen den Quotienten 20 · fₛ / (20 · D). Der Pegelvergleich schließt die
+Startanregung aus. Ein zerfallender Pegelpfad wird getrennt von stabiler Selbsterregung ausgewiesen.
+
 ##### Kontrollfall 84
 
 **Kontrollgrenze der internen Schrittfreigabe**
@@ -3703,6 +4543,18 @@ Für die Diodenleiter mit Nachbarlasten berechnet die Prüfroutine die Kleinsign
 Stufenbilanz bei derselben digitalen Frequenz. Die vereinfachte Produktgleichung gilt nur für die oben
 benannten Profile. Das Prüfprotokoll nennt Frequenzmodus und Arbeitsbereich für jeden Vergleich.
 
+##### Getrennte Fehleranteile
+
+Der Prüfer rekonstruiert aus den Zeitmarken zuerst die ungeklemmte Sollfrequenz und danach die begrenzte
+Steuergröße. Für 2000 Hz und +1,5 Oktaven folgen 5656,85425 Hz. Bei Profilmaximum 5000 Hz stehen 5000 Hz am
+Ziel und der Begrenzungsstatus ist aktiv. Die nominale Fehlerquote nach LH-QA-49 verwendet die vorab
+unbeschränkten Fälle.
+
+Bei veränderlicher Hüllkurve liest der Plan die Steuersumme am Beginn jedes ausgewiesenen Kontrollschritts.
+Der Prüfer vergleicht vor der Begrenzung jede gültige Position über abs(Ist − Soll) / Soll bei positivem
+Sollwert. Für 1000 und 1005 Hz liegt der relative Fehler bei genau 0,005. Der interne Stützzeitpunkt und
+das tatsächlich wirksame Sample erhalten getrennte Marker.
+
 ##### Kontrollfall 85
 
 **Unabhängigkeit zweier gebundener Hüllkurven**
@@ -3731,6 +4583,17 @@ H=\sum_j g_j e^{-2\pi i f d_j/f_s}\prod_k H_{jk}(f).
 
 Erst nach der Summation bildet der Prüfer den Betrag. Gleiche Zweige mit entgegengesetztem Gain löschen sich
 aus.
+
+##### Unabhängige Zeitprobe
+
+Der Prüfer regt jeden Eingang einzeln mit einem Einheitsimpuls an. Er faltet serielle Antworten vollständig
+aus und addiert parallele Pfade mit den deklarierten Verzögerungen. Die Zweige (1, 0,5) und (1, −0,5) ergeben
+bei Gewicht ½ je Zweig die Antwort (1, 0). Ein destruktiv ausgelöschtes Bin hat keine auswertbare Phase.
+
+Bei gültigem Sollbetrag oberhalb der Auslöschgrenze bildet der Prüfer die Pegeldifferenz gemäß SPEC-065 und
+die Phasendifferenz als Argument von Ist mal konjugiertem Soll nach LH-QA-50. Für das Soll null und die
+komplexe Antwort (0,0006; 0,0008) beträgt die absolute Abweichung genau 0,001. Ein Winkelvergleich wäre bei
+diesem Sollwert unbestimmt.
 
 ##### Kontrollfall 86
 
@@ -3763,6 +4626,17 @@ Ein Messpunkt mit fehlender Anregung bleibt auch im Zeitbereichsbericht unsicher
 werden Phase und Amplitude nur dort gemeinsam geprüft, wo auch die Referenzantwort über der festgesetzten
 Gültigkeitsschwelle liegt. Die Laufzeit bleibt ein separater Parameter.
 
+##### Gebundener Fit
+
+Für jede gemessene Stützstelle berechnet der Prüfer die Summe der gewichteten Betragsquadrate aus gemessener
+minus modellierter komplexer Übertragung. Die Mittelpunktfrequenz variiert logarithmisch, der Gain in dB. Der
+Schritt aus LH-FA-37.a arbeitet nur auf der vorab gültigen Maske. Fallen zwei Parametersätze in dieselbe
+Antworttoleranz, protokolliert der Prüfer ihre getrennten Parameterbereiche.
+
+Zur Prüfung der Identifizierbarkeit verschiebt die Gegenprobe jeden freien Parameter wie in LH-FA-53.a. Sie
+stapelt für jede Richtung die realen und imaginären Differenzen der gültigen Bins. Linear abhängige Spalten
+verhindern im lokalen Test eine eindeutige Trennung der beteiligten Parameter.
+
 ##### Kontrollfall 87
 
 **Beobachtbares Band mit gültiger Referenz**
@@ -3792,6 +4666,22 @@ J_T=\min_{s,p}J(x,F_T(s,p)).
 
 Die praktische Suche berichtet den besten erreichten Wert und ihr Budget. Gleichwertige Quellmodelle bleiben
 sichtbar.
+
+##### Treffer je Topologie
+
+Nach dem Zusammenfassen äquivalenter Antworten zählt der Prüfer eine Zielklasse höchstens einmal je Fall. Bei
+120 gültigen Fällen sind für die beiden Grenzen von LH-QA-52 mindestens 72 erste und 96 Treffer in den ersten
+drei nötig. Die Menge der alternativ erklärbaren Fälle wird vor dem Fit getrennt fixiert.
+
+Die Blindprobe erzeugt zuerst die Nulltopologie mit Quellmodell allein. Für jeden weiteren Kandidaten
+rendert sie dieselbe beschränkte Quellfamilie durch die gebundene Reihenfolge und führt den Vergleich aus
+LH-FA-49.a aus. Das Protokoll weist die beste tatsächlich beobachtete Zielfunktion je Topologie aus. Ein
+Suchabbruch lässt das mathematische Minimum offen.
+
+Im minimalen Raster für die Quellgegenprobe verwendet der Prüfer eine weiße und eine spektral geneigte
+Quellklasse mit dem jeweils durch LH-FA-74.a gebundenen linearen Pegel, soweit das Modell linear im Pegel
+ist. Beide Klassen durchlaufen jede kompatible Topologie. Erst der Vergleich mit bekanntem Sollmodell
+bewertet Top-1 und Top-3.
 
 ##### Kontrollfall 88
 
@@ -3826,6 +4716,13 @@ u=(n-a)/(b-a),\quad f_n=f_a(f_b/f_a)^u.
 
 Positive Frequenzen und streng steigende Stützzeiten sind erforderlich. Die Mitte liefert das geometrische
 Mittel.
+
+##### Glättungsprobe
+
+Für logarithmische Cutoff-Werte c in Oktaven und Abstand T in Sekunden lautet der quadratische
+Glättungsbeitrag je Intervall w · (c₂ − c₁)² / T. Zwei gleiche halbe Schritte über je T / 2 ergeben zusammen
+denselben Beitrag wie der ganze lineare Schritt. Die Prüfung tastet die resultierende Kurve auf der
+Originalzeitachse ab und trennt unidentifizierbare Intervalle.
 
 ##### Kontrollfall 89
 
@@ -3892,6 +4789,17 @@ könnte zwei vertauschte Vorzeichen oder zwei sich aufhebende Skalierungsfehler 
 Bei der zweiten Probe besitzt der erste positive Bin die Phase von $-\pi/2$. Eine reine Betragsprüfung
 kann die Position des Einheitsimpulses nicht unterscheiden.
 
+##### Synthesenormierung
+
+Die Inverse transformiert jeden Frame, multipliziert ihn mit dem Synthesefenster und addiert an der
+Originalposition. Parallel addiert sie die Produkte aus Analyse- und Synthesefenster. Sie teilt je gültiger
+Position die erste Summe durch die zweite. Zwei Beiträge mit Produkten ¼ und ¾ ergeben Nenner eins. Eine
+unbedeckte Pflichtposition macht die Inverse ungültig.
+
+Für eine reelle Analyse der Länge N spiegelt die Rückrechnung jeden positiven inneren Bin k auf N − k mit
+konjugiertem Wert. Bei N = 5 liefern die Bins 1 und 2 die Partner 4 und 3. Bei N = 4 erhält nur Bin 1 einen
+Partner. DC und der vorhandene Nyquist-Wert müssen für eine reelle Ausgabe die Realitätsprüfung bestehen.
+
 ##### Kontrollfall 90
 
 **Rückweg mit getrennter Skalierungsprobe**
@@ -3915,6 +4823,18 @@ Die Inverse verwendet die zum
 Analyseprofil gehörigen dualen Fenster einschließlich Randbändern. Fehlende Abdeckung markiert das Profil
 als rein analytisch. Das Haar-Profil bildet orthonormale Summen und Differenzen benachbarter Frames. Eine
 ungerade Restlänge wird je Ebene festgehalten und beim Rückweg wiederhergestellt.
+
+##### Dual und Haar-Rückweg
+
+Für die endliche Analysematrix A samt Randzeilen löst der kleine Sollrechner das System A* A x = A* c mit
+konjugierter Transposition und prüft zuvor vollen Spaltenrang. Der Haar-Zweig berechnet aus dem Paar a,b die
+Summe und Differenz jeweils geteilt durch √2. Die gleiche Abbildung kehrt das Paar um. Das Prüfprofil reicht
+den ungeraden letzten Wert separat durch und hängt ihn nach der Paarrekonstruktion an.
+
+Im direkten CQT-Gegenlauf setzt der Prüfer Q = 1 / (2 hoch (1 / B) − 1) und die Stützlänge auf aufgerundet(Q
+· fₛ / fₖ). Die Zeile je Zentrum ist das auf Fenstersumme eins normierte Hann-Fenster multipliziert mit
+exp(−2πi · fₖ · Abstand / fₛ). Die Gegenprobe bindet negative Partner und Randkanäle explizit. Für das reelle
+Inversionsproblem stapelt sie Real- und Imaginärzeilen mit den entsprechenden Zielwerten.
 
 ##### Kontrollfall 91
 
@@ -4074,6 +4994,18 @@ Paarzahl des Gewinners und die minimale Überdeckung.
 
 Das reelle Cepstrum invertiert den logarithmierten Betrag mit Profiluntergrenze, Quefrenz ist n/fs in Sekunden.
 
+##### Reelles Cepstrum
+
+Der Prüfer bildet das vollständige symmetrische Logbetragsspektrum mit positiver Profiluntergrenze und
+invertiert nach LH-FA-90.a. Ein konstanter Betrag zwei liefert bei natürlichem Logarithmus den Wert ln(2) auf
+Position null und sonst null. Die Quefrenz eines Index j beträgt j / fₛ Sekunden in der positiven Hälfte. Die
+periodische Spiegelposition zählt einmal je Paar.
+
+Für das analytische Signal vergleicht der Prüfer den Hilbert-Pfad zusätzlich mit dem Faltungswert der
+gebundenen FIR-Näherung innerhalb ihres gültigen Nutzbands nach Abzug der deklarierten Laufzeit. Den
+Phasenzuwachs ordnet er dem Paar aus Vorgänger und aktuellem Frame zu. Hinter einer Lücke benötigt der Pfad
+erneut zwei gültige Werte.
+
 ##### Kontrollfall 92
 
 **Positive und negative Lagachse**
@@ -4103,6 +5035,12 @@ V_{om}=\sum_i\sum_{j=0}^{P-1}H_{oij}X_{i,m-j}.
 
 Negative Eingangsindizes liefern null. Die inverse DFT addiert ihren Überhang zum Folgeblock und leert den
 letzten Rest.
+
+##### Blockübergang
+
+Die Kontrolle faltet die Werte (1, 2, 3) mit (1, −1) direkt zu (1, 1, 1, −3). Bei Partition zwei trägt der
+erste Block −2 zum Index 2 bei. Der zweite addiert dort 3. Erst der Flush gibt den letzten Wert −3 frei. In
+einer Kanal-Matrix zählt jeder gebundene Eingang genau einmal pro Ziel und Partition.
 
 ##### Kontrollfall 93
 
@@ -4338,6 +5276,19 @@ $(1,2,1)/4$, der zweite $(-1,2,-1)/4$ und der dritte null. Die Summe ist $(0,1,0
 Die Probe prüft die Summenregel aus LH-FA-94.a auch mit einem stummen Zweig.
 Für die Abnahme kommen die getrennten realen Bandprofile mit zwei bis acht Bändern gemäß LH-QA-56 hinzu.
 
+##### Entwurfskontrolle
+
+Die lineare Kleinprobe bildet auf dem festen Raster je Frequenzpunkt eine Zeile der Cosinusbasis. Sie
+multipliziert Zeile und Sollwert mit der Wurzel des Fehlergewichts und löst per QR. Bei Gewicht vier
+verdoppeln sich beide. Für IIR prüft der Prüfer jede Polstelle nach Diskretisierung. Ein Gegenversuch addiert
+die Filterbank mit komplexer Phase vor dem Vergleich mit dem verzögerten Impuls.
+
+Für den IIR-Tiefpass der Gegenprobe löst der Plan die Ungleichung aus LH-FA-79.a nach p auf. Für positive
+Dämpfungen Aₛ > Aₚ und vorverzerrte Frequenzen uₛ > uₚ > 0 ist p mindestens ln((10 hoch (Aₛ / 10) − 1) /
+(10 hoch (Aₚ / 10) − 1)) geteilt durch (2 · ln(uₛ / uₚ)). Die erste zulässige ganze Ordnung bestimmt den
+Versuch. Der Referenzcutoff hat den vorverzerrten Wert uₚ geteilt durch (10 hoch (Aₚ / 10) − 1) hoch (1 /
+(2p)). Die Rückabbildung ist fₛ · atan(Wert) / π. Die Stufen folgen LH-FA-79.a.
+
 ##### Kontrollfall 94
 
 **Polgrenze nach der Normierung**
@@ -4385,6 +5336,18 @@ außerhalb der Nutzlänge sind getrennt auszuweisen. Bei einem leeren Zielinterv
 ausstehende Ereignisse erhalten. Mehrere Ereignisse am selben Zielframe behalten ihre ursprüngliche
 zeitliche Reihenfolge und bei gleicher Zeit die Reihenfolge aus LH-FA-69.a.
 
+##### Interpolationskern
+
+Das Kontrollprofil verwendet c = min(1, Ausgangsrate / Eingangsrate). Für Abstand d vom gebrochenen Lesepunkt
+ist das Gewicht c · sinc(c · d) · w(d) mit sinc(x) = sin(πx) / (πx) und sinc(0) = 1. Es dividiert durch die
+volle Gewichtssumme vor Nullfortsetzung. Länge und Fenster folgen dem gebundenen Übergangsprofil. Der Test
+vergleicht gegen direkte Auswertung für jede rationale Phase.
+
+Für den Frequenzgang der gebundenen Polyphase wertet der Prüfer an jedem Messpunkt die Summe der Gewichte
+mal exp(−2πi · f · d / Eingangsrate) aus. Bei fehlender DC-Summe sperrt er die Phase. Bei Normalisierung
+bleibt ein konstantes Signal im vollständig gestützten Innenbereich konstant. Außerhalb des Intervalls gilt
+die deklarierte Randregel.
+
 ##### Kontrollfall 95
 
 **Absolute Phase beim Restblock**
@@ -4415,6 +5378,18 @@ v_n=x_n+qd_n-\sum_{i=1}^p b_i e_{n-i},\quad y_n=q\mathrm{clip}(\mathrm{round}(v_
 Die Codegrenzen sind ganze Zahlen. Der Fehlerspeicher startet bei null. Übersteuerung wird vor Begrenzung
 erfasst.
 
+##### Dither-Gegenlauf
+
+Zwei gleichverteilte unabhängige Zufallszahlen mit Varianz 1/12 liefern als Differenz Varianz 1/6 in LSB².
+Für den Vergleich mit und ohne Rückführung verwendet der Prüfer denselben Startzustand und dieselbe
+Ditherfolge. Er integriert die Fehlerleistung auf der gleichen Bandmaske. Bei Sättigung prüft er zusätzlich
+den Status und den tatsächlich gespeicherten Fehler.
+
+Im Prüfprofil erster Ordnung mit b₁ = 1, Schritt eins, Eingang 0,25, Dither null und leerem Zustand ergeben
+die ersten beiden ungerundeten Werte 0,25 und 0,5. Die Rundung zur geraden Zahl liefert zweimal null. Der
+dritte Wert 0,75 ergibt eins. Der Sollprüfer kontrolliert damit das Vorzeichen der Rückführung und die
+Erhaltung des Zustands bei Blockwechsel.
+
 ##### Kontrollfall 96
 
 **Reihenfolge bei DC und Dither**
@@ -4440,6 +5415,18 @@ Spur erscheinen ID, Intervall, Frequenz, Pegel, gültige Phase und Abweichung vo
 $k$ ist die Ordnung des Teiltons zur Grundfrequenz $f_0$.
 Kreuzungen mit gleichwertigen Zuordnungen bleiben mehrdeutig. In den 100-ms-Fenstern nach LH-QA-58
 zählt jeder Referenzpartial höchstens einmal.
+
+##### Zuordnungskosten
+
+Für eine aktive Spur bildet der Prüfer die Prognosephase als alte Phase plus 2π · alte Frequenz · Hop / fₛ.
+Die Kosten addieren gewichtete Beträge des Centsprungs, des auf ±π reduzierten Phasenrests und der
+dB-Änderung jeweils geteilt durch die gültige Skala. Die Zuordnung minimiert die Gesamtkosten unter den
+zulässigen Paarungen maximaler Paarzahl. Die Abweichung der Ordnung j bezieht sich auf j mal Grundfrequenz.
+
+Das kleine Kontrollprofil prüft alle Teilpaarungen der gültigen Nachbarpeaks mit den zugelassenen
+Sprunggrenzen. Es maximiert die Anzahl zulässiger Paare und minimiert unter diesen die Summe der genannten
+Kosten. Ein Rest von vier Cent bei Skala acht Cent trägt mit Einheitsgewicht 0,5 bei. Neue Peaks starten neue
+IDs, ausgelaufene Spuren erhalten ein exklusives Ende. Abnahmekosten und interne Spurkosten bleiben getrennt.
 
 ##### Kontrollfall 97
 
@@ -4483,6 +5470,28 @@ f=f_s\arg(p)/(2\pi),\qquad B=-f_s\ln|p|/\pi.
 
 Reelle Pole liefern keine eigenständige Formantpaarung. Instabile Modelle scheiden vor der Zuordnung aus.
 
+##### Rekursion der Prädiktion
+
+Für A(z) = 1 + Σ aⱼ z⁻ʲ beginnt der Löser bei Fehlerenergie r[0] der Autokorrelation. In Ordnung m ist der
+neue Reflexionswert κ = −(r[m] + Σ aⱼ · r[m−j]) / Fehlerenergie mit den bisherigen Indizes 1 bis m−1. Er
+setzt aₘ = κ und aktualisiert jeden alten Wert aus dem alten Stand um κ · aₘ₋ⱼ. Die Energie wird mit 1 − κ²
+multipliziert. Bei r[0] = 1 und r[1] = 0,5 ergibt sich κ = −0,5 und Restenergie 0,75.
+
+Für den zugehörigen positiven Polwinkel θ ist die Frequenz θ · fₛ / (2π). Das Modell liefert die
+Leistungshülle als Restenergie dividiert durch das Betragsquadrat des Prädiktionspolynoms am Einheitskreis.
+Für positive Startenergie mit Betrag von κ ab eins sperrt der Plan die betroffene Ordnung vor der nächsten
+Division.
+
+Für den Referenzlöser gilt r[k] = Summe über die Produkte x[n] · x[n − k] für n ab k bis zum letzten
+Fensterwert. Die Normierung teilt alle Einträge durch denselben positiven Wert r[0] und speichert diesen
+für die Rückskalierung der Restenergie. Nach der Nullstellenbestimmung prüft die Gegenprobe den Polynomrest
+vor der Zuordnung zur Resonanz.
+
+Im direkten Kontrollpfad setzt der Prüfer vor der Rekursion die Fensterwerte ein und prüft nach jeder
+Ordnung die Rekursion durch Multiplikation der Toeplitzmatrix mit dem aktuellen Koeffizientenvektor. Bei
+Restenergie null endet die Erweiterung. Für ein konjugiertes Paar berichtet er nur den Pol mit positivem
+Winkel.
+
 ##### Kontrollfall 98
 
 **Polpaar und fehlende Anregung**
@@ -4519,6 +5528,13 @@ c_k=a_k\sum_{j=0}^{M-1}\ln(E_j)\cos(\pi k(j+1/2)/M).
 Der Faktor beträgt bei null $1/\sqrt M$, sonst $\sqrt{2/M}$. Konstante Logenergie trägt nur zum Gleichanteil
 bei.
 
+##### Bandintegration
+
+Jedes Dreieck mit Grenzen l < m < h erhält links (f − l) / (m − l) und rechts (h − f) / (h − m), außerhalb
+null. Bei f = m zählt der Wert eins genau einmal. Die Summe aus Binleistung mal Gewicht ergibt die
+Bandenergie. Die unabhängige Mel-Probe in LH-FA-141.a verwendet ihre eigene Skalierung. Bei identischen
+Grenzen scheitert die Profilbindung vor dem Logarithmus.
+
 ##### Kontrollfall 99
 
 **Logarithmus und erste Cepstralkomponente**
@@ -4547,6 +5563,18 @@ C=\sum_k f_k p_k,\qquad F=\|p_t-p_{t-1}\|_2,\qquad G=K\exp(\sum_k\ln(p_k)/K).
 
 Eine Nullkomponente setzt die Flatness auf null. Das erste gültige Fenster besitzt noch keinen
 Flux-Vergleich.
+
+##### Zweibinprobe
+
+Bei gleichen Leistungen auf 100 und 300 Hz beträgt der Schwerpunkt 200 Hz und die Flatness eins. Das folgende
+Leistungsprofil (1, 0) ergibt gegenüber (½, ½) einen Flux von √0,5 und Flatness null. Der Prüfer nutzt für
+das geometrische Mittel die Summe der Logarithmen erst nach der Nullprüfung. Ein Wechsel des Frequenzrasters
+beendet den Fenstervorgänger.
+
+Für das rechteckige Bandprofil summiert der Prüfer die Leistungen der Bins mit Mittenfrequenz ab der unteren
+bis exklusiv zur oberen Grenze. Die letzte deklarierte Nyquistgrenze darf den Endbin einschließen. Der Anteil
+ist die Bandsumme geteilt durch Gesamtleistung. Das Beispiel mit Leistungen eins und eins hat je getrenntem
+Band den Anteil 0,5.
 
 ##### Kontrollfall 100
 
@@ -4577,6 +5605,19 @@ O_t=\sum_k\max(0,A_{tk}-A_{t-1,k}),\quad (w_H,w_P,w_R)=\frac{(H^2,P^2,r)}{H^2+P^
 
 Die Profilreserve $r$ ist nichtnegativ. Bei Nenner null übernimmt die Restspur die Zelle vollständig.
 
+##### Trennung und Rückweg
+
+Im Kontrollbild mit H = 2, P = 1 und r = 0 sind die Masken 0,8 und 0,2. Der Rechner multipliziert beide mit
+derselben komplexen Zelle, addiert die Restzelle und kontrolliert per LH-FA-90.a die zeitgleiche Summe. Für
+die Einsatzprobe ordnet er jedem Peak höchstens einen Beginn innerhalb der Toleranz aus LH-FA-101 zu. Zwei
+Treffer auf denselben Sollbeginn zählen einmal.
+
+Das kleine Onsetprofil verwendet beidseits einen gültigen Vorgänger und Nachfolger. Es akzeptiert den
+ersten Wert eines Maximums oberhalb der gebundenen lokalen Schwelle, wenn der Anstieg gegenüber dem
+Vorgänger positiv ist. Bei zwei Kandidaten innerhalb der Sperrzeit bleibt der höhere, bei gleichen Höhen
+der frühere. Die Attackdauer ist der Abstand zum ersten Maximum vor dem nächsten Beginn oder dem gültigen
+Fensterende.
+
 ##### Kontrollfall 101
 
 **Einsatzzeit und Zuordnung im Toleranzbereich**
@@ -4604,6 +5645,18 @@ M_k=\left|\sum_n(a_n-\bar a)e^{-2\pi i kn/N}\right|,\quad f_k=kf_s/(NH).
 ```
 
 Ein konstanter Pegel liefert keine Modulationslinie. Über Lücken hinweg beginnt ein neues Raster.
+
+##### Bandrauschen
+
+Das Medianprofil sortiert je Band die Leistungen der als störungsdominiert freigegebenen Fenster. Bei den
+Werten 1, 9 und 2 ergibt sich 2 als Schätzwert. Der RMS-Anteil beträgt √2 in der gebundenen Bezugseinheit.
+Die stationäre Bandmessung und die zeitliche Modulation führen getrennte Gültigkeitsmasken. Eine fehlende
+Rauschprobe lässt den absoluten Rauschpegel offen.
+
+Für das adaptive Prüfprofil setzt der Schätzer auf jedem gültigen Störfenster den neuen Leistungswert auf α
+· Vorwert + (1 − α) · Messung. Den ersten gültigen Wert übernimmt er direkt. Die Unsicherheit des
+stationären Medianprofils verwendet den Median der absoluten Abstände zum Bandmedian. Für die Folge 1, 9, 2
+betragen diese Abstände 1, 7 und 0 und der Median eins.
 
 ##### Kontrollfall 102
 
@@ -4633,6 +5686,28 @@ V_s(d)=\sum_{(i,j)\in P_s}\mathbf1_{j-i=d}.
 
 Jedes Positionspaar zählt einmal. Das Maximum bestimmt den Versatz. Gleiche Maxima bleiben als Alternativen
 erhalten.
+
+##### Fehlalarmrate
+
+Der Prüfer ermittelt zuerst je Anfrage das größte zulässige Versatzvotum. Bei negativer Referenz zählt jede
+fälschlich freigegebene Identifikation höchstens einmal je Anfrage. Zwei Fehlentscheidungen unter 500
+negativen Anfragen ergeben 0,004. Schlüsselkollisionen innerhalb einer Anfrage vergrößern den Nenner nicht.
+Ein leerer Negativsatz liefert keine Quote.
+
+Im Vektorpfad bildet die Gegenprobe pro gültigem Zeitabschnitt den Mittelwert je Deskriptor. Sie zieht die
+gebundene Trainingsmitte ab und dividiert durch die positive Trainingsstreuung. Die Summe der Quadrate der
+Koordinatendifferenzen liefert nach der Wurzel den Abstand. Ein Vergleich verwendet dieselbe Version und
+Dimensionsmaske auf beiden Seiten.
+
+Im kleinen Paarprofil verknüpft der Extraktor jeden Anker nur mit den nächsten zugelassenen zeitlich
+späteren Peaks bis zur gebundenen Maximalzahl. Der Prüfer sortiert bei gleichem Abstand zuerst nach
+Frequenzindex, dann nach Kennung. Für jeden Schlüssel bildet er das kartesische Produkt der gespeicherten
+und angefragten Ankerzeiten und zählt identische Positionspaare einmal.
+
+Im Paarvergleich entstehen die drei Schlüsselwerte aus Ankerbin, Partnerbin und positiver Hopdifferenz. Der
+Index speichert dazu Quellkennung und absoluten Ankerhop. Das Labor wandelt den Versatz d durch
+Multiplikation mit der Schrittweite in Frames und anschließende Division durch die Abtastrate in Sekunden
+um.
 
 ##### Kontrollfall 103
 
@@ -4681,6 +5756,12 @@ Kennlinienmessung erfolgt nach dem Einschwingen je Pegelstufe und der Zeitvergle
 berechnete Sollkurve. Der Parameterrückschluss erhält die Detektorauswahl ausschließlich im deklarierten
 Paarprofil.
 
+##### Weiches Knie
+
+Im symmetrischen Referenzknie der Breite W > 0 gilt für die dB-Verstärkung zwischen T − W / 2 und T + W / 2
+der Wert (1 / R − 1) · (L − T + W / 2)² / (2W). Am unteren Rand ist er null, am oberen Rand (1 / R − 1) · W /
+2. Außerhalb gelten die geraden Äste. Bei W = 0 entscheidet unmittelbar das harte Knie.
+
 ##### Kontrollfall 104
 
 **Statische Kennlinie und Glättung getrennt prüfen**
@@ -4708,6 +5789,18 @@ G_{lim}=\min(0,T-L),\quad G_{exp}=(R-1)\min(0,L-T),\quad G_{AGC}=\mathrm{clip}(Z
 
 Die AGC verwendet RMS, der Limiter den Spitzenpegel. Zwischen den Gate-Schwellen bleibt der vorherige Zustand
 aktiv.
+
+##### Haltezähler
+
+Das Gate lädt beim letzten Überschreiten der Öffnungsschwelle die konfigurierte Haltezeit in Frames. Das
+Kontrollprofil zählt erst aufeinanderfolgende Werte unter der Schließschwelle. Bei zwei Halteframes bleiben
+die ersten zwei niedrigen Frames offen. Am dritten beginnt die Absenkung. Erneutes Öffnen setzt die Folge
+zurück. Der Limiter begrenzt den linearen Gain zusätzlich am tatsächlichen Spitzenwert.
+
+Für die statische Limiterprobe mit Peak 0,8 und Ceiling 0,5 beträgt die erforderliche lineare Verstärkung
+0,625. Nach dem Gain ergibt sich genau 0,5. Bei aktivierter Glättung prüft der Sollrechner zusätzlich die
+obere Schranke je gültigem Frame. Die Releasephase darf diese Grenze beim nächsten Peak erneut
+unterschreiten.
 
 ##### Kontrollfall 105
 
@@ -4738,6 +5831,16 @@ y[n]=\sum_b10^{G_b[n]/20}x_b[n].
 Im De-Esser greift die Absenkung nur im gewählten Zischband. Bei neutralen Gains dient die Crossover-Summe
 als Referenz.
 
+##### Komplementäre Aufteilung
+
+Die Zweibandprobe berechnet das obere Band als laufzeitgleiches Original minus Tiefpass. Für verzögertes
+Original 0,8 und Tiefpass 0,3 folgen 0,5 im Hochband. Mit Gain 0,5 im oberen Band entsteht 0,55. Das
+unkomprimierte Summensignal muss 0,8 treffen. Mehrbänder verwenden die Differenzen aus LH-FA-94.a.
+
+Die binäre Kontrollteilung kann mit drei geordneten Tiefpässen L₁, L₂, L₃ auf vier Bänder erweitert werden.
+Die Summe L₁ + (L₂ − L₁) + (L₃ − L₂) + (Original − L₃) ergibt das verzögerte Original. Für eine andere
+deklarierte Crossoverfamilie verwendet die Probe deren vollständige Phasenantwort.
+
 ##### Kontrollfall 106
 
 **Neutrale Summe mit einem dynamischen Band**
@@ -4764,6 +5867,13 @@ u=(F-S)/(F+S),\quad g=1+a\max(u,0)+b\max(-u,0).
 ```
 
 Bei Stille gilt Verstärkung eins. Die beiden Faktoren steuern Anstieg und Ausklang getrennt.
+
+##### Kontrolle der Segmentenergie
+
+Für F = 0,6 und S = 0,2 beträgt u exakt 0,5. Bei a = 1 ergibt sich g = 1,5. Bei konstantem Gain im
+Attackfenster beträgt die RMS-Änderung 20 · log₁₀(1,5) ≈ 3,522 dB. Für zeitabhängigen Gain misst der Prüfer
+die bearbeiteten Werte erneut über dasselbe Fenster. Eine negative Freigabeverstärkung scheitert im
+unipolaren Profil.
 
 ##### Kontrollfall 107
 
@@ -4797,6 +5907,17 @@ y[n]=g[n]x[n-D].
 
 Der Anfang liest null. Beim Leeren folgen die letzten $D$ Nutzframes mit der gebundenen Detektorfortsetzung.
 
+##### Pfadgrenzen
+
+Nach Angleichung von Sidechain und Hauptweg kommt ein Hauptimpuls auf Frame 80 bei Vorgriff 12 am Ausgang auf
+92 an. Der Prüfer legt den Steuerimpuls getrennt auf 88. Die erwartete Verstärkung stammt aus der Steuerfolge
+auf Frame 92. Bei getrennten Kanälen kontrolliert er zusätzlich einen nicht adressierten Ausgang mit
+neutralem Gain.
+
+Ein interner Impuls im Hauptzweig dient zusätzlich als Negativkontrolle des gewählten externen Detektors.
+Bei stummem externem Port und unverändert aktivem externem Modus darf dieser Impuls keinen neuen Trigger
+auslösen.
+
 ##### Kontrollfall 108
 
 **Lookahead auf der ursprünglichen Zeitachse**
@@ -4829,6 +5950,23 @@ b=\frac{\sum_i(L_i-\bar L)(Y_i-\bar Y)}{\sum_i(L_i-\bar L)^2},\quad R=1/b,\quad 
 
 Nur eine Steigung zwischen null und eins mit positiver Eingangsvarianz identifiziert beide Größen.
 
+##### Zeitkonstante aus dem Sprung
+
+Für konstantes Ziel z und zwei benachbarte geglättete Werte a,b folgt der Gedächtnisfaktor α = (b − z) / (a −
+z). Bei 0 < α < 1 ist τ = −1 / (fₛ · ln α). Der Prüfer bildet den Median getrennt für Attack und Release in
+der deklarierten Glättungsdomäne. Bei a = z fehlt eine auswertbare Differenz.
+
+Für den Sprungversuch mit Makeup M zieht der Prüfer zuerst M vom Ausgangspegel ab. Bei mehreren stationären
+Punkten oberhalb des Knies berechnet er die Regressionssteigung b nach LH-FA-112.a mit Eingangspegel als
+unabhängiger Größe. Die Ratio ist 1 / b und der Schnitt mit der Diagonalen ergibt die Schwelle. Bei
+unbekanntem M liefert ein zweites unkomprimiertes Intervall die Pegeldifferenz. Eine einzelne Gerade bestimmt
+M und Schwelle gemeinsam nur bis auf Alternativen.
+
+Für einen positiven Pegelanstieg um 12 dB bei gleichzeitigem Ausgangsanstieg um 3 dB oberhalb des Knies
+folgt b = ¼ und damit Ratio vier. Bei korrigiertem Eingangs- und Ausgangspaar −8 und −17 dB ergibt sich der
+Schnitt bei (−17 + 2) / 0,75 = −20 dB. Der Test wiederholt den Verlauf mit geänderter Reihenfolge der
+Plateaus zur Kontrolle des Zustands.
+
 ##### Kontrollfall 109
 
 **Inversion zweier stationärer Punkte**
@@ -4857,6 +5995,12 @@ u_n=x_n\min(1/g_n,10^{B/20}),\qquad y_n=g_{neu}(u)_n u_n.
 
 Vor der neuen Dynamikstufe markiert die Verarbeitung begrenzte Frames. Bei geschlossenem Gate entfällt die
 Division.
+
+##### Fehlerreduktion gegen die Quelle
+
+Die Grenzprobe misst die normierten Fehler vor und nach der Rückrechnung gegen dieselbe verdeckte Referenz.
+Bei positivem Vorfehler 0,20 und Nachfehler 0,14 ergibt sich 30 % Abnahme. Jeder Blindfall nutzt nur die
+gebundenen Beobachtungen für die Schätzung. Die Sollspur wird erst zum unabhängigen Vergleich geöffnet.
 
 ##### Kontrollfall 110
 
@@ -4911,6 +6055,18 @@ $20\log_{10}(|H_b|/|H_{ref,b}|)$ aus. Referenznullstellen erhalten einen separat
 
 Beim Einzelimpuls kürzt sich die Rechnung auf $h[k]=y[10+k]/0{,}5$.
 Damit ergeben sich $r[12]=0{,}125$ und $r[13]=-0{,}0625$.
+
+##### IR-Vergleich und Gegenfaltung
+
+Die Gegenprobe ersetzt in SPEC-065 das Original durch die Soll-IR und die Rekonstruktion durch die gemessene
+IR einschließlich Vorlauf. Für Sollwerte 1 und 0,5 und Istwerte 1 und 0,4 folgt IR-E = 0,01 / 1,25 = 0,008.
+Der Prüfer vergleicht die Laufzeit vor jeder Verschiebung. Bei mehreren Pfaden bildet er je Eingangskanal das
+Faltungsprodukt und summiert gemäß LH-FA-93.a.
+
+Für eine gemessene Vollbandantwort mit Sollbetrag 0,5 und Istbetrag 0,55 folgt 20 · log₁₀(1,1) ≈ 0,82785 dB.
+Eine Sollposition 12 und Istposition 13 liefern einen Frame Laufzeitfehler. Energie, Laufzeit und
+Frequenzgang müssen am selben Versuch jeweils die eigene Grenze treffen. Die Bandmaske wird vor dem Vergleich
+fixiert.
 
 ##### Kontrollfall 111
 
@@ -4979,6 +6135,23 @@ Logarithmusauswertung. Der Bericht kennzeichnet die Hochrechnung und nennt das t
 Für Resonanzen sucht der Prüfer lokale Betragsmaxima mit zwei gültigen Nachbarn im Messband.
 Ein Plateau zählt einmal mit seiner Mitte. Für Bin $k$ gilt $f_k=k f_s/N_{FFT}$.
 
+##### Gerade und Kreuzung
+
+Für Pegelverlauf D mit Zeiten t ist die Steigung die Summe der Produkte beider Mittelwertabweichungen geteilt
+durch die Summe der quadrierten Zeitabweichungen. Der Achsenabschnitt beträgt Mittelwert(D) minus Steigung
+mal Mittelwert(t). Bei −100 dB/s im frühen Intervall folgen EDT = 0,6 s und bei −50 dB/s im späten Intervall
+RT60 = 1,2 s. Die beiden Gültigkeitsentscheidungen sind unabhängig.
+
+Für das direkte Faltungsprofil addiert der Prüfer die Nullfortsetzungen vor dem Direktschall, den
+Direktbereich, die frühen Reflexionen und den späten Anteil am unveränderten Index. Für den Bandvergleich
+bei 48 kHz liegen die Zentren einer 4800-Punkte-DFT 10 Hz auseinander. Ein inneres lokales Maximum bei Bin
+50 liefert 500 Hz. Bei zwei gleich hohen Nachbarbins 50 und 51 ergibt die Plateaumitte 505 Hz.
+
+Für die Resonanzzuordnung bildet das Labor aus der gewählten IR die DFT nach LH-FA-90.a und verwirft
+Stützstellen ohne verlässliche Anregung vor der Maximumsuche. Die Vergleichsprobe mit vier Restenergien 1,
+0,1, 0,01 und 0,001 entspricht den vier Pegeln 0, −10, −20 und −30 dB. Die verfügbare Strecke trägt nur die
+zulässigen Teilurteile.
+
 ##### Kontrollfall 112
 
 **Abklingstrecke und direkte Ankunft**
@@ -5029,6 +6202,23 @@ q=1-\frac{E_{nach}}{E_{vor}}.
 Bei 0,10 vor und 0,07 nach der Korrektur ist die Grenze von 30 % erreicht.
 Bei Ausgangsfehler null bleibt der Quotient undefiniert. Der Bericht führt diesen Fall separat.
 
+##### Begrenzte Entfaltung
+
+Der Prüfer berechnet zuerst die regularisierte Inverse, faltet sie mit der trockenen Mess-IR und vergleicht die
+komplexe Antwort mit dem Ziel auf der gültigen Maske. Bei Betrag zwei und Ziel eins beträgt der exakte reelle
+Kehrwert 0,5. Positive Regularisierung verringert den Betrag. Eine technische Probe mit reinem Laufzeitglied
+verlangt einen gebundenen Vorlauf für eine frühere Zielantwort.
+
+Die kleine Blindprobe passt pro gültigem Ausklang eine Gerade an den Pegel an. Bei Steigung m in dB/s und
+Hopdauer H in Sekunden multipliziert der Prüfer die letzte geschätzte späte Leistung mit 10 hoch (m · H /
+10). Die beobachtete Leistung abzüglich dieser Prognose ergibt nach Begrenzung auf null die geschätzte
+Direktleistung. Bei positiver beobachteter Leistung multipliziert der Pfad den komplexen Eingang mit der
+Wurzel des geschätzten Direktanteils an dieser Leistung. Die Schutzmaske aus SPEC-049 hat Vorrang.
+
+Bei der Blindprobe initialisiert der Prüfer den Schätzer für den späten Anteil mit der Leistung am
+festgelegten ersten Punkt des späten Ausklangs. Für den nächsten Zeitpunkt übernimmt er die Prognose als
+neuen Zustand. Ein neuer direkter Einsatz beendet diesen isolierten Ausklang vor der nächsten Schätzung.
+
 ##### Kontrollfall 113
 
 **Regularisierung am Rand der Anregung**
@@ -5073,6 +6263,17 @@ P_{Lj}=\cos\theta_j,\qquad P_{Rj}=\sin\theta_j,\qquad y[n]=P x[n].
 In der Mitte liefert ein Einzelwert eins zweimal $1/\sqrt{2}$ und damit Gesamtenergie eins.
 Die Endpositionen legen die gesamte Energie auf jeweils einen Kanal. Werte außerhalb des Bereichs
 scheitern bei der Profilprüfung.
+
+##### Panning und Laufzeit
+
+Für die normierte Position p von links null bis rechts eins verwendet das Equal-Power-Profil cos(π · p / 2)
+und sin(π · p / 2). In der Mitte beträgt die Leistung je Kanal die Hälfte. Für die Laufzeit sucht die
+Gegenprobe das Maximum der normierten Korrelation gemäß LH-FA-92.a. Gleiche periodische Maxima ergeben
+mehrere mögliche Versätze.
+
+Der Fall mit identischem Signal in beiden Kanälen ergibt M gleich diesem Eingang und S gleich null. Bei nur
+linkem Signal und stummem rechten Kanal folgen für den Kontrollpegel eins M = S = ½. Der Prüfer bildet
+daraus für jeden Kanal den maximalen absoluten Rücklauffehler auf den ursprünglichen Samplepositionen.
 
 ##### Kontrollfall 114
 
@@ -5121,6 +6322,13 @@ w_j\ge0,\quad \alpha>0,\qquad h_e[k]=\sum_j w_j h_{ej}[k].
 
 Beide Ohren verwenden dieselben Gewichte und denselben Zeitursprung. Bei exaktem Treffer gilt Gewicht
 eins für den Messpunkt. Außerhalb der Abdeckung entfällt die Interpolation. Die Faltung folgt LH-FA-112.a.
+
+##### Interpolation eines Ohrpaars
+
+Der Prüfer schneidet den Richtungsstrahl mit der Ebene der drei HRIR-Stützpunkte. Er löst die drei
+Koordinatengleichungen zusammen mit Gewichtssumme eins für drei Gewichte und positiven Strahlfaktor. Die
+Druckwerte der Eckpunkte 1, 0 und −1 ergeben mit Gewichten ½, ¼ und ¼ den Wert ¼. Degenerierte Dreiecke
+scheiden vor der Wahl aus. Die Impulsprobe prüft beide Ohren einzeln.
 
 ##### Kontrollfall 115
 
@@ -5183,6 +6391,19 @@ Ein Anstieg von eins auf zwei ergibt 3,0103 dB. Der Winkelfehler ist der Arkusko
 $[-1,1]$ begrenzten Skalarprodukts aus Soll- und Schätzrichtung in Grad. Beide Mediane entstehen
 getrennt über die vorab unterscheidbaren Fälle.
 
+##### Fehler am Winkelübergang
+
+Im ebenen Profil ist die Differenz der Betrag des auf −180° bis unter 180° reduzierten Winkelrests. Zwischen
+358° und 3° ergeben sich 5°. Für Raumvektoren gilt die Skalarproduktregel. Je Lauf werden Ziel und Störer mit
+derselben eingefrorenen Richtungswahl summiert. Eine erneute Suche je Einzelquelle würde die SIR-Gegenprobe
+verfälschen.
+
+Für die dreidimensionale Gegenprobe normiert der Prüfer beide Richtungsvektoren, begrenzt ihr Skalarprodukt
+auf −1 bis +1 und wandelt dessen Arkuskosinus durch Multiplikation mit 180 / π in Grad um. Die
+Laufzeitsumme gleicht auf den spätesten Kanal aus. Zwei identische Impulse auf den ausgerichteten
+Positionen jedes einer Zweiergruppe zugeordneten Kanals liefern nach Division durch zwei wieder einen
+Einheitsimpuls.
+
 ##### Kontrollfall 116
 
 **Geometrische Grenze einer Laufzeit**
@@ -5219,6 +6440,23 @@ Für Binfrequenz $w=2\pi k/N$, Analysehop $A$ und tatsächlichen Synthesehop $B$
 Die erste gültige Analysephase initialisiert den Ausgang. Bei neuem Transientenanker startet die Integration
 dort neu.
 
+##### Integration auf ganzen Hops
+
+Für nominellen Stretch s und Analysehop A setzt das Prüfprofil die Syntheseposition auf R(m · s · A) gemäß
+LH-FA-95.a. Die Differenz aufeinanderfolgender Positionen ergibt B. Bei s · A = 2,5 entstehen Positionen 0,
+3, 5 und 8. In der Synthese folgen die Phasenschritte genau diesen Abständen. Der Rückweg normalisiert mit
+der tatsächlichen Fensterdeckung.
+
+Im Kontrollpfad für markierte Transienten übernimmt der Renderer am Anker die Analysephase und hält in
+benachbarten gültigen Bins die gewickelte Differenz zur zugeordneten lokalen Spitze fest. Der Zeitplan
+begrenzt die Stütze auf den Abstand zum nächsten Anker. Ein leeres Spektrum erzeugt keine neue
+Phasenreferenz.
+
+Im technischen Neutralversuch haben Analyse und Synthese denselben Hop. Der Rest nach Abzug der nominalen
+Binbewegung wird auf das Intervall von −π einschließlich bis π exklusiv abgebildet. Bei positivem Binbetrag
+ergibt die Integration wieder die gemessene Phase modulo 2π. Dies prüft den internen Pfad unabhängig von
+der direkten Weiterleitung.
+
 ##### Kontrollfall 117
 
 **Phasentransport mit geändertem Hop**
@@ -5247,6 +6485,12 @@ p=2^{c/1200},\quad u_j=jp,\quad N_{out}=\mathrm{round}(Nd).
 
 Die Zwischenstreckung um $dp$ liefert den Lesebereich für $u_j$. Die endgültige Länge folgt direkt aus der
 Eingabe.
+
+##### Achsenprobe in beiden Richtungen
+
+Bei p = 2, d = 0,75 und 800 Frames entstehen nominal 1200 Zwischenframes und 600 Zielframes. Die letzte
+Leseadresse ist 1198. Das Interpolationsprofil begrenzt vor dem Lesen auf das zulässige Band aus LH-FA-95.a.
+Der Sollprüfer misst Frequenz und Länge separat nach der Laufzeitbereinigung.
 
 ##### Kontrollfall 118
 
@@ -5277,6 +6521,16 @@ Y(f)=\frac{X(f)}{H(f)}H(f/q).
 Der Renderer interpoliert logarithmische Pegel innerhalb des gültigen Bands. Bei Erhaltung nutzt er die
 ursprüngliche Hülle am Zielbin.
 
+##### Erhaltung mit verschobenem Träger
+
+Bei Pitchfaktor p und gewünschtem Hüllkurvenfaktor q ersetzt der Prüfer im bereits transponierten Spektrum
+den Faktor H(f / p) durch H(f / q). Für p = 2 und q = 1 folgt bei 1000 Hz die Korrektur H(1000) / H(500). Nur
+bei gültigem Nenner und innerhalb des gemeinsamen Stützbereichs ist dieser Quotient messbar.
+
+Bei Formanterhaltung und verstimmter Quelle setzt der Prüfer den Zielhüllkurvenfaktor auf eins. Nach der
+Rücktransformation misst er die Formanten erneut nach LH-FA-98.a. Damit erfasst er auch Fehler der Synthese
+außerhalb der ursprünglichen Analysebins.
+
 ##### Kontrollfall 119
 
 **Resonanzbewegung bei erhaltener Anregung**
@@ -5306,6 +6560,18 @@ t=\arg\min_{s\in S}|s-c|,\qquad p=2^{a(t-c)/1200}.
 Die Profilregel löst gleiche Abstände auf. Jeder zusätzliche Harmoniepfad multipliziert mit seinem eigenen
 Intervallfaktor.
 
+##### Entscheidung an der Skalenmitte
+
+Das Prüfprofil rechnet jeden erlaubten Ton relativ zur gleichen positiven Bezugsfrequenz in Cent um. Bei
+Gleichstand hält es das bisherige der beiden Ziele, sonst das tiefere. Am ersten ungestimmten Frame endet der
+aktuelle Zielpfad. Eine Harmonisierung übernimmt die korrigierte Zeitachse und fügt pro Zweig das gebundene
+Intervall vor der Frequenzumrechnung hinzu.
+
+Das lineare Übergangsprofil interpoliert die Zielabweichung in Cent nach LH-FA-150.a und führt die Ratio erst
+dem Pitchpfad zu. Mit Korrekturanteil ½ und gemessener Abweichung +80 Cent zur einzigen Zielposition beträgt
+der angewandte Schritt −40 Cent. Der verbleibende Abstand ist +40 Cent. Unstimmhafte Regionen umgehen die
+logarithmische Umrechnung.
+
 ##### Kontrollfall 120
 
 **Gleicher Abstand zu benachbarten Stufen**
@@ -5333,6 +6599,12 @@ e_b[n]=\sqrt{\sum_{j=0}^{W-1}m_b[n-j]^2/W},\quad y[n]=\sum_b c_b[n]\tilde e_b[n]
 ```
 
 Die Tilde bezeichnet die geglättete Hüllkurve gemäß LH-FA-104.a. Der Kaltstart verwendet Nullfortsetzung.
+
+##### Unabhängige Bandprobe
+
+Für Modulatorwerte 0, 1, 0, −1 im Fenster der Länge vier ergibt sich √0,5. Bei stationärem Hüllwert,
+Bezugspegel √0,5 und Trägerwert 0,25 folgen 0,25 als Beitrag. Der Prüfer bandfiltert den Summenausgang erneut
+und vergleicht je Band die RMS-Folge mit der unabhängigen Zielspur auf laufzeitgleichen Fenstern.
 
 ##### Kontrollfall 121
 
@@ -5362,6 +6634,13 @@ p=\phi_A+w\mathrm{wrap}_{[-\pi,\pi)}(\phi_B-\phi_A),\quad X=((1-w)A+wB)e^{ip}.
 
 Der Renderer führt die resultierende Phase über die Zeit fort. Bei einer stummen Seite gilt die Phase der
 belegten Seite.
+
+##### Phasenrand
+
+An der halben Umdrehung bildet die Kontrollregel +π auf −π ab. Für einen stummen Bin und einen belegten Bin
+übernimmt sie im Inneren die Phase des belegten Bins. Bei zwei stummen Bins ist die komplexe Ausgabe null.
+Die Endpunkte kopieren die jeweils gewählte Eingangsrepräsentation vor der Interpolation. Die Probe
+vergleicht anschließend die rekonstruierte Wellenform.
 
 ##### Kontrollfall 122
 
@@ -5395,6 +6674,18 @@ V(n,d)=o_n+\max_b(V(n-d,b)-\lambda\ln^2(d/b)),\qquad BPM=60f_s/(Hd).
 Startpunkte erhalten ihre Einsatzstärke. Rückzeiger führen vom besten Endpunkt zur Pulsfolge. Stille bleibt
 offen.
 
+##### Rückweg zum Puls
+
+Der Prüfer speichert zu jeder Pulspfadposition den vorigen Abstand und den zugehörigen Frame. Er startet beim
+größten gültigen Endwert und folgt den Zeigern rückwärts bis zur Startmarke. Bei 48 kHz und Hop 480
+entsprechen 50 Schritte 0,5 s. Das Gitter enthält dann auch 25 und 100 Schritte, soweit der Tempobereich sie
+zulässt. Das Tempo einer Pause bleibt unbesetzt.
+
+Das Kontrollprofil initialisiert für jeden zulässigen Start und Abstand den Pfadwert mit dem lokalen
+Einsatzwert abzüglich gebundener Startkosten. Eine Fortsetzung setzt einen erreichbaren positiven
+Vorgängerabstand voraus. Bei gleicher Evidenz für doppelte und einfache Geschwindigkeit führt der Bericht
+beide Kandidaten nach SPEC-045.
+
 ##### Kontrollfall 123
 
 **Pulsraster und Zählung knapp vor einer Grenze**
@@ -5424,6 +6715,17 @@ C(p)=\sum_i a_i v_{(i-p)\bmod L}/(\|a\|_2\|v_{wiederholt}\|_2).
 Die wiederholte Vorlage umfasst exakt den Beobachtungsbereich. Nullnorm oder gleiche Maxima verhindern eine
 eindeutige Wahl.
 
+##### Taktkarte
+
+Je Kandidatenphase p liegt ein Taktanfang genau bei einem Pulsindex i mit Rest null für (i − p) geteilt durch
+L. Für L = 3 und p = 1 sind 1, 4 und 7 Anfänge. Das Prüfprofil bindet für 6/8 zwei Dreiergruppen auf dem
+Achtelraster. Die Tempokarte speichert zusätzlich die Pulsdauer und die Bezugsnote, damit eine andere
+Zähleinheit denselben Zeitpunkt beschreibt.
+
+Für ein kurzes Referenzraster mit drei Taktpositionen und Akzenten 1, 0, 0, 1, 0, 0 ergibt die wiederholte
+Einheitsvorlage auf den Positionen 0 und 3 den Score eins. Die beiden anderen zyklischen Verschiebungen
+liefern null. Das Labor vergleicht die zusammengesetzte Taktart zusätzlich auf der feineren Unterteilung.
+
 ##### Kontrollfall 124
 
 **Unterschied zwischen Pulszahl und Gruppierung**
@@ -5446,6 +6748,17 @@ Für den Swing-Anteil in Prozent bei drei aufeinanderfolgenden Rasterereignissen
 Mikro-Timing ist die signierte Differenz zum zugeordneten Raster in ms. Die Zusammenfassung
 speichert Akzent und Streuung je Position. Ohne verlässliche Paargrenzen bleibt Groove unbestimmt. Ein nicht
 steigendes Nutzerraster ist ungültig.
+
+##### Signierte Abweichung
+
+Für die mittlere Position eines Paars ergibt sich der Versatz gegenüber gerader Unterteilung als t₁ − (t₀ +
+t₂) / 2. Bei Zeiten 0, 0,3 und 0,5 s sind das +50 ms und 60 % Swing. Das Profil gruppiert die Reste nach
+Rasterposition. Die Streuung der vollständigen Probe ist die Wurzel der mittleren quadratischen Abweichung
+vom Gruppenmittel.
+
+Für ein gewünschtes Swing-Verhältnis als langer zu kurzem Abstand teilt der Prüfer den Swing-Prozentwert
+durch 100 minus diesen Wert. 60 % ergeben 60 / 40 = 1,5. Bei nicht aufeinanderfolgenden Ereignissen bleibt
+die Zuordnung zum Paar offen.
 
 ##### Kontrollfall 125
 
@@ -5482,6 +6795,18 @@ x_k=\sum_{i:k_i=k}t_i e_i,\qquad s_r=\sum_k x_k m_{(k-r)\bmod12}/(\|x\|_2\|m\|_2
 Das Profil vergleicht jede Modusmaske $m$ bei gleicher Evidenz. Identische Mengen benötigen zusätzliche
 Zentrumsevidenz.
 
+##### Zeitgewichteter Treffer
+
+Der Prüfer vereinigt die Intervallgrenzen der Schätzung und der gültigen Referenz. Er zählt die Länge jeder
+Teilstrecke genau einmal, wenn die Sollklasse unter den ersten k verschiedenen Kandidaten liegt. Sieben
+passende und drei verfehlte Sekunden ergeben 70 %. Bei nicht belegten gültigen Abschnitten bleibt die Dauer
+im Nenner.
+
+Im kleinen Erkennungsprofil ist die Modusmaske auf den sieben Stufen eins und sonst null. Die erste Stufe
+erhält zusätzlich das gebundene Grundtongewicht. Die zeitliche Rekursion folgt LH-FA-12.a mit dem Paar aus
+Zentrum und Modus als Zustand. Ohne Grundtongewicht ergeben rotierte Modi gleicher Tonmenge eine gemeinsame
+Evidenzgruppe.
+
 ##### Kontrollfall 126
 
 **Gewichtung eines tonalen Wechsels**
@@ -5511,6 +6836,13 @@ d=(r-z)\bmod12,\qquad I=\lbrace i:s_i=d\rbrace.
 Bei eindeutigem Index prüft der Rechner die Qualität der zugehörigen Stufe. Skalenfremde Fälle bleiben
 gesondert sichtbar.
 
+##### Funktionsfolge
+
+Das einfache Durprofil ordnet den Grundabständen 0, 5 und 7 bei passender Qualität die Funktionen T, S und D
+zu. Beim Übergang von Abstand 7 auf 0 prüft es vor dem Kadenzentscheid das unveränderte Zentrum. Für die
+Vergleichsdauer schneidet es die beiden Akkordabschnitte an jeder Zentrumgrenze. Ein Wechsel innerhalb der
+Folge teilt den Befund.
+
 ##### Kontrollfall 127
 
 **Wechsel des Bezugsrahmens**
@@ -5539,6 +6871,18 @@ D_n=\left\|\frac1W\sum_{i=1}^W(v_{n-i}-v_{n+i-1})\right\|_2^2.
 
 Lokale Maxima über der Profilschwelle bilden Grenzen. Nur vollständige beidseitige Fenster zählen.
 
+##### Getrennte Ereignisspuren
+
+Für gleichzeitige Treffer verschiedener Schlagklassen erfolgt der 1:1-Abgleich innerhalb der Klasse. Eine
+Vertauschung zweier verschiedener Sollklassen bei getrennten Zeitpunkten außerhalb der Toleranz ergibt zwei
+fehlende und zwei zusätzliche Ereignisse. Für Abschnittsgrenzen benutzt der Prüfer eine separate Paarung.
+Instrumentenlabels verwenden den Mengentest aus LH-FA-73.a.
+
+Der kleine Klassifikator bildet pro Einsatz den normierten Energievektor aus tiefem, mittlerem und hohem Band
+und ergänzt die Zeit bis zum Hüllkurvenmaximum und die Dauer bis zum ersten Unterschreiten der Halbleistung.
+Für jede vorab gebundene Klasse bestimmt er den Abstand gemäß LH-FA-73.a. Bei Überschreitung der jeweiligen
+Annahmegrenze bleibt die Klasse offen. Getrennte Masken erlauben gleichzeitige Treffer.
+
 ##### Kontrollfall 128
 
 **Eindeutige Paarung von Abschnittsgrenzen**
@@ -5565,6 +6909,12 @@ r=e^{-\pi B/f_s},\qquad \theta=\frac{2\pi f_{\mathrm{Formant}}}{f_s}
 Die Resonanzpaare formen die Hülle. Bandbreite $B$, Formantfrequenz und Rate $f_s$ stehen in Hz. Der
 LPC-Pfad prüft das Nennerpolynom vor dem Rendern. Ohne Anregung und mit Nullzustand entsteht Stille. Der
 deterministische Vergleich hält Seed und Filterzustand fest.
+
+##### Reelle Resonanzstufe
+
+Ein konjugiertes Paar mit Radius r und Winkel θ liefert den Nenner 1 − 2r · cos(θ) · z⁻¹ + r² · z⁻². Der
+Prüfpfad führt je Resonanz zwei eigene Vorgängerwerte und normiert den Zähler am vereinbarten Bezugspunkt.
+Die Rückrechnung mit LH-FA-98.a liefert aus −fₛ · ln(r) / π wieder B. Bei positivem B liegt r unter eins.
 
 ##### Kontrollfall 129
 
@@ -5595,6 +6945,17 @@ b_n=\lfloor r_{n-1}+u_n\rfloor,\quad r_n=r_{n-1}+u_n-b_n.
 
 Die Pulszahl entspricht dem ganzzahligen Anteil der kumulierten Vorgabe. Der Rest überlebt die Blockgrenze.
 
+##### Stückweise Phasenabbildung
+
+Im Zweisegmentprofil verbindet die Kurve die Punkte (0,0), (a,b) und (1,1) mit 0 < a < 1 und 0 ≤ b ≤ 1. Bis a
+gilt b · p / a. Darüber gilt b + (1 − b) · (p − a) / (1 − a). Bei a = ¼ und b = ½ erhält die Quellenfunktion
+für p = ⅝ die Phase ¾. Beide Äste treffen am selben Wert b zusammen.
+
+Die Gegenprobe summiert die ersten n Sollanteile unabhängig von den einzelnen Überträgen. Nähe zu einer
+Ganzzahl behandelt sie mit dyadischen Sollanteilen im Kurzversuch. Für vier Werte 0,5 ab Rest null ergeben
+sich zwei Pulse und ein Endrest null. Nach Downsampling bleibt die Dichtemessung an die interne Achse
+gebunden.
+
 ##### Kontrollfall 130
 
 **Übertrag des Pulszählers**
@@ -5617,6 +6978,18 @@ x_{n+1}=r\,x_n(1-x_n), \qquad x_0\in[0,1],\quad r\in[0,4].
 Stochastische Quellen verwenden getrennte Zufallszustände und Bandhüllen für Atem-
 und Reibelaute. Zustandsverletzungen stoppen den Lauf vor Ausgabe ungültiger Werte. Die statistische Prüfung
 gruppiert die Seeds je Profil gemäß LH-QA-68.
+
+##### Unabhängige Zufallszweige
+
+Die Kontrollquelle bildet aus einem vorzeichenlosen 32-Bit-Wort w den Wert (w + 0,5) / 4294967296 und
+zentriert mit dem Faktor zwei und anschließender Subtraktion von eins. Der Sollrechner filtert die Folge pro
+Band mit festem Anfangszustand. Er bestimmt je Seed Mittelwert und Leistung vor der Gruppenstatistik. Eine
+andere Blockaufteilung verbraucht pro gültigem Schritt dieselbe Zahl von Wörtern.
+
+Der Seed-Gegenversuch führt die Zustandsprobe aus LH-FA-152.a bei gleichem Generatorprofil auf dem nächsten
+noch ungelesenen Wort durch. Für das chaotische Profil berechnet er die ersten Schritte in der festgelegten
+Auswertungsreihenfolge und vergleicht längere Folgen über die gebundenen statistischen Merkmale, sobald das
+Profil einen statistischen Vergleich vorsieht.
 
 ##### Kontrollfall 131
 
@@ -5647,6 +7020,18 @@ w=\mathrm{clip}((v-a)/(b-a),0,1),\qquad y=(1-w)x_1+w x_2.
 
 Eine Mischspanne benötigt $b>a$. Ein einzelner gemeinsamer Punkt folgt der Prioritätsregel.
 
+##### Zonenstimmung
+
+Für Sollfrequenz f, Wurzelfrequenz g und Ressourcenrate R beträgt der Leseschritt R · f / (fₛ · g). Bei 24
+kHz und 48 kHz sowie dem Verhältnis zwei folgt Schritt eins. Jede überblendete Zone erhält ihren eigenen
+Schritt und Loopzustand. Die Komponenten werden erst nach dem Ratenabgleich mit den Zonengewichten
+multipliziert.
+
+Vor der Gewichtung schneidet der Plan die zulässigen Bereiche aller Kriterien. Bei gebundenem Intervall von
+Velocity 48 bis 80 und Velocity 56 beträgt der normierte Abstand (56 − 48) / 32 = ¼. Die Gewichte betragen
+¾ und ¼. Die zweite Ressource muss auch dann gültig sein, wenn ihr Beitrag erst im nächsten Schritt positiv
+wird und sie als Pflichtressource gebunden ist.
+
 ##### Kontrollfall 132
 
 **Überblendung zweier lokaler Zonen**
@@ -5671,6 +7056,12 @@ f_{\mathrm{Stimme}}=f\,2^{\Delta_{\mathrm{Cent}}/1200}
 $f$ bezeichnet die Ausgangsfrequenz in Hz. Bei einer Stimme entfällt die Spreizung. Glide
 interpoliert logarithmisch von der aktuellen zur neuen Frequenz bis zum Zielframe. Die Verwaltung rechnet
 alle Unterstimmen auf das gemeinsame Stimmenlimit an.
+
+##### Verteilung der Unterstimmen
+
+Bei M > 1 und halber Breite c in Cent erhält die nullbasierte Stimme j den Offset c · (2j / (M − 1) − 1). Für
+M = 3 ergeben sich −c, 0 und +c. Jede Stimme verwendet denselben interpolierten Grundwert des Glides vor der
+Verstimmung. Das Prüfprofil teilt die kohärente Summe durch M. Für eine Einzelstimme entfällt der Offset.
 
 ##### Kontrollfall 133
 
@@ -5702,6 +7093,12 @@ f_i=f_r2^{(c_i-c_r+b)/1200}.
 Bei gespeicherten Abweichungen zur Gleichstufigkeit addiert der Leser vorab 100 Cent je Notenschritt zur
 Abweichung.
 
+##### Kanalbezogener Ausdruck
+
+Eine Änderung um 25 Cent am Mitgliedskanal und −10 Cent am Master ergibt im additiven Profil +15 Cent für die
+betroffene Stimme. Bei den übrigen Mitgliedern ohne eigenen Bend bleiben −10 Cent. Note-off entfernt die
+Bindung der Ereigniskennung. Der Prüfer wertet jede Sollzeit auf der vorab festgelegten Ausdrucksspur aus.
+
 ##### Kontrollfall 134
 
 **Bezugston und Ausdruck am Mitgliedskanal**
@@ -5729,6 +7126,13 @@ P=2(N-1),\quad j=k\bmod P,\quad i=\min(j,P-j).
 ```
 
 Eine einzelne Belegung nutzt immer Index null. Eine leere Belegung erzeugt kein neues Gate.
+
+##### Gate über Tempowechsel
+
+Für Schrittlänge z in Ticks und Gateanteil g bestimmt der Plan den zweiten Zeitpunkt aus Starttick plus g ·
+z. Beide absoluten Positionen durchlaufen getrennt die Integration aus LH-FA-69.a. Bei 240 Ticks und g = ¾
+liegen 180 Ticks zwischen Beginn und Ende. Der Pedalzustand der nachgelagerten Stimme ändert den
+protokollierten Gatezeitpunkt nicht.
 
 ##### Kontrollfall 135
 
@@ -5788,6 +7192,18 @@ Dividiere die Gesamtsumme durch 40 mal Framezahl mal Kanalzahl. Der Log-Floor gi
 gegen Stille ergibt eine isolierte Leistung 1 zwischen zwei inneren Bandspitzen $1/40=0{,}025$,
 da sich die beiden Gewichte zu eins ergänzen. Ein isolierter DC-Bin liefert 0.
 
+##### Kontrolle des Logterms
+
+Für normierte Beträge eins und 0,1 liegt die Logdifferenz bei 20 dB. Bei einer einzigen solchen Abweichung in
+M Zellen und sonst identischen Werten beträgt die RMS-Differenz 20 / √M. Der Prüfer zählt die gültigen Zellen
+je Auflösung separat und aggregiert erst nach der Division. Die Mel-Kontrolle verwendet die linearen
+Leistungswerte.
+
+Je STFT-Raster summiert der Prüfer zunächst die absoluten linearen Betragsdifferenzen und die quadrierten
+Logdifferenzen getrennt. Nur für den zweiten Mittelwert zieht er die Wurzel. Bei zwei gültigen Zellen mit
+Beträgen (1, 0,1) und (1, 1) betragen die lineare Distanz 0,45 und die Logdistanz √200 dB. Das Rastergewicht
+im linearen Gesamtverlust beträgt genau ein Drittel.
+
 ##### Kontrollfall 136
 
 **Unabhängige Kontrolle am Gleichanteil**
@@ -5826,6 +7242,27 @@ zweite Durchgang verlangt zusätzlich mehr als die Lautheit der ersten mittleren
 Ergebnis ist die Lautheit der verbleibenden mittleren Leistung. True Peak verwendet das Maximum der
 Absolutwerte aller interpolierten Kanäle und den Faktor 20 vor dem dekadischen Logarithmus.
 
+##### Lineare Gegenprobe der Gates
+
+Der relative Grenzwert in Leistungseinheiten ist ein Zehntel der mittleren Leistung der absolut zugelassenen
+Blöcke. Für 1 und 0,01 ergibt sich 0,0505. Nur der erste Block passiert das zweite Gate, seine Lautheit
+beträgt −0,691 LUFS. Für den Spitzenwert 1,25 im Interpolator folgt 20 · log₁₀(1,25) ≈ 1,9382 dBTP. Die
+Zeitfenster laufen unabhängig vom Geräteblock.
+
+Das Labor führt den 400-ms- und 3-s-Pfad auf den kalibrierten Kanalenergien ohne integriertes Gate. Im
+True-Peak-Pfad faltet es je Oversamplingphase mit den zugehörigen Koeffizienten aus dem gebundenen
+unabhängigen Messprofil und vergleicht alle Phasen einschließlich des Nutzendes. Eine valide Nullfolge
+erhält ihren Stillegrund vor dem Logarithmus.
+
+Das Labor vergleicht zwei gültige integrierte Werte durch Subtraktion im logarithmischen Maß. −19 LUFS
+gegenüber −23 LUFS entsprechen +4 LU. Bei einer fehlenden Messung ist auch die Differenz unbestimmt. Das
+Labor prüft diese Entscheidung zusätzlich an einem leeren und an einem vollständig stillen Messintervall.
+
+Die Kontrollauswertung bildet den relativen Pegel aus der mittleren Blockleistung erst nach Anwendung des
+absoluten Gates. Von fünf gleichen gültigen Kanälen mit deklarierten Gewichten geht jeder gewichtete Term
+genau einmal in die Summe ein. Die technische Probe eines Kanals mit Gewicht null verändert die Lautheit um
+null. Der True-Peak-Pfad prüft die freigegebenen Ausgabekanäle separat.
+
 ##### Kontrollfall 137
 
 **Fensterbelegung vor dem absoluten Gate**
@@ -5857,6 +7294,19 @@ T_i=A_i+\sum_j S_{ij}P_j,\qquad M_i=10\log_{10}(P_i/T_i).
 Positive Differenz bedeutet Überschreitung der Schwelle. Ein stummes Band bleibt unter jeder positiven
 Schwelle.
 
+##### Zeitlicher Maskierungsrest
+
+Im maximal haltenden Kontrollprofil ist der gebundene Schwellenwert je Schritt das Maximum aus aktueller
+Schwelle und letztem Wert mal 10 hoch (−Abfall in dB/s · Schrittzeit / 10). Für 20 dB/s und 50 ms verbleibt
+der Faktor 0,794328. Nach einem Reset startet die Rechnung bei der aktuellen Schwelle. Alle Beiträge stehen
+vor der Addition in derselben Leistungseinheit.
+
+Das ERB-Kleinprofil bildet für positive Frequenzen in Hz die Achse 21,4 · log₁₀(1 + 0,00437 · f). Die
+inverse Abbildung ist (10 hoch (Position / 21,4) − 1) / 0,00437. Das Bark-Kleinprofil verwendet 13 ·
+atan(0,00076 · f) + 3,5 · atan((f / 7500)²). Die monotone Umkehr halbiert das Intervall zwischen null und
+Nyquist bis zur vorgegebenen Frequenzauflösung. Beide Achsen nutzen die Dreiecksbildung aus LH-FA-99.a in
+der jeweils gebundenen Einheit.
+
 ##### Kontrollfall 138
 
 **Summierung zweier Maskierungsbeiträge**
@@ -5884,6 +7334,13 @@ Für eindeutig gepaarte Einsätze $a,b$ und zugehörige Maxima $p,q$ in Frames b
 ```
 
 Der Ortsvergleich subtrahiert die relativen Kanallags gemäß LH-FA-114.a. Fehlende Partner zählen separat.
+
+##### Fehler der räumlichen Differenz
+
+Der Zeitversatzfehler in Sekunden ergibt sich aus der Differenz beider Paarlags geteilt durch die Rate. Zwei
+Frames statt drei bedeuten bei 48 kHz eine Abweichung von −20,8333 µs. Bei gleichem Versatz beider Kanäle
+verschwindet dieser räumliche Fehler. Die absolute Onsetabweichung bleibt separat erhalten. Die Statistik
+führt unpaarbare Starts als Ausfälle.
 
 ##### Kontrollfall 139
 
@@ -5932,6 +7389,17 @@ Für die übrigen Paare gilt bei Residualenergie null der obere Grenzwert, bei P
 der untere Grenzwert. Sonst gilt die SI-SDR-Gleichung.
 Die Zuordnung aus LH-FA-14.a verwendet diese Zustände direkt. Für s = (1, −1) gilt bei y = 2s
 perfekte skalierungsinvariante Rekonstruktion und bei y = (1, 1) verschwindende Projektion.
+
+##### Unabhängige Orthogonalprobe
+
+Für Referenz (1, 0) und Schätzung (2, 1) beträgt die Projektion (2, 0) und der orthogonale Rest (0, 1). Die
+SI-SDR beträgt 10 · log₁₀(4) ≈ 6,0206 dB. Die SDR bei festem Pegelbezug liefert 10 · log₁₀(1 / 2) ≈ −3,0103
+dB. Das Prüfprofil dieser Probe enthält keinen Mittelwertabzug. Die beiden Ergebnisse müssen getrennt
+erscheinen.
+
+Die Stilleprobe bewertet die einzelnen Nenner und die Referenzenergie vor der Umrechnung in dB. Im Beispiel
+mit unveränderter sauberer Spur und einer exakt halbierten Schätzung ergibt der feste Bezug das Verhältnis
+vier. Die Projektion im skaleninvarianten Pfad hebt den gesamten reinen Skalierungsunterschied auf.
 
 ##### Kontrollfall 140
 
@@ -6312,6 +7780,13 @@ gegebenenfalls Maskierung bleiben gemäß LH-QA-70 eigenständig. Die dokumentie
 die Rechenregeln. Der Nachweis der Optimierung verwendet zusätzlich die tatsächliche Skalierungs- und
 Spektralsuche mit vollständig protokollierter Revisionsfolge.
 
+##### Änderung eines Bewertungsmaßstabs
+
+Bei gleicher Rohdistanz 0,2 und Referenzskalen 0,5 und 1 entstehen normierte Beiträge 0,4 und 0,2 vor
+Gewichtung. Der Prüfer verlangt bei erneutem Vergleich eine gemeinsame Neuberechnung beider Stände auf
+derselben Skala. Ein einzelner neu gerechneter Kandidat bleibt außerhalb der alten Ranggruppe. Ein
+Nullgewicht spart nur die optionale Messung dieses Terms.
+
 ##### Kontrollfall 141
 
 **Identischer Score bei vertauschter Arbeitsteilung**
@@ -6492,6 +7967,18 @@ $20\log_{10}(\mathrm{RMS}(y)/\mathrm{RMS}(s))$ auf den vorher als störungsfrei 
 Bei 0,5 FS Soll und 0,45 FS Ist beträgt die Abweichung rund 0,91515 dB. Bei einer Absenkung auf 0,4 FS
 beträgt sie rund 1,93820 dB und überschreitet die Grenze.
 
+##### Getrennte Effektbilanz
+
+Der Prüfer rendert für die Ablationsprobe mit demselben Eingang einmal nur die gebundene Brummstufe und
+einmal den vollständigen Auftrag. Bei Restleistungen 0,04 und 0,01 auf denselben Bins beträgt die zusätzliche
+Abnahme 10 · log₁₀(4) ≈ 6,0206 dB. Die fachliche Quote richtet sich weiterhin nach dem Gesamtvergleich mit
+der festgelegten Basis aus LH-QA-71.
+
+Die Summenprobe prüft kanalweise den maximalen Fehler zwischen Original und freigegebenem Ausgang plus
+tatsächlicher Restspur gemäß LH-QA-16. Das Messlabor vergleicht alle Harmonischen vor und nach dem Eingriff
+auf derselben Frequenzmaske je Netzprofil. Ein Messbin kann trotz Überlappung zweier Suchbereiche nur einmal
+in die Leistungsbilanz eingehen.
+
 #### LH-FA-143.a — De-Click und De-Crackle · Soll
 
 ##### Impulsdetektor und Transientenschutz
@@ -6561,6 +8048,12 @@ Crackle zählt dieselben Impulse im Gesamtergebnis kein zweites Mal.
 Abnahme gemäß LH-QA-71 verlangt F1 mindestens 0,85 sowie in mindestens 80 % der positiven Fälle mindestens
 50 % weniger Fehlerenergie innerhalb der Sollmaske als bei der gestörten Eingabe.
 Bei einer echten Transiente bleibt die unbearbeitete Beobachtung als Gegenprobe erhalten.
+
+##### Randprobe der Mediane
+
+Vier linke Werte 0, 0, 0,2 und 0,2 ergeben Median 0,1. Vier rechte Werte 0, 0, 0 und 0 ergeben null. Für
+einen Samplewert von 0,9 ergeben sich die beiden Beträge 0,8 und 0,9. Der Detektor verwendet 0,8. Bei einem
+dauerhaften Übergang auf 0,9 ergibt der rechte Median ebenfalls 0,9 und der kleinere Fehler null.
 
 #### LH-FA-144.a — Clipping- und Dropout-Analyse mit Reparatur · Muss
 
@@ -6729,6 +8222,13 @@ Eingabe (0,5 und 0,5) ist die Basisfehlerenergie 0,0625. Die Ausgabe (0,5 und 0,
 Die Verringerung beträgt 75 %. Wird dieselbe Änderung im falschen Kanal ausgeführt, verletzt der Lauf den
 Schutzbereich und verfehlt die Freigabe trotz einer rechnerisch plausiblen Teilspur.
 
+##### Kontrolle der Maskenunion
+
+Für Schadensintervalle [2,6) und [4,8) desselben Kanals sind sechs Positionen betroffen. Der Prüfer ordnet
+die Schnittmenge [4,6) vor der Reparatur nach der festgelegten Priorität zu. Er bildet den Gesamtfehler über
+die Vereinigungsmenge und den Schutzfehler auf ihrem Komplement. Die zwei mehrfach gemeldeten Positionen
+zählen je Kanal einmal.
+
 #### LH-FA-145.a — Wind- und Plosivlautreduktion · Kann
 
 ##### Klassifikation tieffrequenter Störungen
@@ -6786,6 +8286,13 @@ Eine Halbierung der Störamplitude senkt die Energie auf ein Viertel und ergibt 
 Eine gleichzeitige Halbierung der gesamten Mischung lässt deren SI-SDR unverändert. Damit besteht dieser
 Kontrollfall die erste Grenze und verfehlt das zweite Ziel. Die Abnahme verlangt beide Mediane von
 mindestens 6 dB und mindestens 2 dB gemäß LH-FA-145. Das Labor protokolliert die beiden Falllisten getrennt.
+
+##### Bandgrenzen auf dem Raster
+
+Mit 48 kHz und 2048 Punkten beträgt die Schrittweite 23,4375 Hz. Im Profil mit Zuordnung über die Binmitte
+umfasst das untere Band die Bins 1 bis 7 und das Vergleichsband 8 bis 42. Bin 43 liegt bei 1007,8125 Hz und
+bleibt außerhalb. Eine Leistungserhöhung um Faktor vier entspricht rund 6,0206 dB. Beide Detektorbedingungen
+erhalten eigene Messwerte.
 
 #### LH-FA-146.a — Bandbreiten- und Quantisierungsrauschrekonstruktion · Kann
 
@@ -6879,6 +8386,19 @@ als Basis und separat die Abweichung im vereinbarten Erhaltungsband. Bei einer g
 werden beide Prüfungen nach der letzten Projektion nochmals ausgeführt.
 Für die gelieferten Fälle gilt LH-QA-72 mit 60 Vergleichen und mindestens 45 erfolgreichen Verbesserungen
 bei 60 identifizierbaren Fällen. Die Prüfung der Originalbandgrenze erfolgt für jeden gültigen Pflichtfall.
+
+##### Trennung der Bewertungsbänder
+
+Die Gegenprobe stellt beide Render auf dasselbe Zielraster und bestimmt die Summen der Fehlerquadrate je
+vorab markiertem Band getrennt. Bei Basisfehler 0,5 und Modellfehler 0,35 im Zielband beträgt die
+Verbesserung 30 %. Ein zusätzlicher Fehler im gesicherten Band wird gegen dessen eigene Schutzgrenze geprüft.
+Eine nachträgliche Verschiebung der Bandkante erzeugt einen neuen Vergleich.
+
+Im Kontrollprofil mit direkter spektraler Ergänzung wählt der Plan für jeden Zielbin die vorab gebundene
+niedrigere Stützfrequenz und skaliert deren Betrag mit dem Sollverhältnis aus dem Modell. Er multipliziert
+die fortgesetzte Phase im gebundenen harmonischen Pfad mit der ganzzahligen Ordnung. Bei ausbleibender
+Anregung entfällt diese Hypothese. Eine bekannte Quantisierungszelle prüft er nach jeder Revision durch
+erneute Kodierung.
 
 #### LH-FA-147.a — Verzerrungs-, Intermodulations- und Signalqualitätsmessung · Muss
 
@@ -7138,6 +8658,12 @@ Eine unzulässige Eingabe und eine gültige Beobachtung mit unzureichender Anreg
 Ausführungszustände gemäß SPEC-049. Diagnosen im regulären Betrieb enthalten ausschließlich die freigegebenen
 Metadaten gemäß SPEC-017.
 
+##### Energie des Restbands
+
+Für die isolierte Störlinie mit Leistung 0,0001125 FS² und eine Prüfmaske mit 4500 verbleibenden Bins bei 1
+Hz je Bin beträgt die Dichte 0,0001125 / 4500 = 0,000000025 FS²/Hz. Der Gesamt-RMS beträgt √0,0001125 ≈
+0,0106066 FS. Der Prüfer entfernt für diese Maskenprobe jede ausgeschlossene Position genau einmal.
+
 ### Betrieb und Messlabor
 
 #### LH-FA-148.a — Multi-Rate-DSP-Verarbeitung · Muss
@@ -7153,13 +8679,32 @@ zur externen Rate. Die Aufteilung auf wechselnde Blöcke ändert diesen Bezug ni
 
 ##### Restphasenzähler
 
-Bei gekürztem Ratenverhältnis $p/q$ und Abrundungsprofil ergibt ein Block mit $N$ Frames und Rest $r$
+Für das gekürzte Verhältnis p / q aus Zielrate und Quellrate verwendet der Plan die Rundung
+aus LH-FA-95.a. Der Zusatz h ist abgerundet(q / 2). Zu Beginn des Intervalls
+an der absoluten Eingabegrenze a gilt folgende ganzzahlige Rechnung.
 
-```math
-K=\lfloor(r+Np)/q\rfloor,\qquad r'=r+Np-Kq.
-```
+| Schritt | Referenzrechnung |
+|---|---|
+| Startposition im Ziel | B(a) = abgerundet((a · p + h) / q) |
+| Anfangsrest | r = a · p + h − B(a) · q |
+| Zwischenwert für N Frames | z = r + N · p |
+| Neue Frames | K = abgerundet(z / q) |
+| Folgerest | r′ = z − K · q |
+| Kontrollgleichung | K = B(a + N) − B(a) |
 
-Der Startrest ist null. Ein Block mit null Ausgabeframes transportiert trotzdem seine Filterhistorie weiter.
+Die Summe B(a) · q + r ist a · p + h. Nach dem Block erhöht sie sich um genau N · p.
+Damit liegt der Rest immer zwischen null und q − 1. Bei Fortsetzung übernimmt der Plan den vorhandenen
+Rest. Ein Snapshot enthält Zielgrenze und Rest getrennt von der gebrochenen Leseposition j · q / p.
+Ein Block mit null Ausgabeframes transportiert trotzdem seine Filterhistorie weiter.
+
+Bei p = 1 und q = 2 sind h und der Startrest jeweils eins. Für 63 Frames folgt z = 64, K = 32 und Rest null.
+Für weitere 66 Frames folgt z = 66, K = 33 und erneut Rest null. Ein Ereignis am gemeinsamen Rand wird nach
+dem Übergang einmal zugeordnet.
+
+Im Halteprofil für eine Zielposition j liest der Prüfer den letzten Steuerwert bis einschließlich seiner
+absoluten Originalposition. Bei 16 kHz Steuerung und 48 kHz Audio wirken die Steuerwerte 0, 1 und 2 ab den
+Audioframes 0, 3 und 6. Ein blockweises Neuansetzen am zweiten Audioframe würde die Grenze fälschlich auf
+Frame vier verlegen.
 
 ##### Kontrollfall 148
 
@@ -7191,6 +8736,18 @@ T_i=\sum_j d_{ij}/f_{ij},\qquad D_i=f(\max_jT_j-T_i).
 Erst am Treffpunkt erfolgt die Zerlegung in ganze Frames und Bruchteil. Gemeinsame Abschnitte zählen pro Pfad
 einmal.
 
+##### Zeitbasis der Geräte
+
+Zwei Messmarken mit Abstand Δn und positiver Gerätezeitdifferenz Δt liefern die relative Abweichung in ppm
+als 1000000 · (Δn / (fₛ · Δt) − 1). Bei 48001 Frames in einer Sekunde statt 48000 beträgt sie rund +20,833
+ppm. Eine unstetige Gerätezeit trennt die Schätzintervalle. Die Gegenprobe für den Bruchteil verwendet
+LH-FA-95.a.
+
+Für den gebrochenen Rest der Pfadkompensation verschiebt die technische Gegenprobe eine kohärente Linie der
+Frequenz f um den Winkel −2π · f · Rest / fₛ. Bei 6 kHz und 48 kHz ergeben 0,5 Frames genau −π / 8. Das
+Messergebnis führt den ganzzahligen Anteil separat. Außerhalb des gültigen Bands entfällt der
+Phasenvergleich.
+
 ##### Kontrollfall 149
 
 **Zweigausrichtung in gebrochenen Frames**
@@ -7219,6 +8776,12 @@ x_n=x_a+(z-x_a)\min(1,(n-a)/(b-a)).
 
 Ein neuer Auftrag übernimmt den interpolierten Wert am Umschaltframe. Gleicher Start und Zielzeitpunkt ergibt
 einen Sprung.
+
+##### Steuerwert zwischen zwei Stützstellen
+
+Bei linearer Interpolation liest der Adapter an der gebrochenen Position k + u den Wert (1 − u) · c[k] + u ·
+c[k+1]. Bei Halteregel bleibt c[k] gültig. Für 0,2 und 0,6 mit u = ¼ entstehen 0,3 und 0,2. Benötigter
+Vorlauf fließt in die Pfadbilanz vor Beginn der Rampe ein.
 
 ##### Kontrollfall 150
 
@@ -7249,6 +8812,18 @@ u=\min(1,(n-a)/D),\quad y_n=(1-u)y_{alt,n}+u y_{neu,n}.
 
 Bei Abstand null greift sofort der neue Ausgang. Der alte Plan bleibt bis zur erfolgreichen Aktivierung
 verfügbar.
+
+##### Umschaltfenster
+
+Für einen Wechsel bei Frame 100 mit Abstand 4 betragen die Neuanteile ab dort 0, ¼, ½, ¾ und 1. Bei gleichen
+Planausgängen liefert jeder dieser Schritte denselben Nutzwert. Ein vor Aktivierung abgewiesener Plan
+beansprucht keine Ereignisse des alten Zustands. Der Prüfer zählt am Übergang die ausgegebenen absoluten
+Framepositionen.
+
+Für den Sonderfall D = 0 setzt der Plan u direkt auf eins. Für D > 0 werden beide Pläne über dieselbe
+Zeitposition ausgewertet. Das Labor löst vor dem Commit einen ungültigen Portwechsel aus und vergleicht den
+Folgeblock mit dem Lauf ohne diesen Antrag. Bei einem zweiten gültigen Versuch ab derselben unveränderten
+Grenze zählt die Migrationsprobe jede übernommene Kennung einmal.
 
 ##### Kontrollfall 151
 
@@ -7299,6 +8874,18 @@ Für Zustand $S_a$, Eingabeabschnitt $X$ und zugehörige Ereignisse $E$ berechne
 Der Prüfer vergleicht Ausgabe und Endzustand getrennt. Ein Ereignis am exklusiven Ende gehört zum nächsten
 Aufruf.
 
+##### Snapshot mitten in der Rampe
+
+Eine Rampe von 0 nach 1 über acht Schritte steht nach drei Schritten bei 0,375. Der Snapshot speichert Ziel,
+Endposition, Fortschritt und Glättungszustand. Schritt vier liefert nach Wiederaufnahme 0,5. Ein genau dort
+anstehendes neues Ereignis durchläuft die normale Prioritätsregel. Die Prüffolge vergleicht auch die Anzahl
+verbleibender Ereignisse.
+
+Die vollständige Gegenprobe vergleicht zusätzlich die Zustände der Ratenumsetzer aus LH-FA-148.a,
+Pending-Events mit Zielposition, Seed-Zweig und Versionsbindung. Sie zerlegt das Folgeintervall einmal
+direkt am nächsten Ereignis und einmal mitten im anschließenden Ausklang. Bei inkompatiblem Snapshot muss
+der ursprüngliche Graph denselben Folgeblock liefern wie im unveränderten Kontrolllauf.
+
 ##### Kontrollfall 152
 
 **Zustandsabzug nach begonnener Freigabe**
@@ -7327,6 +8914,13 @@ F(s,A)=(u,t),\quad F(t,B)=(v,r),\quad F(s,A\Vert B)=(u\Vert v,r).
 ```
 
 Die Verkettung bewahrt die absoluten Ereigniszeiten. Nur der letzte Aufruf erhält das endgültige Stromende.
+
+##### Gegenlauf mit vielen Grenzen
+
+Für 8193 Frames entstehen bei Blocklänge 128 genau 64 Vollblöcke und ein Restframe. Bei 1024 sind es acht und
+bei 8192 ein Vollblock mit demselben Rest. Der Prüfer vergleicht alle absoluten Positionen mit dem
+Einzelschrittlauf. Ein gleicher Zahlenwert bei anderer Länge bleibt ein Längenfehler. Zustandsvergleiche
+erfolgen an gemeinsamen Framegrenzen.
 
 ##### Kontrollfall 153
 
@@ -7367,6 +8961,23 @@ T=N/f_s,\quad U=C/T,\qquad R=T-C-W.
 Negative Reserve markiert eine Zeitüberschreitung. Tatsächlicher Geräteverlust benötigt eine eigene
 Gerätebeobachtung.
 
+##### Diagnosezuordnung
+
+Der Prüfer sortiert die erzwungenen Störungen und gemeldeten Ereignisse je Auftrag, Modul und Klasse. In den
+gebundenen Zeitgrenzen erfolgt ein eindeutiger Paarabgleich nach SPEC-057. Für 20 Störungen, 20 Meldungen und
+nur 19 Paare bleiben eine Lücke und eine zusätzliche Meldung. Das gesunde Kontrollintervall erhält einen
+eigenen Fehlalarmzähler.
+
+Das Messfenster berechnet die Gerätebelegung aus Summe gültiger belegter Pufferframes geteilt durch
+Gesamtkapazität bei gemeinsamer Einheit. Für das zeitgewichtete Mittel multipliziert der Prüfer jede
+Belegung mit der Dauer bis zum folgenden Messpunkt und dividiert durch die beobachtete Gesamtdauer. Für die
+Speicherspitze verwendet er das Maximum gleichzeitig belegter Bytes über dieselben Zeitmarken.
+
+Die Kontrollprobe führt die Summe der durch Gerätepositionen nachgewiesenen Lücken aus LH-FA-10.a getrennt
+von der Zahl verfehlter Fristen. Bei zehn aufeinanderfolgenden Blöcken mit Rechendauer 2 ms und Budget 10 ms
+sind es bei serieller Rechnung 20 ms CPU-Zeit auf 100 ms Gerätezeit. Der Mittelwert der Rechenauslastung
+beträgt 20 %.
+
 ##### Kontrollfall 154
 
 **Gerätezeit gegen Wartezeit**
@@ -7406,6 +9017,29 @@ Der Generator zählt die Frames n ab null. Die Abtastrate fₛ ist in Hz angegeb
 | Samplewert                         | x[n] = Prüfpegel · sin(p(t))           |
 
 Bei gleichen Grenzfrequenzen ist a gleich null und die Prüffrequenz bleibt konstant.
+
+##### Messwert der Gegenprobe
+
+Für bekannte kohärente Referenzlinien mit RMS 0,2 am Eingang und 0,1 am Ausgang gilt der Gain 20 · log₁₀(0,1
+/ 0,2) ≈ −6,0206 dB. Der Prüfer bildet die Phase als Argument von Ausgang mal konjugiertem Eingang und prüft
+die Laufzeit am separaten Impuls nach LH-FA-111.a. Er bindet für den Produktnachweis die Binmaske vor dem
+Render gemäß LH-FA-147.a.
+
+Das unabhängige Prüfraster für ein gemessenes Produkt bildet bei bekannter Kreisfrequenz w die zwei Summen
+aus Messwert mal Cosinus und Messwert mal Sinus des Winkels w · n. Für eine kohärente innere Linie ist die
+Spitzenamplitude zweimal die Wurzel der Summe beider Summenquadrate geteilt durch die Länge. Damit steht eine
+zweite Kontrolle neben der FFT aus LH-FA-147.a bereit.
+
+Das kleine MLS-Profil startet mit den Bits 1, 0, 0. Es liest das erste Bit, schiebt die beiden übrigen nach
+links und hängt die Summe der beiden alten ersten Bits modulo zwei an. Die Zustände 100, 001, 010, 101,
+011, 111 und 110 führen nach sieben Schritten wieder zu 100. Der Nullzustand ist gesperrt. Der Prüfer
+bindet die Abbildung null auf negativen und eins auf positiven Prüfpegel. Am DC-Bin und bei geradem Raster
+am Nyquist-Bin entfällt die Verdopplung der Linienamplitude.
+
+Die sieben Ausgangsbits lauten 1, 0, 0, 1, 0, 1, 1. Für die normierten zyklischen Autokorrelationswerte der Periode
+verwendet die Gegenprobe das bipolare Signal ohne Mittelwertabzug. Am Lag null ergeben sich sieben gleiche
+Vorzeichenpaare. An jedem der sechs übrigen Lags gibt es drei gleichartige und vier entgegengesetzte Paare.
+Die Normierung durch die Periodenenergie liefert eins am Ursprung und −1 / 7 an den sechs übrigen Stellen.
 
 ##### Kontrollfall 155
 
