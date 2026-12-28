@@ -435,9 +435,9 @@ bleibt das Fenster tonlos, und alle Kandidaten sind unsicher. Fünf gleich stark
 erreichen mit vier Tönen 0,25 und mit fünf Tönen 0,07. Wegen des Gleichstands aller Vierergruppen bleibt
 dort jeder Ton unsicher. Breitbandiges Rauschen verteilt seine Leistung auf viele Peaks und bleibt über
 beiden Grenzen. Schmalbandiges Rauschen mit wenigen Peaks kann in einem einzelnen Fenster wie ein Klang
-aussehen. Ein Ton gilt deshalb erst als bestätigt, wenn das vorige oder das nächste Fenster ebenfalls einen
-Ton innerhalb von 25 Cent auswählt. Andernfalls bleibt er unsicher. Rauschen, dessen Frequenz über mehrere
-Fenster in diesem Bereich bleibt, ist mit dieser Regel nicht von einem Ton zu trennen.
+aussehen. Ein Ton gilt deshalb erst als bestätigt, wenn ein gleich langes Fenster 50 ms früher oder 50 ms
+später ebenfalls einen Ton innerhalb von 35 Cent auswählt. Andernfalls bleibt er unsicher. Rauschen, dessen
+Frequenz über mehrere Fenster in diesem Bereich bleibt, ist mit dieser Regel nicht von einem Ton zu trennen.
 
 Erreichen mehrere Auswahlen denselben kleinsten Score mit einer Abweichung bis 10⁻⁹, gelten nur Töne aus
 allen diesen Auswahlen als bestätigt. Die übrigen bleiben unsicher.
@@ -6358,12 +6358,14 @@ Wegen $S[K]=0$ fällt $D$ am Messende immer steil ab, auch bei abgeschnittenem N
 deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
 
 1. $K$ rückt in der ungefilterten Antwort hinter den letzten von null verschiedenen Wert.
-2. Ab 10 ms nach $b$ vergleicht er in der ungefilterten Antwort alle 5 ms die mittlere Leistung der 10 ms
-   davor und danach. Fällt sie um mehr als 10 dB, endet die Antwort an der ersten solchen Stelle. Das
-   erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen Rest. Der Bandfilter erhält nur die
-   Werte bis $K$, sein Ausklang zählt nicht.
+2. Ab 20 ms nach $b$ vergleicht er in der ungefilterten Antwort alle 5 ms die mittlere Leistung der 20 ms
+   davor mit der mittleren Leistung der 50 ms danach. Vor dem Ende darf das hintere Fenster bis auf 10 ms
+   schrumpfen. Fällt die Leistung um mehr als 20 dB, endet die Antwort an der ersten solchen Stelle. Das
+   erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen Rest. Kurze Schwebungen im
+   Bassausklang erreichen diese Grenze nicht. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang
+   zählt nicht.
 3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
-   mindestens 63 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
+   mindestens 75 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
    zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
    Rauschbodens beträgt. Die Folge beginnt bei $d$, die Abschnitte liegen im Abstand von 10 ms. Genügt schon
    der erste Abschnitt nicht, bleiben beide Werte unbestimmt.
@@ -6375,15 +6377,38 @@ $z=\lfloor (K-d)/10\rfloor$, mindestens eins, gilt für den erreichten Pegel
 G=10\log_{10}\frac{S[K-z]}{S[d]}+10.
 ```
 
-Der Zuschlag von 10 dB hält die Auswertung vom Ende $K$ fern.
+Der Zuschlag von 10 dB hält die Auswertung vom Ende $K$ fern. Eine über längere Zeit ausgeblendete Antwort
+ist von schnellerem Nachhall nicht unterscheidbar. Der Bericht nennt diese Annahme.
 
 | Größe | Erreichter Pegel G | Status und Rechnung |
 |---|---|---|
 | RT60 | −35 dB oder tiefer | `valid`, Gerade von −5 bis −35 dB |
 | RT60 | −25 dB oder tiefer, aber nicht −35 dB | `extrapolated`, Gerade von −5 dB bis G |
 | RT60 | nicht −25 dB | `undetermined` |
-| EDT | −10 dB oder tiefer | `valid`, Gerade von 0 bis −10 dB |
+| EDT | −10 dB oder tiefer, Streuungsprüfung erfüllt | `valid`, Gerade von 0 bis −10 dB |
+| EDT | −10 dB oder tiefer, Streuungsprüfung nicht erfüllt | `undetermined` |
 | EDT | nicht −10 dB | `undetermined` |
+
+**Streuungsprüfung der EDT.** Die EDT nutzt nur 10 dB Abfall und streut in schmalen Bändern stark. $B$ ist
+die Bandbreite in Hz, bei Oktaven die Mittenfrequenz geteilt durch √2 und ungefiltert die halbe Abtastrate.
+$T$ ist die berechnete EDT in Sekunden, $M$ die Zahl der gemittelten Antworten. Ein gültiger Wert für den
+Raum verlangt $B\cdot T\ge 50$ und $M\cdot B\cdot T\ge 400$. Die erste Bedingung hält den Ausklang des
+Bandfilters aus dem Ergebnis, die zweite begrenzt die Streuung. Der Bericht nennt als erwartete relative
+Streuung $1{,}7/\sqrt{M\cdot B\cdot T}$, an der Grenze 8,5 %. Bei verfehlter Prüfung nennt der Grund beide
+Produkte und den Rechenwert der vorliegenden Antworten.
+
+**Mittelung.** Mehrere Antworten desselben Raums von verschiedenen Messpositionen gehen gemeinsam ein. Der
+Prüfer bestimmt $K$ und $G$ je Antwort. Er richtet die Kurven $S[n]/S[d]$ an der Direktankunft aus, kürzt
+sie auf die kleinste nutzbare Länge und mittelt sie vor dem Logarithmus. Für den Status zählt das größte
+$G$. Kopien derselben Antwort zählen einmal.
+
+Für das Oktavband 125 Hz beträgt $B$ rund 88 Hz. Bei einer EDT von 1 s sind fünf Antworten nötig, bei 2 s
+drei. Eine einzelne Antwort genügt im Oktavband 1 kHz ab 0,57 s.
+
+**Sollwert.** Bei bekannter Impulsantwort berechnet der Prüfer den Sollwert unabhängig aus genau diesen
+Antworten. Die zur Erzeugung eingestellte Nachhallzeit ist kein Sollwert, weil jede einzelne Antwort davon
+abweicht. Das Manifest zu LH-QA-62 legt mit dem Sollwert vorab fest, in welchen Bändern die EDT
+identifizierbar ist.
 
 **Schnittprobe.** Eine glatte exponentielle Antwort endet nach 20 dB Abfall. G beträgt −12,3 dB. RT60 bleibt
 unbestimmt, EDT ist gültig. Nach 40 dB beträgt G −28,2 dB, und RT60 ist hochgerechnet. Nach 50 dB beträgt G
@@ -7001,15 +7026,17 @@ Grenze, weil seine Maxima unregelmäßig fallen.
 **Pausen.** Der Grundpegel folgt aus allen Werten $e$ des Abschnitts. $Q_1$ und $Q_3$ sind die Werte mit
 Index $\lfloor N/10\rfloor$ und $\lfloor 3N/10\rfloor$ der aufsteigend sortierten Folge, gezählt ab null.
 Ein Beat hat einen Einsatz, wenn das Maximum von $e$ innerhalb von 20 ms das Doppelte des Medians von $e$ in
-$U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Leise Abschnitte bleiben damit erhalten, solange ihre
-Pulse deutlich über dem Grundpegel liegen.
+$U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Unabhängig davon genügt mehr als die Hälfte des Medians
+dieser Maxima über alle Beats. Das erhält dichte Folgen mit langem Ausklang. Leise Abschnitte bleiben damit
+erhalten, solange ihre Pulse deutlich über dem Grundpegel liegen.
 
 Eine Pause umfasst jede Folge von drei Beats ohne Einsatz und jede Folge von fünf Beats, von denen
-mindestens vier keinen Einsatz haben. Beats mit Einsatz am Rand einer solchen Folge gehören nicht dazu. Alle
-Beats einer Pause entfallen aus der Ausgabe, das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken
-behalten ihre Beats. Bei 120 BPM und einer Pause von 4 s mit Stille oder konstantem Grundpegel von 1 %
-entstehen keine Beats in der Pause. Bei schwankendem Grundpegel können einzelne Beats an ihrem Rand
-verbleiben.
+mindestens vier keinen Einsatz haben. Beats mit Einsatz am Rand einer solchen Folge gehören nicht dazu.
+Überlappende und aneinandergrenzende Folgen bilden eine Pause. Sie muss mindestens drei aufeinanderfolgende
+Beats ohne Einsatz enthalten. Alle Beats einer Pause entfallen aus der Ausgabe, das Tempo bleibt dort
+unbesetzt. Einzelne und doppelte Lücken behalten ihre Beats. Bei 120 BPM und einer Pause von 4 s mit Stille
+oder konstantem Grundpegel von 1 % entstehen keine Beats in der Pause. Bei schwankendem Grundpegel können
+einzelne Beats an ihrem Rand verbleiben.
 
 Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM, auch mit Achteln von
 5 % Pulsstärke. Eine Fortsetzung setzt einen erreichbaren Vorgängerabstand voraus. Tempi im Verhältnis ¼, ⅓,
@@ -10069,7 +10096,7 @@ Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenze
 | 94       | Eine nicht perfekt rekonstruierende Bank trägt den Profilstatus eingeschränkt. Der Bericht enthält nach Laufzeitausgleich maximale absolute Sampleabweichung, Testsignal und gültigen Bereich.                                               |
 | 100      | Jeder Leistungsbin muss endlich und ≥0 sein. Ein negativer oder nicht endlicher Bin liefert SPEC-012 mit Kanal, Fenster und Bin vor jeder Normierung.                                                                                        |
 | 106      | Bei deaktivierter Dynamik eines Bandes durchläuft das Teilband den Latenzausgleich mit Gain eins. Der Vergleich gegen dieselbe neutrale Filterbank prüft die Summe gemäß LH-QA-60.                                                           |
-| 112      | RT60 mit einem erreichten Pegel G nach LH-FA-112.a unter oder gleich −25 dB, aber über −35 dB, trägt den Status `extrapolated` und nennt den Messbereich als Grund. Bei höherem G bleibt RT60 unbestimmt, EDT bei G über −10 dB.                                              |
+| 112      | RT60 mit einem erreichten Pegel G nach LH-FA-112.a unter oder gleich −25 dB, aber über −35 dB, trägt den Status `extrapolated` und nennt den Messbereich als Grund. Bei höherem G bleibt RT60 unbestimmt, EDT bei G über −10 dB oder verfehlter Streuungsprüfung.                                              |
 | 113      | Eine instabile inverse Hypothese beendet den Renderlauf vor Ausgabe der betroffenen Samples. Die Diagnose nennt die letzte stabile Position. Das Original bleibt erhalten.                                                                   |
 | 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Unvereinbare Angaben derselben Quelle und Schadensklasse zum selben Sample ergeben SPEC-012 vor Bearbeitung. Überlappende Marken verschiedener Klassen folgen der Priorität aus LH-FA-144.a. |
 | 147      | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung.                               |
@@ -11676,9 +11703,10 @@ eigenen Abschlussvertrag.
 | SPEC-083 | Einsatzpaarung   | höchstens 50 ms Abstand                                        | LH-FA-139                                             |
 | SPEC-084 | Energietoleranz der Grenzwerte | 10⁻¹² relativ                                    | LH-FA-140, Rundung in doppelter Genauigkeit           |
 | SPEC-085 | Harmonischer Teilton | höchstens 25 Cent Abweichung, Ordnung bis 32               | LH-FA-97, Klassentrennung                             |
-| SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen, Nachbarfenster innerhalb von 25 Cent | LH-FA-05 und LH-QA-02                              |
+| SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen, Nachbarfenster im Abstand von 50 ms innerhalb von 35 Cent | LH-FA-05 und LH-QA-02                              |
 | SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 248 Auswertungen vor der Gegenprobe | LH-FA-87 und LH-QA-51 |
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
+| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB, Rauschboden ab 75 %, Abstand 10 dB, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -11754,4 +11782,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-27 | LH-FA-156.a, SPEC-067 und SPEC-068 für lokale Bedienung, Ansichten und CLI-Vergleich. |
 | 2026-12-27 | SPEC-069 ordnet den Fachaufgaben Bedienwege und Gegenproben zu. |
 | 2026-12-27 | LH-FA-157.a, Schema in SPEC-003, Konstanten SPEC-070 bis SPEC-085, Codes SPEC-086 bis SPEC-088, externe Verträge, Werkzeuge und präzisierte Rechenregeln. |
-| 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Statusregel für RT60 und EDT, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-108 und Abläufe zu LH-FA-157. |
+| 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Statusregel für RT60 und EDT, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-109 und Abläufe zu LH-FA-157. |
