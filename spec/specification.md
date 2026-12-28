@@ -436,8 +436,7 @@ erreichen mit vier Tönen 0,25 und mit fünf Tönen 0,07. Wegen des Gleichstands
 dort jeder Ton unsicher. Breitbandiges Rauschen verteilt seine Leistung auf viele Peaks und bleibt über
 beiden Grenzen. Schmalbandiges Rauschen mit wenigen Peaks kann in einem einzelnen Fenster wie ein Klang
 aussehen. Ein Ton gilt deshalb erst als bestätigt, wenn ein gleich langes Fenster 50 ms früher oder 50 ms
-später ebenfalls einen Ton innerhalb von 35 Cent auswählt. Andernfalls bleibt er unsicher. Rauschen, dessen
-Frequenz über mehrere Fenster in diesem Bereich bleibt, ist mit dieser Regel nicht von einem Ton zu trennen.
+später ebenfalls einen Ton innerhalb von 35 Cent auswählt. Andernfalls bleibt er unsicher.
 
 Erreichen mehrere Auswahlen denselben kleinsten Score mit einer Abweichung bis 10⁻⁹, gelten nur Töne aus
 allen diesen Auswahlen als bestätigt. Die übrigen bleiben unsicher.
@@ -5549,11 +5548,11 @@ gebrochenen Lesepunkt ist das Gewicht c · sinc(c · d) · w(d) mit sinc(x) = si
 Fenster w ist ein Kaiser-Fenster mit β = 7 und halber Länge 24 / m Eingangsframes. Außerhalb ist es null.
 Der Kern dividiert durch die volle Gewichtssumme vor Nullfortsetzung.
 
-Der Durchlassbereich endet bei 0,8 der kleineren Nyquistfrequenz. Der −6-dB-Punkt liegt bei 0,9 der kleineren
-Nyquistfrequenz. Der Sperrbereich beginnt an der kleineren Nyquistfrequenz. Dort und darüber gelten die 60 dB aus
-LH-FA-95. Die Kontrollrechnung mit je 16 Lesephasen für 48 auf 44,1 kHz, 48 auf 16 kHz, 192 auf 8 kHz und gleiche
-Raten ergibt höchstens 0,004 dB Abweichung im Durchlassbereich und mindestens 66 dB Dämpfung. Der Test
-vergleicht gegen direkte Auswertung für jede rationale Phase.
+Der Durchlassbereich endet bei 0,8 der kleineren Nyquistfrequenz. Der −6-dB-Punkt liegt bei 0,9 der
+kleineren Nyquistfrequenz. Der Sperrbereich beginnt an der kleineren Nyquistfrequenz. Dort und darüber
+gelten die 60 dB aus LH-FA-95. Bei je 16 Lesephasen für 48 auf 44,1 kHz, 48 auf 16 kHz, 192 auf 8 kHz und
+gleiche Raten beträgt die Abweichung im Durchlassbereich höchstens 0,004 dB und die Dämpfung mindestens 66
+dB. Der Test vergleicht gegen direkte Auswertung für jede rationale Phase.
 
 Für den Frequenzgang der gebundenen Polyphase wertet der Prüfer an jedem Messpunkt die Summe der Gewichte
 mal exp(−2πi · f · d / Eingangsrate) aus. Bei fehlender DC-Summe sperrt er die Phase. Bei Normalisierung
@@ -6364,11 +6363,8 @@ deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
    als 10 dB genügt, wenn dahinter ein ebener Rest folgt. Eben ist ein Rest, der ab der Stelle mindestens
    100 ms lang ist und dessen mittlere Leistung nach den ersten 50 ms zwischen der Hälfte und dem Doppelten
    der Leistung dieser 50 ms liegt. Das erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen
-   Rest. Ein Rest unter 100 ms Länge, der höchstens 20 dB unter dem Schnitt liegt, bleibt unerkannt. Der
-   Bericht nennt diese Grenze. Schwebungen im Bassausklang klingen weiter ab und erfüllen die zweite
-   Bedingung in der Regel nicht. Nachhall unter 0,1 s fällt von selbst so schnell ab. Der Bericht nennt 0,1
-   s als kleinste zuverlässig auswertbare Nachhallzeit. Der Bandfilter erhält nur die Werte bis $K$, sein
-   Ausklang zählt nicht.
+   Rest. Schwebungen im Bassausklang gelten nicht als Schnitt. Der Auswertebereich für RT60 beginnt bei
+   0,1 s. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
 3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
    mindestens 66 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
    zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
@@ -6382,8 +6378,8 @@ $z=\lfloor (K-d)/10\rfloor$, mindestens eins, gilt für den erreichten Pegel
 G=10\log_{10}\frac{S[K-z]}{S[d]}+10.
 ```
 
-Der Zuschlag von 10 dB hält die Auswertung vom Ende $K$ fern. Eine über längere Zeit ausgeblendete Antwort
-ist von schnellerem Nachhall nicht unterscheidbar. Der Bericht nennt diese Annahme.
+Der Zuschlag von 10 dB hält die Auswertung vom Ende $K$ fern. Die Auswertung setzt eine Antwort ohne
+nachträgliche Ausblendung voraus.
 
 | Größe | Erreichter Pegel G | Status und Rechnung |
 |---|---|---|
@@ -7062,17 +7058,15 @@ $U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Unabhängig davon genügt ei
 ein Maximum über der Hälfte des Werts mit Index $\lfloor 0{,}9L\rfloor$ der aufsteigend sortierten Maxima
 aller $L$ Beats, gezählt ab null. Das erhält dichte Folgen mit langem Ausklang und gilt auch, wenn Pausen
 bis zu 80 % der Beats belegen. Leise Abschnitte bleiben erhalten, solange ihre Pulse deutlich über dem
-Grundpegel liegen und vor dem nächsten Puls abklingen. Leise dichte Abschnitte mit langem Ausklang neben
-einem lauten Teil können Beats verlieren.
+Grundpegel liegen und vor dem nächsten Puls abklingen.
 
 Eine Pause umfasst jede Folge von drei Beats ohne Einsatz und jede Folge von fünf Beats, von denen
 mindestens vier keinen Einsatz haben und keiner einen starken Einsatz hat. Beats mit Einsatz am Rand einer
 solchen Folge gehören nicht dazu. Überlappende und aneinandergrenzende Folgen bilden eine Pause. Sie muss
 mindestens drei aufeinanderfolgende Beats ohne Einsatz enthalten. Alle Beats einer Pause entfallen aus der
 Ausgabe, das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken zwischen starken Einsätzen behalten
-ihre Beats. In leisen Abschnitten neben einer Pause können sie mit ihr entfallen. Bei 120 BPM und einer
-Pause von 4 s mit Stille oder konstantem Grundpegel von 1 % entstehen keine Beats in der Pause. Bei
-schwankendem Grundpegel können einzelne Beats an ihrem Rand verbleiben.
+ihre Beats. Bei 120 BPM und einer Pause von 4 s mit Stille oder konstantem Grundpegel von 1 % entstehen
+keine Beats in der Pause.
 
 Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM, auch mit Achteln von
 5 % Pulsstärke. Eine Fortsetzung setzt einen erreichbaren Vorgängerabstand voraus. Tempi im Verhältnis ¼, ⅓,
