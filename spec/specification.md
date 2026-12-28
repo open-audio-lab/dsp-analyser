@@ -373,6 +373,7 @@ Der Fehler bezeichnet Kanal und Position vor Veröffentlichung einer scheinbar v
 Die Teiltöne werden nach SPEC-061 verteilt. Der unabhängige Prüfer ordnet die Ergebnisse gemäß SPEC-054 zu.
 
 Aus lokalen Spektralmaxima entstehen Grundtonkandidaten durch Division durch mögliche Harmonischenordnungen.
+Einen bestätigten Ton stützt ein eigener Peak am Grundton.
 Der Detektor bewertet gemeinsam erklärbare Teiltöne und konkurrierende Grundtöne pro Fenster. Dabei zählt
 ein geteilter Partialton mit höchstens seiner beobachteten Energie. Zeitliche Zuordnung verbindet Kandidaten
 über benachbarte Fenster anhand von Frequenzabstand und Pegelverlauf. Mehrdeutige Zuordnungen bleiben
@@ -410,27 +411,35 @@ Modellansprüchen bis zur Summe dieser Ansprüche. Der kleinere Wert aus Anspruc
 Leistung begrenzt die Zuteilung. Er vergleicht ungebundene Leistung und Modellkosten nach dem fixierten
 Profil. Ein zusätzlicher Ton ohne eigene Evidenz bleibt Alternative.
 
-Im unabhängigen Kleinstprofil erzeugt jeder Peak p Kandidaten p / j für j von eins bis zur freigegebenen
-Ordnung. Für einen Kandidaten f hat die Ordnung j das Prüfgewicht 1 / j². Die Summe seiner Gewichte über
-messbare Ordnungen normiert die Vorlage auf eins. Je Kandidat dient der Median aus Peakleistung geteilt durch
-zugehöriges normiertes Gewicht als Leistungsskala. Der Median umfasst ausschließlich besetzte Ordnungen.
-Ein Kandidat ohne besetzte Ordnung entfällt. Außerhalb des Messbands liegende Positionen entfallen ebenfalls.
-Jede messbare unbesetzte Ordnung zählt mit ihrem normierten Gewicht zum Fehlanteil des Kandidaten.
-Bei mehreren Peaks im gleichen Fangbereich erhält der nächste in Cent die Bindung. Der Kontrollscore ist der
-nicht erklärte Leistungsanteil plus die profilierte Strafe pro Grundton plus 0,01 mal Summe der Fehlanteile.
-Eine stumme Eingabe verlässt den Pfad vor der Skalierung.
+Im unabhängigen Kleinstprofil entsteht aus jedem Peak im Zielbereich genau ein Kandidat mit dessen Frequenz f
+und Leistung P. Ein Grundton ohne eigenen Peak bleibt eine Alternative mit dem Grund „Grundton nicht
+beobachtet“ und zählt nicht als bestätigter Ton. Die Ordnung j von f erhält den nächsten Peak innerhalb von
+30 Cent um j · f. Der Modellanspruch beträgt P für j = 1 und 3 · P / j² ab j = 2. Der Faktor drei lässt Obertöne bis
+4,8 dB über der Vorlage 1 / j² zu.
 
-Zur festen Probe setzt der Prüfer die Kandidatenzahl auf höchstens drei, die zulässigen Ordnungen auf 1 bis
-6 und die Kosten je aktivem Ton auf 0,01 bezogen auf die Gesamtleistung im Prüfband. Als Modellanspruch
-gilt das normierte Gewicht mal geschätzter Leistungsskala. Bei Gesamtleistung zehn und von einer, zwei und
-drei Komponenten erklärten Leistungen 6, 9 und 9 folgen bei vollständig besetzten Ordnungen die Scores
-0,41, 0,12 und 0,13. Das Zweiermodell gewinnt diesen Vergleich.
+Der Fehlanteil eines Kandidaten ist die Summe von 1 / j² über alle messbaren unbesetzten Ordnungen, geteilt durch
+die Summe von 1 / j² über alle messbaren Ordnungen. Positionen außerhalb des Messbands entfallen. Der
+Kontrollscore ist der nicht erklärte Leistungsanteil plus 0,01 je Grundton plus 0,01 mal Summe der Fehlanteile.
+Es gewinnt die Teilmenge mit dem kleinsten Score. Eine stumme Eingabe verlässt den Pfad vor der Bewertung.
 
-**Sinusprobe.** Ein einzelner Peak bei 440 Hz mit Leistung eins besetzt beim Kandidaten 440 Hz nur die erste
-Ordnung. Ihr normiertes Gewicht beträgt 0,67051, der Fehlanteil 0,32949. Der Score lautet 0,01329. Beim
-Kandidaten 220 Hz ist nur die zweite Ordnung besetzt, der Fehlanteil beträgt 0,83237 und der Score 0,01832.
-Die leere Menge erreicht 1,00. Der Grundton 440 Hz gewinnt. Zwei gleich starke Peaks bei 440 und 660 Hz
-ergeben für dieses Paar 0,02659 und für 220 und 660 Hz 0,03087.
+Zur festen Probe setzt der Prüfer die Zahl aktiver Grundtöne auf höchstens vier und die zulässigen Ordnungen
+auf 1 bis 12. Alle Leistungen beziehen sich auf die Gesamtleistung im Prüfband. Bei Gesamtleistung zehn und
+von einer, zwei und drei Komponenten erklärten Leistungen 6, 9 und 9 folgen bei vollständig besetzten
+Ordnungen die Scores 0,41, 0,12 und 0,13. Das Zweiermodell gewinnt diesen Vergleich.
+
+**Sinusprobe.** Ein einzelner Peak bei 440 Hz mit Leistung eins besetzt nur die erste Ordnung. Die Summe von
+1 / j² bis zwölf beträgt 1,56498, der Fehlanteil 0,36101 und der Score 0,01361. Die leere Menge erreicht 1,00. Der
+Grundton 440 Hz gewinnt. Zwei gleich starke Peaks bei 440 und 660 Hz ergeben für dieses Paar 0,02722.
+
+**Dreiklangprobe.** Drei gleich starke Peaks bei 220, 330 und 440 Hz besetzen bei 220 Hz die Ordnungen eins und
+zwei. Der Fehlanteil beträgt dort 0,20127, bei 330 und 440 Hz je 0,36101. Die vollständige Menge erreicht
+0,03923. Ohne 440 Hz deckt der Anspruch von 220 Hz nur 0,75 der dritten Leistung. Es fehlen 0,08333 der
+Gesamtleistung, der Score steigt auf 0,10896. Ein Kandidat 110 Hz entsteht mangels eigenem Peak nicht.
+
+**Korpusprobe.** Die Kontrollrechnung verwendet 1200 zufällige Linienspektren mit ein bis vier Tönen, gemischten
+Sinus- und Obertonquellen, Pegelabständen bis 12 dB und musikalischen Intervallen einschließlich Oktaven. Sie
+erreicht je Gruppe mindestens F1 = 0,98. Diese Rechnung prüft die Auswahlregel, die Spektralschätzung aus Audio
+prüft LH-QA-02.
 
 ##### Kontrollfall 05
 
@@ -695,10 +704,11 @@ Die Differenz zur erwarteten Position beträgt 240 Frames oder 5 ms. Der Adapter
 [480,720) und liefert den nächsten gültigen Block mit Beginn 720. Eine zweite Meldung derselben
 Hardwareunterbrechung erzeugt keine zusätzliche künstliche Verschiebung.
 
-Bei unbekannter Zahl verlorener Frames endet der Auftrag kontrolliert gemäß SPEC-030. Der Bericht nennt die
-letzte gesicherte Position 480 und den fehlenden Zeitbezug. Eine Fortsetzung erfordert einen neuen Auftrag.
-Die Geräteprobe trennt einen regulären Stop von einem Geräteverlust vor erster Übernahme. Eine fehlende
-Gerätebindung hält den Auftrag vor dem Zustand „laufend“ an.
+Bei unbekannter Zahl verlorener Frames endet der Auftrag kontrolliert gemäß SPEC-030 mit SPEC-105 und
+`completion_status` `failed`. Bestätigte Ergebnisse bis zur letzten gesicherten Position bleiben erhalten.
+Der Bericht nennt die letzte gesicherte Position 480 und den fehlenden Zeitbezug. Eine Fortsetzung erfordert
+einen neuen Auftrag. Die Geräteprobe trennt einen regulären Stop von einem Geräteverlust vor erster
+Übernahme. Eine fehlende Gerätebindung hält den Auftrag vor dem Zustand „laufend“ an.
 
 ### Musikalische Ereignisse und Quellen
 
@@ -1932,10 +1942,12 @@ Start 300 entstehen 200 und 400. Kreisgrößen laufen modulo ihrer Periode. Glei
 aus der Suche.
 
 Der Profilversuch mit halbierter Breite endet an der gebundenen Mindestschrittweite oder früher nach
-LH-FA-38.a. Jede vollständige neue Zielauswertung belastet einzeln das gemeinsame Budget. Der Zähler
-erfolgloser Schritte zählt dagegen Durchgänge. Ein Durchgang prüft alle freien Koordinaten bei fester
-Schrittweite und ist erfolglos, wenn der beste Fehler danach die Mindestverbesserung verfehlt. Beim Wechsel
-der Koordinate bildet der zuletzt angenommene Stand das neue Zentrum.
+LH-FA-38.a. Ein bewerteter Schritt ist ein Durchgang. Diese Zählung gilt für die höchstens 32 Schritte
+ebenso wie für die drei erfolglosen Schritte. Ein Durchgang prüft alle freien Koordinaten bei fester
+Schrittweite und ist erfolglos, wenn der beste Fehler danach die Mindestverbesserung verfehlt. Bei F freien
+Größen umfasst er höchstens 2 · F Zielauswertungen. Jede davon belastet einzeln das gemeinsame Budget der
+Hypothesensuche und das Zeitlimit. Beim Wechsel der Koordinate bildet der zuletzt angenommene Stand das neue
+Zentrum.
 
 ##### Kontrollfall 37
 
@@ -1963,8 +1975,9 @@ Im klassischen Profil begrenzen 4096 Modellkomponenten pro Abschnitt, 120 s je A
 Sekunden. Der letzte gültige Stand trägt bei vorzeitigem Ende den Status unvollständig.
 
 Das Standardschrittbudget gilt pro Analyseabschnitt, in der Hypothesensuche je Kandidat und Abschnitt. Der
-übergeordnete Zähler umfasst Vorwärtsbewertungen und Sensitivitätsproben aller Teilverfahren. Für die Regel
-der drei erfolglosen Schritte ist ein Schritt ein Durchgang nach LH-FA-37.a. Verfahren mit genau einer Probe je
+übergeordnete Zähler umfasst Vorwärtsbewertungen und Sensitivitätsproben aller Teilverfahren. Ein
+Schritt ist für beide Grenzen ein Durchgang nach LH-FA-37.a. Bei acht freien Größen genügen damit drei erfolglose
+Durchgänge mit höchstens 48 Zielauswertungen für den Befund Konvergenz. Verfahren mit genau einer Probe je
 Durchgang zählen jede Probe. Nach jedem erfolglosen Durchgang halbiert die Suche die Schrittweite. Der Optimierer
 berichtet die Zahl erfolgloser Schritte und trennt Budgetabbruch von Konvergenz. Eine reine
 Fehlerverbesserung von 1 auf 0,9995 zählt als erfolglos.
@@ -2831,8 +2844,8 @@ Aliasbegrenzung.
 ##### Phasenfortschritt und Reset
 
 Das digitale Referenzprofil verwendet die Phase in Perioden. Der Renderer verarbeitet zuerst die Ereignisse
-des Frames und bestimmt dessen Frequenz. Er schreibt die Phase vom vorigen Frame bis zum aktuellen fort und
-liest zuletzt den Wellenformwert.
+des Frames und bestimmt dessen Frequenz. Er liest den Wellenformwert an der Phase p[n]. Danach schreibt er die
+Phase bis zum Frame n + 1 fort.
 Ein Reset setzt die konfigurierte Startphase vor dem Lesen. Ohne Reset gilt die gespeicherte Phase.
 
 ```math
@@ -2873,11 +2886,11 @@ Für die Spektralprüfung gilt zusätzlich LH-FA-71.a. Der interne Schaltzustand
 
 ##### Auswertung vor Fortschritt
 
-Das einheitliche Phasenprofil liest zuerst den aktuellen Wert und schreibt anschließend den Rest nach Abzug
-der abgerundeten Gesamtphase. Für 0,9 und Schritt 0,25 ergibt sich 0,15. Bei negativem Schritt −0,25 ab 0,1
-ergibt sich 0,85. FM-Profile lassen negative Momentanfrequenzen als Phasenrücklauf zu. Eine Begrenzung auf null
-findet nicht statt. Alle übrigen Quellprofile weisen eine negative Frequenz mit SPEC-011 ab. Die Tabellenwahl
-benutzt den Betrag der tatsächlichen Frequenz.
+Die Fortschreibung nach dem Lesen speichert den Rest nach Abzug der abgerundeten Gesamtphase. Für 0,9 und
+Schritt 0,25 ergibt sich 0,15. Bei negativem Schritt −0,25 ab 0,1 ergibt sich 0,85. FM-Profile lassen
+negative Momentanfrequenzen als Phasenrücklauf zu. Eine Begrenzung auf null findet nicht statt. Alle übrigen
+Quellprofile weisen eine negative Frequenz mit SPEC-011 ab. Die Tabellenwahl benutzt den Betrag der
+tatsächlichen Frequenz.
 
 Für die neutrale Kleinprobe mit Phase p zwischen null und eins sind Sägezahn, Dreieck und Puls vor der
 Bandbegrenzung 2p − 1, 1 − 4 · abs(p − ½) und je nach p unterhalb der Pulsbreite +1 oder sonst −1. Die
@@ -4721,14 +4734,33 @@ minus modellierter komplexer Übertragung. Die Mittelpunktfrequenz variiert loga
 Schritt aus LH-FA-37.a arbeitet nur auf der vorab gültigen Maske. Fallen zwei Parametersätze in dieselbe
 Antworttoleranz, protokolliert der Prüfer ihre getrennten Parameterbereiche.
 
-**Auswahl von Typ, Ordnung und Güte.** Der Fit prüft eine feste Liste aus Tiefpass, Hochpass, Bandpass, Notch und
-Allpass. Tief- und Hochpass durchlaufen die Ordnungen eins bis vier, die übrigen Typen Ordnung zwei. Bei Typen mit
-Resonanzparameter variiert die Güte logarithmisch von 0,5 bis 20. Jede Kombination erhält einen eigenen Fit mit
-demselben Startraster und Budgetanteil. Ein Kandidat ist zulässig, wenn sein gewichteter Fehler geteilt durch die
-gewichtete Energie der gemessenen Übertragung höchstens 10⁻⁴ beträgt oder höchstens das Doppelte des kleinsten
-Kandidatenfehlers. Unter den zulässigen Kandidaten gewinnt die kleinste Ordnung, danach der kleinere Fehler.
-Verbleiben zwei Typen gleicher Ordnung innerhalb der Antworttoleranz, meldet der Bericht beide und lässt den Typ
-unbestimmt. Ohne zulässigen Kandidaten bleiben Typ und Ordnung unbestimmt.
+**Auswahl von Typ, Ordnung und Güte.** Der Fit prüft diese feste Liste:
+
+| Typ | Ordnung | Freie Form |
+|---|---|---|
+| Tiefpass, Hochpass | 1 | keine |
+| Tiefpass, Hochpass nach Butterworth | 2 bis 4 | keine |
+| Tiefpass, Hochpass, Bandpass, Notch, Allpass | 2 | Güte 0,5 bis 20 |
+| Tiefpass als Leiter gleicher Stufen | 3 und 4 | Rückführung 0 bis 3,95 |
+
+Die zweistufige Leiter mit Stufenfrequenz f und Rückführung k ist mit dem resonanten Tiefpass zweiter Ordnung
+identisch. Dessen Eckfrequenz beträgt f · √(1 + k), die Güte √(1 + k) / 2. Der Bericht führt sie unter diesem Typ.
+
+Die Stützstellen liegen im Abstand einer Zwölfteloktave und zählen gleich. Damit wiegt ein Fehler bei 80 Hz
+so viel wie bei 8 kHz. Der reelle Gain folgt je Versuch aus der Projektion. Das Startraster der Eckfrequenz
+beträgt eine Achteloktave, die Startwerte der Güte sind 0,5, 0,8, 1,5, 3, 7 und 18, die der Rückführung 0,
+0,1, 0,5, 1,5, 3 und 3,8. Der relative Fehler F ist der gewichtete Fehler geteilt durch die gewichtete
+Energie der gemessenen Übertragung.
+
+Liegt der kleinste Kandidatenfehler über 3 · 10⁻³, bleiben Typ und Ordnung unbestimmt. Andernfalls sind alle
+Kandidaten mit F bis zum größeren Wert aus 10⁻⁸ und dem Doppelten des kleinsten Fehlers zulässig. Unter ihnen
+gewinnt die kleinste Ordnung, danach der kleinere Fehler. Bleiben verschiedene Typen gleicher Ordnung zulässig,
+meldet der Bericht beide und lässt den Typ unbestimmt.
+
+**Auswahlprobe.** Ein Hochpass dritter Ordnung bei 80 Hz erreicht mit eigener Ordnung einen Fehler unter 10⁻⁸ und
+behält Ordnung drei. Die vierstufige Leiter mit Rückführung 1, 2 oder 3,8 behält Ordnung vier. Eine reine
+Rauschantwort liefert über 90 % Restfehler und bleibt unbestimmt. Die Kontrollrechnung mit 160 zufälligen Filtern der
+Liste, davon zwei Drittel mit Messrauschen bei −60 oder −50 dB, bestimmt Typ, Ordnung und Eckfrequenz in allen Fällen.
 
 Zur Prüfung der Identifizierbarkeit verschiebt die Gegenprobe jeden freien Parameter wie in LH-FA-53.a. Sie
 stapelt für jede Richtung die realen und imaginären Differenzen der gültigen Bins. Linear abhängige Spalten
@@ -5120,7 +5152,7 @@ Ein Lagintervall [2,−2] scheitert gemäß SPEC-049 vor der ersten Produktsumme
 Für jeden Ausgang summiert der Operator die linearen Faltungen aller zugeordneten Eingangskanäle mit ihren
 jeweiligen Impulsantworten. Partitionen tragen den Zeitversatz des ersten IR-Frames. Überlappungen werden
 addiert und der Rest bei EOF einmal ausgegeben. Eine Impulsantwort umfasst höchstens die Länge aus SPEC-080,
-bei 48 kHz also 480 000 Frames je Kanal. Eine längere Antwort weist die Planung mit SPEC-014 samt Länge und
+bei 48 kHz also 480 000 Frames je Kanal. Eine längere Antwort weist die Planung mit SPEC-011 samt Länge und
 Grenze ab. Für positive Längen N und M entstehen N+M−1 Frames, bei
 leerem Operanden null. Ein Einheitsimpuls dient als Ausrichtungsprobe.
 
@@ -6091,7 +6123,7 @@ Die Ausgänge sind −18 und −16 dBFS. Die Steigung beträgt 2/8, damit ist di
 Der Schnitt der oberen Geraden mit der neutralen unteren Kennlinie liegt bei −20 dBFS.
 Ein dritter Messpunkt bei −24 dBFS muss unverändert sein.
 Bei ausschließlich zwei derartigen Punkten unterhalb der Schwelle lässt sich die obere Steigung beliebig
-ändern. Sie bleibt unbestimmt. Das Entfernen der Pflichtreferenz aus dem Paarauftrag ergibt SPEC-012.
+ändern. Sie bleibt unbestimmt. Das Entfernen der Pflichtreferenz aus dem Paarauftrag ergibt SPEC-011.
 
 #### LH-FA-110.a — Inverse Dynamikbearbeitung · Soll
 
@@ -6806,17 +6838,34 @@ LH-QA-66 zählt jede Schätzung höchstens einmal.
 
 ##### Pulspfad
 
-Für nichtnegative Einsatzstärken $e_n$ im Abstand $H$ Frames zieht das Prüfprofil zuerst den Mittelwert des
-Auswerteabschnitts mit $N$ Werten ab. Für zulässige positive Schrittweiten $d$ bewertet es danach
+Für nichtnegative Einsatzstärken $e_n$ im Abstand $H$ Frames bildet das Prüfprofil je Auswerteabschnitt mit $N$
+Werten die zentrierte und normierte Stärke
 
 ```math
-o_n=e_n-\frac1N\sum_i e_i,\qquad
-V(n,d)=o_n+\max_b(V(n-d,b)-\lambda\ln^2(d/b)),\qquad BPM=60f_s/(Hd).
+\bar e=\frac1N\sum_i e_i,\qquad o_n=\frac{e_n-\bar e}{\max_i e_i-\bar e}.
 ```
 
-Pulse auf dem Grundpegel verringern damit den Pfadwert. Startpunkte erhalten den zentrierten Wert $o_n$ ohne
-weitere Startkosten. Rückzeiger führen vom besten Endpunkt zur Pulsfolge. Ohne positiven Pfadwert, etwa bei
-Stille oder konstantem Pegel, bleibt das Tempo offen.
+Sind Maximum und Mittelwert gleich, etwa bei Stille oder konstantem Pegel, bleibt das Tempo offen. Der Wert
+$p(x)$ ist die größte Stärke $o$ innerhalb von 20 ms um Position $x$, mindestens null. Für den Abstand $d$ misst
+$m$ die stärkste regelmäßige Teilung zwischen zwei Pulsen:
+
+```math
+m(n,d)=\max_{M\in\{2,3,5\}}\frac1{M-1}\sum_{j=1}^{M-1}p\left(n-\frac{jd}{M}\right)
+```
+
+```math
+V(n,d)=\frac{dH}{f_s}\left(o_n-\frac{m(n,d)}2\right)+\max_b\left(V(n-d,b)-\lambda\ln^2\frac db\right),
+\qquad BPM=\frac{60f_s}{Hd}.
+```
+
+Der Faktor $dH/f_s$ in Sekunden bewertet jede Strecke nach ihrer Dauer. Ein doppeltes Tempo gewinnt dadurch
+nicht allein durch mehr Pulse. Der Abzug von $m/2$ verhindert ein zu langsames Tempo, das Pulse überspringt.
+Ein Pfad beginnt mit Wert null an einem lokalen Maximum mit $o_n\ge 0{,}25$. Rückzeiger führen vom besten
+Endpunkt zur Pulsfolge. Ohne positiven Pfadwert bleibt das Tempo offen.
+
+**Teilungsprobe.** Ohne Grundpegel und Mittelwertabzug haben Pulse die Stärke eins und die Achtel dazwischen
+die Stärke r. Der Wert je Sekunde beträgt für das Pulstempo 1 − r/2 und für das doppelte Tempo (1 + r)/2. Bei
+r = 0,05 stehen 0,975 gegen 0,525. Bei r = 0,5 sind beide gleich 0,75.
 
 ##### Rückweg zum Puls
 
@@ -6825,11 +6874,15 @@ größten gültigen Endwert und folgt den Zeigern rückwärts bis zur Startmarke
 entsprechen 50 Schritte 0,5 s. Das Gitter enthält dann auch 25 und 100 Schritte, soweit der Tempobereich sie
 zulässt. Das Tempo einer Pause bleibt unbesetzt.
 
-Das Kontrollprofil initialisiert für jeden zulässigen Start und Abstand den Pfadwert mit dem zentrierten
-Einsatzwert. Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM. Halbes
-und doppeltes Tempo führt der Bericht als Alternativen mit ihrem eigenen Pfadwert. Eine Fortsetzung setzt
-einen erreichbaren positiven Vorgängerabstand voraus. Bei gleicher Evidenz für doppelte und einfache
-Geschwindigkeit führt der Bericht beide Kandidaten nach SPEC-045.
+Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM, auch mit Achteln von
+5 % Pulsstärke. Eine Fortsetzung setzt einen erreichbaren Vorgängerabstand voraus. Halbes und doppeltes Tempo führt
+der Bericht als Alternativen mit ihrem eigenen Wert je Sekunde. Liegt dieser höchstens 10 % unter dem des
+gewählten Pfads, bleibt die Zuordnung mehrdeutig und der Bericht führt beide Kandidaten nach SPEC-045.
+
+Die Kontrollrechnung mit 70 zufälligen Einsatzfolgen von 42 bis 235 BPM enthält Tempowechsel, Zwei-, Drei- und
+Vierteilung mit bis zu 40 % Pulsstärke, Betonungswechsel und Streuung der Einsätze. Beat-F1 erreicht in allen
+Folgen mindestens 0,85. Das Tempo liegt in 67 Folgen bei mindestens 80 % der Beats innerhalb der Toleranz aus
+LH-FA-123.
 
 ##### Kontrollfall 123
 
@@ -7223,7 +7276,7 @@ bei rund 437,46579 und 442,54889 Hz. Ihr geometrisches Mittel bleibt 440 Hz.
 Ein logarithmischer Übergang zwischen 220 und 880 Hz über 4800 Frames erreicht nach 2400 Frames 440 Hz.
 Eine Unterstimme allein erhält die Ausgangsfrequenz ohne Spreizung.
 Bei einem gebundenen Limit von 16 Unterstimmen benötigen vier gleichzeitige Vierergruppen alle Plätze.
-Ein Patch mit 17 Unterstimmen je Trigger überschreitet das gesamte Limit. Die Planung lehnt ihn mit SPEC-014 ab.
+Ein Patch mit 17 Unterstimmen je Trigger überschreitet das gesamte Limit. Die Planung lehnt ihn mit SPEC-011 ab.
 Ein fünfter Trigger mit vier Unterstimmen passt in das Limit und ersetzt nach LH-FA-68.a die älteste Gruppe
 vollständig. Eine teilweise aktivierte Gruppe entsteht in keinem Fall.
 
@@ -9278,8 +9331,10 @@ Die Werkstatt ergänzt die drei Ansichten aus LH-FA-156.a um Hörprobe, Klangans
 Aufgabenübersicht. Sie verwendet Sitzung, Zugang und Ausführungsplatz aus SPEC-067. Die Bedienung beschreibt
 SPEC-068, die Wege je Fachaufgabe SPEC-069.
 
-Jede Ansicht führt zu ihren Daten eine Herkunft: Messung mit Auftragskennung und Revision, Simulation mit
-Parametersatz oder Beispiel. Nur Messungen gehen in Exporte nach SPEC-027 ein. Der Quellenvergleich bindet zwei
+Jede Ansicht führt zu ihren Daten eine Herkunft: Messung, Simulation mit Parametersatz oder Beispiel. Eine Messung
+nennt Auftragskennung und Revision oder bei einer Rechnung im Browser den SHA-256-Wert der Quelldateien und
+das Messprofil. Exporte nach SPEC-027 enthalten nur Messungen des Dateiauftrags. Klangvorschau, Quellenvergleich
+und Messansicht rechnen im Browser und starten keinen Auftrag. Der Quellenvergleich bindet zwei
 Spuren gleicher Rate, Länge und Kanalzahl und bildet die Differenz framegenau. Bei Abweichung nennt er das
 betroffene Merkmal und zeigt keine Differenz. Der Modulabruf bestimmt, welche Fachfunktionen verfügbar sind.
 
@@ -9342,11 +9397,12 @@ Die folgende Zuordnung legt die Schreibweisen im Austauschformat fest.
 | execution         | ausgeführt `executed`, nicht ausgeführt `not_executed`, technischer Fehler `technical_error`                                          |
 | detection         | erkannt `detected`, nicht erkannt `not_detected`, unbestimmt `undetermined`                                                           |
 | values.*.status   | gültig `valid`, mathematisch nicht definiert `undefined`, fachlich unbestimmt `undetermined`, nicht anwendbar `not_applicable`        |
+| values.*.status   | hochgerechnet `extrapolated` mit Zahlenwert und Messbereich im Grund                                                                  |
 | values.*.status   | unterer Grenzwert `lower_bound`, oberer Grenzwert `upper_bound`, jeweils mit JSON-null als Wert                                       |
 | completion_status | vollständig `complete`, unvollständig `incomplete`, abgebrochen `cancelled`, fehlerhaft `failed`                                      |
 
 Schema 1.0 lautet als JSON-Schema wie folgt. Zusätzlich gilt start_frame ≤ end_frame. Bei jedem Status außer `valid`
-ist der Wert JSON-null und der Grund gesetzt.
+ist der Grund gesetzt. Einen Wert ungleich JSON-null tragen nur `valid` und `extrapolated`.
 
 ```json
 {
@@ -9389,8 +9445,8 @@ ist der Wert JSON-null und der Grund gesetzt.
         "properties": {
           "value": {},
           "unit": {"type": ["string", "null"]},
-          "status": {"enum": ["valid", "undefined", "undetermined", "not_applicable", "lower_bound",
-            "upper_bound"]},
+          "status": {"enum": ["valid", "undefined", "undetermined", "not_applicable", "extrapolated",
+            "lower_bound", "upper_bound"]},
           "reason": {"type": ["string", "null"]}
         }
       }
@@ -9580,7 +9636,7 @@ Die Gesamtanalyse weist einen technischen Fehler aus, wenn eine angeforderte Pfl
 
 Die synchrone Übergabe bietet Rückstau. Für eine Livequelle hält der Auftrag eine begrenzte Warteschlange.
 Bei Auslastung werden der Beginn und die Dauer jedes bekannten Verlusts veröffentlicht. Ist die Position
-nicht mehr ableitbar, endet der Auftrag kontrolliert. Gleichzeitige Aufträge verwenden getrennte Zustände.
+nicht mehr ableitbar, endet der Auftrag kontrolliert mit SPEC-105. Gleichzeitige Aufträge verwenden getrennte Zustände.
 Die Einhaltung der Zeit- und Speichergrenzen wird je Betriebsprofil geprüft.
 
 ### SPEC-031 — Qualitätsnachweis am Referenzsystem
@@ -9841,7 +9897,7 @@ stoppt die Reparatur vor dem ersten Schreibzugriff. Die Quelle bleibt als unver�
 | 52    | Die Planung zählt freie Kennungen nach der Bindung erneut. Ein abweichender Zähler oder ein unzulässiges Komplexitätsgewicht macht den Kandidaten ungültig und schließt ihn aus der Rangbildung aus.                               |
 | 53    | Eine unzulässige Störung oder undefinierte Zielfunktion liefert den Status „nicht auswertbar“ samt Parameter und Richtung. Die Probe ändert die Ausgangsrevision nicht.                                                            |
 | 88    | Fehlende Anregung lässt das Ergebnis unsicher. Unzulässige Annahmen stoppen die Planung mit SPEC-011. Beim Budgetende liefert SPEC-014 die beste gültige Hypothese mit Teilstatus oder ausdrücklich keinen Kandidaten.             |
-| 109   | Im Paarmodus ist die zeitlich passende Referenz Pflicht. Fehlt sie, folgt SPEC-012 vor der Schätzung. Blindanalyse setzt einen eigenen Auftrag voraus.                                                                             |
+| 109   | Im Paarmodus ist die zeitlich passende Referenz Pflicht. Fehlt sie, folgt SPEC-011 vor der Schätzung. Blindanalyse setzt einen eigenen Auftrag voraus.                                                                             |
 
 **LH-FA-141.** Für Profilbindung, Teilwerte und Revisionsannahme gilt LH-FA-141.a.
 Die Planung prüft jedes Gewicht auf Endlichkeit und einen Wert ≥0. Für jedes positive
@@ -9864,7 +9920,7 @@ Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenze
 | 68    | Noten außerhalb 0–127 und unbekannte Freigabekennungen erzeugen eine Diagnose. Eine veraltete Kennung kann keine Ersatzstimme beenden. Am Abschnittsende werden alle noch zugeordneten Stimmen freigegeben.                                      |
 | 78    | Ohne Vorgabe startet jede Kanalhistorie bei null. Für den Tiefpass mit Anfangswert v und Eingang null ist der erste Wert Pol mal v bei vorherigem Eingang null. Das Profil verlangt 0 < fc < fs/2 einschließlich gültiger innerer Profilgrenzen. |
 | 131   | Der autonome Zweig führt die Folge aus dem gespeicherten Startwert auch bei Nullanregung fort. Bei Startwert null bleibt die Folge null. Ein externer Anregungszweig mit Nullzustand und Eingang null bleibt still.                              |
-| 133   | Der Plan zählt alle gleichzeitig benötigten Unterstimmen und Module vor der Aktivierung. Überschreitet die Summe das Budget, meldet er SPEC-014 mit Bedarf und Limit und verwirft den neuen Plan.                                                |
+| 133   | Der Plan zählt alle gleichzeitig benötigten Unterstimmen und Module vor der Aktivierung. Überschreitet die Summe das Budget, meldet er SPEC-011 mit Bedarf und Limit und verwirft den neuen Plan.                                                |
 
 ### SPEC-049 — Messgültigkeit und Schutz bei Signalbearbeitung
 
@@ -9875,11 +9931,9 @@ Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenze
 | 94       | Eine nicht perfekt rekonstruierende Bank trägt den Profilstatus eingeschränkt. Der Bericht enthält nach Laufzeitausgleich maximale absolute Sampleabweichung, Testsignal und gültigen Bereich.                                               |
 | 100      | Jeder Leistungsbin muss endlich und ≥0 sein. Ein negativer oder nicht endlicher Bin liefert SPEC-012 mit Kanal, Fenster und Bin vor jeder Normierung.                                                                                        |
 | 106      | Bei deaktivierter Dynamik eines Bandes durchläuft das Teilband den Latenzausgleich mit Gain eins. Der Vergleich gegen dieselbe neutrale Filterbank prüft die Summe gemäß LH-QA-60.                                                           |
-| 112      | Reicht der gültige Abfall für das gebundene Fitintervall nicht aus, bleibt die jeweilige Größe RT60 oder EDT unbestimmt. Eine erlaubte Hochrechnung trägt Messbereich und Status Extrapolation.                                              |
+| 112      | Reicht der gültige Abfall für das gebundene Fitintervall nicht aus, bleibt die jeweilige Größe RT60 oder EDT unbestimmt. Eine erlaubte Hochrechnung trägt den Status `extrapolated` und nennt den Messbereich als Grund.                                              |
 | 113      | Eine instabile inverse Hypothese beendet den Renderlauf vor Ausgabe der betroffenen Samples. Die Diagnose nennt die letzte stabile Position. Das Original bleibt erhalten.                                                                   |
-| 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Unvereinbare Angaben derselben Quelle und Schadensklasse zum selben Sample ergeben SPEC-012 vor Bearbeitung.
-Überlappende Marken verschiedener Klassen folgen der Priorität aus
-LH-FA-144.a. |
+| 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Unvereinbare Angaben derselben Quelle und Schadensklasse zum selben Sample ergeben SPEC-012 vor Bearbeitung. Überlappende Marken verschiedener Klassen folgen der Priorität aus LH-FA-144.a. |
 | 147      | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung.                               |
 | 155      | Fehlende Pflichtreferenz, ungültige Anregungsdefinition oder unvereinbares Sollraster führen vor der Messung zum technischen Fehler SPEC-011. Ein gültiges Profil mit zu schwacher tatsächlicher Anregung liefert fachlich unbestimmt.       |
 | 156 | Bei ungültiger Modulwahl greift SPEC-011. Transportfehler und Wiederverbindung folgen SPEC-067. |
@@ -9994,12 +10048,13 @@ Exitcode 0, auch bei fachlich unbestimmten Werten. Eine überbrückte Lücke nac
 | Exitcode | Anlass                                        | Zugeordnete Codes                                |
 | -------: | --------------------------------------------- | ------------------------------------------------ |
 |        0 | Vollständig bestätigter Abschluss             | keiner, SPEC-013 als Hinweis                     |
-|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088 |
+|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105 |
 |        2 | Ungültige Argumente, Konfiguration, Ressource | SPEC-011, SPEC-016                               |
 |        3 | Unvollständiger Abschluss durch ein Limit     | SPEC-014                                         |
 |        4 | Bestätigter Benutzerabbruch                   | keiner                                           |
 
-Bei mehreren Ursachen gilt der Code des ersten verbindlichen Endzustands.
+Eine Grenze, die schon die Planung überschritten sieht, führt zu SPEC-011 und Exitcode 2. Erst eine im Lauf
+erreichte Grenze führt zu SPEC-014. Bei mehreren Ursachen gilt der Code des ersten verbindlichen Endzustands.
 
 **Fehlerprobe.** Der Schreiber übernimmt zunächst nur einen Teil einer Zeile und scheitert anschließend.
 Der Dienst beendet den Versand genau dort. Die Rückgabe meldet SPEC-015 und Exitcode 1 an der CLI.
@@ -10390,6 +10445,7 @@ Für (a,b,c)=(−3,−1,−2) ergeben sich d = −3 und δ=1/6. Ein Austausch de
 **Harmonische Zuordnung.** Jeder Peak besitzt Kennung, Frequenz, Energie und Gültigkeitsintervall.
 Das Profil deklariert die höchste geprüfte Ordnung und die zulässige Frequenzabweichung je Ordnung.
 Ein Maximum der Frequenz p erzeugt für jede erlaubte Ordnung h einen Vorschlag p/h im aktiven Bereich.
+Vorschläge ohne eigenen Peak am Grundton führt der Bericht nach LH-FA-05.a nur als Alternative.
 Das Modul führt gleichartige Vorschläge zusammen und speichert die erzeugenden Paare aus Peak und Ordnung.
 
 Für einen ausgewählten Grundtonsatz liefert die Zuordnung eine nichtnegative Teilenergie je Peak und
@@ -10593,7 +10649,7 @@ Die Probe erfolgt vor Dateikonvertierung. Die Prüfung des exportierten Formats 
 
 ### SPEC-066 — Annahmeprotokoll und Budgetbeweis für LH-FA-36 bis LH-FA-38
 
-Ein Auftrag benennt vor dem ersten Schritt die aktive Zielfunktion, die Zahl der zulässigen Bewertungen
+Ein Auftrag benennt vor dem ersten Schritt die aktive Zielfunktion, die Zahl der zulässigen Schritte
 je Abschnitt und die maximal gleichzeitig gebundenen Modellkomponenten. Das klassische Profil aus
 LH-QA-18 führt einen gemeinsamen Auftragszeitpunkt und getrennte Abschnittszähler.
 Ein Kandidat, der schon bei der Prüfung seiner Parameter scheitert, trägt einen Ablehnungsgrund.
@@ -10633,7 +10689,7 @@ die Abbruchgrenze aus LH-QA-18. Die Rechenzeitgrenze und die Frist für das Frei
 getrennt ausgewertet. Bei einem Benutzerabbruch vor Ablauf des Limits beginnt die Zwei-Sekunden-Frist bereits
 mit dem Eingang der Abbruchanforderung.
 
-Eine zweite Probe erreicht den 32. bewerteten Schritt im Abschnitt. Eine weitere Bewertung erhält dort
+Eine zweite Probe erreicht den 32. bewerteten Schritt im Abschnitt. Ein weiterer Schritt erhält dort
 keinen Platz. Andere Abschnitte behalten ihre eigenen Schrittzähler und unterliegen weiter der gemeinsamen
 Auftragsgrenze. Ein Reset verwirft alle auftragsbezogenen Kandidaten und gibt temporäre Ressourcen nach
 SPEC-037 frei. Ein Folgelauf mit identischer Eingabe prüft die Unabhängigkeit vom vorherigen Abbruch.
@@ -11025,6 +11081,36 @@ Die Navigation benennt Aufgaben und öffnet direkt deren Bedienelemente. Der Syn
 Stimmenverwaltung sind wechselseitig erreichbar. Die Rückkehr erhält die eingestellten Klangparameter.
 Anforderungskennungen, technische Build-Vorgaben und Abnahmebeschreibungen gehören in die Dokumentation.
 Die Oberfläche zeigt die für die jeweilige Aktion wirksamen Grenzen und Gründe für Ablehnungen.
+
+**Klangvorschau.** „Vorschau anhören“ berechnet aus dem bestätigten Parametersatz höchstens zehn Sekunden Mono bei
+48 kHz als Float32 im Browser. Erst der fertige Puffer wird abgespielt. Eine Parameteränderung pausiert die
+Wiedergabe und kennzeichnet den Puffer als veraltet. Ein unzulässiger Wert sperrt die Berechnung mit Feld und Grenze,
+der letzte gültige Puffer bleibt hörbar. Die Vorschau trägt die Herkunft Simulation.
+
+**Herkunft der Vergleichsspuren.** Der Quellenvergleich hat zwei Plätze. Platz A enthält das Original der Hörprobe
+oder eine Klangvorschau. Platz B enthält eine zweite lokale Datei oder eine Klangvorschau. Getrennte und bearbeitete
+Fassungen entstehen in CLI oder Bibliothek und gelangen als Datei auf Platz B. Beide Dateien bleiben im Browser.
+Der Ergebnisstand der Sitzung bleibt unverändert, denn SPEC-067 bindet weiterhin eine Datei je Auftrag.
+
+1. „Spur A“ und „Spur B“ wählen. Die Ansicht zeigt Name, Rate, Länge, Kanalzahl und SHA-256-Wert.
+2. „Vergleichen“ prüft Rate, Länge und Kanalzahl. Bei Abweichung nennt die Ansicht das Merkmal und berechnet nichts.
+3. Die Differenz ist A minus B je Kanal und Frame. „A“, „B“ und „Differenz“ schalten an derselben Position um.
+4. „Fehlermaße“ berechnet nach LH-FA-140.a mit A als Referenz. Bei stummer Referenz gilt der dortige Status.
+
+**Raumantwort.** „Impulsantwort laden“ bindet eine lokale Datei bis zur Länge aus SPEC-080. Die Ansicht berechnet
+Energieabfall, RT60, EDT und DRR nach LH-FA-112.a. Reicht der Abfall nicht aus, bleibt der Wert unbestimmt oder
+trägt den Status `extrapolated`. Eine ungültige Impulsantwort sperrt nur diese Ansicht mit Grund.
+
+**Klangbild und Wahrnehmungsmaße.** Der Vergleich nach LH-FA-136.a verwendet dieselben Plätze A und B. Er zeigt
+Messprofil und Einheit je Wert. Für LH-QA-76 berechnet der Prüfer Differenz, Fehlermaße und Raumwerte aus denselben
+Dateien mit einer unabhängigen Rechnung.
+
+| Eingriff | Erwarteter Zustand |
+|---|---|
+| A (0,5, −0,25), B (0,25, −0,25) | Differenz (0,25, 0) |
+| B mit 44,1 kHz bei A mit 48 kHz | Meldung „Abtastrate verschieden“, keine Differenz |
+| Vorschau starten, danach Export | Export fachlich gleich zum Export davor |
+| A stumm | Fehlermaße mit Status nach LH-FA-140.a |
 
 **Synthese und Vergleich.** Die Probe für LH-FA-58, LH-FA-60 und LH-FA-65 zeigt 32 harmonische Pegel
 oder einen Oszillator mit optionalem Tiefpass. Die lineare ADSR steuert den Ausgang. Für LH-FA-45,
@@ -11452,20 +11538,24 @@ eigenen Abschlussvertrag.
 | SPEC-083 | Einsatzpaarung   | höchstens 50 ms Abstand                                        | LH-FA-139                                             |
 | SPEC-084 | Energietoleranz der Grenzwerte | 10⁻¹² relativ                                    | LH-FA-140, Rundung in doppelter Genauigkeit           |
 | SPEC-085 | Harmonischer Teilton | höchstens 25 Cent Abweichung, Ordnung bis 32               | LH-FA-97, Klassentrennung                             |
+| SPEC-106 | Grundtonauswahl  | Ordnung bis 12, Fangbereich 30 Cent, Obertonfaktor 3, Kosten 0,01 | LH-FA-05 und LH-QA-02                              |
+| SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸ | LH-FA-87 und LH-QA-51 |
+| SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms | LH-FA-123 und LH-QA-66              |
 
 ## 4. Fehler-Codes und Logging-Felder
 
 | ID       | Code               | Bedingung                                              | Aktion                                        |
 | -------- | ------------------ | ------------------------------------------------------ | --------------------------------------------- |
-| SPEC-011 | INVALID_CONFIG     | Unbekannter Schlüssel, ungültiger Graph oder Parameter | Start ablehnen                                |
-| SPEC-012 | INVALID_INPUT      | Ungültiges Format, fehlende Pflichtreferenz, unzulässige Maske oder nicht endliches PCM | Eingabe zurückweisen                          |
+| SPEC-011 | INVALID_CONFIG     | Unbekannter Schlüssel, ungültiger Graph oder Parameter, fehlende Pflichtreferenz, vor dem Start erkannte Grenzüberschreitung | Start ablehnen |
+| SPEC-012 | INVALID_INPUT      | Ungültiges Format, leere Referenz, unzulässige Maske oder nicht endliches PCM | Eingabe zurückweisen                          |
 | SPEC-013 | STREAM_GAP         | Fehlende Frames mit bekanntem Zeitbezug                | Lücke melden und Verlauf trennen              |
-| SPEC-014 | LIMIT_REACHED      | Zeit-, Speicher-, Such-, Längen- oder Stimmengrenze    | Grund und besten gültigen Stand melden        |
+| SPEC-014 | LIMIT_REACHED      | Im Lauf erreichte Zeit-, Speicher-, Such- oder Stimmengrenze | Grund und besten gültigen Stand melden        |
 | SPEC-015 | OUTPUT_FAILED      | Ausgabeziel ausgefallen                                | Erfolgsmeldung unterdrücken und Fehler melden |
 | SPEC-016 | INCOMPATIBLE_MODEL | Unbekannte Version oder falsche Prüfsumme              | Import vor Aktivierung ablehnen               |
 | SPEC-086 | INVALID_STATE      | Aufruf im unzulässigen Laufzustand, etwa PCM nach Laufende | Aufruf ohne Verbrauch zurückweisen        |
 | SPEC-087 | EXPORT_PRECISION   | Exportraster verletzt die geforderte Zeitgenauigkeit   | Export vor Freigabe stoppen und Ereignis nennen |
 | SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf        | Verarbeitung mit Modulkennung beenden         |
+| SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 
 ### SPEC-017 — Diagnose
 
@@ -11512,10 +11602,13 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | ID | Werkzeug | Festlegung |
 |---|---|---|
 | SPEC-043 | `make docs-check` | Wertet Dokumentwurzeln und Ausschlüsse vor den Prüfformen aus. Lokale Links löst es relativ zur Quelldatei auf. In den Spec-Dateien meldet es Links auf nachrangige Dokumente sowie Entscheidungs-, Slice-, Wellen- und Adaptionskennungen im Fließtext. Strukturkennungen der Architektur im Text dieser Datei meldet es nicht, sie prüft der Reviewer. Zeilen dürfen 120 Zeichen lang sein, Tabellenzeilen sind ausgenommen. |
-| SPEC-099 | `make environment-check` | Prüft vor den weiteren Gates die sechs Inventarfelder Werkzeug, Prüfform, Pflichtgrad, Soll, Kontext und Grund. ANWESENHEIT prüft die Verfügbarkeit, MINDESTVERSION die Untergrenze, EXAKT die Gleichheit und FAEHIGKEIT die benannte Probe. Das Soll stammt aus dem Manifest oder einer abgeleiteten Pin-Stelle. Eine verletzte Pflichtprüfung endet mit Exitcode 1, eine optionale Abweichung erzeugt eine Warnung. Ein leeres, unlesbares oder fehlerhaftes Inventar endet mit Exitcode 2. |
+| SPEC-099 | `make environment-check` | Prüft vor den weiteren Gates die sechs Inventarfelder Werkzeug, Prüfform, Pflichtgrad, Soll, Kontext und Grund. `Anwesenheit` prüft die Verfügbarkeit, `Mindestversion` die Untergrenze, `exakt` die Gleichheit und
+`Faehigkeit` die benannte Probe. Das Soll stammt aus dem Manifest oder einer abgeleiteten Pin-Stelle. Eine
+verletzte Pflichtprüfung endet mit Exitcode 1, eine optionale Abweichung erzeugt eine Warnung. Ein leeres,
+unlesbares oder fehlerhaftes Inventar endet mit Exitcode 2. |
 | SPEC-101 | `make baseline-verify` | Prüft ohne Netz genau ein Verzeichnis unter `.harness/baseline/`. Geänderte, gelöschte und zusätzlich eingelegte Dateien gegenüber `SHA256SUMS` sind Fehler. Symlinks zählen als Dateien. Über neuere Veröffentlichungen sagt die Prüfung nichts. |
 | SPEC-102 | `.githooks/commit-msg` | Verlangt mindestens eine Entscheidungs-, Lastenheft-, Adaptions- oder Slice-Kennung außerhalb von Kommentarzeilen. Betreffzeilen mit „Merge “ oder „Revert “ sind ausgenommen. Eine fehlende Kennung endet mit Exitcode 1, eine unlesbare Datei mit Exitcode 2. Geprüft wird die Anwesenheit, nicht die Gültigkeit der Kennung. Der Hook wirkt nach `make hooks-install`. |
-| SPEC-103 | `pretooluse-command-guard` | Sperrt Paketmanager und Toolchains des Hosts an der Befehlsposition jedes Kommandosegments, auch hinter Präfixen wie `sudo` und in Shell-Strings bis Tiefe drei. Nicht lesbare Eingaben werden gesperrt. Andere Interpreter prüft der Hook nicht. Ein Treffer in einem zitierten Text ist als Fehlalarm möglich. |
+| SPEC-103 | `pretooluse-command-guard` | Sperrt die Befehle der eingebauten Sperrliste und der Wortlisten unter `tools/harness/blocked`, darunter `go` und `gofmt`, an der Befehlsposition jedes Kommandosegments, auch hinter Präfixen wie `sudo` und in Shell-Strings bis Tiefe drei. Nicht lesbare Eingaben werden gesperrt. Andere Interpreter prüft der Hook nicht. Ein Treffer in einem zitierten Text ist als Fehlalarm möglich. |
 | SPEC-104 | `stop-require-gates` | Sperrt das Turn-Ende, wenn sich der Commit seit dem letzten grünen `make gates` geändert hat und der Inhaltshash vom Nachweis abweicht. Im strengen Modus genügt der abweichende Inhalt. Ein sauberer Klon ohne Nachweis ist frei. Ein unerwarteter Fehler sperrt. Der zweite Stop derselben Folge ist frei. |
 
 ## 8. Historie
@@ -11526,3 +11619,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-27 | LH-FA-156.a, SPEC-067 und SPEC-068 für lokale Bedienung, Ansichten und CLI-Vergleich. |
 | 2026-12-27 | SPEC-069 ordnet den Fachaufgaben Bedienwege und Gegenproben zu. |
 | 2026-12-27 | LH-FA-157.a, Schema in SPEC-003, Konstanten SPEC-070 bis SPEC-085, Codes SPEC-086 bis SPEC-088, externe Verträge, Werkzeuge und präzisierte Rechenregeln. |
+| 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-108 und Abläufe zu LH-FA-157. |

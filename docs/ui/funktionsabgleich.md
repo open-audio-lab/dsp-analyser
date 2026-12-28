@@ -26,9 +26,10 @@ Die Merkliste vergleicht vorbereitete Varianten. Der Entwurfsdownload erfasst se
 Der Nutzer öffnet das Ziel, prüft die Werte und startet eine Berechnung selbst. Unverträgliche Optionen
 sperren die Übergabe mit einer Erklärung. Die Sitzungssimulation arbeitet unabhängig vom Dateiauftrag.
 
-**Prüfprotokoll.** Über die Fachaufgabe ist ein passendes Prüfziel erreichbar. Die Suche erschließt
-75 Qualitätsziele und vier Betriebsbedingungen. Ein Eintrag gehört zu Profil, Lauf und Herkunft.
-Sichtung, Bedienprobe und unabhängige Referenzmessung sind im Bericht unterscheidbar.
+**Prüfprotokoll.** Über die Fachaufgabe ist ein passendes Prüfziel erreichbar. Die Suche erschließt 75
+Qualitätsziele (LH-QA-01 bis LH-QA-75) und vier Betriebsbedingungen. Die erweiterte Werkstatt nach LH-FA-157
+mit LH-QA-76 ist im Prüfprotokoll des Prototyps nicht enthalten. Ein Eintrag gehört zu Profil, Lauf und
+Herkunft. Sichtung, Bedienprobe und unabhängige Referenzmessung sind im Bericht unterscheidbar.
 
 **Lokale Verarbeitung.** Nach einem abgeschlossenen Auftrag zeigt die Werkstatt zusätzlich die Messwerte für
 Ein- und Ausgang. Die Auswahl der Beispielvarianten verändert diese Messung nicht. Bei fehlender Energie

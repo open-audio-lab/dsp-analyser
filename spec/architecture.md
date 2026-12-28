@@ -509,11 +509,12 @@ die vorhandene Auftragskennung für den Vergleich der Stände innerhalb der auto
 ### LH-FA-157 — Erweiterte Werkstatt im Browser
 
 Die Werkstatt ist eine Präsentation im Driving Adapter ARC-019. Sie verwendet Sitzung und Ports der lokalen
-Dateianalyse. Messwerte liest sie über den Ergebniszugang von ARC-011. Hörprobe, Beispiele und Merkliste bleiben
-Zustand des Browsers und erreichen keinen fachlichen Port. Eine Klangberechnung im Kern läuft als eigener Auftrag
-über ARC-003 und ARC-004 mit ARC-008. Einen fachlichen Messvergleich führt ARC-010 mit neu gebundenen Eingängen aus.
-Die Ansicht führt die Herkunft Messung, Simulation oder Beispiel an jedem dargestellten Wert mit. Geräte und freie
-Bearbeitung des Patch-Graphen gehören zu anderen Adaptern.
+Dateianalyse. Messwerte liest sie über den Ergebniszugang von ARC-011. Hörprobe, Klangvorschau,
+Quellenvergleich, Messansichten, Beispiele und Merkliste rechnen im Browser. Ihr Zustand bleibt dort und
+erreicht keinen fachlichen Port. Eine zweite Vergleichsdatei verlässt den Browser nicht. Getrennte und
+bearbeitete Fassungen entstehen über CLI oder Bibliothek und gelangen als Datei in den Vergleich. Die
+Ansicht führt die Herkunft Messung, Simulation oder Beispiel an jedem dargestellten Wert mit. Geräte und
+freie Bearbeitung des Patch-Graphen gehören zu anderen Adaptern.
 
 ### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
 
