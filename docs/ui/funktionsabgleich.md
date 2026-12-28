@@ -40,7 +40,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 |---|---|
 | Lokale Rechnung | Der Browser berechnet die genannte Teilfunktion mit lokalen Daten |
 | Beispieldaten | Das Ergebnisfenster zeigt feste Chorus-Befunde |
-| Bedienprobe | Die Eingaben sind bedienbar, die Antwort ist vorbereitet |
+| Bedienprobe | Die Eingaben sind bedienbar, die Antwort ist vorbereitet. Bei einigen Aufgaben berechnet der Browser einen Hilfswert aus den Eingaben |
 | Diagnose | Die Ansicht zeigt eine vorbereitete Diagnose ohne Auftrag |
 
 ## Berechnung und Anzeige
@@ -62,7 +62,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
 | Audiodateien analysieren | Aufnahme und Befunde → Datei prüfen · Quelle, Kanal | Lokale Rechnung | Einrichten liest PCM16 mit 48 kHz bis 30 s und 6,5 MB. |
-| Fortlaufende Audiodaten analysieren | Aufnahme und Befunde → Stream verfolgen · Quelle, Blockgröße (Frames) | Bedienprobe | Vorbereitete Antwort |
+| Fortlaufende Audiodaten analysieren | Aufnahme und Befunde → Stream verfolgen · Quelle, Blockgröße (Frames) | Bedienprobe | Vorbereitete Antwort. Berechnet: Blockdauer bei 48 kHz. |
 | Analysemodule auswählen und erweitern | Aufnahme und Befunde → Module kombinieren · Modulgruppe, Abhängigkeiten | Lokale Rechnung | Einrichten kombiniert feste Module. |
 | Akustische Grundmerkmale bestimmen | Aufnahme und Befunde → Pegel und Spektrum · Kanal, Fenster (Frames), Hop (Frames) | Lokale Rechnung | Ergebnisse zeigt RMS und Peak, FFT & IR einzelne Fenster. |
 | Mehrstimmige Töne erkennen | Aufnahme und Befunde → Gleichzeitige Töne · Stimmenlimit, Konfidenz (%) | Bedienprobe | Vorbereitete Antwort |
@@ -98,7 +98,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 |---|---|---|---|
 | Audio-Dateiformate | Medien und Berichte → Datei dekodieren · Rate (Hz), Kanäle, Wortbreite | Lokale Rechnung | Der WAV-Import liest PCM16 mit 48 kHz. |
 | Einheitlicher Audio-Datenvertrag | Medien und Berichte → Kanalbezug prüfen · Kanal, Bezug | Diagnose | Der Import führt Stereo auf Mono zusammen. |
-| Streaming-Ein- und -Ausgabe | Medien und Berichte → Stream verbinden · Eingang, Senke, Blockgröße | Bedienprobe | Vorbereitete Antwort |
+| Streaming-Ein- und -Ausgabe | Medien und Berichte → Stream verbinden · Eingang, Senke, Blockgröße | Bedienprobe | Vorbereitete Antwort. Berechnet: Dauer eines Blocks bei 48 kHz. |
 | Analyse- und Berichtsformate | Medien und Berichte → Bericht erstellen · Bericht, Umfang | Lokale Rechnung | Ergebnisse bietet JSON, JSONL und CSV. |
 | MIDI-Referenzeingabe und Testsignale | Medien und Berichte → Referenz ausrichten · Referenz, Zeitbasis | Bedienprobe | Vorbereitete Antwort |
 | Audio-Ausgabeformate | Medien und Berichte → Audio ausgeben · Kodierung, Kanäle | Lokale Rechnung | Der WAV-Export schreibt Mono mit 16 Bit. |
@@ -113,7 +113,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Signal- und Residualbildung | Rekonstruktion → Rest abhören · Referenz, Schätzung, Ausrichtung | Lokale Rechnung | Der Vergleich zeigt eine Differenzkurve. |
 | Iterative Residualanalyse | Rekonstruktion → Rest erneut analysieren · Restschwelle (dB), Schritte | Bedienprobe | Vorbereitete Antwort |
 | Adaptive Parameteroptimierung | Rekonstruktion → Parameter nachführen · Parameter, Schrittweite (%) | Bedienprobe | Vorbereitete Antwort |
-| Konvergenz- und Abbruchkontrolle | Rekonstruktion → Suche beenden · Schrittbudget, Toleranz | Bedienprobe | Vorbereitete Antwort |
+| Konvergenz- und Abbruchkontrolle | Rekonstruktion → Suche beenden · Schrittbudget, Toleranz | Bedienprobe | Vorbereitete Antwort. Berechnet: Stoppregeln. |
 | Rekonstruktion von Audioeffekten | Rekonstruktion → Effekt rekonstruieren · Effekt, Referenz | Bedienprobe | Vorbereitete Antwort |
 | Selektive Entfernung von Signalkomponenten | Rekonstruktion → Komponente isolieren · Ziel, Aktion | Bedienprobe | Vorbereitete Antwort |
 | Entfernung und Veränderung von Audioeffekten | Rekonstruktion → Effekt reduzieren · Effekt, Restanteil (%) | Bedienprobe | Vorbereitete Antwort |
@@ -130,7 +130,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Regularisierte inverse Signalrekonstruktion | Modellsuche → Inverse Lösung stabilisieren · Modell, Gewicht | Bedienprobe | Vorbereitete Antwort |
 | Erkennung der Effektkettenreihenfolge | Modellsuche → Reihenfolge prüfen · Stufen, Tiefe | Bedienprobe | Vorbereitete Antwort |
 | Gemeinsame Optimierung von Quelle und Effektkette | Modellsuche → Quelle und Kette abstimmen · Freigabe, Schritte | Bedienprobe | Vorbereitete Antwort |
-| Modellbasierte Rekonstruktion verlorener Signalanteile | Modellsuche → Lücke ergänzen · Beginn (ms), Ende (ms) | Bedienprobe | Vorbereitete Antwort |
+| Modellbasierte Rekonstruktion verlorener Signalanteile | Modellsuche → Lücke ergänzen · Beginn (ms), Ende (ms) | Bedienprobe | Vorbereitete Antwort. Berechnet: Länge bei 48 kHz. |
 | Adaptive Auswahl und Verfeinerung von Hypothesen | Modellsuche → Suche verfeinern · Raster, Restbudget | Bedienprobe | Vorbereitete Antwort |
 | Bewertung der Modellkomplexität | Modellsuche → Komplexität prüfen · Kandidat A, Kandidat B | Bedienprobe | Vorbereitete Antwort |
 | Unsicherheits- und Sensitivitätsanalyse | Modellsuche → Empfindlichkeit · Parameter, Variation (%) | Bedienprobe | Vorbereitete Antwort |
@@ -168,7 +168,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| RC-Filtermodelle erster Ordnung | Filterentwurf → RC-Glied · Widerstand (kΩ), Kapazität (nF) | Bedienprobe | Vorbereitete Antwort |
+| RC-Filtermodelle erster Ordnung | Filterentwurf → RC-Glied · Widerstand (kΩ), Kapazität (nF) | Bedienprobe | Vorbereitete Antwort. Berechnet: Idealer RC-Grenzpunkt. |
 | Filter zweiter bis vierter Ordnung und Flankensteilheit | Filterentwurf → Flankensteilheit · Ordnung, Grenze (Hz), Profil | Lokale Rechnung | Filter bietet zweite Ordnung. |
 | Transistor-Ladder-Filter (Moog-artig) | Filterentwurf → Transistor-Ladder · Drive (dB), Resonanz (%) | Bedienprobe | Vorbereitete Antwort |
 | Dioden-Ladder-Filter | Filterentwurf → Dioden-Ladder · Kennlinie, Pegel (dBFS) | Bedienprobe | Vorbereitete Antwort |
@@ -190,7 +190,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Hilbert-, Korrelations- und Cepstrumanalyse | Spektren und Merkmale → Signalbezug · Methode, Bezug | Bedienprobe | Vorbereitete Antwort |
 | Faltung und lange Impulsantworten | Spektren und Merkmale → Impulsantwort falten · Antwort, Route | Bedienprobe | Vorbereitete Antwort |
 | Allgemeines FIR-/IIR-Filterdesign und Filterbänke | Spektren und Merkmale → Filter entwerfen · Typ, Ordnung, Grenze (Hz) | Lokale Rechnung | Die Filtervorschau zeigt den IIR-Frequenzgang. |
-| Resampling und Fractional Delay | Spektren und Merkmale → Zeitbasis ändern · Zielrate (Hz), Verzögerung (Frames) | Bedienprobe | Vorbereitete Antwort |
+| Resampling und Fractional Delay | Spektren und Merkmale → Zeitbasis ändern · Zielrate (Hz), Verzögerung (Frames) | Bedienprobe | Vorbereitete Antwort. Berechnet: Verhältnis zur Quelle mit 48 kHz. |
 | Quantisierung, Dither, Noise Shaping und DC-Korrektur | Spektren und Merkmale → Wortbreite reduzieren · Bits, Dither, Seed, DC | Bedienprobe | Vorbereitete Antwort |
 | Oberton-, Inharmonizitätsanalyse und Partial Tracking | Spektren und Merkmale → Teiltöne verfolgen · Grundton (Hz), Teiltöne | Bedienprobe | Vorbereitete Antwort |
 | Formant-, LPC- und spektrale Hüllkurvenanalyse | Spektren und Merkmale → Formanten messen · LPC-Ordnung, Fenster (ms) | Bedienprobe | Vorbereitete Antwort |
@@ -227,13 +227,13 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Time Stretching | Zeit und Tonhöhe → Dauer ändern · Faktor, Anker | Bedienprobe | Vorbereitete Antwort |
-| Pitch Shifting | Zeit und Tonhöhe → Tonhöhe versetzen · Halbtöne, Dauer | Bedienprobe | Vorbereitete Antwort |
+| Time Stretching | Zeit und Tonhöhe → Dauer ändern · Faktor, Anker | Bedienprobe | Vorbereitete Antwort. Berechnet: Zieldauer für zwei Sekunden. |
+| Pitch Shifting | Zeit und Tonhöhe → Tonhöhe versetzen · Halbtöne, Dauer | Bedienprobe | Vorbereitete Antwort. Berechnet: Frequenzverhältnis. |
 | Formant Shifting und Formant Preservation | Zeit und Tonhöhe → Formanten behandeln · Modus, Halbtöne | Bedienprobe | Vorbereitete Antwort |
 | Pitch Correction und Harmonizer | Zeit und Tonhöhe → Stimmung korrigieren · Skala, Zusatzstimmen | Bedienprobe | Vorbereitete Antwort |
 | Vocoder | Zeit und Tonhöhe → Vocoder · Träger, Modulator, Bänder | Bedienprobe | Vorbereitete Antwort |
 | Spektrales Morphing | Zeit und Tonhöhe → Spektren überblenden · Quelle A, Quelle B, Anteil (%) | Bedienprobe | Vorbereitete Antwort |
-| Tempo-, BPM- und Beat-Tracking | Rhythmus und Struktur → Tempo messen · Untergrenze (BPM), Obergrenze (BPM) | Bedienprobe | Vorbereitete Antwort |
+| Tempo-, BPM- und Beat-Tracking | Rhythmus und Struktur → Tempo messen · Untergrenze (BPM), Obergrenze (BPM) | Bedienprobe | Vorbereitete Antwort. Berechnet: Pulsabstand. |
 | Downbeat-, Taktart- und Tempokartenanalyse | Rhythmus und Struktur → Taktkarte · Beatspur, Taktart | Bedienprobe | Vorbereitete Antwort |
 | Swing-, Groove- und Timinganalyse | Rhythmus und Struktur → Groove messen · Raster, Bezug | Bedienprobe | Vorbereitete Antwort |
 | Tonart-, Tonleiter- und Modalitätsanalyse | Rhythmus und Struktur → Tonvorrat · Bereich, Modus | Bedienprobe | Vorbereitete Antwort |
@@ -247,7 +247,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Formant-, LPC- und Source-Filter-Synthese | Weitere Klangquellen → Sprachmodell · Anregung, LPC-Ordnung | Bedienprobe | Vorbereitete Antwort |
 | Pulse-Density- und Phase-Distortion-Synthese | Weitere Klangquellen → Impulsform · Typ, Tiefe (%) | Bedienprobe | Vorbereitete Antwort |
 | Chaotische, stochastische und Geräuschsynthese | Weitere Klangquellen → Textur erzeugen · Verfahren, Seed | Bedienprobe | Vorbereitete Antwort |
-| Multisampling | Weitere Klangquellen → Samplezonen · Tastenbereich ab, Tastenbereich bis | Bedienprobe | Vorbereitete Antwort |
+| Multisampling | Weitere Klangquellen → Samplezonen · Tastenbereich ab, Tastenbereich bis | Bedienprobe | Vorbereitete Antwort. Berechnet: Belegte Tasten. |
 | Unison, Supersaw, Portamento und Glide | Weitere Klangquellen → Stimmen bündeln · Stimmen, Spreizung (Cent), Gleitzeit (ms) | Bedienprobe | Vorbereitete Antwort |
 | Microtuning und MPE | Weitere Klangquellen → Stimmung und Ausdruck · Stimmung, MPE-Zone | Bedienprobe | Vorbereitete Antwort |
 | Arpeggiator | Weitere Klangquellen → Arpeggiator · Richtung, Raster | Bedienprobe | Vorbereitete Antwort |
@@ -275,8 +275,8 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 |---|---|---|---|
 | Multi-Rate-DSP-Verarbeitung | Betrieb und Messlabor → Ratenübergang prüfen · Zweig, Achse | Diagnose | Der Prototyp rechnet durchgehend mit 48 kHz. |
 | Latenzkompensation und Mehrkanalsynchronisation | Betrieb und Messlabor → Kanäle synchronisieren · Gruppe, Maß | Diagnose | Die Verarbeitung läuft in Mono. |
-| Sidechain-Routing und Parameter-Smoothing | Betrieb und Messlabor → Steuerweg glätten · Steuerung, Rampe (ms) | Bedienprobe | Vorbereitete Antwort |
-| Dynamische Patchänderung im Betrieb | Betrieb und Messlabor → Patch wechseln · Patch, Ziel (Frames) | Bedienprobe | Vorbereitete Antwort |
+| Sidechain-Routing und Parameter-Smoothing | Betrieb und Messlabor → Steuerweg glätten · Steuerung, Rampe (ms) | Bedienprobe | Vorbereitete Antwort. Berechnet: Rampenlänge bei 48 kHz. |
+| Dynamische Patchänderung im Betrieb | Betrieb und Messlabor → Patch wechseln · Patch, Ziel (Frames) | Bedienprobe | Vorbereitete Antwort. Berechnet: Zielzeit bei 48 kHz. |
 | Zustands-Snapshot und Wiederaufnahme | Betrieb und Messlabor → Zustand fortsetzen · Zustand, Profil | Bedienprobe | Vorbereitete Antwort |
 | Deterministische Block-/Sampleverarbeitung und Rendering | Betrieb und Messlabor → Rendering vergleichen · Teilung, Ansicht | Diagnose | Die Pegelprobe vergleicht drei Blockaufteilungen. |
 | Echtzeit-Diagnostik und Ressourcenüberwachung | Betrieb und Messlabor → Auslastung überwachen · Zeitfenster (s), Anzeige | Bedienprobe | Vorbereitete Antwort |
