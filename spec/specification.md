@@ -6360,12 +6360,15 @@ deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
 1. $K$ rückt in der ungefilterten Antwort hinter den letzten von null verschiedenen Wert.
 2. Ab 20 ms nach $b$ vergleicht er in der ungefilterten Antwort alle 5 ms die mittlere Leistung der 20 ms
    davor mit der mittleren Leistung der 50 ms danach. Vor dem Ende darf das hintere Fenster bis auf 10 ms
-   schrumpfen. Fällt die Leistung um mehr als 20 dB, endet die Antwort an der ersten solchen Stelle. Das
-   erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen Rest. Kurze Schwebungen im
-   Bassausklang erreichen diese Grenze nicht. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang
-   zählt nicht.
+   schrumpfen. Die Antwort endet an der ersten Stelle mit einem Abfall um mehr als 20 dB. Ein Abfall um mehr
+   als 10 dB genügt, wenn dahinter ein ebener Rest folgt. Eben ist ein Rest, der ab der Stelle mindestens
+   100 ms lang ist und dessen mittlere Leistung nach den ersten 50 ms zwischen der Hälfte und dem Doppelten
+   der Leistung dieser 50 ms liegt. Das erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen
+   Rest. Schwebungen im Bassausklang klingen weiter ab und erfüllen die zweite Bedingung in der Regel nicht.
+   Nachhall unter 0,1 s fällt von selbst so schnell ab. Der Bericht nennt 0,1 s als kleinste zuverlässig
+   auswertbare Nachhallzeit. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
 3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
-   mindestens 75 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
+   mindestens 66 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
    zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
    Rauschbodens beträgt. Die Folge beginnt bei $d$, die Abschnitte liegen im Abstand von 10 ms. Genügt schon
    der erste Abschnitt nicht, bleiben beide Werte unbestimmt.
@@ -6398,17 +6401,36 @@ Streuung $1{,}7/\sqrt{M\cdot B\cdot T}$, an der Grenze 8,5 %. Bei verfehlter Pr�
 Produkte und den Rechenwert der vorliegenden Antworten.
 
 **Mittelung.** Mehrere Antworten desselben Raums von verschiedenen Messpositionen gehen gemeinsam ein. Der
-Prüfer bestimmt $K$ und $G$ je Antwort. Er richtet die Kurven $S[n]/S[d]$ an der Direktankunft aus, kürzt
-sie auf die kleinste nutzbare Länge und mittelt sie vor dem Logarithmus. Für den Status zählt das größte
-$G$. Kopien derselben Antwort zählen einmal.
+Prüfer bestimmt $K$ und $G$ je Antwort. Antworten mit G über −10 dB oder ohne nutzbaren ersten Abschnitt
+scheiden aus, der Bericht nennt sie mit Grund. $M$ zählt nur die verbleibenden Messpositionen. Bleibt keine
+übrig, sind beide Werte unbestimmt.
+
+Der Prüfer richtet die Kurven $S[n]/S[d]$ der verbleibenden Antworten an der Direktankunft aus, kürzt sie
+auf die kleinste nutzbare Länge und mittelt sie vor dem Logarithmus. RT60 und EDT folgen beide aus dieser
+gemittelten Kurve, DRR steht je Antwort. Für den Status zählt das größte $G$. Kanäle einer Datei bilden eine
+Messposition, ihre Kurven werden zuerst untereinander gemittelt. Kopien derselben Antwort zählen einmal.
 
 Für das Oktavband 125 Hz beträgt $B$ rund 88 Hz. Bei einer EDT von 1 s sind fünf Antworten nötig, bei 2 s
 drei. Eine einzelne Antwort genügt im Oktavband 1 kHz ab 0,57 s.
 
 **Sollwert.** Bei bekannter Impulsantwort berechnet der Prüfer den Sollwert unabhängig aus genau diesen
 Antworten. Die zur Erzeugung eingestellte Nachhallzeit ist kein Sollwert, weil jede einzelne Antwort davon
-abweicht. Das Manifest zu LH-QA-62 legt mit dem Sollwert vorab fest, in welchen Bändern die EDT
-identifizierbar ist.
+abweicht.
+
+**Identifizierbare Bänder.** Das Manifest zu LH-QA-62 legt je Raum und Band vor dem Test fest, welche Werte
+identifizierbar sind. Grundlage sind nur Sollwert und Konstruktion der Referenz. Der nutzbare Abfall reicht
+vom Direktschall bis zum Schnitt oder bis 10 dB über den eingestellten Rauschpegel.
+
+| Größe | Identifizierbar, wenn alle Bedingungen gelten |
+|---|---|
+| RT60 | nutzbarer Abfall mindestens 55 dB, Sollwert mindestens 0,1 s |
+| EDT | nutzbarer Abfall mindestens 25 dB, B · T mindestens 60 und M · B · T mindestens 480 mit T als Sollwert |
+
+Die Produkte liegen 20 % über den Grenzen der Streuungsprüfung. Ein Rechenwert innerhalb von 15 % des
+Sollwerts besteht sie damit immer. Jeder identifizierbare Wert zählt in die Quote von 85 %, ein unbestimmtes
+Ergebnis zählt dort als verfehlt. Die Räume enthalten so viele Messpositionen, dass die EDT in jedem
+Oktavband von 125 Hz bis 4 kHz bei mindestens 20 Räumen identifizierbar ist. Der Bericht nennt je Band die
+Zahl der identifizierbaren und der übrigen Werte.
 
 **Schnittprobe.** Eine glatte exponentielle Antwort endet nach 20 dB Abfall. G beträgt −12,3 dB. RT60 bleibt
 unbestimmt, EDT ist gültig. Nach 40 dB beträgt G −28,2 dB, und RT60 ist hochgerechnet. Nach 50 dB beträgt G
@@ -7026,17 +7048,19 @@ Grenze, weil seine Maxima unregelmäßig fallen.
 **Pausen.** Der Grundpegel folgt aus allen Werten $e$ des Abschnitts. $Q_1$ und $Q_3$ sind die Werte mit
 Index $\lfloor N/10\rfloor$ und $\lfloor 3N/10\rfloor$ der aufsteigend sortierten Folge, gezählt ab null.
 Ein Beat hat einen Einsatz, wenn das Maximum von $e$ innerhalb von 20 ms das Doppelte des Medians von $e$ in
-$U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Unabhängig davon genügt mehr als die Hälfte des Medians
-dieser Maxima über alle Beats. Das erhält dichte Folgen mit langem Ausklang. Leise Abschnitte bleiben damit
-erhalten, solange ihre Pulse deutlich über dem Grundpegel liegen.
+$U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Unabhängig davon genügt ein starker Einsatz. Stark ist
+ein Maximum über der Hälfte des Werts mit Index $\lfloor 0{,}9L\rfloor$ der aufsteigend sortierten Maxima
+aller $L$ Beats, gezählt ab null. Das erhält dichte Folgen mit langem Ausklang und gilt auch, wenn eine
+Pause den größeren Teil des Abschnitts belegt. Leise Abschnitte bleiben damit erhalten, solange ihre Pulse
+deutlich über dem Grundpegel liegen.
 
 Eine Pause umfasst jede Folge von drei Beats ohne Einsatz und jede Folge von fünf Beats, von denen
-mindestens vier keinen Einsatz haben. Beats mit Einsatz am Rand einer solchen Folge gehören nicht dazu.
-Überlappende und aneinandergrenzende Folgen bilden eine Pause. Sie muss mindestens drei aufeinanderfolgende
-Beats ohne Einsatz enthalten. Alle Beats einer Pause entfallen aus der Ausgabe, das Tempo bleibt dort
-unbesetzt. Einzelne und doppelte Lücken behalten ihre Beats. Bei 120 BPM und einer Pause von 4 s mit Stille
-oder konstantem Grundpegel von 1 % entstehen keine Beats in der Pause. Bei schwankendem Grundpegel können
-einzelne Beats an ihrem Rand verbleiben.
+mindestens vier keinen Einsatz haben und keiner einen starken Einsatz hat. Beats mit Einsatz am Rand einer
+solchen Folge gehören nicht dazu. Überlappende und aneinandergrenzende Folgen bilden eine Pause. Sie muss
+mindestens drei aufeinanderfolgende Beats ohne Einsatz enthalten. Alle Beats einer Pause entfallen aus der
+Ausgabe, das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken behalten ihre Beats. Bei 120 BPM und
+einer Pause von 4 s mit Stille oder konstantem Grundpegel von 1 % entstehen keine Beats in der Pause. Bei
+schwankendem Grundpegel können einzelne Beats an ihrem Rand verbleiben.
 
 Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM, auch mit Achteln von
 5 % Pulsstärke. Eine Fortsetzung setzt einen erreichbaren Vorgängerabstand voraus. Tempi im Verhältnis ¼, ⅓,
@@ -11262,9 +11286,12 @@ Der Ergebnisstand der Sitzung bleibt unverändert, denn SPEC-067 bindet weiterhi
 3. Die Differenz ist A minus B je Kanal und Frame. „A“, „B“ und „Differenz“ schalten an derselben Position um.
 4. „Fehlermaße“ berechnet nach LH-FA-140.a mit A als Referenz. Bei stummer Referenz gilt der dortige Status.
 
-**Raumantwort.** „Impulsantwort laden“ bindet eine lokale Datei bis zur Länge aus SPEC-080. Die Ansicht
+**Raumantwort.** „Impulsantwort laden“ bindet bis zu acht lokale Dateien eines Raums mit gleicher
+Abtastrate, jede bis zur Länge aus SPEC-080. Jede Datei gilt als eine Messposition, die Ansicht zeigt ihre
+Zahl und die Mittelung nach LH-FA-112.a. Bei verfehlter Streuungsprüfung nennt sie die Zahl der nötigen
+Messpositionen. Bei B · T unter 50 meldet sie, dass weitere Messpositionen nicht genügen. Die Ansicht
 berechnet Energieabfall, RT60, EDT und DRR nach LH-FA-112.a. Die Statuswerte folgen der dortigen Tabelle.
-Eine ungültige Impulsantwort sperrt nur diese Ansicht mit Grund.
+Eine ungültige Impulsantwort oder eine abweichende Abtastrate sperrt nur diese Ansicht mit Grund.
 
 **Klangbild und Wahrnehmungsmaße.** Der Vergleich nach LH-FA-136.a verwendet dieselben Plätze A und B. Er zeigt
 Messprofil und Einheit je Wert. Für LH-QA-76 berechnet der Prüfer Differenz, Fehlermaße und Raumwerte aus denselben
@@ -11706,7 +11733,7 @@ eigenen Abschlussvertrag.
 | SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen, Nachbarfenster im Abstand von 50 ms innerhalb von 35 Cent | LH-FA-05 und LH-QA-02                              |
 | SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 248 Auswertungen vor der Gegenprobe | LH-FA-87 und LH-QA-51 |
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
-| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB, Rauschboden ab 75 %, Abstand 10 dB, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
+| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Abstand 10 dB, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
