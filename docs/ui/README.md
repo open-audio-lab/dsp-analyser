@@ -1,6 +1,6 @@
 # Lokale Web-GUI für die Dateianalyse
 
-Der [Funktionsabgleich](funktionsabgleich.md) zeigt je Aufgabe die Eingaben, die lokalen Berechnungen und offene Punkte.
+Der [Funktionsabgleich](funktionsabgleich.md) zeigt je Aufgabe die Eingaben und die Verarbeitung im Browser.
 
 ## [Klickbaren Prototyp öffnen](prototyp.html)
 
