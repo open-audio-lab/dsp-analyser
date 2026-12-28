@@ -434,8 +434,7 @@ tonal. Die Töne der ersten Auswahl bleiben erhalten, und der Bericht nennt die 
 bleibt das Fenster tonlos, und alle Kandidaten sind unsicher. Fünf gleich starke, isolierte Sinustöne
 erreichen mit vier Tönen 0,25 und mit fünf Tönen 0,07. Wegen des Gleichstands aller Vierergruppen bleibt
 dort jeder Ton unsicher. Breitbandiges Rauschen verteilt seine Leistung auf viele Peaks und bleibt über
-beiden Grenzen. Schmalbandiges Rauschen mit wenigen Peaks kann in einem einzelnen Fenster wie ein Klang
-aussehen. Ein Ton gilt deshalb erst als bestätigt, wenn ein gleich langes Fenster 50 ms früher oder 50 ms
+beiden Grenzen. Ein Ton gilt erst als bestätigt, wenn ein gleich langes Fenster 50 ms früher oder 50 ms
 später ebenfalls einen Ton innerhalb von 35 Cent auswählt. Andernfalls bleibt er unsicher.
 
 Erreichen mehrere Auswahlen denselben kleinsten Score mit einer Abweichung bis 10⁻⁹, gelten nur Töne aus
@@ -4825,8 +4824,8 @@ sind alle Einträge mit F bis zum größeren Wert aus 10⁻⁸ und dem Doppelten
 Unter ihnen gewinnt die kleinste Ordnung, danach der kleinere Fehler. Bleiben verschiedene Typen gleicher
 Ordnung zulässig, meldet der Bericht beide und lässt den Typ unbestimmt.
 
-Ein Filter außerhalb der Liste bleibt oberhalb der Fehlerschwelle unbestimmt. Darunter erscheint er als der
-ähnlichste Eintrag. Der Bericht nennt deshalb stets die geprüfte Liste und den Restfehler. Das Manifest zu
+Ein Filter außerhalb der Liste bleibt oberhalb der Fehlerschwelle unbestimmt. Ein Ergebnis bezeichnet den
+ähnlichsten Eintrag der Liste. Der Bericht nennt dazu die geprüfte Liste und den Restfehler. Das Manifest zu
 LH-QA-51 wählt seine Referenzfilter aus LH-FA-78 bis LH-FA-83 unabhängig von dieser Liste. Ein
 Referenzfilter ohne passenden Eintrag zählt dort als nicht getroffen.
 
@@ -6362,14 +6361,13 @@ deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
    schrumpfen. Die Antwort endet an der ersten Stelle mit einem Abfall um mehr als 20 dB. Ein Abfall um mehr
    als 10 dB genügt, wenn dahinter ein ebener Rest folgt. Eben ist ein Rest, der ab der Stelle mindestens
    100 ms lang ist und dessen mittlere Leistung nach den ersten 50 ms zwischen der Hälfte und dem Doppelten
-   der Leistung dieser 50 ms liegt. Das erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen
-   Rest. Schwebungen im Bassausklang gelten nicht als Schnitt. Der Auswertebereich für RT60 beginnt bei
-   0,1 s. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
+   der Leistung dieser 50 ms liegt. Aufgefüllte Nullen und ein ebener Rest gehören damit nicht zur
+   Auswertung. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
 3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
    mindestens 66 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
    zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
    Rauschbodens beträgt. Die Folge beginnt bei $d$, die Abschnitte liegen im Abstand von 10 ms. Genügt schon
-   der erste Abschnitt nicht, bleiben beide Werte unbestimmt.
+   der erste Abschnitt nicht, scheidet die Antwort für RT60 und EDT aus.
 
 Der Status folgt aus der Energie im letzten Zehntel des Abschnitts von $d$ bis $K$. Mit
 $z=\lfloor (K-d)/10\rfloor$, mindestens eins, gilt für den erreichten Pegel
@@ -6386,24 +6384,25 @@ nachträgliche Ausblendung voraus.
 | RT60 | −35 dB oder tiefer | `valid`, Gerade von −5 bis −35 dB |
 | RT60 | −25 dB oder tiefer, aber nicht −35 dB | `extrapolated`, Gerade von −5 dB bis G |
 | RT60 | nicht −25 dB | `undetermined` |
+| RT60 | beliebig, Rechenwert unter 0,1 s | `undetermined` mit Vorrang, Grund „unter dem Auswertebereich“ |
 | EDT | −10 dB oder tiefer, Streuungsprüfung erfüllt | `valid`, Gerade von 0 bis −10 dB |
 | EDT | −10 dB oder tiefer, Streuungsprüfung nicht erfüllt | `undetermined` |
 | EDT | nicht −10 dB | `undetermined` |
 
-**Streuungsprüfung der EDT.** Die EDT nutzt nur 10 dB Abfall und streut in schmalen Bändern stark. $B$ ist
-die Bandbreite in Hz, bei Oktaven die Mittenfrequenz geteilt durch √2 und ungefiltert die halbe Abtastrate.
-$T$ ist die berechnete EDT in Sekunden, $M$ die Zahl der gemittelten Antworten. Ein gültiger Wert für den
-Raum verlangt $B\cdot T\ge 50$ und $M\cdot B\cdot T\ge 400$. Die erste Bedingung hält den Ausklang des
-Bandfilters aus dem Ergebnis, die zweite begrenzt die Streuung. Der Bericht nennt als erwartete relative
-Streuung $1{,}7/\sqrt{M\cdot B\cdot T}$, an der Grenze 8,5 %. Bei verfehlter Prüfung nennt der Grund beide
-Produkte und den Rechenwert der vorliegenden Antworten.
+**Streuungsprüfung der EDT.** Die erwartete Streuung der EDT folgt aus Bandbreite, Abklingzeit und Zahl der
+Antworten. $B$ ist die Bandbreite in Hz, bei Oktaven die Mittenfrequenz geteilt durch √2 und ungefiltert die
+halbe Abtastrate. $T$ ist die berechnete EDT in Sekunden, $M$ die Zahl der gemittelten Antworten. Ein
+gültiger Wert für den Raum verlangt $B\cdot T\ge 50$ und $M\cdot B\cdot T\ge 400$. Die erste Bedingung hält
+den Ausklang des Bandfilters aus dem Ergebnis, die zweite begrenzt die Streuung. Der Bericht nennt als
+erwartete relative Streuung $1{,}7/\sqrt{M\cdot B\cdot T}$, an der Grenze 8,5 %. Bei verfehlter Prüfung
+nennt der Grund beide Produkte und den Rechenwert der vorliegenden Antworten.
 
 **Mittelung.** Mehrere Antworten desselben Raums von verschiedenen Messpositionen gehen gemeinsam ein.
 Bibliothek und CLI erhalten sie als geordnete Liste im Messprofil. Der Prüfer bestimmt $K$ und $G$ je
 Antwort und mittelt für RT60 und EDT getrennt. In die EDT gehen Antworten mit $G\le-10$ dB ein, in RT60
-Antworten mit $G\le-25$ dB. Die übrigen scheiden für die jeweilige Größe aus, der Bericht nennt sie mit
-Grund. $M$ zählt die Messpositionen, die in die EDT eingehen. Bleibt für eine Größe keine Antwort übrig, ist
-sie unbestimmt.
+Antworten mit $G\le-25$ dB. Antworten mit höherem G scheiden für die jeweilige Größe aus. Der Bericht nennt
+jede ausgeschiedene Antwort mit Grund. $M$ zählt die Messpositionen, die in die EDT eingehen. Bleibt für
+eine Größe keine Antwort übrig, ist sie unbestimmt.
 
 Der Prüfer richtet die Kurven $S[n]/S[d]$ der verbleibenden Antworten an der Direktankunft aus, kürzt sie
 auf die kleinste nutzbare Länge und mittelt sie vor dem Logarithmus. Für den Status jeder Größe zählt das
@@ -6421,15 +6420,18 @@ abweicht.
 
 **Identifizierbare Bänder.** Das Manifest zu LH-QA-62 legt je Raum und Band vor dem Test fest, welche Werte
 identifizierbar sind. Grundlage sind nur Sollwert und Konstruktion der Referenz. Der nutzbare Abfall ist ein
-Pegelunterschied des erzeugten Nachhalls im jeweiligen Band, ohne Direktschall und Rauschen. Er beginnt mit
-dem mittleren Pegel der ersten 10 ms ab dem Ende $a$ des Direktfensters. Er endet beim Schnitt oder dort, wo
-der Nachhall nur noch 10 dB über dem Rauschpegel desselben Bands liegt. Es gilt die frühere der beiden
-Stellen. Die Spitze des Direktschalls zählt nicht. Bei mehreren Messpositionen gilt die Bedingung für jede
-einzelne.
+Pegelunterschied des erzeugten Nachhalls im jeweiligen Band, ohne Direktschall und Rauschen. Pegel sind
+mittlere Leistungen der erzeugten, bandgefilterten Nachhallfolge vor Schnitt und Rauschzusatz. Der
+Anfangspegel gilt für die ersten 10 ms ab dem Einsatz des Nachhalls, frühestens ab dem Ende $a$ des
+Direktfensters. Der Endpegel gilt für den letzten 50-ms-Abschnitt vor dem Ende der Strecke. Die Strecke
+endet am Schnitt, am Ende der Antwort oder am Ende der letzten zusammenhängenden Folge von
+50-ms-Abschnitten, die mindestens 10 dB über dem Rauschpegel desselben Bands liegen. Die Folge beginnt beim
+Einsatz des Nachhalls, die Abschnitte liegen im Abstand von 10 ms. Es gilt die früheste dieser Stellen. Die
+Spitze des Direktschalls zählt nicht. Bei mehreren Messpositionen gilt die Bedingung für jede einzelne.
 
 | Größe | Identifizierbar, wenn alle Bedingungen gelten |
 |---|---|
-| RT60 | nutzbarer Abfall mindestens 55 dB, Sollwert mindestens 0,1 s |
+| RT60 | nutzbarer Abfall mindestens 55 dB, Sollwert mindestens 0,12 s |
 | EDT | nutzbarer Abfall mindestens 30 dB, B · T mindestens 60 und M · B · T mindestens 480 mit T als Sollwert |
 
 Die Produkte liegen 20 % über den Grenzen der Streuungsprüfung. Ein Rechenwert innerhalb von 15 % des
@@ -7057,8 +7059,8 @@ Ein Beat hat einen Einsatz, wenn das Maximum von $e$ innerhalb von 20 ms das Dop
 $U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Unabhängig davon genügt ein starker Einsatz. Stark ist
 ein Maximum über der Hälfte des Werts mit Index $\lfloor 0{,}9L\rfloor$ der aufsteigend sortierten Maxima
 aller $L$ Beats, gezählt ab null. Das erhält dichte Folgen mit langem Ausklang und gilt auch, wenn Pausen
-bis zu 80 % der Beats belegen. Leise Abschnitte bleiben erhalten, solange ihre Pulse deutlich über dem
-Grundpegel liegen und vor dem nächsten Puls abklingen.
+bis zu 80 % der Beats belegen. Leise Abschnitte bleiben erhalten, soweit ihre Pulse eine der beiden
+Bedingungen erfüllen.
 
 Eine Pause umfasst jede Folge von drei Beats ohne Einsatz und jede Folge von fünf Beats, von denen
 mindestens vier keinen Einsatz haben und keiner einen starken Einsatz hat. Beats mit Einsatz am Rand einer
@@ -10126,7 +10128,7 @@ Grenzen vor der Planung und erfüllen die jeweils verbindlichen Qualitätsgrenze
 | 94       | Eine nicht perfekt rekonstruierende Bank trägt den Profilstatus eingeschränkt. Der Bericht enthält nach Laufzeitausgleich maximale absolute Sampleabweichung, Testsignal und gültigen Bereich.                                               |
 | 100      | Jeder Leistungsbin muss endlich und ≥0 sein. Ein negativer oder nicht endlicher Bin liefert SPEC-012 mit Kanal, Fenster und Bin vor jeder Normierung.                                                                                        |
 | 106      | Bei deaktivierter Dynamik eines Bandes durchläuft das Teilband den Latenzausgleich mit Gain eins. Der Vergleich gegen dieselbe neutrale Filterbank prüft die Summe gemäß LH-QA-60.                                                           |
-| 112      | RT60 mit einem erreichten Pegel G nach LH-FA-112.a unter oder gleich −25 dB, aber über −35 dB, trägt den Status `extrapolated` und nennt den Messbereich als Grund. Bei höherem G bleibt RT60 unbestimmt, EDT bei G über −10 dB oder verfehlter Streuungsprüfung.                                              |
+| 112      | RT60 mit einem erreichten Pegel G nach LH-FA-112.a unter oder gleich −25 dB, aber über −35 dB, trägt den Status `extrapolated` und nennt den Messbereich als Grund. Bei höherem G oder einem Rechenwert unter 0,1 s bleibt RT60 unbestimmt, EDT bei G über −10 dB oder verfehlter Streuungsprüfung.                                              |
 | 113      | Eine instabile inverse Hypothese beendet den Renderlauf vor Ausgabe der betroffenen Samples. Die Diagnose nennt die letzte stabile Position. Das Original bleibt erhalten.                                                                   |
 | 143, 144 | Jede Reparaturmaske muss zur Kanalzahl und Framezahl passen. Intervalle erfüllen 0 ≤ Start < Ende ≤ Länge. Unvereinbare Angaben derselben Quelle und Schadensklasse zum selben Sample ergeben SPEC-012 vor Bearbeitung. Überlappende Marken verschiedener Klassen folgen der Priorität aus LH-FA-144.a. |
 | 147      | Das Zweitonprofil verlangt zwei verschiedene positive Testfrequenzen unter Nyquist. Jedes ausgewertete Produkt muss im deklarierten Messband unter Nyquist liegen. Bei Verletzung folgt SPEC-011 vor Anregung.                               |
@@ -11739,7 +11741,7 @@ eigenen Abschlussvertrag.
 | SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen, Nachbarfenster im Abstand von 50 ms innerhalb von 35 Cent | LH-FA-05 und LH-QA-02                              |
 | SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 248 Auswertungen vor der Gegenprobe | LH-FA-87 und LH-QA-51 |
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
-| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Abstand 10 dB, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
+| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Abstand 10 dB, RT60 ab 0,1 s, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -11800,11 +11802,11 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 
 | ID | Werkzeug | Festlegung |
 |---|---|---|
-| SPEC-043 | `make docs-check` | Wertet Dokumentwurzeln und Ausschlüsse vor den Prüfformen aus. Lokale Links löst es relativ zur Quelldatei auf. In den Spec-Dateien meldet es Links auf nachrangige Dokumente sowie Entscheidungs-, Slice-, Wellen- und Adaptionskennungen im Fließtext. Strukturkennungen der Architektur im Text dieser Datei meldet es nicht, sie prüft der Reviewer. Zeilen dürfen 120 Zeichen lang sein, Tabellenzeilen sind ausgenommen. |
+| SPEC-043 | `make docs-check` | Wertet Dokumentwurzeln und Ausschlüsse vor den Prüfformen aus. Lokale Links löst es relativ zur Quelldatei auf. In den Spec-Dateien meldet es Links auf nachrangige Dokumente sowie Entscheidungs-, Slice-, Wellen- und Adaptionskennungen im Fließtext. Strukturkennungen der Architektur im Text dieser Datei prüft der Reviewer. Zeilen dürfen 120 Zeichen lang sein, Tabellenzeilen sind ausgenommen. |
 | SPEC-099 | `make environment-check` | Prüft vor den weiteren Gates die sechs Inventarfelder Werkzeug, Prüfform, Pflichtgrad, Soll, Kontext und Grund. `Anwesenheit` prüft die Verfügbarkeit, `Mindestversion` die Untergrenze, `exakt` die Gleichheit und `Faehigkeit` die benannte Probe. Das Soll stammt aus dem Manifest oder einer abgeleiteten Pin-Stelle. Eine verletzte Pflichtprüfung endet mit Exitcode 1, eine optionale Abweichung erzeugt eine Warnung. Ein leeres, unlesbares oder fehlerhaftes Inventar endet mit Exitcode 2. |
-| SPEC-101 | `make baseline-verify` | Prüft ohne Netz genau ein Verzeichnis unter `.harness/baseline/`. Geänderte, gelöschte und zusätzlich eingelegte Dateien gegenüber `SHA256SUMS` sind Fehler. Symlinks zählen als Dateien. Über neuere Veröffentlichungen sagt die Prüfung nichts. |
+| SPEC-101 | `make baseline-verify` | Prüft ohne Netz genau ein Verzeichnis unter `.harness/baseline/`. Geänderte, gelöschte und zusätzlich eingelegte Dateien gegenüber `SHA256SUMS` sind Fehler. Symlinks zählen als Dateien. Prüfumfang ist die Übereinstimmung mit dem gepinnten Stand. |
 | SPEC-102 | `.githooks/commit-msg` | Verlangt mindestens eine Entscheidungs-, Lastenheft-, Adaptions- oder Slice-Kennung außerhalb von Kommentarzeilen. Betreffzeilen mit „Merge “ oder „Revert “ sind ausgenommen. Eine fehlende Kennung endet mit Exitcode 1, eine unlesbare Datei mit Exitcode 2. Geprüft wird die Anwesenheit, nicht die Gültigkeit der Kennung. Der Hook wirkt nach `make hooks-install`. |
-| SPEC-103 | `pretooluse-command-guard` | Sperrt die Befehle der eingebauten Sperrliste und der Wortlisten unter `tools/harness/blocked`, darunter `go` und `gofmt`, an der Befehlsposition jedes Kommandosegments, auch hinter Zuweisungen und Präfixen wie `sudo` ohne eigene Optionen sowie in Shell-Strings bis Tiefe drei. Nicht lesbare Eingaben werden gesperrt. Hinter Präfixen mit Optionen wie `sudo -u x`, hinter Schlüsselwörtern wie `then` und in anderen Interpretern prüft der Hook nicht. Er fängt versehentliche Aufrufe ab und ist keine Sandbox. Ein Treffer in einem zitierten Text ist als Fehlalarm möglich. |
+| SPEC-103 | `pretooluse-command-guard` | Sperrt die Befehle der eingebauten Sperrliste und der Wortlisten unter `tools/harness/blocked`, darunter `go` und `gofmt`, an der Befehlsposition jedes Kommandosegments, auch hinter Zuweisungen und Präfixen wie `sudo` ohne eigene Optionen sowie in Shell-Strings bis Tiefe drei. Nicht lesbare Eingaben werden gesperrt. Zweck ist der Schutz vor versehentlichen Aufrufen. Präfixe mit Optionen wie `sudo -u x`, Schlüsselwörter wie `then`, andere Interpreter und die Isolierung von Prozessen liegen außerhalb des Prüfumfangs. |
 | SPEC-104 | `stop-require-gates` | Sperrt das Turn-Ende, wenn sich der Commit seit dem letzten grünen `make gates` geändert hat und der Inhaltshash vom Nachweis abweicht. Im strengen Modus genügt der abweichende Inhalt. Ein sauberer Klon ohne Nachweis ist frei. Ein unerwarteter Fehler sperrt. Der zweite Stop derselben Folge ist frei. |
 
 ## 8. Historie
