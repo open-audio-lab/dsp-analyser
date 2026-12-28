@@ -6364,9 +6364,11 @@ deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
    als 10 dB genügt, wenn dahinter ein ebener Rest folgt. Eben ist ein Rest, der ab der Stelle mindestens
    100 ms lang ist und dessen mittlere Leistung nach den ersten 50 ms zwischen der Hälfte und dem Doppelten
    der Leistung dieser 50 ms liegt. Das erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen
-   Rest. Schwebungen im Bassausklang klingen weiter ab und erfüllen die zweite Bedingung in der Regel nicht.
-   Nachhall unter 0,1 s fällt von selbst so schnell ab. Der Bericht nennt 0,1 s als kleinste zuverlässig
-   auswertbare Nachhallzeit. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
+   Rest. Ein Rest unter 100 ms Länge, der höchstens 20 dB unter dem Schnitt liegt, bleibt unerkannt. Der
+   Bericht nennt diese Grenze. Schwebungen im Bassausklang klingen weiter ab und erfüllen die zweite
+   Bedingung in der Regel nicht. Nachhall unter 0,1 s fällt von selbst so schnell ab. Der Bericht nennt 0,1
+   s als kleinste zuverlässig auswertbare Nachhallzeit. Der Bandfilter erhält nur die Werte bis $K$, sein
+   Ausklang zählt nicht.
 3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
    mindestens 66 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
    zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
@@ -6400,15 +6402,19 @@ Bandfilters aus dem Ergebnis, die zweite begrenzt die Streuung. Der Bericht nenn
 Streuung $1{,}7/\sqrt{M\cdot B\cdot T}$, an der Grenze 8,5 %. Bei verfehlter Prüfung nennt der Grund beide
 Produkte und den Rechenwert der vorliegenden Antworten.
 
-**Mittelung.** Mehrere Antworten desselben Raums von verschiedenen Messpositionen gehen gemeinsam ein. Der
-Prüfer bestimmt $K$ und $G$ je Antwort. Antworten mit G über −10 dB oder ohne nutzbaren ersten Abschnitt
-scheiden aus, der Bericht nennt sie mit Grund. $M$ zählt nur die verbleibenden Messpositionen. Bleibt keine
-übrig, sind beide Werte unbestimmt.
+**Mittelung.** Mehrere Antworten desselben Raums von verschiedenen Messpositionen gehen gemeinsam ein.
+Bibliothek und CLI erhalten sie als geordnete Liste im Messprofil. Der Prüfer bestimmt $K$ und $G$ je
+Antwort und mittelt für RT60 und EDT getrennt. In die EDT gehen Antworten mit $G\le-10$ dB ein, in RT60
+Antworten mit $G\le-25$ dB. Die übrigen scheiden für die jeweilige Größe aus, der Bericht nennt sie mit
+Grund. $M$ zählt die Messpositionen, die in die EDT eingehen. Bleibt für eine Größe keine Antwort übrig, ist
+sie unbestimmt.
 
 Der Prüfer richtet die Kurven $S[n]/S[d]$ der verbleibenden Antworten an der Direktankunft aus, kürzt sie
-auf die kleinste nutzbare Länge und mittelt sie vor dem Logarithmus. RT60 und EDT folgen beide aus dieser
-gemittelten Kurve, DRR steht je Antwort. Für den Status zählt das größte $G$. Kanäle einer Datei bilden eine
-Messposition, ihre Kurven werden zuerst untereinander gemittelt. Kopien derselben Antwort zählen einmal.
+auf die kleinste nutzbare Länge und mittelt sie vor dem Logarithmus. Für den Status jeder Größe zählt das
+größte $G$ ihrer verbleibenden Antworten. Kanäle einer Datei bilden eine Messposition. Jeder Kanal kann
+einzeln ausscheiden, die Kurven der übrigen werden zuerst untereinander gemittelt. Kopien derselben Antwort
+zählen einmal. DRR steht je Antwort, bei mehreren Antworten enthält der Name des Werts die laufende Nummer
+der Messposition.
 
 Für das Oktavband 125 Hz beträgt $B$ rund 88 Hz. Bei einer EDT von 1 s sind fünf Antworten nötig, bei 2 s
 drei. Eine einzelne Antwort genügt im Oktavband 1 kHz ab 0,57 s.
@@ -6418,19 +6424,23 @@ Antworten. Die zur Erzeugung eingestellte Nachhallzeit ist kein Sollwert, weil j
 abweicht.
 
 **Identifizierbare Bänder.** Das Manifest zu LH-QA-62 legt je Raum und Band vor dem Test fest, welche Werte
-identifizierbar sind. Grundlage sind nur Sollwert und Konstruktion der Referenz. Der nutzbare Abfall reicht
-vom Direktschall bis zum Schnitt oder bis 10 dB über den eingestellten Rauschpegel.
+identifizierbar sind. Grundlage sind nur Sollwert und Konstruktion der Referenz. Der nutzbare Abfall ist ein
+Pegelunterschied des erzeugten Nachhalls im jeweiligen Band, ohne Direktschall und Rauschen. Er beginnt mit
+dem mittleren Pegel der ersten 10 ms ab dem Ende $a$ des Direktfensters. Er endet beim Schnitt oder dort, wo
+der Nachhall nur noch 10 dB über dem Rauschpegel desselben Bands liegt. Es gilt die frühere der beiden
+Stellen. Die Spitze des Direktschalls zählt nicht. Bei mehreren Messpositionen gilt die Bedingung für jede
+einzelne.
 
 | Größe | Identifizierbar, wenn alle Bedingungen gelten |
 |---|---|
 | RT60 | nutzbarer Abfall mindestens 55 dB, Sollwert mindestens 0,1 s |
-| EDT | nutzbarer Abfall mindestens 25 dB, B · T mindestens 60 und M · B · T mindestens 480 mit T als Sollwert |
+| EDT | nutzbarer Abfall mindestens 30 dB, B · T mindestens 60 und M · B · T mindestens 480 mit T als Sollwert |
 
 Die Produkte liegen 20 % über den Grenzen der Streuungsprüfung. Ein Rechenwert innerhalb von 15 % des
-Sollwerts besteht sie damit immer. Jeder identifizierbare Wert zählt in die Quote von 85 %, ein unbestimmtes
-Ergebnis zählt dort als verfehlt. Die Räume enthalten so viele Messpositionen, dass die EDT in jedem
-Oktavband von 125 Hz bis 4 kHz bei mindestens 20 Räumen identifizierbar ist. Der Bericht nennt je Band die
-Zahl der identifizierbaren und der übrigen Werte.
+Sollwerts besteht sie damit, solange keine Messposition ausscheidet. Jeder identifizierbare Wert zählt in
+die Quote von 85 %, ein unbestimmtes Ergebnis zählt dort als verfehlt. Die Räume enthalten so viele
+Messpositionen, dass die EDT in jedem Oktavband von 125 Hz bis 4 kHz bei mindestens 20 Räumen
+identifizierbar ist. Der Bericht nennt je Band die Zahl der identifizierbaren und der übrigen Werte.
 
 **Schnittprobe.** Eine glatte exponentielle Antwort endet nach 20 dB Abfall. G beträgt −12,3 dB. RT60 bleibt
 unbestimmt, EDT ist gültig. Nach 40 dB beträgt G −28,2 dB, und RT60 ist hochgerechnet. Nach 50 dB beträgt G
@@ -7050,16 +7060,18 @@ Index $\lfloor N/10\rfloor$ und $\lfloor 3N/10\rfloor$ der aufsteigend sortierte
 Ein Beat hat einen Einsatz, wenn das Maximum von $e$ innerhalb von 20 ms das Doppelte des Medians von $e$ in
 $U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Unabhängig davon genügt ein starker Einsatz. Stark ist
 ein Maximum über der Hälfte des Werts mit Index $\lfloor 0{,}9L\rfloor$ der aufsteigend sortierten Maxima
-aller $L$ Beats, gezählt ab null. Das erhält dichte Folgen mit langem Ausklang und gilt auch, wenn eine
-Pause den größeren Teil des Abschnitts belegt. Leise Abschnitte bleiben damit erhalten, solange ihre Pulse
-deutlich über dem Grundpegel liegen.
+aller $L$ Beats, gezählt ab null. Das erhält dichte Folgen mit langem Ausklang und gilt auch, wenn Pausen
+bis zu 80 % der Beats belegen. Leise Abschnitte bleiben erhalten, solange ihre Pulse deutlich über dem
+Grundpegel liegen und vor dem nächsten Puls abklingen. Leise dichte Abschnitte mit langem Ausklang neben
+einem lauten Teil können Beats verlieren.
 
 Eine Pause umfasst jede Folge von drei Beats ohne Einsatz und jede Folge von fünf Beats, von denen
 mindestens vier keinen Einsatz haben und keiner einen starken Einsatz hat. Beats mit Einsatz am Rand einer
 solchen Folge gehören nicht dazu. Überlappende und aneinandergrenzende Folgen bilden eine Pause. Sie muss
 mindestens drei aufeinanderfolgende Beats ohne Einsatz enthalten. Alle Beats einer Pause entfallen aus der
-Ausgabe, das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken behalten ihre Beats. Bei 120 BPM und
-einer Pause von 4 s mit Stille oder konstantem Grundpegel von 1 % entstehen keine Beats in der Pause. Bei
+Ausgabe, das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken zwischen starken Einsätzen behalten
+ihre Beats. In leisen Abschnitten neben einer Pause können sie mit ihr entfallen. Bei 120 BPM und einer
+Pause von 4 s mit Stille oder konstantem Grundpegel von 1 % entstehen keine Beats in der Pause. Bei
 schwankendem Grundpegel können einzelne Beats an ihrem Rand verbleiben.
 
 Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM, auch mit Achteln von
