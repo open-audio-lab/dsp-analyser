@@ -2,61 +2,52 @@
 
 ## Vertrag
 
-Rot heißt: Die Umgebung trägt die Umgebungs-Zusage nicht — ein Werkzeug des
-Inventars fehlt, weicht vom Soll ab oder hat die Fähigkeit nicht, die ein Skript
-braucht. Ein **Umgebungs-Befund**, kein Befund über den Code. Der Check läuft als
-**erster** in `make gates`.
+Rot heißt: Ein Werkzeug des Inventars fehlt, weicht vom Soll ab oder besteht
+seine Fähigkeitsprobe nicht. Das ist ein **Umgebungs-Befund**, kein Befund über
+Dokumente oder Code. Der Check steht als **erster** in der Kette von
+`make gates`. Bei `make -j` laufen die Checks parallel.
 
-Festlegung: `SPEC-<NNN>` in der Spezifikation — welche Prüfformen, wie
-verglichen wird, was rot ist und was Warnung. Bindung der Anforderung:
-`LH-QA-<…>` (die Umgebungs-Zusage des Projekts; dieser Check ist ihre
-Messmethode).
+Festlegung: `SPEC-099` in [`spec/specification.md`](../../spec/specification.md) §7.
+Gebundene Anforderung: `LH-RB-02`.
 
 ## Inventar und Soll
 
-**Inventar:** `<pfad>` — je Eintrag Werkzeug · Prüfform · Soll · Kontext · Grund.
-Die Form der Datei wählt das Repo; das Skript liest sie nach der Regel aus
-`SPEC-<NNN>`.
+**Inventar:** `tools/harness/environment-inventory.txt` — je Zeile Werkzeug,
+Prüfform, Pflichtgrad, Soll, Kontext und Grund. Pflicht sind bash ab 4.0, git,
+GNU make, sha256sum und d-check.
 
-**Woher das Soll kommt:** `MR-<NNN>` in `harness/conventions.md` — <Weg 1,
-ableiten: das Feld *Soll* nennt die Pin-Stelle, nicht ihren Wert · Weg 2,
-Manifest: das Inventar trägt den Wert · Mischform. Für ein Werkzeug ohne
-Pin-Stelle (`bash`, `make`) trägt das Inventar den Wert selbst>. Einen voreingestellten
-Weg gibt es nicht. Hält ein Stellen-Abgleich Manifest und Pin-Stellen gegeneinander
-(d-check `pinsync`), steht sein Block in `.d-check.yml`.
+**Woher das Soll kommt:** Das Inventar trägt den Wert selbst (`manifest:`). Für
+d-check steht der Digest in `d-check.mk`, der Check prüft nur die Anwesenheit.
+Den Digest prüft `make dcheck-fetch` beim Holen.
 
-**Ausführungsort:** <nur Host · nur Image · Host und Image · ein Kontext ohne
-Docker · zusätzlich CI-Runner> — deklariert in derselben `MR-<NNN>`.
+**Ausführungsort:** nur Host.
 
 ## Grenze — was das Grün nicht abdeckt
 
 1. **Drift zwischen zwei Läufen.** Der Check stellt die Umgebung zum Zeitpunkt
-   des Laufs fest — permanent.
-2. **Werkzeuge außerhalb des Inventars.** Was nicht im Inventar steht, prüft der
-   Check nicht. <Belegt durch die Probe im leeren Kontext, Target
-   `<<make-target>>`, mit ihren Lücken: absolute Pfade (`#!/bin/bash`, die
-   Rezept-Shell `/bin/sh`), Builtins, nicht ausgeführte Zweige · Ohne Probe:
-   handgepflegt und unbelegt.>
-3. **Kontexte, in denen er nicht läuft** — <Lücke des Ausführungsorts>.
-4. **Zusätzlich Vorhandenes.** Der Check prüft, was das Soll nennt; globale
-   Pakete und weitere Werkzeuge am Host bleiben unbemerkt. Er isoliert nicht.
-5. <weitere>
+   des Laufs fest.
+2. **Werkzeuge außerhalb des Inventars.** Das Inventar ist handgepflegt. Die
+   Skripte nutzen weitere Werkzeuge, etwa awk und grep, die es nicht nennt.
+3. **Version von d-check.** Eine ausgetauschte Datei am Ablageort fällt nicht auf.
+4. **Images.** Eine Docker-Umgebung für Produktcode besteht nicht und ist damit
+   auch nicht geprüft.
+5. **Zusätzlich Vorhandenes.** Weitere Werkzeuge am Host bleiben unbemerkt.
 
 ## Ausgabe und Ausgänge
 
 | Exit | Bedeutung |
 |---|---|
-| 0 | jedes Werkzeug trägt sein Soll — kein Befund; fehlt ein `optional`-Eintrag, steht eine Warnzeile, die sagt, was ausfällt (eine Warnung ist kein Rot) |
-| <n> | Umgebungs-Befund: je Werkzeug eine Zeile mit Werkzeug, Soll, Ist |
+| 0 | Jedes Pflicht-Werkzeug trägt sein Soll. Ein fehlender `optional`-Eintrag erzeugt eine Warnzeile |
+| 1 | Umgebungs-Befund, je Werkzeug eine Zeile mit Werkzeug, Soll und Ist |
+| 2 | Inventar unlesbar, leer oder fehlerhaft, oder bash unter 4.0 |
+
+`make` meldet jeden Ausgang ungleich null als eigenen Fehler.
 
 ## Sperren
 
-- **Bash zu alt** — der Guard steht als erster Top-Level-Befehl, vor jeder
-  Funktionsdefinition und außerhalb jeder Funktion, nur mit Builtins
-  (`BASH_VERSINFO`): Unterhalb der Mindestversion endet der Lauf mit einer
-  Diagnose statt mit einem Syntaxfehler → eine neuere Bash in den `PATH` stellen.
+- **Bash zu alt** — der Guard steht als erster Befehl des Skripts und nutzt nur
+  Builtins. Abhilfe: eine neuere Bash in den `PATH` stellen.
 
 ## Bindung
 
-`SPEC-<NNN>` · `LH-QA-<…>` · Inventar: `<pfad>` · Soll-Quelle und Ausführungsort:
-`MR-<NNN>`.
+`SPEC-099` · `LH-RB-02` · Inventar, Soll-Quelle und Ausführungsort wie oben.

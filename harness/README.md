@@ -64,6 +64,11 @@ Diese Datei dupliziert sie nicht.
 |---|---|---|
 | `make docs-check` | prüft Doku-Referenzen (d-check) als Einzellauf; in den Gates läuft dieselbe Prüfung als `docs-check-host` | kein Gate |
 
+`make environment-check` ist in diesem Repo ein Gate: Das Fragment stellt es als
+ersten Check in die Kette von `make gates`. Die Werkzeugtabelle führt es noch als
+„kein Gate“. Grenze und Ausgänge:
+[`sensors/environment-check.md`](sensors/environment-check.md).
+
 Weitere Gates und die Werkzeuge ohne Gate-Rolle stehen im Teil der
 Werkzeug-Fragmente, den diese Sektion unten verlinkt.
 

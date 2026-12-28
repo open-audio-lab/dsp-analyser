@@ -113,7 +113,7 @@ liegt — wer den Baum tauscht, prüft sie von Hand gegen das Kommando oben.
 |---|---|---|
 | `README.md` | liegt bei, nicht verdrahtet | Der Index des Regelwerks liegt im vendored Baum und wird bei Bedarf gelesen; ein Injektor, der ihn je Sitzung in den Kontext hebt, kommt nicht mit. |
 | `grundlagen-begriffe.md` | liegt bei, nicht verdrahtet | Begriffs-Definitionen ohne eigene Mechanik — der Text ist sein eigener Träger und hängt an keinem Trigger. |
-| `grundlagen-bootstrap.md` | Träger kommt mit | `harness/conventions.md` führt den Abschnitt *Modus-Deklaration pro Sub-Area*, in dem Sub-Area, Kürzel, Modus und Graduation deklariert werden. |
+| `grundlagen-bootstrap.md` | Träger kommt mit | `harness/conventions.md` führt den Abschnitt *Modus-Deklaration pro Sub-Area*, in dem Sub-Area, Modus und Graduation deklariert werden. |
 | `grundlagen-durchsetzungsschicht.md` | Träger kommt mit | `.claude/hooks/pretooluse-command-guard.sh`, `.claude/hooks/stop-require-gates.sh`, `tools/harness/record-gates.sh`, `tools/harness/working-tree-hash.sh` und der Eintrag in `.claude/settings.json`. |
 | `grundlagen-harness-dateien.md` | Träger kommt mit | `AGENTS.md`, `harness/README.md` und `harness/conventions.md` liegen als ausgefüllte Dateien, nicht als Vorlagen. |
 | `grundlagen-klassifikation.md` | liegt bei, nicht verdrahtet | Die Einordnung von Sensoren und der Steering Loop sind Lesestoff; kein Artefakt des Ziels hängt daran. |
@@ -135,9 +135,10 @@ liegt — wer den Baum tauscht, prüft sie von Hand gegen das Kommando oben.
 | `modul-11-verification.md` | liegt bei, nicht verdrahtet | `.harness/skills/closure-note-reviewer.md` liegt im Ziel; ein eigenes Verifikations-Ziel führt der Aggregator nicht — die Prüfung hängt am Lauf, nicht an der Gate-Kette. |
 | `modul-12-replay-evaluierung.md` | kommt nicht mit | Weder Golden Set noch Replay-Gate kommen mit — beide sind Gegenstand der Domäne dieses Repos, nicht des Bootstraps. Dauerhaft: ein repräsentatives Golden Set kann kein Werkzeug von außen setzen. |
 | `modul-13-quality-gates.md` | Träger kommt mit | `make gates` aggregiert die Fragmente unter `harness/mk/`; jedes hängt seine Prüfungen an `GATE_CHECKS`, der Nachweis läuft zuletzt. |
-| `modul-14-docker-harness.md` | Träger kommt mit | Das Doku-Gate fährt in einem per Digest gepinnten Image; Tag und Digest stehen in `d-check.mk`. |
+| `modul-14-docker-harness.md` | Träger kommt mit | Tag und Digest von d-check stehen in `d-check.mk`. `make dcheck-fetch` holt das Binary aus diesem Image,
+`make gates` fährt es am Host. Der Lauf im Image greift nur bei `make docs-check` ohne abgelegtes Binary. |
 | `modul-15-observability.md` §Erfassung und Token-Attribution | Träger kommt mit | `harness/mk/erfassung.mk` trägt `span-report` und `span-clean` — beide in jedem Lauf. Der schreibende Teil hängt an einer Bedingung: Träger, Hook-Wrapper `.claude/hooks/span-emit.sh`, Hook-Eintrag und die Feldliste `harness/erfassung-feldliste.md` entstehen nur, wenn die Ablage des Trägers gelang; misslingt sie, endet der Bootstrap dennoch erfolgreich und diese vier fehlen. |
-| `modul-15-observability.md` §Doku-Konsistenz-Drift | liegt bei, nicht verdrahtet | Das Doku-Gate bringt Module mit, die Ziel-Ansprüche und Code-Pfade prüfen; die Zeile `modules:` in `.d-check.yml` führt sie nicht — ihre Aktivierung ist eine eigene Entscheidung. |
+| `modul-15-observability.md` §Doku-Konsistenz-Drift | Träger kommt mit | Die Zeile `modules:` in `.d-check.yml` führt `targets` für Ziel-Ansprüche und `codepaths` für Code-Pfade unter `spec`, `docs` und `harness`. |
 | `modul-16-produktiver-betrieb.md` | liegt bei, nicht verdrahtet | Modul 16, die Freigabe-Checkliste und das Incident-Runbook liegen im vendorten Baum. Das Projekt legt bei Bedarf eine Instanz der Vorlage an. |
 
 ## Adaptions-Block

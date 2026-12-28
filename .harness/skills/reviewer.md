@@ -77,11 +77,6 @@ Tippfehler, unbenutzte Imports.
 **INFO** — Hinweis ohne erwartete Aktion (z. B. „diese Stelle hat ein passendes
 ArchUnit-Pendant, das du nicht kennst").
 
-> **Pflicht beim Ausfüllen (Modul 10 §Übungen):** Die HIGH-Liste muss mindestens
-> *zwei* repo-spezifische Regeln nennen, die ein generischer Skill nicht abdeckt.
-> Ist der Skill ohne sie, ist er noch nicht scharf genug — dann kommt bei einem
-> Lauf auf einem realen Diff keines deiner Repo-HIGHs zur Anwendung.
-
 ## Was dieser Skill NICHT macht
 
 - Keine Lösungsvorschläge („schreib das so") — Reviewer kategorisiert,
