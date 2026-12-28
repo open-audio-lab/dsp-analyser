@@ -4825,9 +4825,9 @@ Unter ihnen gewinnt die kleinste Ordnung, danach der kleinere Fehler. Bleiben ve
 Ordnung zulässig, meldet der Bericht beide und lässt den Typ unbestimmt.
 
 Ein Filter außerhalb der Liste bleibt oberhalb der Fehlerschwelle unbestimmt. Ein Ergebnis bezeichnet den
-ähnlichsten Eintrag der Liste. Der Bericht nennt dazu die geprüfte Liste und den Restfehler. Das Manifest zu
-LH-QA-51 wählt seine Referenzfilter aus LH-FA-78 bis LH-FA-83 unabhängig von dieser Liste. Ein
-Referenzfilter ohne passenden Eintrag zählt dort als nicht getroffen.
+nach dieser Rangfolge gewählten Eintrag der Liste. Der Bericht nennt dazu die geprüfte Liste und den
+Restfehler. Das Manifest zu LH-QA-51 wählt seine Referenzfilter aus LH-FA-78 bis LH-FA-83 unabhängig von
+dieser Liste. Ein Referenzfilter ohne passenden Eintrag zählt dort als nicht getroffen.
 
 **Auswahlprobe.** Ein Hochpass dritter Ordnung bei 80 Hz erreicht mit eigener Ordnung einen Fehler unter
 10⁻⁸ und behält Ordnung drei. Die vierstufige Leiter mit k = 1 oder 3,8 behält Ordnung vier, ebenso die
@@ -6361,13 +6361,15 @@ deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
    schrumpfen. Die Antwort endet an der ersten Stelle mit einem Abfall um mehr als 20 dB. Ein Abfall um mehr
    als 10 dB genügt, wenn dahinter ein ebener Rest folgt. Eben ist ein Rest, der ab der Stelle mindestens
    100 ms lang ist und dessen mittlere Leistung nach den ersten 50 ms zwischen der Hälfte und dem Doppelten
-   der Leistung dieser 50 ms liegt. Aufgefüllte Nullen und ein ebener Rest gehören damit nicht zur
-   Auswertung. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
+   der Leistung dieser 50 ms liegt. Aufgefüllte Nullen und ein nach dieser Regel erkannter Rest gehören
+   nicht zur Auswertung. Der Bandfilter erhält nur die Werte bis $K$, sein Ausklang zählt nicht.
 3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
-   mindestens 66 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
-   zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
-   Rauschbodens beträgt. Die Folge beginnt bei $d$, die Abschnitte liegen im Abstand von 10 ms. Genügt schon
-   der erste Abschnitt nicht, scheidet die Antwort für RT60 und EDT aus.
+   mindestens 66 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende des letzten
+   ausreichenden Abschnitts. Die Abschnitte sind 50 ms lang und beginnen ab $d$ alle 10 ms. Ausreichend ist
+   eine mittlere Leistung ab dem Zehnfachen des Rauschbodens. Die Suche endet nach mehr als zehn
+   aufeinanderfolgenden nicht ausreichenden Abschnitten. Eine kürzere Lücke zwischen Direktschall und
+   Nachhall bleibt Teil der Auswertung. Genügt schon der erste Abschnitt nicht, scheidet die Antwort für
+   RT60 und EDT aus.
 
 Der Status folgt aus der Energie im letzten Zehntel des Abschnitts von $d$ bis $K$. Mit
 $z=\lfloor (K-d)/10\rfloor$, mindestens eins, gilt für den erreichten Pegel
@@ -6424,13 +6426,14 @@ Pegelunterschied des erzeugten Nachhalls im jeweiligen Band, ohne Direktschall u
 mittlere Leistungen der erzeugten, bandgefilterten Nachhallfolge vor Schnitt und Rauschzusatz. Der
 Anfangspegel gilt für die ersten 10 ms ab dem Einsatz des Nachhalls, frühestens ab dem Ende $a$ des
 Direktfensters. Der Endpegel gilt für den letzten 50-ms-Abschnitt vor dem Ende der Strecke. Die Strecke
-endet am Schnitt, am Ende der Antwort oder am Ende der letzten zusammenhängenden Folge von
-50-ms-Abschnitten, die mindestens 10 dB über dem Rauschpegel desselben Bands liegen. Die Folge beginnt beim
-Einsatz des Nachhalls, die Abschnitte liegen im Abstand von 10 ms. Es gilt die früheste dieser Stellen. Die
-Spitze des Direktschalls zählt nicht. Bei mehreren Messpositionen gilt die Bedingung für jede einzelne.
+endet am Schnitt, am Ende der Antwort oder am Ende des letzten 50-ms-Abschnitts, der mindestens 10 dB über
+dem Rauschpegel desselben Bands liegt. Die Abschnitte beginnen ab dem Einsatz des Nachhalls alle 10 ms,
+Lücken zählen wie in Schritt 3. Es gilt die früheste dieser Stellen. Die Spitze des Direktschalls zählt
+nicht. Bei mehreren Messpositionen gilt die Bedingung für jede einzelne.
 
 | Größe | Identifizierbar, wenn alle Bedingungen gelten |
 |---|---|
+| RT60 und EDT | Einsatz des Nachhalls höchstens 100 ms nach $d$ |
 | RT60 | nutzbarer Abfall mindestens 55 dB, Sollwert mindestens 0,12 s |
 | EDT | nutzbarer Abfall mindestens 30 dB, B · T mindestens 60 und M · B · T mindestens 480 mit T als Sollwert |
 
@@ -11741,7 +11744,7 @@ eigenen Abschlussvertrag.
 | SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen, Nachbarfenster im Abstand von 50 ms innerhalb von 35 Cent | LH-FA-05 und LH-QA-02                              |
 | SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 248 Auswertungen vor der Gegenprobe | LH-FA-87 und LH-QA-51 |
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
-| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Abstand 10 dB, RT60 ab 0,1 s, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
+| SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Lücke bis zehn Abschnitte, Abstand 10 dB, RT60 ab 0,1 s, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -11804,7 +11807,7 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 |---|---|---|
 | SPEC-043 | `make docs-check` | Wertet Dokumentwurzeln und Ausschlüsse vor den Prüfformen aus. Lokale Links löst es relativ zur Quelldatei auf. In den Spec-Dateien meldet es Links auf nachrangige Dokumente sowie Entscheidungs-, Slice-, Wellen- und Adaptionskennungen im Fließtext. Strukturkennungen der Architektur im Text dieser Datei prüft der Reviewer. Zeilen dürfen 120 Zeichen lang sein, Tabellenzeilen sind ausgenommen. |
 | SPEC-099 | `make environment-check` | Prüft vor den weiteren Gates die sechs Inventarfelder Werkzeug, Prüfform, Pflichtgrad, Soll, Kontext und Grund. `Anwesenheit` prüft die Verfügbarkeit, `Mindestversion` die Untergrenze, `exakt` die Gleichheit und `Faehigkeit` die benannte Probe. Das Soll stammt aus dem Manifest oder einer abgeleiteten Pin-Stelle. Eine verletzte Pflichtprüfung endet mit Exitcode 1, eine optionale Abweichung erzeugt eine Warnung. Ein leeres, unlesbares oder fehlerhaftes Inventar endet mit Exitcode 2. |
-| SPEC-101 | `make baseline-verify` | Prüft ohne Netz genau ein Verzeichnis unter `.harness/baseline/`. Geänderte, gelöschte und zusätzlich eingelegte Dateien gegenüber `SHA256SUMS` sind Fehler. Symlinks zählen als Dateien. Prüfumfang ist die Übereinstimmung mit dem gepinnten Stand. |
+| SPEC-101 | `make baseline-verify` | Prüft ohne Netz genau ein Verzeichnis unter `.harness/baseline/`. Geänderte, gelöschte und zusätzlich eingelegte Dateien gegenüber `SHA256SUMS` sind Fehler. Symlinks zählen als Dateien. Prüfumfang ist die Übereinstimmung mit der `SHA256SUMS` desselben Verzeichnisses. |
 | SPEC-102 | `.githooks/commit-msg` | Verlangt mindestens eine Entscheidungs-, Lastenheft-, Adaptions- oder Slice-Kennung außerhalb von Kommentarzeilen. Betreffzeilen mit „Merge “ oder „Revert “ sind ausgenommen. Eine fehlende Kennung endet mit Exitcode 1, eine unlesbare Datei mit Exitcode 2. Geprüft wird die Anwesenheit, nicht die Gültigkeit der Kennung. Der Hook wirkt nach `make hooks-install`. |
 | SPEC-103 | `pretooluse-command-guard` | Sperrt die Befehle der eingebauten Sperrliste und der Wortlisten unter `tools/harness/blocked`, darunter `go` und `gofmt`, an der Befehlsposition jedes Kommandosegments, auch hinter Zuweisungen und Präfixen wie `sudo` ohne eigene Optionen sowie in Shell-Strings bis Tiefe drei. Nicht lesbare Eingaben werden gesperrt. Zweck ist der Schutz vor versehentlichen Aufrufen. Präfixe mit Optionen wie `sudo -u x`, Schlüsselwörter wie `then`, andere Interpreter und die Isolierung von Prozessen liegen außerhalb des Prüfumfangs. |
 | SPEC-104 | `stop-require-gates` | Sperrt das Turn-Ende, wenn sich der Commit seit dem letzten grünen `make gates` geändert hat und der Inhaltshash vom Nachweis abweicht. Im strengen Modus genügt der abweichende Inhalt. Ein sauberer Klon ohne Nachweis ist frei. Ein unerwarteter Fehler sperrt. Der zweite Stop derselben Folge ist frei. |
