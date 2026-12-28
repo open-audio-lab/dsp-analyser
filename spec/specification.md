@@ -429,12 +429,18 @@ Messbands entfallen. Der Kontrollscore ist der nicht erklärte Leistungsanteil p
 verlässt den Pfad vor der Bewertung.
 
 Ein Fenster gilt als tonal, wenn der kleinste Score höchstens 0,12 beträgt. Liegt er darüber, wiederholt der
-Prüfer die Auswahl mit bis zu sechs Grundtönen. Erreicht sie höchstens 0,09, bleiben die vier Töne der
-ersten Auswahl bestätigt, und der Bericht nennt die Auswahlgrenze. Andernfalls bleibt das Fenster tonlos,
-und alle Kandidaten sind unsicher. Fünf gleich starke, isolierte Sinustöne erreichen mit vier Tönen 0,25 und
-mit fünf Tönen 0,07. Breitbandiges Rauschen verteilt seine Leistung auf viele Peaks und bleibt über beiden
-Grenzen. Schmalbandiges Rauschen mit wenigen Peaks kann in einem einzelnen Fenster wie ein Klang aussehen.
-Ohne stabile Frequenz im Zeitverlauf nach SPEC-061 bleibt es unsicher.
+Prüfer die Auswahl mit bis zu sechs Grundtönen. Erreicht sie höchstens 0,09, gilt das Fenster ebenfalls als
+tonal. Die Töne der ersten Auswahl bleiben erhalten, und der Bericht nennt die Auswahlgrenze. Andernfalls
+bleibt das Fenster tonlos, und alle Kandidaten sind unsicher. Fünf gleich starke, isolierte Sinustöne
+erreichen mit vier Tönen 0,25 und mit fünf Tönen 0,07. Wegen des Gleichstands aller Vierergruppen bleibt
+dort jeder Ton unsicher. Breitbandiges Rauschen verteilt seine Leistung auf viele Peaks und bleibt über
+beiden Grenzen. Schmalbandiges Rauschen mit wenigen Peaks kann in einem einzelnen Fenster wie ein Klang
+aussehen. Ein Ton gilt deshalb erst als bestätigt, wenn das vorige oder das nächste Fenster ebenfalls einen
+Ton innerhalb von 25 Cent auswählt. Andernfalls bleibt er unsicher. Rauschen, dessen Frequenz über mehrere
+Fenster in diesem Bereich bleibt, ist mit dieser Regel nicht von einem Ton zu trennen.
+
+Erreichen mehrere Auswahlen denselben kleinsten Score mit einer Abweichung bis 10⁻⁹, gelten nur Töne aus
+allen diesen Auswahlen als bestätigt. Die übrigen bleiben unsicher.
 
 Liegt an der zweiten Ordnung eines bestätigten Tons mehr Leistung als 3 · P / 4 und ist die Oktave nicht
 bestätigt, führt der Bericht sie als unsichere Alternative mit dem Grund „Oktave nicht trennbar“.
@@ -1993,12 +1999,13 @@ Im klassischen Profil begrenzen 4096 Modellkomponenten pro Abschnitt, 120 s je A
 Sekunden. Der letzte gültige Stand trägt bei vorzeitigem Ende den Status unvollständig.
 
 Das Standardschrittbudget gilt pro Analyseabschnitt, in der Hypothesensuche je Kandidat und Abschnitt. Der
-übergeordnete Zähler umfasst Vorwärtsbewertungen und Sensitivitätsproben aller Teilverfahren. Ein
-Schritt ist für beide Grenzen ein Durchgang nach LH-FA-37.a. Bei acht freien Größen genügen damit drei erfolglose
+übergeordnete Zähler umfasst Vorwärtsbewertungen und Sensitivitätsproben aller Teilverfahren. Ein Schritt
+ist für beide Grenzen ein Durchgang nach LH-FA-37.a. Bei acht freien Größen genügen damit drei erfolglose
 Durchgänge mit höchstens 48 Zielauswertungen für den Befund Konvergenz. Verfahren mit genau einer Probe je
-Durchgang zählen jede Probe. Nach jedem erfolglosen Durchgang halbiert die Suche die Schrittweite. Der Optimierer
-berichtet die Zahl erfolgloser Schritte und trennt Budgetabbruch von Konvergenz. Eine reine
-Fehlerverbesserung von 1 auf 0,9995 zählt als erfolglos.
+Durchgang zählen jede Probe. Nach jedem erfolglosen Durchgang halbiert die Suche die Schrittweite. Der
+Filterfit nach LH-FA-87.a erhöht stattdessen seine Dämpfung. Der Optimierer berichtet die Zahl erfolgloser
+Schritte und trennt Budgetabbruch von Konvergenz. Eine reine Fehlerverbesserung von 1 auf 0,9995 zählt als
+erfolglos.
 
 ##### Fortschrittsmaß
 
@@ -4757,7 +4764,8 @@ Antworttoleranz, protokolliert der Prüfer ihre getrennten Parameterbereiche.
 | Typ | Ordnung | Freie Form |
 |---|---|---|
 | Tiefpass, Hochpass, Allpass | 1 | keine |
-| Tiefpass, Hochpass, Bandpass, Notch, Allpass | 2 | Güte 0,5 bis 20 |
+| Tiefpass, Hochpass | 2 | Güte 0,1 bis 20 |
+| Bandpass, Notch, Allpass | 2 | Güte 0,5 bis 20 |
 | Tiefpass, Hochpass nach Butterworth | 3 und 4 | keine |
 | Tiefpass, Hochpass als Leiter gleicher Stufen | 3 und 4 | Rückführung 0 bis 0,99 |
 | Tiefpass als lineare Diodenleiter gleicher Kapazitäten | 3 und 4 | Rückführung 0 bis 0,99 |
@@ -4772,8 +4780,9 @@ D_3=s^3+5s^2+6s+1,\qquad D_4=s^4+7s^3+15s^2+10s+1.
 ```
 
 Ein Hochpass entsteht durch den Ersatz von s durch 1 / s. Die Tabelle führt die Rückführung als Anteil r der
-Stabilitätsgrenze. Diese beträgt k = 8 und 4 für die Leiter dritter und vierter Ordnung, 29 und 18,39 für die
-Diodenleiter. Bei r = 0 ist die Leiter eine Kaskade gleicher Pole. Die digitale Antwort folgt aus der
+Stabilitätsgrenze. Diese beträgt k = 8 und 4 für die Leiter dritter und vierter Ordnung, 29 und 18,39 für
+die Diodenleiter. Bei r = 0 ist die Leiter eine Kaskade gleicher Pole. Zwei verschiedene RC-Stufen in Reihe
+entsprechen dem Eintrag zweiter Ordnung mit einer Güte unter 0,5. Die digitale Antwort folgt aus der
 bilinearen Abbildung mit Vorverzerrung an der gesuchten Frequenz.
 
 Die zweistufige Leiter mit Stufenfrequenz f und Rückführung k ist mit dem resonanten Tiefpass zweiter Ordnung
@@ -4794,7 +4803,8 @@ bis 20 kHz.
 
 Startformen sind die Güten 0,6, 1,2, 3 und 9, die Rückführungen 0, 0,15, 0,5 und 0,9 sowie die Abstände 1,
 3, 5 und 7 Oktaven. Bei der Reihe aus Hoch- und Tiefpass ist die Eckfrequenz die geometrische Mitte beider
-Grenzen. Alle Einträge zusammen benötigen 79 Auswertungen. Je Eintrag bleibt die beste Startform.
+Grenzen. Jede Grenze ist auf 0,49 · fₛ beschränkt. Alle Einträge zusammen benötigen 79 Auswertungen. Je
+Eintrag bleibt die beste Startform.
 
 **Verfeinerung.** Die sechs Einträge mit dem kleinsten Fehler verfeinert der Prüfer reihum mit je einem
 gedämpften Gauß-Newton-Schritt. Freie Größen sind der Zweierlogarithmus der Eckfrequenz und die Form, bei
@@ -4807,8 +4817,9 @@ ersetzt den Stand.
 
 Ein Schritt mit seinen zwei oder drei Auswertungen ist ein bewerteter Schritt nach LH-FA-38. Ein Eintrag
 endet nach drei aufeinanderfolgenden Schritten mit weniger als 0,1 % Verbesserung, nach 32 Schritten oder
-bei F unter 10⁻¹³. Reicht das Restbudget für keinen weiteren Schritt, endet die Suche mit dem besten
-gültigen Stand.
+bei F unter 10⁻¹³. Die Verfeinerung endet spätestens nach insgesamt 248 Auswertungen. Acht Auswertungen
+bleiben für die Gegenprobe zur Identifizierbarkeit reserviert. Reicht das Budget für keinen weiteren
+Schritt, gilt der beste gültige Stand.
 
 Liegt der kleinste Fehler der sechs Einträge über 3 · 10⁻³, bleiben Typ und Ordnung unbestimmt. Andernfalls
 sind alle Einträge mit F bis zum größeren Wert aus 10⁻⁸ und dem Doppelten des kleinsten Fehlers zulässig.
@@ -6343,17 +6354,28 @@ folgenden Statustabelle. Bei weniger als zwei verschiedenen Zeiten, einer Steigu
 Intervallabdeckung nach der Statustabelle bleibt die jeweilige Schätzung unbestimmt. Nullenergie endet die
 Logarithmusauswertung. Der Bericht nennt stets das tatsächlich genutzte Intervall.
 
-Wegen $S[K]=0$ fällt $D$ am Messende immer steil ab, auch bei abgeschnittenem Nachhall. Der Status folgt
-deshalb aus der Energie im letzten Zehntel des Abschnitts von $d$ bis $K$. Vorher rückt $K$ hinter den
-letzten von null verschiedenen Wert. Mit $z=\lfloor (K-d)/10\rfloor$, mindestens eins, gilt für den
-erreichten Pegel
+Wegen $S[K]=0$ fällt $D$ am Messende immer steil ab, auch bei abgeschnittenem Nachhall. Der Prüfer bestimmt
+deshalb vor der Integration das nutzbare Ende $K$ in drei Schritten.
+
+1. $K$ rückt in der ungefilterten Antwort hinter den letzten von null verschiedenen Wert.
+2. Ab 10 ms nach $b$ vergleicht er in der ungefilterten Antwort alle 5 ms die mittlere Leistung der 10 ms
+   davor und danach. Fällt sie um mehr als 10 dB, endet die Antwort an der ersten solchen Stelle. Das
+   erkennt einen Schnitt auch vor aufgefüllten Nullen oder einem leisen Rest. Der Bandfilter erhält nur die
+   Werte bis $K$, sein Ausklang zählt nicht.
+3. Im gefilterten Band vergleicht er die mittlere Leistung der letzten beiden Zehntel. Erreicht das letzte
+   mindestens 63 % des vorletzten, gilt sein Mittel als Rauschboden. $K$ rückt dann an das Ende der letzten
+   zusammenhängenden Folge von 50-ms-Abschnitten, deren mittlere Leistung mindestens das Zehnfache des
+   Rauschbodens beträgt. Die Folge beginnt bei $d$, die Abschnitte liegen im Abstand von 10 ms. Genügt schon
+   der erste Abschnitt nicht, bleiben beide Werte unbestimmt.
+
+Der Status folgt aus der Energie im letzten Zehntel des Abschnitts von $d$ bis $K$. Mit
+$z=\lfloor (K-d)/10\rfloor$, mindestens eins, gilt für den erreichten Pegel
 
 ```math
 G=10\log_{10}\frac{S[K-z]}{S[d]}+10.
 ```
 
-Der Zuschlag von 10 dB hält die Auswertung vom Schnitt und vom Rauschboden fern. Beide erhöhen die Energie
-im letzten Zehntel und damit $G$.
+Der Zuschlag von 10 dB hält die Auswertung vom Ende $K$ fern.
 
 | Größe | Erreichter Pegel G | Status und Rechnung |
 |---|---|---|
@@ -6366,6 +6388,7 @@ im letzten Zehntel und damit $G$.
 **Schnittprobe.** Eine glatte exponentielle Antwort endet nach 20 dB Abfall. G beträgt −12,3 dB. RT60 bleibt
 unbestimmt, EDT ist gültig. Nach 40 dB beträgt G −28,2 dB, und RT60 ist hochgerechnet. Nach 50 dB beträgt G
 −36,7 dB, und RT60 ist gültig.
+Aufgefüllte Nullen oder ein Rest bei −80 dB hinter dem Schnitt ändern den Status von RT60 nicht.
 
 Für Resonanzen sucht der Prüfer lokale Betragsmaxima mit zwei gültigen Nachbarn im Messband.
 Ein Plateau zählt einmal mit seiner Mitte. Für Bin $k$ gilt $f_k=k f_s/N_{FFT}$.
@@ -6975,12 +6998,18 @@ Beatabstands in zwei, drei, vier oder fünf gleiche Teile entfernt ist. Liegen m
 außerhalb, bleibt das Tempo offen, und die Ausgabe enthält keine Beats. Tonloses Rauschen verfehlt diese
 Grenze, weil seine Maxima unregelmäßig fallen.
 
-**Pausen.** Ein Beat hat einen Einsatz, wenn das Maximum von $e$ innerhalb von 20 ms zwei Bedingungen
-erfüllt. Es übersteigt das Doppelte des Medians von $e$ in $U_n$, und es erreicht 10 % des Medians dieser
-Maxima über alle Beats. Drei oder mehr aufeinanderfolgende Beats ohne Einsatz bilden eine Pause und
-entfallen aus der Ausgabe. Das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken behalten ihre
-Beats. Bei 120 BPM, einem Grundpegel bis 1 % der Pulsstärke und einer Pause von 4 s entstehen damit keine
-Beats in der Pause.
+**Pausen.** Der Grundpegel folgt aus allen Werten $e$ des Abschnitts. $Q_1$ und $Q_3$ sind die Werte mit
+Index $\lfloor N/10\rfloor$ und $\lfloor 3N/10\rfloor$ der aufsteigend sortierten Folge, gezählt ab null.
+Ein Beat hat einen Einsatz, wenn das Maximum von $e$ innerhalb von 20 ms das Doppelte des Medians von $e$ in
+$U_n$ und den Wert $Q_3+14\,(Q_3-Q_1)$ übersteigt. Leise Abschnitte bleiben damit erhalten, solange ihre
+Pulse deutlich über dem Grundpegel liegen.
+
+Eine Pause umfasst jede Folge von drei Beats ohne Einsatz und jede Folge von fünf Beats, von denen
+mindestens vier keinen Einsatz haben. Beats mit Einsatz am Rand einer solchen Folge gehören nicht dazu. Alle
+Beats einer Pause entfallen aus der Ausgabe, das Tempo bleibt dort unbesetzt. Einzelne und doppelte Lücken
+behalten ihre Beats. Bei 120 BPM und einer Pause von 4 s mit Stille oder konstantem Grundpegel von 1 %
+entstehen keine Beats in der Pause. Bei schwankendem Grundpegel können einzelne Beats an ihrem Rand
+verbleiben.
 
 Bei λ = 5, Pulsen der Stärke eins alle 50 Schritte und 1 % Grundpegel gewinnt 120 BPM, auch mit Achteln von
 5 % Pulsstärke. Eine Fortsetzung setzt einen erreichbaren Vorgängerabstand voraus. Tempi im Verhältnis ¼, ⅓,
@@ -11647,9 +11676,9 @@ eigenen Abschlussvertrag.
 | SPEC-083 | Einsatzpaarung   | höchstens 50 ms Abstand                                        | LH-FA-139                                             |
 | SPEC-084 | Energietoleranz der Grenzwerte | 10⁻¹² relativ                                    | LH-FA-140, Rundung in doppelter Genauigkeit           |
 | SPEC-085 | Harmonischer Teilton | höchstens 25 Cent Abweichung, Ordnung bis 32               | LH-FA-97, Klassentrennung                             |
-| SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen | LH-FA-05 und LH-QA-02                              |
-| SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 256 Auswertungen | LH-FA-87 und LH-QA-51 |
-| SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats | LH-FA-123 und LH-QA-66              |
+| SPEC-106 | Grundtonauswahl  | Fangbereich 30 Cent und f / 4, Obertonfaktor 3, Nachbarfaktor 3, Fehlanteil bis Ordnung 12, Kosten 0,01, Score höchstens 0,12 oder 0,09 bei bis zu sechs Tönen, Nachbarfenster innerhalb von 25 Cent | LH-FA-05 und LH-QA-02                              |
+| SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 248 Auswertungen vor der Gegenprobe | LH-FA-87 und LH-QA-51 |
+| SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
 
 ## 4. Fehler-Codes und Logging-Felder
 

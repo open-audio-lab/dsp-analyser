@@ -113,7 +113,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Signal- und Residualbildung | Rekonstruktion → Rest abhören · Referenz, Schätzung, Ausrichtung | Lokale Rechnung | Der Vergleich zeigt eine Differenzkurve. |
 | Iterative Residualanalyse | Rekonstruktion → Rest erneut analysieren · Restschwelle (dB), Schritte | Bedienprobe | Vorbereitete Antwort |
 | Adaptive Parameteroptimierung | Rekonstruktion → Parameter nachführen · Parameter, Schrittweite (%) | Bedienprobe | Vorbereitete Antwort |
-| Konvergenz- und Abbruchkontrolle | Rekonstruktion → Suche beenden · Schrittbudget, Toleranz | Bedienprobe | Vorbereitete Antwort. Berechnet: Stoppregeln. |
+| Konvergenz- und Abbruchkontrolle | Rekonstruktion → Suche beenden · Schrittbudget, Toleranz | Bedienprobe | Vorbereitete Antwort mit den eingegebenen Stoppregeln |
 | Rekonstruktion von Audioeffekten | Rekonstruktion → Effekt rekonstruieren · Effekt, Referenz | Bedienprobe | Vorbereitete Antwort |
 | Selektive Entfernung von Signalkomponenten | Rekonstruktion → Komponente isolieren · Ziel, Aktion | Bedienprobe | Vorbereitete Antwort |
 | Entfernung und Veränderung von Audioeffekten | Rekonstruktion → Effekt reduzieren · Effekt, Restanteil (%) | Bedienprobe | Vorbereitete Antwort |
