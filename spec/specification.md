@@ -11794,7 +11794,7 @@ Sie ergänzt die Dokumentarten aus SPEC-004.
 | bytes | Ganzzahl von 0 bis 2⁵³ − 1 |
 | sha256 | 64 Zeichen aus 0–9 und a–f |
 | path, notes | Zeichenkette oder JSON-null |
-| raw_format | Objekt mit den Pflichtangaben für RAW nach LH-FA-26.a, bei anderen Formaten JSON-null |
+| raw_format | Bei RAW Objekt mit den vier folgenden Feldern, bei anderen Formaten JSON-null |
 | config | Objekt mit der vollständigen wirksamen Konfiguration nach SPEC-001 |
 | resource_ids | Liste aller Ressourcenkennungen, die `config` oder eine dieser Ressourcen verwendet, ohne Wiederholung |
 | kind | `signal_model`, `assumption_profile`, `patch` oder `audio` für Referenz- und Sampledateien |
@@ -11803,10 +11803,19 @@ Sie ergänzt die Dokumentarten aus SPEC-004.
 | seeds | Objekt mit Seedkennung als Schlüssel und Dezimalzahl als Zeichenkette, leer ohne Zufallsanteil |
 | result | Objekt mit `name`, `bytes`, `sha256` und `path` der Ergebnisdatei |
 
+| Feld in raw_format | Typ und Regel |
+|---|---|
+| sample_type | `pcm_s16`, `pcm_s24` oder `pcm_s32` für vorzeichenbehaftetes PCM, `float32` für IEEE Float32 |
+| byte_order | Zeichenkette „little“ |
+| rate_hz | Ganzzahl von 8000 bis 192000 |
+| channel_count | Ganzzahl von 1 bis 8, die Kanäle liegen verschachtelt in der Datei |
+
 Alle Felder sind Pflicht, auch wenn ihr Wert JSON-null ist. Listen dürfen leer sein. Seeds stehen als Zeichenkette,
 damit Werte über 2⁵³ in jeder Umgebung erhalten bleiben. Unbekannte Felder und Verweise auf fehlende Kennungen führen
-zur Ablehnung mit SPEC-012. Innerhalb von `config` gelten die Schlüssel des Auftrags. Die Reihenfolge der Listen
-bleibt beim Speichern erhalten. Das Beispiel verweist auf die erste Datei aus Kontrollfall 158.
+zur Ablehnung mit SPEC-012. Dasselbe gilt für einen Schlüssel, der in demselben Objekt mehrfach vorkommt, auch
+innerhalb von `config`. Verglichen werden die Schlüssel nach Auflösung der JSON-Escapes. In `config` gelten die
+Schlüssel des Auftrags. Die Reihenfolge der Listen bleibt beim Speichern erhalten. Das Beispiel verweist auf die erste
+Datei aus Kontrollfall 158.
 
 **Dateien in Profilen.** `config` nennt jede benötigte Datei über die `id` ihrer Ressource, nie über einen Pfad. Beim
 Eintragen einer YAML-Konfiguration legt das System für jede darin genannte lokale Datei eine Ressource an oder
@@ -11842,10 +11851,11 @@ die der Decoder auslässt, liest es dafür bis zum Dateiende mit. Weichen sie am
 SPEC-016 und lässt sich nicht übernehmen. Ressourcen liest es vor dem Start vollständig und prüft den gelesenen
 Inhalt.
 
-**Prüfreihenfolge beim Öffnen.** Ressourcenbedarf nach SPEC-039, JSON-Syntax, Dokumentart, Version, Felder,
-Kennungen, Pfade. Die erste Verletzung beendet das Öffnen mit Feldpfad und Grund. Eine unbekannte Version endet mit
-SPEC-016, ein überschrittenes Auftragslimit mit SPEC-011. Danach entstehen die Zustände der Verweise. Abweichungen
-dort lassen das Projekt geöffnet. Texte und Namen gelten in jeder Ansicht als Text, nie als Markup oder Befehl.
+**Prüfreihenfolge beim Öffnen.** Ressourcenbedarf nach SPEC-039, JSON-Syntax, mehrfache Schlüssel, Dokumentart,
+Version, Felder, Kennungen, Pfade. Die erste Verletzung beendet das Öffnen mit Feldpfad und Grund. Eine unbekannte
+Version endet mit SPEC-016, ein überschrittenes Auftragslimit mit SPEC-011. Danach entstehen die Zustände der
+Verweise. Abweichungen dort lassen das Projekt geöffnet. Texte und Namen gelten in jeder Ansicht als Text, nie als
+Markup oder Befehl.
 
 **Speichern über die CLI.** Der Schreiber legt die neue Fassung vollständig als temporäre Datei im selben Ordner ab,
 schreibt sie auf den Datenträger und ersetzt die Projektdatei durch Umbenennen. Vor dem Ersetzen vergleicht er unter
@@ -11931,11 +11941,12 @@ Neuladen darauf hin. Vor dem Schließen mit ungespeicherten Änderungen warnt si
 liest es erneut über die CLI. Außer `revision` stimmen alle Felder überein, auch der Seed `9007199254740993`. Zwei
 CLI-Prozesse lesen dieselbe Fassung und speichern nacheinander. Der zweite endet mit SPEC-111, die Datei trägt die
 Änderung des ersten. Ein Abbruch vor dem Umbenennen hinterlässt die alte Fassung. Projektdateien mit einem Pfad über
-`..`, einem absoluten Pfad oder doppelter Kennung werden vor dem ersten Zugriff auf eine verwiesene Datei abgelehnt.
-Ein Lauf mit Zufallsanteil liefert bei `project run --run` in gleicher Umgebung dieselben fachlichen Werte wie die
-eingetragene Ergebnisdatei. CLI und Browser liefern nach der Auswahl des Projektordners für dieselben Prüffälle
-dieselben Zustände. Fälle mit Links, Ordnern und anderen nicht regulären Dateien am eingetragenen Pfad prüft nur die
-CLI. Eine WAV-Datei mit einem Block nach den Audiodaten bleibt über den ganzen Lauf unverändert.
+`..`, einem absoluten Pfad, doppelter Kennung, mehrfachem Schlüssel oder unvollständigem `raw_format` werden vor dem
+ersten Zugriff auf eine verwiesene Datei abgelehnt. Ein Lauf mit Zufallsanteil liefert bei `project run --run` in
+gleicher Umgebung dieselben fachlichen Werte wie die eingetragene Ergebnisdatei. CLI und Browser liefern nach der
+Auswahl des Projektordners für dieselben Prüffälle dieselben Zustände. Fälle mit Links, Ordnern und anderen nicht
+regulären Dateien am eingetragenen Pfad prüft nur die CLI. Eine WAV-Datei mit einem Block nach den Audiodaten bleibt
+über den ganzen Lauf unverändert.
 
 ## 3. Defaults und Konstanten
 
