@@ -79,7 +79,7 @@ Geräte und gelieferte Erweiterungen über die Adapterbindung ein.
 | Raten, Zeit und Diagnose | ARC-004, ARC-005 | Fällige Ereignisse und positionsgenaue Störungsmeldungen |
 | Virtuelles Messlabor | ARC-018 | Fallkennung, Sollprofil und ausgerichteter Ergebnisvergleich |
 | Lokale Web-GUI | ARC-019, ARC-002 | Modulwahl, Status, Abbruch, Ergebnisabruf und Export |
-| Projektdatei | ARC-003, ARC-015 | Geprüfte Verweise, Aufnahme und Profil für die Planung |
+| Projektdatei | ARC-003, ARC-015, ARC-019 | Geprüfte Verweise sowie Aufnahme, Profil und Seeds für die Planung |
 
 ARC-018 bezeichnet die Prüfsteuerung des Messlabors aus LH-FA-155.a. Sie erzeugt eine definierte
 Anregung, legt das Auswerteprofil fest und betreibt den Prüfling über den regulären Auftragseingang.
@@ -132,7 +132,7 @@ Innerhalb der Dienste gelten folgende direkte Abhängigkeiten zusätzlich zum Mo
 | ARC-006 | keine |
 | ARC-005, ARC-007, ARC-008, ARC-010 | ARC-006 |
 | ARC-009 | ARC-007, ARC-008, ARC-010 |
-| ARC-003 | Profilbeschreibungen über den Ressourcenport |
+| ARC-003 | Profilbeschreibungen über den Ressourcenport, Projektdatei und Dateiverweise über den Projektport |
 | ARC-004 | ARC-003, ARC-005, ARC-007 bis ARC-011 sowie erforderliche Auftragsports |
 | ARC-011 | Ergebnisport für die Veröffentlichung |
 
@@ -156,10 +156,12 @@ Auftrag. Zwei Aufträge können dieselbe unveränderliche Profildarstellung verw
 |---|---|---|---|
 | Driving | Auftrag planen und Lauf steuern | Driving Adapter für CLI, Bibliothek, Messlabor oder lokale Web-GUI | ARC-002, ARC-018 oder ARC-019 |
 | Driving | Module, Status und bestätigte Ergebnisse abrufen | CLI, Bibliothek und lokaler HTTP-Adapter | ARC-002 und ARC-019 |
+| Driving | Projekt verwalten | Driving Adapter für CLI und Bibliothek | ARC-002 |
 | Driven | Bestätigte Revisionen bereitstellen | Lokaler Ergebnisadapter mit Lesezugriff | ARC-011 |
 | Driving | PCM direkt übergeben | Driving Adapter für Bibliotheksaufrufe | ARC-002 |
 | Driven | Audio lesen oder schreiben | Driven Adapter für Datei, Gerät oder Netzwerk | ARC-004 |
 | Driven | Ressourcen auflösen | Driven Adapter für lokale Profile und Sollreferenzen | ARC-003 |
+| Driven | Projektdatei ablegen und Dateiverweise prüfen | Driven Adapter für lokale Projektdateien | ARC-003 |
 | Driven | Ergebnis veröffentlichen | Driven Adapter für Speicher, Datei oder Ergebnisstrom | ARC-011 |
 
 Eine CLI, die JSONL auf stdout schreibt, aktiviert zwei Rollen. Der Driving Adapter startet den Auftrag.
@@ -230,6 +232,8 @@ Vorgänge bedienen, etwa eine Filterantwort betrachten und anschließend zwei ge
 | Suche, Bereich, Fokus, Cursor, Zoom | Präsentation im jeweiligen Driving Adapter | Lokale Navigation, keine neue Fachrevision |
 | Varianten und Merkliste | Lokale Bedienprobe im Adapter | Deklarative Beispieldaten, direkter Download innerhalb der Ansicht |
 | Auswahl, Eingabefehler, Vorschau | Aufrufender Adapter | Sendet nur fachliche Eingaben an die Planung. Geräte und Dateien bleiben an ihren Zugang gebunden. |
+| Projekt über CLI oder Bibliothek | ARC-003 | Hält das Projekt je Aufruf. Gültig ist die über ARC-015 ersetzte Datei. |
+| Projekt im Browser | Präsentation in ARC-019 | Bleibt im Tab bis zum Herunterladen. Der Dienst erhält nur Aufnahme und Auftragsprofil. |
 | Aufgelöstes Profil | ARC-003 | Prüft Abhängigkeiten, Ressourcen und Fähigkeiten erneut und liefert Plan oder Diagnose |
 | Reservierung und Zugang | ARC-019 für die lokale Dateisitzung | Bindet Sitzung und Anforderungskennung an höchstens eine aktive Auftragskennung |
 | Ausführung | ARC-004 | Besitzt Zeitposition, Budget, Abbruch, Schaltgrenzen und Laufende |
@@ -521,13 +525,18 @@ freie Bearbeitung des Patch-Graphen gehören zu anderen Adaptern.
 ### LH-FA-158 — Projektdatei öffnen und speichern
 
 ARC-002 übersetzt die Projektbefehle der CLI in Aufrufe am Driving Port. ARC-003 prüft Aufbau, Kennungen und
-Verweise und plant aus Aufnahme und Profil eines Eintrags einen regulären Auftrag. ARC-015 liest und ersetzt die Datei
-über den Driven Port und liefert Größe und Prüfsumme verwiesener Dateien. ARC-004 führt den Auftrag ohne Kenntnis des
-Projekts aus.
+Verweise und plant aus Aufnahme, Profil und Seeds eines Eintrags einen regulären Auftrag. ARC-015 liest und ersetzt
+die Datei über den Driven Port und liefert Größe und Prüfsumme verwiesener Dateien. ARC-004 führt den Auftrag ohne
+Kenntnis des Projekts aus und vergleicht die beim Lesen gebildete Prüfsumme mit der im Plan gebundenen.
 
-Im Browser bleibt das Projekt Zustand der Präsentation in ARC-019. Der HTTP-Adapter erhält nur Aufnahme und
-Auftragsprofil. Sitzung und Ergebnisablage der lokalen Dateianalyse bleiben unverändert. Aufbau, Speichern und
-Verweiszustände folgen SPEC-110.
+Die Übernahme eines Laufs ist ein eigener Aufruf nach dessen Abschluss. ARC-002 erhält Endstand, Versionen und Seeds
+über den Driving Port des Auftrags und übergibt sie mit dem Ort der Ergebnisdatei an den Driving Port des Projekts.
+ARC-003 prüft den Eintrag gegen die aktuelle Fassung und lässt ihn über ARC-015 speichern. Zwischen ARC-003 und ARC-004
+entsteht dadurch keine zusätzliche Abhängigkeit.
+
+Im Browser bleibt das Projekt Zustand der Präsentation in ARC-019. Sie öffnet, prüft und übernimmt nach denselben Regeln
+aus SPEC-110. Gemeinsame Prüffälle vergleichen ihre Zustände mit denen aus ARC-003. Der HTTP-Adapter erhält nur
+Aufnahme und Auftragsprofil. Sitzung und Ergebnisablage der lokalen Dateianalyse bleiben unverändert.
 
 ### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
 
