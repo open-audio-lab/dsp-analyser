@@ -185,11 +185,11 @@ input[type="range"]{min-width:0}
 }
 @media(max-width:720px){
  #resultProfile .row,#quickStats{gap:14px}
- #modules{display:grid;grid-template-columns:1fr 1fr}
+ .modlist{display:grid;grid-template-columns:1fr 1fr}
  header>div{flex-wrap:wrap;gap:4px;padding-block:10px}
  #modFields .fieldrow,.fieldrow{flex-wrap:wrap}
 }
-@media(max-width:410px){#modules{grid-template-columns:1fr}}
+@media(max-width:410px){.modlist{grid-template-columns:1fr}}
 
 #response{margin:12px 0;padding:12px;border-radius:8px;background:#f2f7f8;font-size:14px}
 #response svg{width:100%;font-size:15px;fill:var(--ink);display:block}
@@ -199,8 +199,56 @@ input[type="range"]{min-width:0}
 #setup .editor .mod:has([aria-expanded=true]){background:var(--pale)}
 #setup .editor .mod button{flex:1}
 #setup .editor .mod input{cursor:pointer}
-#setup .editor .mod button:disabled{opacity:.52}
-#setup .editor .mod input:disabled{cursor:default}
+#modules h3{margin-top:18px}
+#modules h3:first-child{margin-top:0}
+#modules>p{margin:4px 0 8px}
+#modules details{border-top:1px solid var(--edge)}
+#modules summary{cursor:pointer;font-weight:650;font-size:15px;padding:9px 2px}
+#modules summary small{float:right;font-weight:500;color:var(--sub);line-height:1.6}
+#modules summary small.on{color:var(--accent);font-weight:700}
+.mod .tag{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid var(--edge);border-radius:5px;background:#fff;color:var(--sub);font-size:12px;font-weight:500}
+@media(min-width:1100px){#plan{max-height:34vh;overflow:auto;border-block:1px solid var(--edge)}}
+#setup .editor{grid-template-columns:minmax(0,46%) minmax(0,1fr)}
+@media(max-width:720px){#setup .editor{grid-template-columns:minmax(0,1fr)}}
+body.locked main>:not(#gate){display:none!important}
+header .session{display:flex;align-items:center;gap:12px}
+header .session button{min-height:34px;padding:4px 11px;font-size:14px;background:transparent;color:white;border-color:#6d8797}
+header .session button:hover:enabled{background:#29475a}
+#gate{max-width:640px;margin:40px auto}
+#gate section>*+*{margin-top:14px}
+#gate pre{margin:14px 0 0;padding:14px;border-radius:8px;background:#172c3c;color:#e3f2f0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#gate input{width:100%;min-height:42px;padding:8px 12px;border:1px solid #9db4bf;border-radius:7px;font-family:monospace}
+.error{color:#962a26}
+#rawForm{margin-top:14px;padding:14px;border:1px solid var(--edge);border-radius:8px}
+#rawForm label{display:block;margin:8px 0}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.slots>div{padding:14px;border:1px solid var(--edge);border-radius:8px;overflow-wrap:anywhere}
+.slots small{display:block;margin-top:8px}
+@media(max-width:720px){.slots{grid-template-columns:minmax(0,1fr)}}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.facts small,.facts strong{display:block}
+.facts,#abView,#roomView,#roomNote,#roomBody h3,#abResult h3{margin-top:14px}
+#gate form .actions,#soundPlay{margin-top:12px}
+#rawForm input{width:150px}
+#lab section+section{margin-top:18px}
+#loopFamilies{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;width:100%}
+#loopFamilies label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--edge);border-radius:7px;font-size:14px}
+#loopFamilies select{min-height:32px;padding:3px 6px;font-size:13px}
+#loopFamilies label[data-rule=must]{background:#e0f3ed;border-color:#006c64}
+#loopFamilies label[data-rule=never]{background:#f2f6f7;color:#5c7280}
+#loopSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:0;list-style:none}
+#loopSteps li{padding:12px;border:1px solid var(--edge);border-radius:8px;background:#f8fbfc;font-size:14px;overflow-wrap:anywhere}
+#loopSteps strong{display:block;margin-bottom:5px;color:var(--accent)}
+@media(max-width:900px){#loopSteps{grid-template-columns:minmax(0,1fr)}}
+#loopPlot svg{display:block;width:100%;max-height:210px}
+#loopPlot text{font:13px system-ui,sans-serif;fill:var(--sub)}
+#loopTable{overflow:auto}
+#loopTable table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}
+#loopTable th,#loopTable td{padding:8px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+#loopTable tr.best{background:var(--pale)}
+#hyp input[type=number]{width:92px}
+#hyp section+section{margin-top:18px}
+@media(min-width:721px){#modPane{position:sticky;top:15px;align-self:start}}
 #setup .editor #modFields .fields{display:grid;grid-template-columns:1fr}
 #setup .editor #modFields .fields[hidden]{display:none}
 #results .layout.solo{grid-template-columns:minmax(0,1fr)}
@@ -358,6 +406,8 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #project select{text-overflow:ellipsis}
 #adoptHint,#projectOrigin{display:block;margin-top:4px}
 #trackBar{margin:12px 0}
+.trackView{min-height:32px;padding:3px 8px;font-size:13px}
+#trackBar .options{flex-wrap:wrap}
 #tableView{margin-bottom:12px}
 .transport #frame{width:104px}
 #readout{margin-top:8px;padding:10px 14px;background:#f8fbfc;border:1px solid var(--edge);border-radius:7px}
@@ -377,9 +427,27 @@ summary{min-height:24px;padding-block:2px}
 <header><div>
 <span class="brand"><span class="logo" aria-hidden="true"><i style="height:9px"></i><i style="height:20px"></i>
 <i style="height:32px"></i><i style="height:14px"></i><i style="height:24px"></i><i style="height:9px"></i></span>
-DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
+DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Prototyp · Sitzung aktiv</small><button id="endSession">Sitzung beenden</button></span>
 </div></header>
 <main>
+<div id="gate" hidden>
+<section id="gateLeave">
+<h1 tabindex="-1">Sitzung beenden?</h1>
+<p id="gateLoss"></p>
+<div class="actions"><button id="gateStay">Weiterarbeiten</button><button id="gateEnd" class="error">Sitzung beenden</button></div>
+</section>
+<section id="gateEnter" hidden>
+<h1 tabindex="-1">Sitzung öffnen</h1>
+<p>Der Startcode steht im Terminal, in dem die Anwendung gestartet wurde. Er gilt einmal.</p>
+<pre id="gateTerminal" aria-label="Nachgestelltes Terminal"></pre>
+<form id="gateForm">
+<label for="gateCode">Startcode</label>
+<input id="gateCode" autocomplete="off" spellcheck="false" aria-describedby="gateError">
+<p id="gateError" class="error" role="alert"></p>
+<div class="actions"><button class="primary">Sitzung öffnen</button><button type="button" id="gatePaste">Code aus dem Terminal einfügen</button></div>
+</form>
+</section>
+</div>
 <nav aria-label="Ansichten">
   <div role="group" aria-label="Arbeitsschritte">
   <button id="navSetup">1 · Einrichten</button>
@@ -388,7 +456,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
   </div>
   <div role="group" aria-label="Werkzeuge" class="tools">
   <button id="navLab">FFT &amp; IR</button>
-  <button id="navHyp">Quellenvergleich</button>
+  <button id="navHyp">Hypothesen</button>
   <button id="navVoices">Stimmen</button>
   <button id="navStudio">Werkstatt</button>
   <button id="navChecks">Prüfprotokoll</button>
@@ -421,10 +489,20 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
           <p class="notice">Technisches Testsignal mit gleitendem Ton und drei vorbereiteten Chorus-Befunden.</p>
         </div>
         <div id="sourceFile" hidden>
-          <label for="wav">WAV-Datei auswählen oder in das Fenster ziehen</label>
-          <input id="wav" type="file" accept=".wav,audio/wav">
+          <label for="wav">WAV- oder RAW-Datei auswählen oder in das Fenster ziehen</label>
+          <input id="wav" type="file" accept=".wav,.raw,.pcm,audio/wav">
+          <form id="rawForm" hidden novalidate>
+            <strong id="rawName"></strong>
+            <p class="notice">RAW-Dateien enthalten keine Angaben zum Format. Bytefolge: Little Endian.</p>
+            <label>Abtasttyp <select id="rawType"><option value="">Bitte wählen</option><option value="s16">PCM 16 Bit</option><option value="s24">PCM 24 Bit</option><option value="s32">PCM 32 Bit</option><option value="f32">Float 32 Bit</option></select></label>
+            <label>Abtastrate in Hz <input id="rawRate" type="number" min="8000" max="192000" step="1"></label>
+            <label>Kanäle <select id="rawChannels"><option value="">Bitte wählen</option><option value="1">Mono</option><option value="2">Stereo</option></select></label>
+            <p id="rawError" class="error" role="alert"></p>
+            <button>Angaben übernehmen</button>
+          </form>
+          <button id="stereoExample">Stereo-Beispiel laden</button>
           <p class="notice">Im Prototyp: PCM 16 Bit, Mono oder Stereo, 48 kHz, maximal 30 s.
-          Stereo wird für die Vorschau zu Mono gemischt.</p>
+          Stereo läuft als Mono-Mischung, das Ergebnis zeigt auf Wunsch jeden Kanal.</p>
         </div>
         <div id="sourceSynth" hidden>
           <div class="between">
@@ -446,16 +524,18 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
 <h3>ADSR · Amplitudenhüllkurve</h3>
 <svg id="envPlot" role="img" aria-label="Lautstärkehüllkurve über zwei Sekunden" viewBox="0 0 640 98"></svg>
           <small id="envText"></small>
+          <div class="actions"><button id="soundPlay">Vorschau anhören</button><small id="soundState" role="status"></small></div>
         </div>
       </section>
       <section>
         <div class="between"><h2>Module und Signalweg</h2>
           <input type="search" id="search" placeholder="Modul suchen" aria-label="Modul suchen">
         </div>
-        <p class="notice">Häkchen schalten Module ein. Der Modulname öffnet die Parameter.</p>
+        <p class="notice">Häkchen schalten Module ein. Der Modulname öffnet die Parameter. Module mit „Beispiel“ zeigen
+          vorbereitete Befunde statt einer Rechnung.</p>
         <div class="editor">
           <div id="modules"></div>
-          <div>
+          <div id="modPane">
             <h3 id="modName"></h3>
             <p class="notice" id="modInfo"></p>
             <div class="fields" id="modFields"></div>
@@ -468,7 +548,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
     <aside class="sticky">
       <h2>Wirksames Profil</h2>
       <div class="measure"><strong id="mediaName"></strong><p id="mediaInfo"></p><small id="projectOrigin" hidden></small></div>
-      <h3>Aktiver Signalweg</h3>
+      <h3>Ausgewählte Module</h3>
       <div id="plan"></div>
       <p class="notice" id="previewInfo">Die Quelldatei bleibt unverändert. Jeder Start verwendet die angezeigten Einstellungen.</p>
       <p role="alert" id="validation"></p>
@@ -496,6 +576,8 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       </div>
       <div class="row tabs">
         <button id="stop">Analyse abbrechen</button>
+        <button id="unlink">Verbindungsverlust ausprobieren</button>
+        <button id="relink" class="primary" hidden>Erneut verbinden</button>
         <button id="editJob" hidden>Einstellungen prüfen</button>
         <button id="openResult" hidden class="primary">Ergebnisse öffnen →</button>
       </div>
@@ -534,6 +616,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       <div><small>Messfenster</small><strong id="windowCount"></strong></div>
     </div>
   </div>
+  <p id="notComputed" class="notice" hidden></p>
   <p id="compInfo"></p><p id="clipping"></p>
   <details><summary>Signalweg und Parameter anzeigen</summary><div id="resultChain"></div></details>
 </section>
@@ -566,12 +649,17 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <kbd>Leertaste</kbd> Start und Pause</p></details>
 <div class="between" id="trackBar">
 <div class="options" role="group" aria-label="Spuren"><label><input id="showWave" type="checkbox" checked> Wellenform</label>
+<select class="trackView" data-track="showWave" aria-label="Kanal · Wellenform" hidden><option value="M">Mono-Mischung</option><option value="L">Links</option><option value="R">Rechts</option></select>
 <label><input id="showLevel" type="checkbox" checked> Pegel</label>
+<select class="trackView" data-track="showLevel" aria-label="Kanal · Pegel" hidden><option value="M">Mono-Mischung</option><option value="L">Links</option><option value="R">Rechts</option></select>
 <label><input id="showSpec" type="checkbox" checked> Spektrum</label>
+<select class="trackView" data-track="showSpec" aria-label="Kanal · Spektrum" hidden><option value="M">Mono-Mischung</option><option value="L">Links</option><option value="R">Rechts</option></select>
 <label><input id="showTones" type="checkbox" checked> Töne</label>
+<select class="trackView" data-track="showTones" aria-label="Kanal · Töne" hidden><option value="M">Mono-Mischung</option><option value="L">Links</option><option value="R">Rechts</option></select>
 <label><input id="showEvents" type="checkbox" checked> Befunde</label>
 <label><input id="showChorus" type="checkbox" checked> Chorus</label>
 <button id="tableMode" aria-pressed="false" aria-controls="tableView">Als Tabelle</button></div>
+<small id="channelHint" hidden>Die Kanalwahl ändert nur die Anzeige. Wiedergabe und Export verwenden die Mono-Mischung.</small>
 </div>
 <div id="tableView" hidden>
 <div class="between"><label class="small">Werte <select id="tableTrack"></select></label>
@@ -617,8 +705,10 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <label for="filter" class="small">Filter</label>
 <select id="filter">
 <option value="all">Alle Befunde</option><option value="hit">Treffer</option>
+<option value="none">Nicht erkannt</option>
 <option value="gap">Messlücken</option><option value="open">Unbestimmt</option>
 </select>
+<select id="moduleFilter" aria-label="Befunde nach Modul filtern"></select>
 <button id="prev" title="Vorheriger Befund" aria-label="Vorheriger Befund">←</button>
 <button id="next" title="Nächster Befund" aria-label="Nächster Befund">→</button>
 </div></div>
@@ -642,11 +732,79 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <p>Die Filter-IR entsteht aus einem Einheitsimpuls bei Nullzustand. Für den Übertragungspegel gilt das
 Rechteckfenster. Eingang und Ausgang beginnen am Cursor des Ergebnisses. Ohne Auftrag dient das Prüfsignal als Beispiel.</p>
 </section>
+<section aria-labelledby="roomTitle">
+<div class="between"><h2 id="roomTitle">Raumantwort</h2><span class="status" id="roomSource">Keine Impulsantwort</span></div>
+<p>Bis zu acht Impulsantworten desselben Raums laden. Jede Datei gilt als eine Messposition.</p>
+<div class="actions">
+<label>Impulsantwort laden <input type="file" id="roomFiles" accept=".wav,audio/wav" multiple></label>
+<button id="roomExample">Beispielraum öffnen</button><button id="roomClear">Leeren</button>
+</div>
+<p id="roomError" class="error" role="alert"></p>
+<ul id="roomList"></ul>
+<div id="roomBody" hidden>
+<div class="actions">
+<label>Band <select id="roomBand"><option value="125">125 Hz</option><option value="1000" selected>1 000 Hz</option><option value="4000">4 000 Hz</option></select></label>
+<label>Messpositionen <input type="number" id="roomCount" min="1" max="8" step="1" value="1"></label>
+</div>
+<div id="roomFacts" class="facts"></div>
+<p id="roomNote" role="status"></p>
+<h3>Energieabfall · dB</h3><div id="roomView"></div>
+</div>
+</section>
 </div>
 <div id="hyp" hidden>
-<div class="heading"><h1 tabindex="-1">Quellenvergleich</h1>
-<p id="hypTarget"></p></div>
+<div class="heading"><h1 tabindex="-1">Hypothesen prüfen</h1>
+<p>Ein Modell der Aufnahme schrittweise verbessern oder Quellen direkt vergleichen.</p></div>
+<section aria-labelledby="loopTitle">
+<div class="between"><h2 id="loopTitle">Hypothesenschleife</h2><span class="status">Beispiel · vorbereitete Fehlerwerte</span></div>
+<p>Jeder Schritt bildet aus dem Rest eine Hypothese, rendert das ganze Modell und bewertet den neuen Rest.
+Nur eine Verbesserung ersetzt den aktiven Stand.</p>
+<fieldset id="loopRules" class="actions" style="border:0;padding:0;margin-inline:0">
+<legend class="small">Effektfamilien und Grenzen</legend>
+<div id="loopFamilies"></div>
+<div class="actions"><button type="button" id="loopFree">Alle frei</button><button type="button" id="loopNone">Alle ausschließen</button>
+<label><input type="checkbox" id="loopRepeat" checked> Familie darf sich wiederholen</label></div>
+<label>Höchstens Stufen je Kette <input type="number" id="loopStages" min="0" max="3" step="1" value="3" required></label>
+<label>Schrittbudget <input type="number" id="loopBudget" min="1" max="32" step="1" value="32" required></label>
+<label>Mindestverbesserung in % <input type="number" id="loopGain" min="0" max="100" step="any" value="0.1" required></label>
+</fieldset>
+<div class="actions">
+<button id="loopStep" class="primary">Schleife starten</button>
+<button id="loopRun">Automatisch weiter</button>
+<button id="loopStop">Abbrechen</button>
+<button id="loopReset">Zurücksetzen</button>
+</div>
+<small id="loopSpace"></small>
+<p id="loopState" role="status"></p>
+<ol id="loopSteps" aria-label="Letzter Durchlauf"></ol>
+<div id="loopResult" class="measure" hidden></div>
+<div id="loopPlot"></div>
+<div id="loopTable" tabindex="0" role="region" aria-label="Protokoll der Hypothesen"></div>
+</section>
+<section aria-labelledby="abTitle">
+<h2 id="abTitle">Quellenvergleich</h2>
+<p>Zwei Spuren gleicher Rate, Länge und Kanalzahl vergleichen. Die Differenz ist A minus B je Frame.
+Beide Spuren bleiben im Browser, das Ergebnis des Auftrags ändert sich nicht.</p>
+<div class="slots">
+<div><label><strong>Spur A</strong> <select id="abA"><option value="original">Original der Hörprobe</option><option value="sound">Klangvorschau</option><option value="model" hidden>Referenz des Variantenvergleichs</option></select></label><small id="abInfoA"></small></div>
+<div><label><strong>Spur B</strong> <select id="abB"><option value="file">Lokale WAV-Datei</option><option value="sound">Klangvorschau</option><option value="model" hidden>Gewähltes Modell</option></select></label>
+<input type="file" id="abFile" accept=".wav,audio/wav" aria-label="Datei für Spur B"><small id="abInfoB"></small></div>
+</div>
+<div class="actions"><button id="abCompare" class="primary">Spuren vergleichen</button><button id="abExample">Beispielpaar laden</button></div>
+<p id="abError" class="error" role="alert"></p>
+<div id="abResult" hidden>
+<div class="actions" role="group" aria-label="Gezeigte Spur"><button data-track="a">A</button><button data-track="b">B</button><button data-track="d">Differenz</button>
+<button id="abPlay" class="primary">▶ Abspielen</button><small id="abPosition"></small></div>
+<label id="abChannelBox" hidden>Kanal <select id="abChannel"><option value="0">Links</option><option value="1">Rechts</option></select></label>
+<div id="abView"></div>
+<div class="between"><label><strong>Auswertung</strong> <select id="abMode"></select></label><span class="status" id="abTag"></span></div>
+<small id="abProfile"></small>
+<div id="abFacts" class="facts"></div>
+</div>
+</section>
 <section>
+<h2>Variantenvergleich</h2>
+<p id="hypTarget"></p>
 <p>Verglichen werden die Quellen vor der Effektkette. Grundfrequenz, Pegel und ADSR sind vorgegeben.
 Additiv nutzt das Teiltonspektrum des Auftrags oder die Folge 1/n. Subtraktiv nutzt einen Sägezahn mit Q = 0,7.</p>
 <div class="actions">
@@ -1100,6 +1258,9 @@ function interval(a,b){
   }
   message('');selection=[a,b];cursor=a;ensureVisible();draw();
 }
+// Befunde des geöffneten Ergebnisses in zeitlicher Folge, je Eintrag mit Modulkennung und Modulname.
+let shownFindings=[];
+const holds=(e,n)=>n>=e.from&&n<e.to;
 function updateCursor(){
   const current=findings.findIndex(e=>cursor>=e.from&&cursor<e.to);
   const e=byId('chorusControls').hidden?{kind:'none',label:'Signal',detail:''}:findings[current];
@@ -1117,24 +1278,26 @@ function updateCursor(){
   byId('copy').disabled=!ok;
   byId('evidence').textContent=e.label;
   byId('confidence').textContent=ok?'Konfidenz 0,92 · 0,000 bis 1,500 s':e.detail;
-  byId('estimate').textContent=ok?'2,0 Hz · 3,0 ms Tiefe · 20,0 ms Basis':'Übernahme gesperrt. Manuelle Simulation möglich.';
+  byId('estimate').textContent=ok?'2,0 Hz · 3,0 ms Tiefe · 20,0 ms Basis · Phase 0 rad ab 0,000 s':'Übernahme gesperrt. Manuelle Simulation möglich.';
   byId('values').textContent='Ausschnitt '+seconds(left)+' – '+seconds(right)+' · Frame '+cursor+' · '+e.label;
   updateLevels();updateTracks();
-  if(current!==active&&!byId('chorusControls').hidden){
-    active=current;highlight();
+  if(shownFindings.length&&!(shownFindings[active]&&holds(shownFindings[active],cursor))){
+    active=shownFindings.findIndex(f=>holds(f,cursor));highlight();
   }
 }
 function highlight(){
-  const e=findings[active];
-  byId('description').textContent=e.label+' · '+e.detail;
-  for(const btn of Array.from(byId('list').children))btn.setAttribute('aria-pressed',String(+btn.dataset.idx===active));
+  const e=shownFindings[active];
+  byId('description').textContent=e?e.name+' · '+e.label+' · '+e.detail:'';
+  for(const btn of byId('list').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(+btn.dataset.idx===active));
 }
 function visit(i){
-  pause();repeat=false;selection=[findings[i].from,findings[i].to];seek(selection[0]);
+  pause();repeat=false;active=i;selection=[shownFindings[i].from,shownFindings[i].to];seek(selection[0]);
   highlight();
 }
 function visible(){
-  return findings.map((e,i)=>i).filter(i=>byId('filter').value==='all'||findings[i].kind===byId('filter').value);
+  const state=byId('filter').value,module=byId('moduleFilter').value;
+  return shownFindings.map((e,i)=>i).filter(i=>(state==='all'||shownFindings[i].kind===state)&&
+    (module==='all'||shownFindings[i].module===module));
 }
 function jump(step){
   const ids=visible(),index=ids.indexOf(active);
@@ -1145,13 +1308,15 @@ function jump(step){
 function cards(){
   byId('list').replaceChildren();
   for(const i of visible()){
-    const item=findings[i];
+    const item=shownFindings[i];
     const button=document.createElement('button');
     button.className='finding';button.dataset.idx=i;
     button.innerHTML='<span class="kicker">'+seconds(item.from)+' – '+seconds(item.to)+'</span>'+
-      '<strong>'+item.label+'</strong><small>Bereich auswählen →</small>';
+      '<strong>'+item.label+'</strong><small>'+item.name+' · Bereich auswählen →</small>';
     button.onclick=()=>visit(i);byId('list').append(button);
   }
+  byId('prev').disabled=byId('next').disabled=!byId('list').children.length;
+  if(!byId('list').children.length)byId('list').textContent='Keine Befunde für diese Auswahl.';
   highlight();
 }
 let width=0;
@@ -1196,11 +1361,48 @@ function rowBins(row,limit,step,last){
 }
 // Pegelstufe je Fenster, Frequenzbereich und Zeile. Lange Aufnahmen füllen den Speicher abschnittsweise.
 let spectrumStore=null,cellCache={},topCache={},inputLevels={};
+// Kanalansicht je Spur. Jeder Kanal durchläuft den Signalweg des Auftrags getrennt.
+const channelNames={M:'Mono-Mischung',L:'Links',R:'Rechts'};
+let trackViews={},sideCache={};
+const stereo=()=>!!result&&!!job?.input.left;
+const viewOf=track=>stereo()?trackViews[track]??'M':'M';
+const viewText=track=>stereo()?' · '+channelNames[viewOf(track)]:'';
+function sideSignal(channel){
+  if(sideCache[channel])return sideCache[channel];
+  const n=result.output.length,{pcm:mix,left:first}=job.input;
+  const input=channel==='L'?first.subarray(0,n):Float32Array.from({length:n},(_,i)=>2*mix[i]-first[i]);
+  const calc=processor({length:n,pcm:input},result.cfg);
+  calc.process(0,n);
+  return sideCache[channel]={original:calc.original,output:calc.output};
+}
+function trackSignal(track){
+  const view=viewOf(track);
+  return view==='M'?pcm:sideSignal(view)[pcm===result.original?'original':'output'];
+}
+// Töne eines Kanals entstehen abschnittsweise. Bis dahin ist die Spur leer und als laufend gekennzeichnet.
+function shownTones(){
+  const view=viewOf('showTones');
+  if(view==='M'||!result.tones)return result.tones;
+  const side=sideSignal(view);
+  if(!side.tones){
+    const owner=result,detector=toneDetector(side.output,result.cfg.values.poly);
+    side.tones={tones:[],others:[],limits:[],states:[],windows:0,limit:result.tones.limit,pending:true};
+    setTimeout(function work(){
+      if(result!==owner)return;
+      if(!detector.step(50)){setTimeout(work,0);return}
+      side.tones=detector.finish();
+      if(!byId('results').hidden&&!drag)draw();
+    },0);
+  }
+  return side.tones;
+}
+for(const select of document.querySelectorAll('.trackView'))select.onchange=()=>{trackViews[select.dataset.track]=select.value;draw()};
 function storedSpectrum(){
-  if(spectrumStore?.signal===pcm&&spectrumStore.result===result)return spectrumStore;
+  const signal=trackSignal('showSpec');
+  if(spectrumStore?.signal===signal&&spectrumStore.result===result)return spectrumStore;
   clearTimeout(spectrumStore?.timer);
   const {size,hop}=result.cfg.values,length=fftLength(size),total=Math.ceil(count/hop);
-  spectrumStore={signal:pcm,result,total,done:0,classes:new Uint8Array(total*spectrumLimits.length*spectrumRows),
+  spectrumStore={signal,result,total,done:0,classes:new Uint8Array(total*spectrumLimits.length*spectrumRows),
     rows:spectrumLimits.flatMap(limit=>Array.from({length:spectrumRows},(_,row)=>rowBins(row,limit,rate/length,length/2)))};
   fillStore(spectrumStore);
   return spectrumStore;
@@ -1253,9 +1455,10 @@ function spectrumMap(limit,height){
   return paths.map((d,i)=>'<path d="'+d+'" fill="'+spectrumSteps[i][1]+'"/>').join('');
 }
 function columnSpectra(){
+  const signal=trackSignal('showSpec');
   const c=Math.floor((cursor-left)*spectrumColumns()/(right-left)),[first,last]=columnWindows(c);
-  if(cellCache.signal!==pcm||cellCache.result!==result||cellCache.first!==first||cellCache.last!==last)
-    cellCache={signal:pcm,result,first,last,list:Array.from({length:last-first+1},(_,i)=>windowSpectrum(pcm,first+i))};
+  if(cellCache.signal!==signal||cellCache.result!==result||cellCache.first!==first||cellCache.last!==last)
+    cellCache={signal,result,first,last,list:Array.from({length:last-first+1},(_,i)=>windowSpectrum(signal,first+i))};
   return cellCache;
 }
 const binWidth=()=>rate/fftLength(result.cfg.values.size);
@@ -1295,8 +1498,9 @@ function pickFrequency(share){
   field.value=Number((best*step).toFixed(4));field.removeAttribute('aria-invalid');
 }
 function levelWindows(){
-  if(pcm===result.output)return result.windows;
-  if(inputLevels.signal!==pcm)inputLevels={signal:pcm,windows:measureWindows(pcm,result.cfg.values)};
+  const signal=trackSignal('showLevel');
+  if(signal===result.output)return result.windows;
+  if(inputLevels.signal!==signal)inputLevels={signal,windows:measureWindows(signal,result.cfg.values)};
   return inputLevels.windows;
 }
 
@@ -1456,6 +1660,9 @@ function toneDetector(signal,limit){
   };
 }
 let specTrack=null,chorusTrack=null;
+// Farbe der Spur, Kurzform und Status je Art des Befunds.
+const findingKinds={hit:['#b1e3d6','Treffer','erkannt'],none:['#e9eef0','Nein','nicht erkannt'],
+  gap:['#f6dfb4','Lücke','keine Messung'],open:['#dfe4ed','Offen','unbestimmt']};
 function draw(){
   if(!result||byId('results').hidden)return;
   width=Math.max(1,Math.round(plot.getBoundingClientRect().width));
@@ -1468,20 +1675,21 @@ function draw(){
   let y=30,body='';
   const signal=dry?'Eingang':'Ausgang';
   if(on('showWave')){
-    if(topCache.pcm!==pcm){
-      topCache={pcm,top:.05};
-      for(let i=0;i<count;i++)topCache.top=Math.max(topCache.top,Math.abs(pcm[i]));
+    const wave=trackSignal('showWave');
+    if(topCache.pcm!==wave){
+      topCache={pcm:wave,top:.05};
+      for(let i=0;i<count;i++)topCache.top=Math.max(topCache.top,Math.abs(wave[i]));
     }
     const top=topCache.top;
     const mid=y+66,scale=40/top;
-    body+=label(8,y+17,signal+' · FS · Skala ±'+format(top,2),'label');
+    body+=label(8,y+17,signal+viewText('showWave')+' · FS · Skala ±'+format(top,2),'label');
     let shape='';
     for(let i=0;i<width;i++){
       const lo=left+Math.ceil(i*(right-left)/width);
       const hi=left+Math.ceil((i+1)*(right-left)/width);
       if(hi<=lo)continue;
-      let min=pcm[lo],max=min;
-      for(let j=lo+1;j<hi;j++){min=Math.min(pcm[j],min);max=Math.max(pcm[j],max)}
+      let min=wave[lo],max=min;
+      for(let j=lo+1;j<hi;j++){min=Math.min(wave[j],min);max=Math.max(wave[j],max)}
       shape+='M'+i+' '+(mid-scale*max).toFixed(2)+'V'+(mid-scale*min+.85).toFixed(2);
     }
     body+=path(shape,'#29617a',1);y+=112;
@@ -1489,7 +1697,7 @@ function draw(){
   if(on('showLevel')){
     const windows=levelWindows(),hop=result.cfg.values.hop;
     const at=v=>y+26+(6-Math.max(-60,Math.min(6,v)))*1.1;
-    body+=label(8,y+17,width<420?'Pegel · dBFS · RMS dunkel':'Pegel · dBFS · Spitzenwert hell, RMS dunkel','label');
+    body+=label(8,y+17,'Pegel'+viewText('showLevel')+(width<420?' · dBFS':' · dBFS · Spitzenwert hell, RMS dunkel'),'label');
     for(const d of [0,-24,-48])body+=path('M0 '+at(d)+'H'+width,'#cad9df',1)+(d===-24?'':label(width-4,at(d)-3,numberText(d),'','end'));
     // Minimum und Maximum aller Messfenster je Bildspalte. Fenster mit Stille unterbrechen die Linie.
     for(const [key,color,line] of [['peak','#8fb3c2',1.2],['rms','#006c64',2]]){
@@ -1513,21 +1721,21 @@ function draw(){
   if(on('showSpec')){
     const limit=Number(byId('specMax').value),height=100;
     const map=spectrumMap(limit,height),share=spectrumStore.done/spectrumStore.total;
-    body+=label(8,y+17,'Spektrum · '+signal+(share<1?' · '+Math.floor(100*share)+' % berechnet':' · 0 bis '+limit/1000+' kHz'),'label');
+    body+=label(8,y+17,'Spektrum · '+signal+viewText('showSpec')+(share<1?' · '+Math.floor(100*share)+' % berechnet':' · 0 bis '+limit/1000+' kHz'),'label');
     body+='<g transform="translate(0 '+(y+26)+')">'+map+'</g>';
     for(const f of [.5,1])body+=path('M0 '+(y+26+height*(1-f))+'H'+width,'#c9dade',1)+
       label(width-4,y+26+height*(1-f)+13,numberText(limit*f/1000)+' kHz','halo','end');
     specTrack={top:y+26,height,limit};y+=136;
   }
   if(on('showTones')){
-    const lanes=[],tones=result.tones.tones,busy=[];
+    const lanes=[],{tones,pending}=shownTones(),busy=[];
     let names='';
     for(const tone of tones){
       let lane=lanes.findIndex(end=>end<=tone.from);
       if(lane<0)lane=lanes.length;
       lanes[lane]=tone.to;tone.lane=lane;
     }
-    body+=label(8,y+17,(width<420?'Töne · Ausgang · Hz':'Töne · Ausgang · Hz · gestrichelt unsicher')+(tones.length?'':' · keine Töne'),'label');
+    body+=label(8,y+17,'Töne · Ausgang'+viewText('showTones')+(width<420?' · Hz':' · Hz · gestrichelt unsicher')+(tones.length?'':pending?' · wird berechnet':' · keine Töne'),'label');
     for(const tone of tones){
       const a=Math.max(0,plotX(tone.from)),w=Math.min(width,plotX(tone.to))-a,top=y+25+tone.lane*22;
       if(w<=0)continue;
@@ -1543,14 +1751,15 @@ function draw(){
     body+=names;
     y+=34+Math.max(1,lanes.length)*22;
   }
-  if(showModel&&on('showEvents')){
-    body+=label(8,y+17,'Effekte · Beispiel','label');
-    for(let i=0;i<findings.length;i++){
-      const e=findings[i],x=Math.max(0,plotX(e.from));
-      const w=Math.min(width,plotX(e.to))-x;
+  if(on('showEvents'))for(const module of new Set(shownFindings.map(e=>e.module))){
+    const lane=shownFindings.filter(e=>e.module===module);
+    body+=label(8,y+17,lane[0].name+' · Beispiel','label');
+    for(const e of lane){
+      const x=Math.max(0,plotX(e.from)),w=Math.min(width,plotX(e.to))-x,[color,short]=findingKinds[e.kind];
       if(w<=0)continue;
-      body+=rect(x,y+25,w>2?w-2:w,27,['#b1e3d6','#f6dfb4','#dfe4ed'][i]);
-      if(w>55)body+=label(x+7,y+43,w>150?e.label:['Treffer','Lücke','Offen'][i],'annot');
+      body+=rect(x,y+25,w>5?w-2:3,27,color);
+      const text=[e.label,short].find(t=>t.length*7.6+12<w);
+      if(text)body+=label(x+7,y+43,text,'annot');
     }
     y+=62;
   }
@@ -1610,18 +1819,19 @@ function toneText(tone){
     seconds(tone.from)+' bis '+seconds(tone.to)+' · '+tone.status+(tone.reason?' ('+tone.reason+')':'')+
     ' · Evidenz '+format(tone.evidence,2);
 }
-const tonesAt=n=>result.tones?.tones.filter(t=>n>=t.from&&n<t.to)??[];
-const othersAt=n=>result.tones?.others.filter(t=>n>=t.from&&n<t.to)??[];
+const tonesAt=n=>shownTones()?.tones.filter(t=>n>=t.from&&n<t.to)??[];
+const othersAt=n=>shownTones()?.others.filter(t=>n>=t.from&&n<t.to)??[];
 function othersText(){
   const list=othersAt(cursor);
   return list.length?' · unsichere Alternativen: '+list.slice(0,4).map(t=>format(t.hz,1)+' Hz').join(', ')+(list.length>4?' und '+(list.length-4)+' weitere':'')+
     ' ('+[...new Set(list.map(t=>t.reason))].join(', ')+')':'';
 }
 function toneGap(){
-  const {hop,size}=toneGrid,total=result.tones.windows;
+  const {hop,size}=toneGrid,{windows:total,states,pending}=shownTones();
+  if(pending)return 'wird berechnet';
   if(!total)return 'Aufnahme kürzer als '+format((hop+size/2)/rate,3)+' s';
   if(cursor<hop/2||cursor>=total*hop+hop/2)return 'Rand ohne vollständiges Fenster';
-  const state=result.tones.states[Math.floor((cursor+hop/2)/hop)-1];
+  const state=states[Math.floor((cursor+hop/2)/hop)-1];
   return 'keine Töne von '+format(toneGrid.low,1)+' bis '+numberText(toneGrid.high)+' Hz erkannt'+
     (state==='leise'?', kein Teilton ab −70 dBFS':state==='tonlos'?', Fenster nicht tonal':'');
 }
@@ -1642,7 +1852,7 @@ function updateTracks(){
   const tones=byId('showTones').parentElement.hidden||!byId('showTones').checked?null:tonesAt(cursor);
   byId('toneValue').hidden=!tones;
   if(tones)byId('toneValue').textContent='Töne · '+(tones.map(toneText).join(' | ')||toneGap())+othersText()+
-    (result.tones.limits.some(atCursor)?' · '+limitText():'');
+    (shownTones().limits.some(atCursor)?' · '+limitText():'');
   const measured=cursor<validEnd;
   byId('measureMark').style.display=chorusTrack&&measured?'':'none';
   byId('modelMark').style.display=chorusTrack?'':'none';
@@ -1659,17 +1869,19 @@ const pageRows=50;
 let tablePage=0;
 const available=id=>!byId(id).parentElement.hidden;
 function levelRows(w){
-  return [['Pegel · RMS',w.rms],['Pegel · Spitzenwert',w.peak]].map(([name,value])=>
+  return [['Pegel'+viewText('showLevel')+' · RMS',w.rms],['Pegel'+viewText('showLevel')+' · Spitzenwert',w.peak]].map(([name,value])=>
     [w.from,w.to,name,value===null?'–':format(value,2),'dBFS',value===null?'Stille':'gültig']);
 }
 function spectrumRow(index){
-  const w=levelWindows()[index],value=spectrumValue(windowSpectrum(pcm,index));
-  return [w.from,w.to,'Spektrum'+(value.hz===undefined?'':' · '+numberText(value.hz)+' Hz')+(value.chosen||value.reason?'':' · Maximum'),
+  const w=levelWindows()[index],value=spectrumValue(windowSpectrum(trackSignal('showSpec'),index));
+  return [w.from,w.to,'Spektrum'+viewText('showSpec')+(value.hz===undefined?'':' · '+numberText(value.hz)+' Hz')+(value.chosen||value.reason?'':' · Maximum'),
     value.reason?'–':format(value.level,2),'dBFS',value.reason||'gültig'];
 }
 const toneRow=t=>[t.from,t.to,'Ton '+t.id+' · '+t.note,format(t.hz,1),'Hz',t.status+(t.reason?' · '+t.reason:'')];
-const eventRow=e=>[e.from,e.to,'Effekt · '+e.label,e.kind==='hit'?'0,92':'–',e.kind==='hit'?'Konfidenz':'',
-  {hit:'erkannt',gap:'keine Messung',open:'unbestimmt'}[e.kind]+' · Beispiel'];
+const eventRow=e=>{
+  const rated=e.module==='chorus'&&e.kind==='hit';
+  return [e.from,e.to,e.name+' · '+e.label,rated?'0,92':'–',rated?'Konfidenz':'',findingKinds[e.kind][2]+' · Beispiel'];
+};
 function chorusRows(n){
   const ok=n<validEnd,measured=delay(n,2,3,20),model=delay(n,...trial);
   return [['Chorus · Messung',ok?format(measured,2):'–','ms',ok?'gültig · Beispiel':'keine Messung'],
@@ -1682,23 +1894,24 @@ function tableRows(track){
   if(track==='levels')return {total:2*windows,row:i=>levelRows(levelWindows()[first+(i>>1)])[i%2]};
   if(track==='spectrum')return {total:windows,row:i=>spectrumRow(first+i)};
   let rows=[];
-  if(track==='tones')rows=[...[...result.tones.tones,...result.tones.others].filter(inside).map(toneRow),...result.tones.limits.filter(inside).map(limitRow)]
+  if(track==='tones')rows=[...[...shownTones().tones,...shownTones().others].filter(inside).map(toneRow),...shownTones().limits.filter(inside).map(limitRow)]
     .sort((a,b)=>a[0]-b[0]);
-  if(track==='events')rows=findings.filter(inside).map(eventRow);
+  if(track==='events')rows=shownFindings.filter(inside).map(eventRow);
   if(track==='chorus'){
     const grid=Math.min(2400,Math.max(1,Math.ceil((right-left)/pageRows)));
     return {total:3*Math.ceil((right-left)/grid),row:i=>chorusRows(left+Math.floor(i/3)*grid)[i%3]};
   }
   if(track==='cursor'){
-    rows.push([cursor,cursor+1,'Wellenform',format(pcm[cursor],4),'FS','gültig']);
+    rows.push([cursor,cursor+1,'Wellenform'+viewText('showWave'),format(trackSignal('showWave')[cursor],4),'FS','gültig']);
     if(available('showLevel')){
       rows.push(...levelRows(levelWindows()[Math.floor(cursor/hop)]),spectrumRow(Math.floor(cursor/hop)));
     }
     if(available('showTones')){
       const tones=tonesAt(cursor);
-      rows.push(...tones.length?tones.map(toneRow):[[cursor,cursor+1,'Töne','–','Hz',toneGap()]],...othersAt(cursor).map(toneRow),...result.tones.limits.filter(atCursor).map(limitRow));
+      rows.push(...tones.length?tones.map(toneRow):[[cursor,cursor+1,'Töne','–','Hz',toneGap()]],...othersAt(cursor).map(toneRow),...shownTones().limits.filter(atCursor).map(limitRow));
     }
-    if(available('showChorus'))rows.push(...findings.filter(e=>cursor>=e.from&&cursor<e.to).map(eventRow),...chorusRows(cursor));
+    if(available('showEvents'))rows.push(...shownFindings.filter(atCursor).map(eventRow));
+    if(available('showChorus'))rows.push(...chorusRows(cursor));
   }
   return {total:rows.length,row:i=>rows[i]};
 }
@@ -1786,7 +1999,7 @@ byId('loop').onclick=()=>{pause();repeat=!repeat;setButtons()};
 byId('clear').onclick=()=>{pause();repeat=false;selection=null;draw()};
 byId('plus').onclick=()=>zoom(.5);byId('minus').onclick=()=>zoom(2);byId('all').onclick=()=>zoom(count);
 byId('back').onclick=()=>pan(-1);byId('forward').onclick=()=>pan(1);
-byId('next').onclick=()=>jump(1);byId('prev').onclick=()=>jump(-1);byId('filter').onchange=cards;
+byId('next').onclick=()=>jump(1);byId('prev').onclick=()=>jump(-1);byId('filter').onchange=byId('moduleFilter').onchange=cards;
 for(const id of trackBoxes)byId(id).onchange=draw;
 byId('specMax').onchange=draw;
 byId('specHz').oninput=e=>{
@@ -1812,7 +2025,7 @@ byId('frame').onchange=e=>{
 for(const id of ['start','end'])byId(id).onchange=()=>interval(byId('start').valueAsNumber,byId('end').valueAsNumber);
 byId('reset').onclick=()=>{
   pause();left=0;right=count;cursor=Math.floor(count/4);selection=[Math.floor(count/8),Math.ceil(count*3/8)];repeat=false;
-  byId('filter').value='all';for(const id of trackBoxes)byId(id).checked=true;
+  byId('filter').value=byId('moduleFilter').value='all';for(const id of trackBoxes)byId(id).checked=true;
   byId('specHz').value='';byId('specHz').removeAttribute('aria-invalid');byId('specMax').value=4000;tablePage=0;
   byId('volume').value=25;if(volume)volume.gain.value=.25;
   parameters(false);cards();
@@ -1838,11 +2051,11 @@ const blocks=[
  {id:'echo',name:'Delay',info:'Die Kopien liegen im ursprünglichen Zeitfenster. Der Nachlauf endet mit der Probe.',fields:[
   ['lag','Laufzeit','ms',10,500,140,1],['feedback','Rückkopplung','%',0,80,25,1],
   ['wet','Nassanteil','%',0,100,30,1]]},
- {id:'levels',name:'Pegel und Spektrum',info:'RMS, Spitzenwert und Hann-Spektrum pro Fenster am Ende des Signalwegs.',fields:[
+ {id:'levels',group:'Grundmerkmale und Töne',name:'Pegel und Spektrum',info:'RMS, Spitzenwert und Hann-Spektrum pro Fenster am Ende des Signalwegs.',fields:[
   ['size','Fenster','Frames',64,8192,1024,1],['hop','Schrittweite','Frames',1,8192,256,1]]},
- {id:'tones',name:'Tonerkennung',info:'Gleichzeitige Grundtöne von 82,4 bis 2093 Hz am Ende des Signalwegs, alle 50 ms. A4 = 440 Hz.',fields:[
+ {id:'tones',group:'Grundmerkmale und Töne',name:'Tonerkennung',info:'Gleichzeitige Grundtöne von 82,4 bis 2093 Hz am Ende des Signalwegs, alle 50 ms. A4 = 440 Hz.',fields:[
   ['poly','Stimmenlimit','Töne',1,4,4,1]]},
- {id:'chorus',name:'Chorus-Vergleich',info:'Vorbereitete Befunde des unveränderten Beispiels. Die Regler steuern die Modellkurve unter Ergebnisse.',fields:[
+ {id:'chorus',group:'Effekte',name:'Chorus erkennen',info:'Vorbereitete Befunde. Die Werte steuern die Modellkurve unter Ergebnisse.',fields:[
   ['speed','Rate','Hz',.1,5,1.5,.1],['amount','Tiefe','ms',1,5,4,.1],['delayMs','Grundverzögerung','ms',10,30,20,10/100]]}
 ];
 const modules=blocks.slice(1);
@@ -1852,9 +2065,28 @@ let handoverTask=null,loadedProfile=null;
 const panelNames=['setup','run','results','lab','hyp','voices','studio','checks','project'];
 const routes=['einrichten','analyse','ergebnisse','spektrum','hypothesen','stimmen','werkstatt','pruefen','projekt'];
 const enabled=new Set(['levels','tones','chorus']);
-// Module mit Beispieldaten. Sie gelten nur für die unveränderte Beispieldatei und fehlen im Export.
+// Module mit Beispieldaten. Befunde gibt es nur für die unveränderte Beispieldatei, im Export fehlen sie.
 const exampleModules=['chorus'];
-let exampleParked=false;
+// Module, die das Signal vor der Analyse bearbeiten.
+const chainModules=['filterBank','comp','echo'];
+const showsExamples=cfg=>cfg.kind==='demo'&&!cfg.modules.some(id=>chainModules.includes(id));
+const examplesIn=cfg=>modules.filter(m=>exampleModules.includes(m.id)&&cfg.modules.includes(m.id));
+// Vorleistungen der gewählten Module, die selbst nicht gewählt sind, je Kennung mit den Namen der Nutzer.
+function hiddenNeeds(ids){
+  const found=new Map();
+  for(const id of ids){
+    const seen=new Set(),open=[id];
+    while(open.length){
+      const at=open.pop();
+      for(const need of modules.find(m=>m.id===at).needs??[]){
+        if(seen.has(need))continue;
+        seen.add(need);open.push(need);
+        if(!ids.includes(need))found.set(need,[...found.get(need)??[],modules.find(m=>m.id===id).name]);
+      }
+    }
+  }
+  return found;
+}
 const formFields=new Map();
 function showPage(id){
   const step=panelNames.indexOf(id);
@@ -1867,8 +2099,9 @@ function showPage(id){
   byId('navLab').disabled=byId('navHyp').disabled=running();
   byId('navVoices').disabled=byId('navStudio').disabled=byId('navChecks').disabled=byId('navProject').disabled=running();
   if(id==='studio'){handoverTask=null;refreshMeasurements();drawRunLog();listTasks()}
-  if(id==='lab')inspectSignal();
-  if(id==='hyp')compareSources();
+  stopProbe();
+  if(id==='lab'){inspectSignal();drawRoom()}
+  if(id==='hyp'){drawLoop();compareSources();abChanged()}
   if(id==='project')renderProject();
   byId('navSetup').disabled=running();
   byId('navRun').disabled=!job;
@@ -1935,8 +2168,20 @@ function selectModule(mod){
     byId('edit-'+m.id).setAttribute('aria-expanded',String(m===mod));
     byId('fields-'+m.id).hidden=m!==mod;
   }
+  byId('edit-'+mod.id).closest('details')?.setAttribute('open','');
 }
 function createModules(){
+  const host=byId('modules'),lists=new Map();
+  host.innerHTML='<h3>Signalweg</h3><p class="small">Bearbeitet das Signal vor der Analyse, von oben nach unten.</p>'+
+    '<div class="modlist"></div><h3>Analyse</h3><p class="small">Misst am Ende des Signalwegs.</p>';
+  lists.set(undefined,host.querySelector('.modlist'));
+  for(const group of new Set(modules.map(m=>m.group).filter(Boolean))){
+    const box=document.createElement('details');box.dataset.group=group;
+    box.innerHTML='<summary>'+group+' <small></small></summary><div class="modlist"></div>';
+    host.append(box);lists.set(group,box.lastChild);
+  }
+  const nothing=document.createElement('p');
+  nothing.textContent='Kein Modul gefunden.';nothing.hidden=true;nothing.setAttribute('role','status');host.append(nothing);
   for(const mod of blocks){
     const pane=document.createElement('div');
     pane.id='fields-'+mod.id;pane.className='fields';
@@ -1945,21 +2190,35 @@ function createModules(){
     byId('modFields').append(pane);
     const el=document.createElement('div');el.className='mod';
     el.innerHTML='<input type="checkbox" id="use-'+mod.id+'" aria-label="'+mod.name+' aktivieren">'+
-      '<button id="edit-'+mod.id+'">'+mod.name+'</button>';
-    byId('modules').append(el);
+      '<button id="edit-'+mod.id+'">'+mod.name+(exampleModules.includes(mod.id)?' <span class="tag">Beispiel</span>':'')+'</button>';
+    lists.get(mod.group).append(el);
     const cb=byId('use-'+mod.id);
     cb.checked=enabled.has(mod.id);
     cb.onchange=()=>{
       if(cb.checked)enabled.add(mod.id);else enabled.delete(mod.id);
       selectModule(mod);preview();
     };
-    byId('edit-'+mod.id).onclick=()=>{selectModule(mod);preview()};
+    byId('edit-'+mod.id).onclick=()=>{
+      selectModule(mod);preview();
+      // Im schmalen Fenster stehen die Parameter unter der Liste.
+      if(matchMedia('(max-width:720px)').matches)byId('modName').scrollIntoView({block:'start'});
+    };
   }
   byId('oscParams').replaceChildren(...Array.from(byId('fields-osc').children));
+  // Die Suche öffnet Gruppen mit Treffern. Nach dem Leeren gilt wieder der vorherige Zustand.
+  const groups=[...host.querySelectorAll('details')];
+  let before=null;
   byId('search').oninput=()=>{
     const query=byId('search').value.toLowerCase().trim();
+    if(query)before??=groups.map(g=>g.open);
     for(const mod of modules)byId('edit-'+mod.id).parentElement.hidden=
-      ![mod.name,mod.id,...mod.fields.map(v=>v[1])].join(' ').toLowerCase().includes(query);
+      ![mod.name,mod.id,mod.group??'Signalweg',mod.terms??'',...mod.fields.map(v=>v[1])].join(' ').toLowerCase().includes(query);
+    groups.forEach((g,i)=>{
+      g.hidden=!g.querySelector('.mod:not([hidden])');
+      if(query)g.open=!g.hidden;else if(before)g.open=before[i];
+    });
+    if(!query)before=null;
+    nothing.hidden=!!host.querySelector('.mod:not([hidden])');
   };
   selectModule(blocks.find(m=>m.id===editor));
 }
@@ -1975,19 +2234,10 @@ function sourceType(next){
     btn.setAttribute('aria-pressed',String(btn.dataset.source===kind));
   }
   for(const name of ['Demo','File','Synth'])byId('source'+name).hidden=kind!==name.toLowerCase();
-  if(kind!=='demo'){
-    if(exampleModules.includes(editor))selectModule(blocks.find(m=>m.id==='levels'));
-  }
   if(kind==='synth'&&!enabled.size)enabled.add('levels');
   preview();
 }
-function effectsActive(){
-  return ['filterBank','comp','echo'].some(id=>enabled.has(id));
-}
 function profile(){
-  // Der Chorus-Vergleich kehrt zurück, sobald wieder die unveränderte Beispieldatei gewählt ist.
-  if(effectsActive()||kind!=='demo')exampleParked=enabled.delete('chorus')||exampleParked;
-  else if(exampleParked){enabled.add('chorus');exampleParked=false}
   const engine=formFields.get('engine').value;
   const additive=engine==='Additiv';
   const subtractive=engine==='Subtraktiv';
@@ -2001,7 +2251,7 @@ function profile(){
       if(id==='wave'&&additive)continue;
       if(id==='pulse'&&(additive||formFields.get('wave').value!=='Puls'))continue;
       if(['synthCut','resonance'].includes(id)&&!subtractive)continue;
-      if(Array.isArray(unit)){values[id]=input.value;parts.push(input.value);continue}
+      if(Array.isArray(unit)){values[id]=input.value;parts.push((mod.task?label+' ':'')+input.value);continue}
       if(!input.validity.valid||!Number.isFinite(input.valueAsNumber)){
         faulty ||= id;
         error ||= mod.name+' · '+label+(input.validity.stepMismatch?' erfordert Schritte von '+numberText(step)+' '+unit+'.':
@@ -2019,8 +2269,13 @@ function profile(){
       byId('partialHint').textContent=note+(used?'':' · Stille');
       parts.push(note);
     }
+    const conflict=!error&&mod.check?.(mod.fields.map(f=>values[f[0]]));
+    if(conflict){error=mod.name+' · '+conflict[1];faulty=mod.fields[conflict[0]][0]}
     summary.push([mod.name,parts.join(' · ')]);
   }
+  const needs=hiddenNeeds([...enabled]);
+  if(needs.size)summary.push(['Interne Vorleistungen',[...needs].map(([id,users])=>
+    modules.find(m=>m.id===id).name+' für '+users.join(', ')).join(' · ')+' · Nicht im Ergebnis']);
   if(values.hop>values.size){error='Die Schrittweite darf die Fensterlänge nicht überschreiten.';faulty='hop'}
   const media=inputSource();
   if(media&&values.hop&&Math.ceil(media.length/values.hop)>30000){
@@ -2059,22 +2314,24 @@ function preview(){
     if(mod){selectModule(mod);preview()}
     target.scrollIntoView({block:'center'});target.focus();
   };
-  const fx=effectsActive();
-  if(fx&&exampleModules.includes(editor))selectModule(blocks.find(m=>m.id==='filterBank'));
-  for(const id of exampleModules){
-    byId('use-'+id).disabled=byId('edit-'+id).disabled=kind!=='demo'||fx;
-    byId('use-'+id).checked=enabled.has(id)&&!fx&&kind==='demo';
+  for(const m of modules)byId('use-'+m.id).checked=enabled.has(m.id);
+  for(const box of byId('modules').querySelectorAll('details')){
+    const list=modules.filter(m=>m.group===box.dataset.group),n=list.filter(m=>enabled.has(m.id)).length;
+    const mark=box.querySelector('summary small');
+    mark.textContent=n?n+' von '+list.length+' gewählt':list.length+' Module';mark.className=n?'on':'';
   }
-  byId('use-levels').checked=enabled.has('levels');
-  byId('previewInfo').textContent=fx||kind!=='demo'?
-    'Den Chorus-Vergleich gibt es nur für die unveränderte Beispieldatei.':
-    'Chorus-Befunde sind Beispieldaten. Pegel, Spektrum und Töne werden lokal berechnet.';
+  const examples=examplesIn(data).length;
+  byId('previewInfo').textContent=!examples?'Alle gewählten Module rechnet der Browser.':
+    showsExamples(data)?'Module mit „Beispiel“ zeigen vorbereitete Befunde. Alle anderen rechnet der Browser.':
+    'Beispielbefunde gibt es nur für die unveränderte Beispieldatei ohne Signalweg. '+
+      (examples===1?'Ein gewähltes Modul bleibt':examples+' gewählte Module bleiben')+' ohne Ergebnis.';
   describe('plan',data);
-  byId('quickInfo').textContent=data.error||kind==='file'&&inputNote||(input?input.name+' · ':'')+data.summary.length+(data.summary.length===1?' Modul':' Module');
+  byId('quickInfo').textContent=data.error||kind==='file'&&inputNote||(input?input.name+' · ':'')+enabled.size+(enabled.size===1?' Modul':' Module');
   byId('quickLaunch').textContent=data.faulty?'Zum Eingabefeld':'Analyse starten →';
   byId('quickLaunch').disabled=!!data.error&&!data.faulty||running();
   byId('quickLaunch').onclick=()=>byId(data.faulty?'fixField':'launch').click();
   responsePreview();
+  refreshSound(data);
   byId('modInfo').textContent=blocks.find(b=>b.id===editor).info+
     (enabled.has(editor)?'':' · Inaktiv. Zum Einschalten das Häkchen setzen.');
 
@@ -2092,17 +2349,19 @@ function preview(){
     byId('envText').textContent='Hüllkurve · 0 bis 2 s · Loslassen bei '+seconds(Math.round(rate*2*d));
   }
 }
-function decodeWav(buffer){
+// Mit open gelten auch andere Abtastraten. Kanäle bleiben dann getrennt.
+function decodeWav(buffer,open=false){
   const data=new DataView(buffer);
   const id=n=>String.fromCharCode(...new Uint8Array(data.buffer,n,4));
   if(data.byteLength<44||id(0)!=='RIFF'||id(8)!=='WAVE')throw Error('Ungültiger WAV-Header.');
-  let start=0,length=0,channels=0;
+  let start=0,length=0,channels=0,found=rate;
   for(let i=12;i+8<=data.byteLength;){
     const len=data.getUint32(i+4,true);
     if(i+8+len>data.byteLength)throw Error('Unvollständige WAV-Daten.');
     if(id(i)==='fmt '){
       if(len<16||data.getUint16(i+8,true)!==1||data.getUint16(i+22,true)!==16||
-        data.getUint32(i+12,true)!==rate)throw Error('Bitte PCM 16 Bit bei 48 kHz wählen.');
+        !open&&data.getUint32(i+12,true)!==rate)throw Error(open?'Bitte PCM 16 Bit wählen.':'Bitte PCM 16 Bit bei 48 kHz wählen.');
+      found=data.getUint32(i+12,true);
       channels=data.getUint16(i+10,true);
     }
     if(id(i)==='data'){start=i+8;length=len}
@@ -2110,14 +2369,17 @@ function decodeWav(buffer){
   }
   if(![1,2].includes(channels)||!length||length%(2*channels))throw Error('Ungültiger PCM-Datenblock.');
   const n=length/(2*channels);
-  if(n>30*rate)throw Error('Die Bedienprobe unterstützt höchstens 30 Sekunden.');
-  const samples=new Float32Array(n);
+  if(n>30*found)throw Error('Die Bedienprobe unterstützt höchstens 30 Sekunden.');
+  if(open)return {length:n,channels,rate:found,pcm:Float32Array.from({length:n*channels},(_,i)=>data.getInt16(start+2*i,true)/32768)};
+  const samples=new Float32Array(n),left=channels===2?Float32Array.from({length:n},(_,i)=>data.getInt16(start+4*i,true)/32768):null;
   for(let i=0;i<n;i++)for(let c=0;c<channels;c++)samples[i]+=data.getInt16(start+(i*channels+c)*2,true)/(32768*channels);
-  return {length:n,channels,pcm:samples};
+  return {length:n,channels,pcm:samples,left};
 }
 // Mit keep bleibt die geladene Datei gültig, bis die neue geprüft ist.
 async function loadWav(file,{keep=false,note=''}={}){
   if(!file)return;
+  byId('rawForm').hidden=true;
+  if(/\.(raw|pcm)$/i.test(file.name))return askRaw(file);
   const attempt=++readID,before=keep?localInput:null;
   inputNote=note;
   if(!before)localInput=null;
@@ -2217,6 +2479,312 @@ function measureWindows(signal,p){
   }
   return windows;
 }
+// Stereo-Beispiel: links das Prüfsignal, rechts leiser und 10 ms später.
+byId('stereoExample').onclick=()=>{
+  const round=v=>Math.round(v*32768)/32768,n=defaultData.length;
+  const left=Float32Array.from(defaultData,round),right=Float32Array.from(defaultData,(_,i)=>round(i<480?0:defaultData[i-480]/2));
+  readID++;byId('wav').value='';byId('rawForm').hidden=true;inputNote='';
+  localInput={name:'stereo-beispiel.wav',length:n,channels:2,left,pcm:left.map((v,i)=>(v+right[i])/2)};
+  preview();
+};
+// RAW-Dateien brauchen Angaben zum Format, bevor sie als Eingang gelten.
+let rawFile=null;
+function askRaw(file){
+  readID++;rawFile=file;localInput=null;
+  inputNote=file.name+' braucht Angaben zu Abtasttyp, Rate und Kanälen.';
+  byId('rawName').textContent=file.name+' · '+numberText(file.size)+' Byte';
+  byId('rawError').textContent='';byId('rawForm').hidden=false;preview();byId('rawType').focus();
+}
+async function applyRaw(){
+  const type=byId('rawType').value,hz=byId('rawRate').valueAsNumber,channels=Number(byId('rawChannels').value);
+  const stop=(id,text)=>{byId('rawError').textContent=text;byId(id).focus()};
+  if(!type)return stop('rawType','Abtasttyp fehlt.');
+  if(!byId('rawRate').validity.valid||!Number.isInteger(hz))return stop('rawRate','Abtastrate von 8 000 bis 192 000 Hz angeben.');
+  if(!channels)return stop('rawChannels','Kanalzahl fehlt.');
+  const frame=channels*Number(type.slice(1))/8;
+  if(!rawFile.size||rawFile.size%frame)return stop('rawType','Dateigröße passt nicht zu '+frame+' Byte je Frame.');
+  if(type!=='s16'||hz!==rate)return stop(type!=='s16'?'rawType':'rawRate','Der Prototyp liest nur PCM 16 Bit mit 48 kHz.');
+  if(rawFile.size>6500000)return stop('rawType','Datei überschreitet das Limit von 6,5 MB.');
+  const file=rawFile,attempt=++readID;
+  try{
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if(attempt!==readID)return;
+    if(String.fromCharCode(...bytes.subarray(0,4))==='RIFF')return stop('rawType','Die Datei hat einen WAV-Header. Bitte als WAV-Datei laden.');
+    const data=new Uint8Array(44+bytes.length),v=new DataView(data.buffer),text=(i,t)=>[...t].forEach((c,j)=>v.setUint8(i+j,c.charCodeAt(0)));
+    text(0,'RIFF');v.setUint32(4,36+bytes.length,true);text(8,'WAVE');text(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
+    v.setUint16(22,channels,true);v.setUint32(24,hz,true);v.setUint32(28,hz*frame,true);v.setUint16(32,frame,true);v.setUint16(34,16,true);
+    text(36,'data');v.setUint32(40,bytes.length,true);data.set(bytes,44);
+    localInput={name:file.name,...decodeWav(data.buffer),file,origin:{bytes:bytes.length,sha256:digest(bytes),raw:true}};
+    inputNote='';byId('rawForm').hidden=true;preview();
+  }catch(err){stop('rawType',err.message)}
+}
+byId('rawForm').onsubmit=e=>{e.preventDefault();applyRaw()};
+// Wiedergabe außerhalb der Ergebnisansicht: Klangvorschau und Quellenvergleich.
+let probe=null,probeCall=0;
+function stopProbe(){
+  probeCall++;
+  if(!probe)return;
+  const at=probe;probe=null;at.node.onended=null;at.node.stop();at.node.disconnect();clearInterval(at.timer);at.done(probeFrame(at));
+}
+const probeFrame=p=>Math.min(p.data.length-1,Math.floor(p.from+(context.currentTime-p.began)*rate));
+async function playProbe(data,from,{tick=()=>{},done=()=>{},fail=()=>{}}={}){
+  stopProbe();
+  const call=probeCall;
+  try{
+    if(!context){
+      context=new AudioContext({sampleRate:rate});volume=context.createGain();
+      volume.gain.value=byId('volume').valueAsNumber/100;volume.connect(context.destination);
+    }
+    await context.resume();
+    if(call!==probeCall)return;
+    const buffer=context.createBuffer(1,data.length,rate),node=context.createBufferSource();
+    buffer.copyToChannel(data,0);node.buffer=buffer;node.connect(volume);
+    const p={node,data,from,began:context.currentTime,done};
+    node.onended=()=>{if(probe!==p)return;probe=null;clearInterval(p.timer);node.disconnect();done(0)};
+    node.start(0,from/rate);p.timer=setInterval(()=>tick(probeFrame(p)),100);probe=p;
+  }catch{fail('Audiozugriff fehlgeschlagen. Bitte die Wiedergabe im Browser freigeben.')}
+}
+// Klangvorschau aus Quelle und Signalweg. Der letzte gültige Puffer bleibt hörbar.
+let sound=null,soundKey='';
+function refreshSound(data){
+  const ready=kind==='synth'&&!data.error,key=ready?JSON.stringify(data.values):'';
+  if(key!==soundKey&&probe?.sound)stopProbe();
+  soundKey=key;
+  const fresh=sound&&sound.key===key;
+  byId('soundPlay').textContent=probe?.sound?'Vorschau anhalten':ready||!sound?'Vorschau anhören':'Letzte gültige Vorschau anhören';
+  byId('soundPlay').disabled=!ready&&!sound;
+  byId('soundState').textContent=!ready&&data.error?data.error:!sound?'Simulation · noch nicht berechnet':
+    fresh?'Simulation · '+seconds(sound.pcm.length)+' · aktuell':'Simulation · veraltet, wird beim Anhören neu berechnet';
+}
+function renderSound(){
+  const data=profile();
+  if(kind!=='synth'||data.error)return sound;
+  const key=JSON.stringify(data.values);
+  if(sound?.key===key)return sound;
+  const work=processor({length:2*rate},data);
+  work.process(0,2*rate);
+  return sound={key,pcm:work.output};
+}
+byId('soundPlay').onclick=async()=>{
+  if(probe?.sound){stopProbe();return preview()}
+  const {pcm:data}=renderSound();
+  await playProbe(data,0,{done:preview,fail:text=>byId('soundState').textContent=text});
+  if(probe){probe.sound=true;preview()}
+};
+// Quellenvergleich mit zwei Plätzen.
+let abStereo={};
+// Auswertungen neben den Fehlermaßen zeigen vorbereitete Werte mit Messprofil und Einheit.
+const abModes={
+  fehler:['Fehlermaße','A ist Referenz'],
+  klang:['Klangbild und Wahrnehmung','Hann 512, 1024 und 2048 Frames · 40 Mel-Bänder',[['Mehrskalige Betragsdistanz','0,012 FS'],['Log-Spektraldistanz · 1024','3,4 dB'],['Mittlere Mel-Abweichung','0,0007 FS²']]],
+  metrik:['Rekonstruktion bewerten','Kurze und lange Fenster gleich gewichtet',[['Transientenfehler','0,08'],['Spektralfehler','0,03']]],
+  ort:['Fehler lokalisieren','Automatisch ausgerichtet',[['Einsatz','B 3 ms später'],['Richtung','8° versetzt']]],
+  abgleich:['Aufnahmen abgleichen','A ist Abfrage, B ist Vergleichsbestand',[['Fingerprint','Treffer ab 1,25 s'],['Klangähnlichkeit','Distanz 0,14']]],
+  filter:['Filter messen','A ist Anregung, B ist Antwort',[['Typ','Tiefpass'],['Grenzfrequenz','1 200 Hz'],['Güte','0,7']]],
+  kennlinie:['Kennlinie schätzen','A ist trocken, B ist komprimiert',[['Schwelle','−18 dBFS'],['Verhältnis','4 zu 1']]]
+};
+let abModel=null,abFileTrack=null,abPair=null,abTrack='a',abFrame=0,abRead=0;
+function abSource(slot){
+  const choice=byId(slot==='a'?'abA':'abB').value;
+  if(choice==='model')return abModel&&{...abModel[slot],rate,channels:1,length:abModel[slot].pcm.length,origin:'Rechnung im Browser'};
+  if(choice==='sound')return sound&&{name:'Klangvorschau',pcm:sound.pcm,rate,channels:1,length:sound.pcm.length,origin:'Simulation'};
+  if(choice==='file')return abFileTrack;
+  if(stereo()&&!abStereo[result.run]){
+    const l=sideSignal('L').original,r=sideSignal('R').original;
+    abStereo={[result.run]:Float32Array.from({length:2*l.length},(_,i)=>(i%2?r:l)[i>>1])};
+  }
+  return result&&{name:result.name+(result.mixed&&!stereo()?' · Mono-Mischung':''),pcm:stereo()?abStereo[result.run]:result.original,rate,channels:stereo()?2:1,length:result.original.length,
+    origin:result.origin?'SHA-256 '+result.origin.sha256:result.cfg.kind==='synth'?'Simulation':'Beispieldatei'};
+}
+function abChanged(){
+  if(probe?.pair)stopProbe();
+  abPair=null;abFrame=0;byId('abResult').hidden=true;byId('abError').textContent='';
+  byId('abFile').hidden=byId('abB').value!=='file';
+  const missing={original:'Erst eine Analyse abschließen.',sound:'Erst unter „Einrichten“ im Synthesizer „Vorschau anhören“ wählen.',file:'Noch keine Datei gewählt.',model:''};
+  for(const [slot,id,info] of [['a','abA','abInfoA'],['b','abB','abInfoB']]){
+    const t=abSource(slot);
+    byId(info).textContent=t?t.name+' · '+numberText(t.rate)+' Hz · '+numberText(t.length)+' Frames · '+(t.channels===1?'Mono':t.channels+' Kanäle')+' · '+t.origin:missing[byId(id).value];
+  }
+  byId('abCompare').disabled=!abSource('a')||!abSource('b');
+}
+function abCompare(){
+  const a=abSource('a'),b=abSource('b'),odd=[];
+  if(!a||!b)return;
+  if(a.rate!==b.rate)odd.push('Abtastrate verschieden: '+numberText(a.rate)+' und '+numberText(b.rate)+' Hz');
+  if(a.length!==b.length)odd.push('Länge verschieden: '+numberText(a.length)+' und '+numberText(b.length)+' Frames');
+  if(a.channels!==b.channels)odd.push('Kanalzahl verschieden: '+a.channels+' und '+b.channels);
+  byId('abError').textContent=odd.length?odd.join('. ')+'. Keine Differenz berechnet.':'';
+  byId('abResult').hidden=!!odd.length;
+  if(odd.length)return;
+  abPair={a:a.pcm,b:b.pcm,d:Float32Array.from(a.pcm,(v,i)=>v-b.pcm[i]),channels:a.channels};
+  byId('abChannelBox').hidden=a.channels===1;
+  abShow();
+}
+const abTake=(data,channel)=>abPair.channels===1?data:data.filter((_,i)=>i%2===channel);
+// Fehlermaße über die übergebenen Werte. Bei Stereo stehen beide Kanäle hintereinander verschachtelt.
+function abErrors(a,b,d,channels){
+  let ea=0,eb=0,ed=0,cross=0,peak=0,at=0;
+  for(let i=0;i<d.length;i++){
+    ea+=a[i]**2;eb+=b[i]**2;ed+=d[i]**2;cross+=a[i]*b[i];
+    if(Math.abs(d[i])>peak){peak=Math.abs(d[i]);at=i}
+  }
+  const gain=ea?cross/ea:0;let rest=0;
+  for(let i=0;i<d.length;i++)rest+=(b[i]-gain*a[i])**2;
+  const ratio=(x,y)=>format(10*Math.log10(x/y),2)+' dB';
+  return [['RMS der Differenz',dbText(db(Math.sqrt(ed/d.length)))],
+    ['Größte Abweichung',peak?format(peak,6)+' bei Frame '+numberText(Math.floor(at/channels)):'Keine'],
+    ['SDR',!ea?'Ausgeschlossen · Referenz stumm':ed<=1e-12*ea?'Oberer Grenzwert · kein Restfehler':ratio(ea,ed)],
+    ['SI-SDR',!ea?'Ausgeschlossen · Referenz stumm':!eb?'Fehlgeschlagen · Spur B stumm':rest<=1e-12*eb?'Oberer Grenzwert · kein Restfehler':
+      gain*gain*ea<=1e-12*eb?'Unterer Grenzwert · keine Übereinstimmung':ratio(gain*gain*ea,rest)],
+    ['SNR','Nicht anwendbar · keine Störspur']];
+}
+function abValues(){
+  const mode=byId('abMode').value,[,profileText,prepared]=abModes[mode],channel=Number(byId('abChannel').value);
+  const {a,b,d,channels}=abPair;
+  byId('abTag').hidden=!prepared;byId('abTag').textContent='Beispiel · vorbereitete Werte';
+  byId('abProfile').textContent=profileText;
+  let list=prepared;
+  if(!list){
+    list=abErrors(a,b,d,channels).map(([n,v])=>[channels===2?'Gesamt · '+n:n,v]);
+    if(channels===2)list.push(...abErrors(...[a,b,d].map(x=>abTake(x,channel)),1).slice(0,4).map(([n,v])=>[(channel?'Rechts · ':'Links · ')+n,v]));
+  }
+  byId('abFacts').innerHTML=list.map(([n,v])=>'<div><small>'+n+'</small><strong>'+v+'</strong></div>').join('');
+}
+function openPair(mode){
+  showPage('hyp');byId('abMode').value=mode;byId('abExample').click();byId('abTitle').scrollIntoView({block:'start'});
+}
+byId('abMode').innerHTML=Object.entries(abModes).map(([id,[name]])=>'<option value="'+id+'">'+name+'</option>').join('');
+byId('abMode').onchange=abValues;
+byId('abExample').onclick=()=>{
+  abModel={a:{name:'Beispiel A',pcm:defaultData},b:{name:'Beispiel B',pcm:Float32Array.from(defaultData,(_,i)=>i<144?0:.8*defaultData[i-144])}};
+  for(const [id,name] of [['abA','Beispiel A'],['abB','Beispiel B']]){const o=byId(id).querySelector('[value=model]');o.hidden=false;o.textContent=name;byId(id).value='model'}
+  abChanged();abCompare();
+};
+function abShow(){
+  if(!abPair)return;
+  abValues();
+  let top=.001;
+  for(const v of [abPair.a,abPair.b])for(const x of v)top=Math.max(top,Math.abs(x));
+  const view=abTake(abPair[abTrack],Number(byId('abChannel').value));
+  for(const button of byId('abResult').querySelectorAll('[data-track]'))button.setAttribute('aria-pressed',String(button.dataset.track===abTrack));
+  if(abTrack==='d')for(const x of abPair.d)top=Math.max(top,Math.abs(x));
+  trace('abView',view,-top,top,view.length/rate,'s');
+  byId('abPlay').textContent=probe?.pair?'⏸ Pause':'▶ Abspielen';
+  byId('abPosition').textContent='Position '+seconds(abFrame);
+}
+async function abStart(){
+  await playProbe(abTake(abPair[abTrack],Number(byId('abChannel').value)),abFrame,{tick:n=>{abFrame=n;byId('abPosition').textContent='Position '+seconds(n)},
+    done:n=>{abFrame=n;abShow()},fail:text=>byId('abError').textContent=text});
+  if(probe)probe.pair=true;
+  abShow();
+}
+for(const id of ['abA','abB'])byId(id).onchange=abChanged;
+byId('abChannel').onchange=()=>{const playing=!!probe?.pair;if(playing)stopProbe();abShow();if(playing)abStart()};
+byId('abCompare').onclick=abCompare;
+byId('abPlay').onclick=()=>probe?.pair?stopProbe():abStart();
+for(const button of byId('abResult').querySelectorAll('[data-track]'))button.onclick=()=>{
+  const playing=!!probe?.pair;
+  if(playing)stopProbe();
+  abTrack=button.dataset.track;abShow();
+  if(playing)abStart();
+};
+byId('abFile').onchange=async e=>{
+  const file=e.target.files[0],attempt=++abRead;
+  if(!file)return;
+  abFileTrack=null;abChanged();
+  try{
+    if(file.size>6500000)throw Error('Datei überschreitet das Limit von 6,5 MB.');
+    const data=await file.arrayBuffer();
+    if(attempt!==abRead)return;
+    abFileTrack={name:file.name,...decodeWav(data,true),origin:'SHA-256 '+digest(new Uint8Array(data))};
+    abChanged();
+  }catch(err){if(attempt===abRead)byId('abError').textContent=file.name+' · '+err.message}
+};
+// Raumantwort: eigene Dateien werden geprüft, Messwerte zeigt der Beispielraum.
+let roomTracks=[],roomExample=false,roomRead=0;
+const roomValues={125:[.5,.72,2.1],1000:[.5,.6,5.1],4000:[.4,.45,7.3]};
+function drawRoom(){
+  byId('roomSource').textContent=roomExample||roomTracks.length?'Beispiel · vorbereitete Werte':'Keine Impulsantwort';
+  byId('roomList').innerHTML='';
+  for(const t of roomTracks){
+    const li=document.createElement('li');
+    li.textContent=t.name+' · '+numberText(t.rate)+' Hz · '+format(t.length/t.rate,3)+' s';byId('roomList').append(li);
+  }
+  byId('roomClear').disabled=!roomExample&&!roomTracks.length;
+  const own=roomTracks.length;
+  byId('roomBody').hidden=!roomExample&&!own;
+  byId('roomNote').textContent='';
+  byId('roomCount').disabled=!!own;if(own)byId('roomCount').value=own;
+  if(!roomExample&&!own)return;
+  const band=Number(byId('roomBand').value),input=byId('roomCount'),n=input.valueAsNumber,[edt,rt,drr]=roomValues[band];
+  if(!input.validity.valid||!Number.isInteger(n)){byId('roomNote').textContent='Messpositionen: ganze Zahl von 1 bis 8 eingeben.';return}
+  // Streuungsprüfung der EDT mit Bandbreite einer Oktave.
+  const spread=band/Math.SQRT2*edt,enough=spread>=50&&n*spread>=400;
+  byId('roomFacts').innerHTML=[['RT60',format(rt,2)+' s · gültig'],['EDT',enough?format(edt,2)+' s · gültig':'Unbestimmt · Rechenwert '+format(edt,2)+' s'],
+    ['DRR',format(drr,1)+' dB'],['Mittelung',n+(n===1?' Messposition':' Messpositionen')]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('');
+  byId('roomNote').textContent=(own?'Dateien geprüft, die Werte stammen aus dem Beispielraum. ':'')+(enough?'Streuungsprüfung erfüllt. Erwartete Streuung '+format(170/Math.sqrt(n*spread),1)+' %.':
+    spread<50?'Das Band ist für diese Abklingzeit zu schmal. Weitere Messpositionen genügen nicht.':
+    'Streuung zu groß. Für die EDT sind mindestens '+Math.ceil(400/spread)+' Messpositionen nötig.');
+  trace('roomView',Float32Array.from({length:400},(_,i)=>{
+    const t=i/400;return Math.max(-60,t<edt/6?-60*t/edt:-10-60*(t-edt/6)/rt);
+  }),-60,0,1000,'ms');
+}
+byId('roomFiles').onchange=async e=>{
+  const files=[...e.target.files],attempt=++roomRead,fail=text=>{byId('roomError').textContent=text;drawRoom()};
+  if(!files.length)return;
+  roomTracks=[];roomExample=false;byId('roomError').textContent='';
+  if(files.length>8)return fail(files.length+' Dateien gewählt. Höchstens acht Messpositionen sind möglich.');
+  const list=[];
+  try{
+    for(const file of files){
+      if(file.size>6500000)throw Error(file.name+' · Datei überschreitet das Limit von 6,5 MB.');
+      try{const {length,rate:hz,channels}=decodeWav(await file.arrayBuffer(),true);list.push({name:file.name,length,rate:hz,channels})}
+      catch(err){throw Error(file.name+' · '+err.message)}
+    }
+  }catch(err){return attempt===roomRead&&fail(err.message)}
+  if(attempt!==roomRead)return;
+  if(new Set(list.map(t=>t.rate)).size>1)return fail('Abtastraten verschieden: '+list.map(t=>t.name+' '+numberText(t.rate)+' Hz').join(', ')+'.');
+  roomTracks=list;drawRoom();
+};
+byId('roomExample').onclick=()=>{roomRead++;roomTracks=[];roomExample=true;byId('roomFiles').value='';byId('roomError').textContent='';drawRoom()};
+byId('roomClear').onclick=()=>{roomRead++;roomTracks=[];roomExample=false;byId('roomFiles').value='';byId('roomError').textContent='';drawRoom()};
+byId('roomBand').onchange=byId('roomCount').oninput=drawRoom;
+// Sitzung: Ende, neuer Startcode und Zugang. Den Terminaltext stellt der Prototyp nach.
+let startCode='',usedCode='';
+function showGate(part){
+  document.body.classList.add('locked');byId('gate').hidden=false;
+  byId('gateLeave').hidden=part!=='leave';byId('gateEnter').hidden=part!=='enter';
+  byId('endSession').hidden=true;
+}
+function openGate(){
+  document.body.classList.remove('locked');byId('gate').hidden=true;byId('endSession').hidden=false;
+  byId('sessionState').textContent='Lokaler Prototyp · Sitzung aktiv';
+}
+byId('endSession').onclick=()=>{
+  pause();stopProbe();showGate('leave');
+  byId('gateLoss').textContent=running()?'Auftrag '+job.id+' läuft noch. Er wird abgebrochen und geht verloren.':
+    result?'Das Ergebnis von Auftrag '+result.id+' ist danach nicht mehr verfügbar. Heruntergeladene Dateien bleiben erhalten.':'Es ist kein Ergebnis vorhanden.';
+  byId('gateStay').focus();
+};
+byId('gateStay').onclick=()=>{openGate();byId('endSession').focus()};
+byId('gateEnd').onclick=()=>{
+  clearTimeout(timer);loopPause();
+  job=result=null;setLink(true);dropJob();
+  startCode=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/(.{8})(?=.)/g,'$1-');
+  byId('gateTerminal').textContent='$ dsp-analyser web\nhttp://127.0.0.1:49152/\nStartcode: '+startCode;
+  byId('gateCode').value='';byId('gateError').textContent='';byId('sessionState').textContent='Lokaler Prototyp · keine Sitzung';
+  showGate('enter');byId('gateCode').focus();
+};
+byId('gatePaste').onclick=()=>{byId('gateCode').value=startCode;byId('gateCode').focus()};
+byId('gateForm').onsubmit=e=>{
+  e.preventDefault();
+  const code=byId('gateCode').value.trim();
+  if(code!==startCode){
+    byId('gateError').textContent=!code?'Startcode eingeben.':code===usedCode?'Dieser Startcode ist verbraucht. Es gilt der Code des letzten Starts.':'Startcode falsch. Bitte mit dem Terminal vergleichen.';
+    byId('gateCode').focus();byId('gateCode').select();return;
+  }
+  usedCode=code;byId('gateCode').value='';openGate();showPage('setup');
+};
 function processor(input,plan){
   const p=plan.values;
   const generate=plan.kind==='synth'?oscillator(p):null;
@@ -2300,7 +2868,7 @@ function patchPreset(){
   formFields.get('engine').value='Subtraktiv';
   const wave=formFields.get('wave');
   wave.value=wave.options[2].value;
-  enabled.clear();exampleParked=false;
+  enabled.clear();
   for(const m of modules){
     const chosen=['filterBank','comp','echo','levels'].includes(m.id);
     if(chosen)enabled.add(m.id);
@@ -2353,7 +2921,7 @@ function unpackSamples(text,length){
 // Gesichert ist immer nur der aktuelle Auftrag. Die letzte Nummer liegt getrennt, damit sie auch ohne Sicherung gilt.
 function dropJob(){
   kept=false;
-  try{for(const key of ['dsp-job','dsp-samples'])sessionStorage.removeItem(key)}catch{}
+  try{for(const key of ['dsp-job','dsp-samples','dsp-left'])sessionStorage.removeItem(key)}catch{}
 }
 function keepSource(){
   dropJob();
@@ -2362,12 +2930,14 @@ function keepSource(){
     if(job.cfg.kind==='file')sessionStorage.setItem('dsp-samples',packSamples(job.input.pcm));
     kept=true;
   }catch{dropJob()}
+  // Reicht der Speicher nur für die Mischung, entfällt nach dem Neuladen die Kanalansicht.
+  if(kept&&job.input.left)try{sessionStorage.setItem('dsp-left',packSamples(job.input.left))}catch{}
 }
 function keepJob(){
   if(!kept)return;
   const {id,run,state,cfg,done,events,label}=job;
   try{
-    sessionStorage.setItem('dsp-job',JSON.stringify({version:2,id,run,state,cfg,done,events,label,serial,parked:exampleParked,
+    sessionStorage.setItem('dsp-job',JSON.stringify({version:2,id,run,state,cfg,done,events,label,serial,
       input:{name:job.input.name,length:job.input.length,channels:job.input.channels,origin:job.input.origin}}));
   }catch{
     dropJob();
@@ -2385,19 +2955,38 @@ function restoreJob(){
     const input=saved.input;
     input.pcm=saved.cfg.kind==='demo'?defaultData:null;
     if(saved.cfg.kind==='file')input.pcm=unpackSamples(sessionStorage.getItem('dsp-samples'),input.length);
+    const left=input.channels===2&&sessionStorage.getItem('dsp-left');
+    input.left=left?unpackSamples(left,input.length):null;
   }catch{return false}
   serial=Math.max(serial,saved.serial);kept=true;job=saved;
   const bound=saved.cfg.kind==='file'&&saved.input.origin?.recording;
   if(saved.cfg.kind==='file'&&!bound)localInput=saved.input;
   applyProfile({source:saved.cfg.kind,modules:saved.cfg.modules,values:saved.cfg.values});
-  exampleParked=saved.parked===true;
   // Der Dateizugriff endet mit dem Neuladen. Eine Aufnahme aus dem Projekt lässt sich danach nicht mehr prüfen.
   if(bound){inputNote=saved.input.name+' stammt aus dem Projekt. Bitte die Datei erneut auswählen.';preview()}
+  // Eine vor dem Neuladen angeforderte Beendigung gilt als bestätigt.
+  if(job.state==='running'&&job.events.some(e=>e.name==='Abbruch angefordert')){
+    job.state='cancelled';job.label='Abgebrochen · unvollständig';observeJob(job.label);keepJob();
+  }
   try{runJob();return true}
   catch{sessionStorage.removeItem('dsp-job');job=result=null;return false}
 }
 // Kennung je Lauf. Sie bleibt beim Neuladen gleich und unterscheidet Läufe verschiedener Sitzungen.
 const runName=id=>'prototyp-'+Date.now().toString(36)+'-'+id;
+// Bei getrennter Verbindung läuft der Auftrag weiter. Die Ansicht holt den Stand beim Verbinden nach.
+let linked=true,heldViews=[],latestView=()=>{};
+function whenLinked(view){if(linked)view();else heldViews.push(view)}
+function setLink(on){
+  linked=on;
+  byId('relink').hidden=on;byId('unlink').hidden=!on||!running();
+  byId('stop').disabled=!on;
+  if(!on&&running()&&!job.stopping){byId('stopBox').hidden=true;byId('stop').hidden=false}
+  if(!on)byId('phase').textContent='Verbindung unterbrochen · angezeigter Stand ist veraltet';
+  const views=heldViews;heldViews=[];
+  if(on&&job){latestView();for(const view of views)view()}
+}
+byId('unlink').onclick=()=>{setLink(false);byId('relink').focus()};
+byId('relink').onclick=()=>setLink(true);
 function startJob(){
   if(running())return;
   const cfg=profile(),input=inputSource();
@@ -2420,20 +3009,29 @@ function runJob(){
   byId('jobFile').textContent=input.name;
   byId('jobID').textContent='Auftrag '+id;
   byId('stopBox').hidden=true;
+  linked=true;heldViews=[];
+  byId('relink').hidden=true;byId('stop').disabled=false;
   byId('stop').hidden=false;
   byId('editJob').hidden=byId('openResult').hidden=true;
   describe('jobProfile',cfg);
   let calc;
   try{calc=processor(input,cfg)}
   catch(error){endJob('Planung fehlgeschlagen · '+error.message);return}
-  const steps=['Eingang bereit','Profil gebunden','Signal verarbeiten','Ergebnisse bestätigen'];
-  function progress(phase){
-    if(steps[phase]&&job.events.at(-1)?.name!==steps[phase])observeJob(steps[phase]);
-    const percent=Math.round(job.done/input.length*100);
+  const steps=[cfg.kind==='synth'?'Eingang bereit':'Datei übertragen','Profil gebunden','Signal verarbeiten','Ergebnisse bestätigen'];
+  const bytes=input.origin?.bytes??44+2*input.length;
+  function progress(phase,sent){
+    if(!job.stopping&&steps[phase]&&job.events.at(-1)?.name!==steps[phase])observeJob(steps[phase]);
+    latestView=()=>showProgress(phase,sent);
+    if(linked)latestView();
+  }
+  function showProgress(phase,sent){
+    byId('unlink').hidden=phase===4;
+    const percent=Math.round(sent??job.done/input.length*100);
     byId('pct').textContent=percent+' %';
     byId('progress').value=percent;
-    byId('frameInfo').textContent=numberText(job.done)+' von '+numberText(input.length)+' Frames · '+seconds(job.done);
-    byId('phase').textContent=steps[phase];
+    byId('frameInfo').textContent=sent===undefined?numberText(job.done)+' von '+numberText(input.length)+' Frames · '+seconds(job.done):
+      numberText(Math.round(bytes*sent/100))+' von '+numberText(bytes)+' Byte gesendet';
+    byId('phase').textContent=job.stopping&&phase<4?'Abbruch angefordert · wartet auf Bestätigung':steps[phase];
     byId('steps').replaceChildren();
     steps.forEach((value,i)=>{
       const li=document.createElement('li');
@@ -2450,8 +3048,8 @@ function runJob(){
       result={...calc.finish(),tones:findTones(calc.output,cfg),name:input.name,id,run:job.run,mixed:input.channels===2,cfg,origin:input.origin,file:input.file};
       job.state='done';progress(4);
     }
-    if(state!=='running'){job.state=state;job.events=history;endJob(label,false);if(result)renderResult();return}
-  }else progress(1);
+    if(state!=='running'){job.state=state;job.events=history;if(state==='cancelled')result=partialResult();endJob(label,false);if(result)renderResult(complete());return}
+  }else progress(cfg.kind==='synth'?1:0,cfg.kind==='synth'?undefined:0);
   byId('reloadInfo').textContent=reloadText();
   function work(){
     if(!running()||job.id!==id)return;
@@ -2467,46 +3065,80 @@ function runJob(){
           if(detector&&!detector.step(50)){timer=setTimeout(confirm,0);return}
           result={...calc.finish(),tones:detector?detector.finish():null,name:input.name,id,run:job.run,mixed:input.channels===2,cfg,origin:input.origin,file:input.file};
           job.state='done';progress(4);endJob('Abgeschlossen');
-          renderResult();
+          whenLinked(renderResult);
         }catch(e){endJob('Berechnung fehlgeschlagen: '+e.message)}
       },600);
     }catch(e){endJob('Berechnung fehlgeschlagen: '+e.message)}
   }
-  timer=setTimeout(work,480);
+  // Die Übertragung ist nachgestellt, die Datei bleibt im Browser.
+  let sent=0;
+  function send(){
+    if(!running()||job.id!==id)return;
+    sent+=25;progress(0,sent);
+    if(sent<100){timer=setTimeout(send,120);return}
+    timer=setTimeout(()=>{if(running()&&job.id===id){progress(1);timer=setTimeout(work,480)}},120);
+  }
+  if(resumed||cfg.kind==='synth')timer=setTimeout(work,480);else timer=setTimeout(send,120);
 }
+// Der Teilstand reicht bis zum letzten bestätigten Frame. Er ist einsehbar, aber weder Export noch Projekteintrag.
+function partialResult(){
+  const {cfg,done,id,run,input}=job;
+  if(!done)return null;
+  const part={...input,length:done,pcm:input.pcm?.subarray(0,done)},calc=processor(part,cfg);
+  calc.process(0,done);
+  return {...calc.finish(),tones:findTones(calc.output,cfg),name:input.name,id,run,mixed:input.channels===2,cfg,origin:input.origin,file:input.file,partial:true};
+}
+const complete=()=>!!result&&!result.partial;
 function endJob(label,record=true){
   clearTimeout(timer);
   if(running())job.state='error';
   if(record&&job.events){observeJob(label);job.label=label;keepJob()}
+  whenLinked(()=>showEnd(label));
+}
+function showEnd(label){
+  byId('unlink').hidden=true;
   byId('jobTitle').textContent=label;
   byId('phase').textContent=label;
   byId('stopBox').hidden=byId('stop').hidden=true;
   byId('editJob').hidden=false;
   byId('openResult').hidden=!result;
-  if(!result)for(const li of Array.from(byId('steps').children)){
+  byId('openResult').textContent=complete()?'Ergebnisse öffnen →':'Teilstand ansehen →';
+  if(!complete())for(const li of Array.from(byId('steps').children)){
     if(li.className==='now'){li.className='';li.firstChild.textContent='Gestoppt'}
   }
   preview();showPage('run');
 }
-function renderResult(){
+function renderResult(open=true){
   const cfg=result.cfg,vals=cfg.values;
-  const chorus=cfg.modules.includes('chorus');
+  const examples=examplesIn(cfg),shown=showsExamples(cfg)&&complete(),chorus=shown&&cfg.modules.includes('chorus');
+  shownFindings=!shown?[]:examples.flatMap(m=>(m.id==='chorus'?findings:m.findings).map(e=>({...e,module:m.id,name:m.name})))
+    .sort((a,b)=>a.from-b.from||(a.module<b.module?-1:a.module>b.module?1:0));
+  active=0;
+  byId('moduleFilter').innerHTML='<option value="all">Alle Module</option>'+
+    examples.map(m=>'<option value="'+m.id+'">'+m.name+'</option>').join('');
+  byId('moduleFilter').hidden=examples.length<2;
+  byId('notComputed').hidden=shown||!examples.length;
+  byId('notComputed').textContent='Im Prototyp nicht berechnet: '+examples.map(m=>m.name).join(', ')+
+    '. Beispielbefunde gibt es nur für die unveränderte Beispieldatei ohne Signalweg'+(complete()?'.':' nach vollständigem Lauf.');
+  byId('download').disabled=byId('adopt').disabled=!complete();
+  trackViews={};sideCache={};
+  byId('channelHint').hidden=!stereo();
   count=result.output.length;pcm=result.output;byId('exportScope').value='all';byId('adoptHint').textContent='';
-  byId('resultFile').textContent=result.name+' · 48 kHz · Mono · '+seconds(count)+' · '+numberText(count)+' Frames';
-  byId('resultID').textContent='Auftrag '+result.id+' · Abgeschlossen';
+  byId('resultFile').textContent=result.name+' · 48 kHz · '+(stereo()?'Stereo':result.mixed?'Mono-Mischung':'Mono')+' · '+seconds(count)+' · '+numberText(count)+' Frames';
+  byId('resultID').textContent='Auftrag '+result.id+(complete()?' · Abgeschlossen':' · Abgebrochen · Unvollständig bei '+seconds(count));
   for(const id of ['frame','start','end'])byId(id).max=id==='end'?count:count-1;
   plot.setAttribute('aria-valuemax',count-1);
-  byId('chorusControls').hidden=byId('modelLegend').hidden=byId('eventSection').hidden=
-    byId('showEvents').parentElement.hidden=byId('showChorus').parentElement.hidden=!chorus;
+  byId('chorusControls').hidden=byId('modelLegend').hidden=byId('showChorus').parentElement.hidden=!chorus;
+  byId('eventSection').hidden=byId('showEvents').parentElement.hidden=!shownFindings.length;
   byId('showTones').parentElement.hidden=!result.tones;
   byId('showLevel').parentElement.hidden=byId('showSpec').parentElement.hidden=byId('specControls').hidden=!vals.size;
   byId('tableTrack').innerHTML=[['cursor','Alle Spuren am Cursor',true],['levels','Pegel',vals.size],['spectrum','Spektrum',vals.size],
-    ['tones','Töne',result.tones],['events','Effekte',chorus],['chorus','Chorus',chorus]].filter(o=>o[2])
+    ['tones','Töne',result.tones],['events','Befunde',shownFindings.length],['chorus','Chorus',chorus]].filter(o=>o[2])
     .map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
   byId('chorusControls').parentElement.classList.toggle('solo',!chorus);
   byId('reset').hidden=!chorus;
   byId('chorusControls').parentElement.classList.toggle('solo',!chorus);
-  byId('scope').textContent=chorus?'Chorus-Beispiel · konstruiert':'Lokale Signalverarbeitung · 48 kHz';
+  byId('scope').textContent=shownFindings.length?'Messwerte und Beispielbefunde':'Lokale Signalverarbeitung · 48 kHz';
   byId('levelResults').hidden=byId('atCursor').hidden=!vals.size;
   byId('overallRMS').textContent=dbText(result.rms);
   byId('overallPeak').textContent=dbText(result.peak);
@@ -2515,6 +3147,7 @@ function renderResult(){
   byId('clipping').textContent=result.peak>0?'Spitzenwert über 0 dBFS. Die WAV-Ausgabe begrenzt auf PCM 16 Bit.':'';
   updateExport();
   describe('resultChain',cfg);
+  for(const select of document.querySelectorAll('.trackView')){select.value='M';select.hidden=!stereo()||byId(select.dataset.track).parentElement.hidden}
   byId('inputAB').hidden=!vals.mode&&!vals.ratio&&!vals.lag;
   byId('modelHint').textContent='Die Regler verändern nur die gestrichelte Kurve. Du hörst das Prüfsignal.';
   byId("reset").onclick();
@@ -2526,7 +3159,7 @@ function renderResult(){
     }
   }
   setSignal(false);
-  showPage('results');
+  if(open)showPage('results');
 }
 function setSignal(original){
   pause();
@@ -2540,7 +3173,7 @@ function updateLevels(){
   if(!result||!result.windows.length)return;
   const index=Math.floor(cursor/result.cfg.values.hop);
   const part=levelWindows()[index];
-  byId('atCursor').textContent=(pcm===result.output?'Ausgang':'Eingang')+' · Fenster '+(index+1)+' · ['+part.from+', '+part.to+') · RMS '+
+  byId('atCursor').textContent=(pcm===result.output?'Ausgang':'Eingang')+viewText('showLevel')+' · Fenster '+(index+1)+' · ['+part.from+', '+part.to+') · RMS '+
     dbText(part.rms)+' · Peak '+dbText(part.peak);
 }
 // Höchstzahl der Spektralwerte je Export, für alle Formate gleich.
@@ -2583,6 +3216,7 @@ function exportWindows(){
 const spectrumValues=()=>exportWindows().length*(fftLength(result.cfg.values.size)/2+1);
 function updateExport(){
   if(!result)return;
+  if(!complete()){setText('exportHint','Teilstand · Export und Projekt brauchen einen abgeschlossenen Auftrag');return}
   byId('exportScope').options[1].disabled=!selection;
   if(!selection)byId('exportScope').value='all';
   const parts=[],vals=result.cfg.values,[from,to]=exportRange();
@@ -2592,7 +3226,7 @@ function updateExport(){
     if(result.tones)parts.push('Töne');
     if(!parts.length)parts.push('Abschlussstatus, keine Messwerte');
     if(vals.size&&spectrumValues()>spectrumLimit)parts.push('unvollständig, Spektrum zu groß, bitte Auswahl exportieren oder Schrittweite erhöhen');
-    if(result.cfg.modules.some(id=>exampleModules.includes(id)))parts.push('ohne Beispieldaten');
+    if(examplesIn(result.cfg).length)parts.push(showsExamples(result.cfg)?'ohne Beispieldaten':'ohne nicht berechnete Module');
   }
   setText('exportHint','Export · Auftrag '+result.id+' · '+(to-from===count?'':seconds(from)+' bis '+seconds(to)+' · ')+parts.join(' · '));
 }
@@ -2639,7 +3273,7 @@ function downloadParts(name,parts,type){
   link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function exportResult(){
-  if(!result)return;
+  if(!complete())return;
   const ext=byId('fileType').value;
   let payload;
   if(ext==='wav'){
@@ -2675,7 +3309,12 @@ byId('stop').onclick=()=>{
 };
 byId('continue').onclick=()=>{byId('stopBox').hidden=true;byId('stop').hidden=false;byId('stop').focus()};
 byId('confirmStop').onclick=()=>{
-  if(running()){job.state='cancelled';endJob('Abgebrochen · unvollständig')}
+  if(!running())return;
+  // Ein Abschluss vor der Bestätigung bleibt gültig.
+  const id=job.id;
+  job.stopping=true;byId('stopBox').hidden=byId('stop').hidden=true;
+  observeJob('Abbruch angefordert');keepJob();latestView();
+  setTimeout(()=>{if(running()&&job.id===id){job.state='cancelled';result=partialResult();endJob('Abgebrochen · unvollständig');if(result)whenLinked(()=>renderResult(false))}},700);
 };
 byId('download').onclick=exportResult;
 byId('fileType').onchange=byId('exportScope').onchange=updateExport;
@@ -2688,7 +3327,7 @@ for(const btn of byId('sources').querySelectorAll('button'))btn.onclick=()=>sour
 byId('demoResults').onclick=()=>{
   if(running())return;
   const id=++serial;
-  const cfg={kind:'demo',modules:['levels','tones','chorus'],summary:[['Pegel und Spektrum','1 024 / 256 Frames'],['Tonerkennung','Stimmenlimit 4 Töne'],['Chorus','Beispielbefunde']],
+  const cfg={kind:'demo',modules:['levels','tones','chorus'],summary:[['Pegel und Spektrum','1 024 / 256 Frames'],['Tonerkennung','Stimmenlimit 4 Töne'],['Chorus erkennen','Beispielbefunde']],
     values:{size:1024,hop:256,poly:4,speed:1.5,amount:4,delayMs:20}};
   const proc=processor({length:defaultData.length,pcm:defaultData},cfg);
   proc.process(0,defaultData.length);
@@ -2871,7 +3510,7 @@ function inspectSignal(){
     'Maximum bei '+numberText(bins.indexOf(peak)*rate/n)+' Hz · '+format(db(peak),3)+(ir?' dB':' dBFS'):'Stille');
 }
 function compareSources(){
-  const live=result?.cfg.kind==='synth';
+  const live=complete()&&result.cfg.kind==='synth';
   const base=live?result.cfg.values:{freq:440,gain:-18,attack:40,decay:200,sustain:60,release:450};
   let reference;
   if(live)reference=result.original;
@@ -2908,16 +3547,213 @@ function compareSources(){
   const rows=scores.map(({model,fit,test},i)=>{
     if(fit-anchor>1e-6){rank=i+1;anchor=fit}
     return '<tr><td>'+rank+'</td><td>'+model.engine+'</td><td>'+(model.synthCut||'–')+
-      '</td><td>'+format(fit,6)+'</td><td>'+(test===null?'Stille':format(test,6))+'</td></tr>';
+      '</td><td>'+format(fit,6)+'</td><td>'+(test===null?'Stille':format(test,6))+'</td><td><button data-model="'+i+'">Modell und Rest zeigen</button></td></tr>';
   });
-  panel.innerHTML=scores.length+' von '+candidates.length+' Varianten geprüft'+
+  panel.innerHTML=scores.length+' von '+candidates.length+' Varianten geprüft · '+(candidates.length-scores.length)+' offen'+
     (scores.length<candidates.length?' · Budget erschöpft':'')+
-    '<table><thead><tr><th>Rang</th><th>Quelle</th><th>Tiefpass (Hz)</th><th>Anpassung</th><th>Kontrolle</th></tr></thead><tbody>'+
+    '<table><thead><tr><th>Rang</th><th>Quelle</th><th>Tiefpass (Hz)</th><th>Anpassung</th><th>Kontrolle</th><th><span class="small">Ansicht</span></th></tr></thead><tbody>'+
     rows.join('')+'</tbody></table>';
+  for(const button of panel.querySelectorAll('button'))button.onclick=()=>{
+    const {model}=scores[+button.dataset.model],generate=oscillator({...base,...model});
+    abModel={a:{name:byId('hypTarget').textContent,pcm:reference},
+      b:{name:model.engine+(model.synthCut?' · Tiefpass '+numberText(model.synthCut)+' Hz':''),pcm:Float32Array.from({length:reference.length},(_,i)=>generate(i))}};
+    for(const [id,name] of [['abA','Referenz des Variantenvergleichs'],['abB','Gewähltes Modell']]){const o=byId(id).querySelector('[value=model]');o.hidden=false;o.textContent=name;byId(id).value='model'}
+    abChanged();abCompare();byId('abTitle').scrollIntoView({block:'start'});
+    if(!byId('abResult').hidden)byId('abResult').querySelector('[data-track=d]').click();
+  };
 }
 for(const id of ['probe','win','fftN'])byId(id).onchange=inspectSignal;
 byId('compare').onclick=compareSources;
 for(const id of ['single','add','sub','budget'])byId(id).oninput=()=>byId('ranking').textContent='Vergleich aktualisieren';
+// Hypothesenschleife mit vorbereiteten Fehlerwerten je Modellstruktur. Ablauf, Annahme und Abbruch folgen den Eingaben.
+const loopStages={
+  // share: Restfehler nach Ergänzen der Stufe, bezogen auf den Stand davor.
+  E:{name:'Equalizer',change:'EQ −9 dB bei 2,4 kHz ergänzt',clue:'Obertöne über 1,5 kHz sind zu stark',share:3/7,rivals:['K','X']},
+  C:{name:'Chorus',change:'Chorus 2 Hz · 3 ms ergänzt',clue:'Abweichung schwankt mit 2 Hz',share:1/3,rivals:['F']},
+  D:{name:'Delay',change:'Delay 140 ms · 25 % ergänzt',clue:'Rest wiederholt sich nach 140 ms',share:1/3,rivals:['R']},
+  F:{name:'Flanger',change:'Flanger 2 Hz · 4 ms ergänzt',share:.85},
+  P:{name:'Phaser',change:'Phaser mit vier Stufen ergänzt',share:.92},
+  V:{name:'Vibrato',change:'Vibrato 2 Hz · 12 Cent ergänzt',share:.8},
+  T:{name:'Tremolo',change:'Tremolo 2 Hz · 25 % ergänzt',share:.78},
+  R:{name:'Reverb',change:'Reverb 0,6 s · 20 % ergänzt',share:.82},
+  X:{name:'Distortion',change:'Weiche Sättigung ergänzt',share:.96},
+  K:{name:'Kompressor',change:'Kompressor −18 dBFS · 4 zu 1 ergänzt',share:.94}};
+// Nach so vielen erfolglosen Schritten in Folge gilt die Suche als konvergiert.
+const loopLimit=3;
+let loop=null,loopTimer=0;
+const chainText=(have,swapped)=>['Sägezahn 440 Hz',...(swapped?[...have].reverse():have).map(t=>loopStages[t].name)].join(' → ');
+const loopRule=key=>byId('loopRule'+key).value;
+const loopKeys=rule=>Object.keys(loopStages).filter(key=>loopRule(key)===rule);
+// Zahl der geordneten Ketten, die alle Vorgaben erfüllen, einschließlich der Quelle ohne Effekt.
+function loopSpace(){
+  const must=loopKeys('must'),types=[...must,...loopKeys('free')],most=byId('loopStages').valueAsNumber,repeat=byId('loopRepeat').checked;
+  let total=0;
+  (function grow(chain){
+    if(must.every(key=>chain.includes(key)))total++;
+    if(chain.length<most)for(const key of types)if(repeat||!chain.includes(key))grow([...chain,key]);
+  })([]);
+  return total;
+}
+// Vorgegebene Stufen stehen in jeder Hypothese. Der Rest priorisiert Familien mit passendem Hinweis.
+function loopPlan(must,free,most,repeat){
+  let have=[...must];
+  const plan=[{have,change:must.length?'Quelle mit vorgegebenen Stufen':'Nur die Quelle, ohne Effekt',error:()=>must.reduce((e,key)=>e*loopStages[key].share,.42)}];
+  const add=(key,share)=>plan.push({have:[...have,key],change:loopStages[key].change,error:e=>e*share});
+  for(const key of Object.keys(loopStages)){
+    if(!free.includes(key)||have.length>=most)continue;
+    const {share,rivals=[]}=loopStages[key];
+    for(const rival of rivals)if(free.includes(rival))add(rival,1.03);
+    if(key==='D')plan.push({have:[...have,key],change:'Delay 140 ms · 100 % ergänzt',error:()=>null});
+    add(key,share);have=[...have,key];
+    if(key==='E')plan.push({have,change:'EQ-Güte auf 3 erhöht',error:e=>e*1.17});
+  }
+  if(repeat&&have.length&&have.length<most)plan.push({have:[...have,have.at(-1)],change:'Zweite Stufe '+loopStages[have.at(-1)].name+' ergänzt',error:e=>e*1.01});
+  if(have.length>1)plan.push({have,swapped:true,change:'Reihenfolge der Stufen getauscht',error:e=>e});
+  plan.push({have,change:'Grundfrequenz auf 440,1 Hz verschoben',error:e=>e*.9995},
+    {have,change:'Quellpegel um 0,5 dB angehoben',error:e=>e*1.04},{have,change:'Startphase um 5° gedreht',error:e=>e*1.02});
+  return plan;
+}
+function loopProblem(){
+  for(const id of ['loopStages','loopBudget','loopGain']){
+    const input=byId(id),bad=!input.validity.valid||!Number.isFinite(input.valueAsNumber);
+    input.toggleAttribute('aria-invalid',false);
+    if(bad){
+      input.setAttribute('aria-invalid','true');
+      return input.parentElement.firstChild.textContent.trim()+': '+(input.step==='1'?'ganze Zahl ':'')+'von '+input.min+' bis '+input.max+' eingeben.';
+    }
+  }
+  const must=loopKeys('must'),most=byId('loopStages').valueAsNumber;
+  if(must.length>most)return 'Widerspruch: '+must.length+' Familien vorgegeben ('+must.map(key=>loopStages[key].name).join(', ')+'), höchstens '+most+(most===1?' Stufe':' Stufen')+' je Kette.';
+  return '';
+}
+function loopFinish(reason,partial){loop.reason=reason;loop.partial=partial;clearInterval(loopTimer);loopTimer=0}
+function loopAdvance(){
+  if(loop?.reason||loopProblem())return drawLoop();
+  if(!loop){
+    const must=loopKeys('must'),free=loopKeys('free'),allowed=[...must,...free];
+    loop={plan:loopPlan(must,free,byId('loopStages').valueAsNumber,byId('loopRepeat').checked),must,space:loopSpace(),log:[],active:null,series:0,reason:'',partial:false,allowed,
+      budget:byId('loopBudget').valueAsNumber,gain:byId('loopGain').valueAsNumber};
+  }
+  const p=loop.plan[loop.log.length],before=loop.active,value=p.error(before?.value);
+  const e={id:'H'+(loop.log.length+1),parent:before?.id??'–',have:p.have,swapped:!!p.swapped,change:p.change,value,before:before?.value??null,accepted:false};
+  if(!before){e.accepted=true;e.verdict='Ausgangsstand'}
+  else if(value===null)e.verdict='Verworfen · Render nicht endlich';
+  else if(value<before.value){
+    e.accepted=true;e.enough=(before.value-value)/before.value*100>=loop.gain-1e-9;
+    e.verdict=e.enough?'Angenommen':'Angenommen · unter Mindestverbesserung, zählt als erfolglos';
+  }else e.verdict=value===before.value?'Gleichwertig · als Alternative behalten':'Verworfen · Fehler steigt';
+  loop.series=!before||e.enough?0:loop.series+1;
+  if(e.accepted)loop.active=e;
+  loop.log.push(e);
+  const spent=loop.log.length>=loop.budget;
+  if(loop.series>=loopLimit)loopFinish('Konvergenz · '+loopLimit+' erfolglose Schritte in Folge'+(spent?', Budget zugleich erschöpft':''),false);
+  else if(spent)loopFinish('Budget erschöpft nach '+loop.log.length+(loop.log.length===1?' Schritt':' Schritten'),true);
+  else if(loop.log.length===loop.plan.length)loopFinish('Keine zusätzliche Evidenz · keine weiteren Vorschläge',false);
+  drawLoop();
+}
+const loopDiff=e=>e.before===null||e.value===null?'–':(e.value>e.before?'+':'')+format((e.value-e.before)/e.before*100,2)+' %';
+const loopValue=v=>v===null?'nicht endlich':format(v,5);
+function loopClue(have){
+  const missing=['E','C','D'].find(key=>!have.includes(key));
+  return !missing?'Kein Muster über der Schwelle':loopStages[missing].clue+(loop.allowed.includes(missing)?'':' · '+loopStages[missing].name+' ist ausgeschlossen');
+}
+// Gültige Modelle nach Fehler. Gleiche Werte teilen den Rang.
+function loopRanking(){
+  const list=loop.log.filter(e=>e.value!==null).sort((a,b)=>a.value-b.value).slice(0,5);
+  let rank=0,last=-1;
+  return list.map((e,i)=>{if(e.value!==last){rank=i+1;last=e.value}return {...e,rank}});
+}
+function drawLoop(){
+  const problem=loop?'':loopProblem(),last=loop?.log.at(-1),done=!!loop?.reason,auto=!!loopTimer;
+  byId('loopRules').disabled=!!loop;
+  for(const label of byId('loopFamilies').children)label.dataset.rule=label.lastChild.value;
+  const families=loopKeys('must').length+loopKeys('free').length;
+  const space=loop?.space??(problem?0:loopSpace());
+  byId('loopSpace').textContent=space?'Suchraum: '+numberText(space)+(space===1?' Kette':' Ketten')+' aus '+(families===1?'1 Familie':families+' Familien')+'. Geprüft werden höchstens 64 verschiedene Ketten, vielversprechende zuerst.':'';
+  byId('loopStep').textContent=loop?'Nächster Schritt':'Schleife starten';
+  byId('loopStep').disabled=!!problem||done||auto;
+  byId('loopRun').textContent=auto?'Anhalten':'Automatisch weiter';
+  byId('loopRun').disabled=!!problem||done;
+  byId('loopStop').disabled=!loop||done;byId('loopReset').disabled=!loop;
+  setText('loopState',problem||(!loop?'Bereit. Die Eingaben sind bis zum Zurücksetzen gesperrt, sobald die Schleife läuft.':
+    (done?loop.reason+(loop.partial?' · Unvollständig':''):'Schritt '+loop.log.length)+' · Budget '+loop.log.length+' von '+loop.budget+
+    ' · Erfolglos in Folge '+loop.series+' von '+loopLimit+' · Bester Fehler '+loopValue(loop.active.value)+' ('+loop.active.id+')'));
+  const parent=last&&loop.log.find(e=>e.id===last.parent);
+  const cards=[['Hypothese',last?last.id+' aus '+(parent?.id??'der Aufnahme')+': '+last.change:'Vorschlag aus dem Rest bilden'],
+    ['Rendern',last?chainText(last.have,last.swapped):'Vollständiges Modell erzeugen'],
+    ['Rest bilden',last?(last.value===null?'Kein gültiger Rest':loopClue(last.have)):'Aufnahme minus Modell'],
+    ['Bewerten',last?'Fehler '+loopValue(last.value)+(loopDiff(last)==='–'?'':' · '+loopDiff(last)):'Fehler mit dem aktiven Stand vergleichen'],
+    ['Entscheiden',last?last.verdict:'Annehmen, verwerfen oder beenden']];
+  byId('loopSteps').innerHTML=cards.map(([name,text],i)=>'<li><strong>'+(i+1)+' · '+name+'</strong>'+text+'</li>').join('');
+  byId('loopResult').hidden=!done;
+  byId('loopPlot').innerHTML=byId('loopTable').innerHTML='';
+  if(!loop)return;
+  if(done){
+    const lost=loop.active.have.filter(key=>!'KD'.includes(key)).map(key=>loopStages[key].name);
+    const tried=new Set(loop.log.flatMap(e=>e.have)),open=loop.allowed.filter(key=>!tried.has(key)).map(key=>loopStages[key].name);
+    const chains=new Set(loop.log.map(e=>(e.swapped?[...e.have].reverse():e.have).join(''))).size;
+    byId('loopResult').innerHTML='<strong>Bestes Modell '+loop.active.id+' · Fehler '+loopValue(loop.active.value)+'</strong><p>'+
+      chainText(loop.active.have,loop.active.swapped)+'</p><ol>'+loopRanking().map(e=>'<li value="'+e.rank+'">'+e.id+' · '+loopValue(e.value)+' · '+
+      chainText(e.have,e.swapped)+' · '+e.change+'</li>').join('')+'</ol>'+
+      '<p>'+chains+' von '+numberText(loop.space)+' Ketten geprüft.'+(open.length?' Nicht geprüfte Familien: '+open.join(', ')+'.':'')+
+      (loop.must.length?' Vom Nutzer vorgegeben, nicht erkannt: '+loop.must.map(key=>loopStages[key].name).join(', ')+'.':'')+'</p>'+
+      '<button id="loopOpen">Bestes Modell in „Einrichten“ öffnen</button><p>Ersetzt dort Quelle und Modulauswahl.'+
+      (lost.length?' Nicht übernommen, weil im Signalweg des Prototyps nicht vorhanden: '+lost.join(', ')+'.':'')+'</p>';
+    byId('loopOpen').onclick=loopHandover;
+  }
+  // Fehler je Schritt auf logarithmischer Achse. Die Linie folgt dem aktiven Stand.
+  const x=i=>50+i*(570/Math.max(1,loop.plan.length-1)),y=v=>14+(Math.log10(.5)-Math.log10(v))*78;
+  let svg='',line='',active=null;
+  for(const v of [.4,.1,.02])svg+='<path stroke="#c9dade" d="M44 '+y(v)+'H630"/><text x="38" y="'+(y(v)+4)+'" text-anchor="end">'+numberText(v)+'</text>';
+  loop.log.forEach((e,i)=>{
+    if(e.accepted)active=e.value;
+    line+=(i?'L':'M')+x(i)+' '+y(active);
+  });
+  svg+='<path fill="none" stroke="#006c64" stroke-width="2.5" d="'+line+'"/>';
+  loop.log.forEach((e,i)=>{
+    svg+=e.value===null?'<text x="'+x(i)+'" y="26" text-anchor="middle">✕</text>':
+      '<circle cx="'+x(i)+'" cy="'+y(e.value)+'" r="5" stroke="'+(e.accepted?'#006c64':'#8a5a00')+'" stroke-width="2" fill="'+(e.accepted?'#006c64':'#fff')+'"/>';
+    svg+='<text x="'+x(i)+'" y="150" text-anchor="middle">'+e.id+'</text>';
+  });
+  byId('loopPlot').innerHTML='<h3>Fehler je Schritt</h3><svg viewBox="0 0 640 156" role="img" aria-label="Fehler je Schritt, Werte in der Tabelle darunter">'+svg+
+    '</svg><small>● angenommen · ○ nicht übernommen · ✕ nicht endlich · Linie: aktiver Stand</small>';
+  byId('loopTable').innerHTML='<table><thead><tr>'+['Kennung','Aus','Änderung','Fehler','Zum aktiven Stand','Entscheidung'].map(t=>'<th scope="col">'+t+'</th>').join('')+
+    '</tr></thead><tbody>'+[...loop.log].reverse().map(e=>'<tr'+(e===loop.active?' class="best"':'')+'>'+[e.id+(e===loop.active?' · aktiv':''),e.parent,e.change,loopValue(e.value),loopDiff(e),e.verdict]
+    .map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function loopPause(){clearInterval(loopTimer);loopTimer=0}
+function loopHandover(){
+  const have=loop.active.have;
+  editSynth();
+  enabled.clear();enabled.add('levels');
+  if(have.includes('K'))enabled.add('comp');
+  if(have.includes('D'))enabled.add('echo');
+  for(const [key,value] of [['engine','Oszillator'],['wave','Sägezahn'],['freq',440],
+    ...(have.includes('K')?[['threshold',-18],['ratio',4]]:[]),
+    ...(have.includes('D')?[['lag',140],['feedback',25]]:[])])setDraftParameter(key,value);
+  selectModule(modules.find(m=>enabled.has(m.id)));preview();
+}
+// Öffnet eine neue Schleife mit übernommenen Grenzen.
+function openLoop(values){
+  loopPause();loop=null;
+  for(const [id,value] of Object.entries(values))byId(id).value=value;
+  showPage('hyp');byId('loopStep').focus();
+}
+byId('loopStep').onclick=loopAdvance;
+byId('loopRun').onclick=()=>{
+  if(loopTimer){loopPause();return drawLoop()}
+  loopTimer=setInterval(()=>{if(byId('hyp').hidden){loopPause();drawLoop()}else loopAdvance()},900);
+  loopAdvance();
+};
+byId('loopStop').onclick=()=>{loopFinish('Abgebrochen',true);drawLoop()};
+byId('loopReset').onclick=()=>{loopPause();loop=null;drawLoop();byId('loopStep').focus()};
+byId('loopRules').oninput=drawLoop;
+byId('loopFamilies').innerHTML=Object.entries(loopStages).sort((a,b)=>a[1].name.localeCompare(b[1].name,'de')).map(([key,{name}])=>
+  '<label>'+name+'<select id="loopRule'+key+'"><option value="free">Frei</option><option value="must">Vorgeben</option><option value="never">Ausschließen</option></select></label>').join('');
+for(const [id,rule] of [['loopFree','free'],['loopNone','never']])byId(id).onclick=()=>{
+  for(const key of Object.keys(loopStages))byId('loopRule'+key).value=rule;
+  drawLoop();
+};
 byId('navLab').onclick=()=>showPage('lab');
 byId('navHyp').onclick=()=>showPage('hyp');
 // Die Fallpaare beschreiben eine Auswahl und deren vorbereitete Anzeige je Aufgabe.
@@ -3604,6 +4440,78 @@ for(const row of instructions.trim().split('\n')){
   const defaults=fields.map(f=>f.initial);
   task.flow={route,action,expected,exception,fields,defaults,values:defaults.slice(),phase:'edit',revision:0};
 }
+// Analysemodule mit vorbereiteten Befunden. Felder, Grenzen und Ausgabe stammen aus der genannten Werkstattaufgabe.
+// Je Zeile Kennung, Aufgabe, Modulname, Vorleistungen und Befunde als „von-bis Art Text: Erklärung“ in ms.
+// Art: + erkannt, - nicht erkannt, ? unbestimmt, ! Messlücke.
+const analysisCatalog=`
+#Grundmerkmale und Töne
+tonverlauf|Tonspur verfolgen|Tonverlauf und Lautstärke|tones|0-1500 + Durchgehende Tonspur: Eine Spur mit relativem Pegel und Grenzen.;1500-2000 ? Verlauf unsicher: Die Zuordnung zur bisherigen Spur ist nicht eindeutig.
+#Musik
+akkorde|Akkorde prüfen|Akkorde erkennen|tones|0-800 + C-Dur: Tonklassen C, E und G.;800-1000 ? Wechsel uneindeutig: Zwei Akkorde überlappen im Zeitfenster.;1000-2000 + G-Dur: Tonklassen G, H und D.
+noten|Noten übertragen|Noten transkribieren|tones,tonverlauf|0-500 + C4: Beginn, Dauer und Anschlag sind bestimmt.;500-1000 + E4: Beginn, Dauer und Anschlag sind bestimmt.;1000-1600 + G4: Beginn, Dauer und Anschlag sind bestimmt.;1600-2000 ? Notenende offen: Der Ton klingt über das Ende der Aufnahme hinaus.
+stimmen|Stimmen trennen|Gesang und Instrumente|tones|0-1200 + Quelle A: Anonyme Spur mit Kennung A.;1200-2000 ? Trennung unsicher: Zwei Quellen überlappen stark.
+tonart|Tonvorrat|Tonart und Tonleiter|tones|0-2000 ? C-Dur oder a-Moll: Der Tonvorrat passt zu beiden Tonarten.
+harmonie|Harmonie prüfen|Harmonische Funktion|akkorde,tonart|0-800 + Tonika: Bezogen auf C-Dur.;800-1000 ? Kontext fehlt: Der Akkord ist in diesem Bereich nicht bestimmt.;1000-2000 + Dominante: Bezogen auf C-Dur.
+refrain|Refrain finden|Refrain finden||0-2000 - Kein Refrain: Kein Abschnitt wiederholt sich in der Mindestdauer.
+abschnitte|Abschnitte gliedern|Struktur und Instrumente||0-1000 + Abschnitt A: Zusammenhängender Abschnitt.;1000-2000 + Abschnitt B: Klangfarbe und Harmonie wechseln an der Grenze.
+#Rhythmus
+tempo|Tempo messen|Tempo und Beats|anschlaege|0-2000 + 120 BPM: Halbes und doppeltes Tempo bleiben als Alternative.
+takt|Taktkarte|Takt und Tempokarte|tempo|0-2000 ? Taktart offen: Ein Takt reicht nicht zur Unterscheidung von 3er und 4er.
+groove|Groove messen|Swing und Groove|tempo|0-2000 ? Zu wenige Paare: Das Swing-Verhältnis braucht mehr Achtelpaare.
+#Effekte
+flanger|Flanger|Flanger erkennen||0-1500 - Kein Flanger: Keine bewegte Kammstruktur bis 10 ms.;1500-2000 ? Flanger unbestimmt: Zu kurzer Abschnitt für eine Modulationsperiode.
+phaser|Phaser|Phaser erkennen||0-2000 - Kein Phaser: Keine wandernden Kerben im Prüfband.
+vibrato|Vibrato|Vibrato erkennen|tonverlauf|0-1500 + 2,0 Hz Vibrato: Der Tonhöhenverlauf schwankt periodisch.;1500-2000 ! Träger fehlt: Ohne stabile Tonspur gibt es keine Messung.
+tremolo|Tremolo|Tremolo erkennen|levels|0-2000 - Kein Tremolo: Der Pegelverlauf zeigt keine periodische Schwankung.
+delays|Echozeiten|Delay erkennen||0-500 ! Beobachtung zu kurz: Echos bis 500 ms sind hier noch nicht prüfbar.;500-2000 - Kein Echo: Keine Wiederholung bis 500 ms.
+hall|Hall erkennen|Reverb erkennen||0-1700 - Kein Hall: Kein abklingender Nachlauf nach den Signalenden.;1700-2000 ? Nachlauf abgeschnitten: Die Aufnahme endet vor dem Abklingen.
+verzerrung|Verzerrung erkennen|Distortion erkennen||0-1200 - Keine Verzerrung: Keine zusätzlichen Obertöne über der Schwelle.;1200-1400 + Verzerrung: Ungeradzahlige Obertöne steigen gemeinsam an.;1400-2000 - Keine Verzerrung: Keine zusätzlichen Obertöne über der Schwelle.
+effektkombi|Effektkombination|Kombinierte Effekte|chorus,flanger,phaser,vibrato,tremolo,delays|0-1500 + Chorus allein: Vibrato bleibt als schwächere Erklärung erhalten.;1500-2000 ? Kombination offen: Mehrere Einzelurteile sind unbestimmt.
+stereobreite|Stereobreite|Chorus-Stereobreite|chorus|0-2000 ! Nur ein Kanal: Eine Aussage zur Breite braucht zwei Kanäle.
+effektfolge|Reihenfolge prüfen|Reihenfolge der Effekte|effektkombi|0-2000 ? Reihenfolge offen: Beide Folgen erklären das Signal gleich gut.
+#Klangmerkmale
+teiltoene|Teiltöne verfolgen|Obertöne und Teiltöne|tones|0-1500 + 4 Teiltonbahnen: Die Frequenzen liegen nahe an ganzzahligen Vielfachen.;1500-2000 ? Bahnen kreuzen sich: Die Zuordnung der oberen Teiltöne ist unsicher.
+formanten|Formanten messen|Formanten und Hüllkurve||0-900 + 2 Formanten: Zwei stabile Maxima der Hüllkurve.;900-2000 ? Dritter Formant unsicher: Das Maximum wechselt zwischen den Fenstern.
+mel|Mel und MFCC|Mel-Spektrogramm und MFCC||0-2000 + 40 Bänder berechnet: Je Fenster 40 Mel-Bänder und 13 Koeffizienten.
+klangfarbe|Klangfarbe messen|Spektrale Klangmerkmale||0-2000 + Schwerpunkt 1 280 Hz: Mittelwert über alle Fenster mit Energie.
+anschlaege|Anschläge finden|Transienten und Onsets||0-100 + Anschlag 1: Deutlicher Energieanstieg.;500-600 + Anschlag 2: Deutlicher Energieanstieg.;1000-1100 + Anschlag 3: Deutlicher Energieanstieg.;1500-1600 ? Schwacher Anstieg: Knapp unter der Schwelle.
+rauschprofil|Rauschprofil|Rauschprofil und Modulation||0-2000 ! Keine Rauschpause: Das Profil braucht einen Abschnitt ohne Nutzsignal.
+skalen|Skalen vergleichen|CQT und Wavelet||0-100 ! Randbereich: Tiefe Bänder sind am Anfang nicht vollständig gestützt.;100-1900 + 12 Bins je Oktave: Koeffizienten im gültigen Zeitbereich.;1900-2000 ! Randbereich: Tiefe Bänder sind am Ende nicht vollständig gestützt.
+signalbezug|Signalbezug|Hilbert, Korrelation, Cepstrum||0-2000 + Momentanamplitude: Analytisches Signal über die gesamte Aufnahme.
+#Raum und Stereo
+nachhall|Nachhall untersuchen|Nachhallzeit||0-2000 ! Kein Abklingen: Ohne freien Abklingabschnitt gibt es keine Nachhallzeit.
+stereobild|Stereobild prüfen|Stereobild und Panorama||0-2000 ! Nur ein Kanal: Die Paaranalyse braucht zwei Kanäle.
+richtung|Richtung schätzen|Richtung der Quelle||0-2000 ! Nur ein Kanal: Die Ortung braucht mehrere Mikrofone mit bekannter Geometrie.
+#Pegel und Qualität
+lautheit|Lautheit messen|Lautheit und True Peak||0-400 ! Erster Block: Ein vollständiger Messblock dauert 400 ms.;400-2000 + −23,4 LUFS: Integrierte Lautheit der gültigen Blöcke.
+maskierung|Maskierung|Maskierung||0-2000 + 2 verdeckte Bänder: Zwei Hörbänder liegen unter der Schwelle.
+defekte|Defekte reparieren|Clipping und Dropouts||0-1500 - Keine Defekte: Keine begrenzten Spitzen und keine Aussetzer.;1500-1503 + Dropout: Drei Millisekunden ohne Signal.;1503-2000 - Keine Defekte: Keine begrenzten Spitzen und keine Aussetzer.
+klirr|Verzerrung messen|THD und Intermodulation||0-2000 ? Prüfton unbekannt: Ohne bekannte Anregung bleibt der Klirrfaktor offen.
+#Synthese und Filter
+syntheseart|Syntheseart erkennen|Syntheseverfahren erkennen||0-2000 ? Mehrere Verfahren: Additive und subtraktive Synthese erklären das Signal.
+patch|Patch schätzen|Synthesizer-Parameter|syntheseart|0-2000 ? Attack 35 bis 45 ms: Nur die Hüllkurve lässt sich eingrenzen.
+filterblind|Blindschätzung|Filter ohne Referenz||0-2000 ? Zwei Topologien: Tiefpass zweiter und vierter Ordnung passen beide.
+filterfahrt|Filterfahrt|Filterverlauf|filterblind|0-1500 + Grenze steigt: Von 800 auf 1 400 Hz.;1500-2000 ! Verlauf unterbrochen: Das Signal regt den Filterbereich nicht an.
+`;
+{
+  let group='';
+  for(const line of analysisCatalog.trim().split('\n')){
+    if(line.startsWith('#')){group=line.slice(1);continue}
+    const [id,taskName,name,needs,list]=line.split('|'),task=byTask.get(taskName);
+    const prepared=list.split(';').map(text=>{
+      const [,from,to,sign,label,detail]=text.match(/^(\d+)-(\d+) ([-+?!]) (.+?): (.+)$/);
+      return {from:from*rate/1000,to:to*rate/1000,kind:{'+':'hit','-':'none','?':'open','!':'gap'}[sign],label,detail};
+    });
+    const fields=task.flow.fields.map((f,i)=>{
+      const [,label,unit='']=f.label.match(/^(.+?)(?: \((.+)\))?$/),key=id+'_'+(i+1);
+      return f.options?[key,f.label,f.options,f.initial]:[key,label,unit,f.min,f.max,f.initial,f.decimal?.1:1];
+    });
+    const mod={id,group,name,fields,task:taskName,terms:taskName+' '+searchTerms[taskName],needs:needs?needs.split(','):[],
+      findings:prepared,check:values=>task.flow.check?.(values),
+      info:'Liefert: '+task.flow.expected+'. Die Beispielbefunde ändern sich mit den Werten nicht.'};
+    blocks.push(mod);modules.push(mod);exampleModules.push(id);
+  }
+}
 function requireOrder(name,equal=false){
   const task=byTask.get(name);
   task.flow.check=values=>{
@@ -3906,6 +4814,8 @@ function bindLocalActions(){
       byId('localPair').open=true;byId('localPair').scrollIntoView({block:'start'});
     });
   }
+  for(const [name,mode] of [["Filter messen",'filter'],["Kennlinie schätzen",'kennlinie'],["Aufnahmen abgleichen",'abgleich'],["Fehler lokalisieren",'ort']])
+    bindTool(name,'Beispielpaar im Quellenvergleich öffnen',()=>openPair(mode));
   bindTool("Module kombinieren",'Pegel und Chorus am Prüfsignal einrichten',values=>{
     showPage('setup');
     sourceType('demo');
@@ -3928,8 +4838,8 @@ function bindLocalActions(){
   bindTool("Impulsantwort falten",'Einheitsimpuls des aktuellen Filters anzeigen',()=>{
     byId('probe').value='Filter-IR';showPage('lab');
   });
-  bindTool("Raumantwort messen",'Analytische Filter-IR zum Vergleich öffnen',()=>{
-    byId('probe').value='Filter-IR';showPage('lab');
+  bindTool("Raumantwort messen",'Beispielraum öffnen',()=>{
+    showPage('lab');byId('roomExample').click();byId('roomTitle').scrollIntoView({block:'start'});
   });
   bindTool("Messsignal vorbereiten",'Pegelprobe im Prüflabor öffnen',()=>{
     showPage('checks');
@@ -3981,20 +4891,30 @@ function bindLocalActions(){
     byId('probe').value='Eingang';showPage('lab');
   });
   for(const name of ["Syntheseart erkennen","Patchvarianten"]){
-    bindTool(name,'Familie und Budget im Quellenvergleich prüfen',values=>{
+    bindTool(name,'Familie und Budget im Variantenvergleich prüfen',values=>{
       byId('single').checked=values[0]==='Alle';
       byId('add').checked=values[0]!=='Subtraktiv';
       byId('sub').checked=values[0]!=='Additiv';
       byId('budget').value=values[1];showPage('hyp');
     });
   }
-  bindTool("Kandidaten bilden",'Budget für den Quellenvergleich übernehmen',values=>{
+  bindTool("Kandidaten bilden",'Budget für den Variantenvergleich übernehmen',values=>{
     byId('budget').value=values[1];showPage('hyp');
   });
   bindTool("Bericht erstellen",'Berichtsformat im Ergebnis wählen',values=>{
     if(!result)return;
     showPage('results');byId('fileType').value=values[0].toLowerCase();updateExport();byId('fileType').focus();
   });
+  bindTool("Rest erneut analysieren",'Schrittzahl in die Hypothesenschleife übernehmen',v=>openLoop({loopBudget:v[1]}));
+  bindTool("Suche beenden",'Budget und Toleranz in die Hypothesenschleife übernehmen',v=>openLoop({loopBudget:v[0],loopGain:Number((v[1]*100).toPrecision(6))}));
+  bindTool("Suche verfeinern",'Restbudget in die Hypothesenschleife übernehmen',v=>openLoop({loopBudget:v[1]}));
+  bindTool("Annahmen festlegen",'Stufenzahl in die Hypothesenschleife übernehmen',v=>openLoop({loopStages:v[1]}));
+  bindTool("Gleichzeitige Töne",'Stimmenlimit in die Tonerkennung übernehmen',editBlock('tones',['poly']));
+  bindTool("Chorus suchen",'Modul „Chorus erkennen“ einrichten',editBlock('chorus',[]));
+  for(const mod of modules.filter(m=>m.task&&!byTask.get(m.task).flow.tool)){
+    bindTool(mod.task,'Modul „'+mod.name+'“ mit diesen Werten einrichten',editBlock(mod.id,mod.fields.map(f=>f[0])));
+    byTask.get(mod.task).flow.tool.step=mod.fields.map(f=>f[6]??0);
+  }
   byTask.get("Flankensteilheit").flow.tool.step=[0,1];
   byTask.get("Pegel und Spektrum").flow.tool.step=[0, 1, 1];
   byTask.get("Chorus schätzen").flow.tool.step=[0, 0.1];
@@ -4009,10 +4929,10 @@ function bindLocalActions(){
 function taskBindingProblem(task){
   const v=task.flow.confirmed;
   switch(task.name){
-    case "Befunde ausgeben":if(!result||v[0]!=='Gesamt')return 'Der lokale Export benötigt einen abgeschlossenen Gesamtauftrag.';break;
-    case "Kandidaten bilden":if(v[0]!=='Quelle')return 'Der Quellenvergleich verwendet die Quelle vor der Effektkette.';break;
+    case "Befunde ausgeben":if(!complete()||v[0]!=='Gesamt')return 'Der lokale Export benötigt einen abgeschlossenen Gesamtauftrag.';break;
+    case "Kandidaten bilden":if(v[0]!=='Quelle')return 'Der Variantenvergleich verwendet die Quelle vor der Effektkette.';break;
     case "Impulsantwort falten":if(v[0]!=='Einheitsimpuls'||v[1]!=='Mono')return 'Die lokale Filteransicht verwendet einen Mono-Einheitsimpuls.';break;
-    case "Audio ausgeben":if(!result||v[0]!=='WAV'||v[1]!=='Mono')return 'Der lokale Export braucht ein fertiges Ergebnis im Profil WAV und Mono.';break;
+    case "Audio ausgeben":if(!complete()||v[0]!=='WAV'||v[1]!=='Mono')return 'Der lokale Export braucht ein fertiges Ergebnis im Profil WAV und Mono.';break;
     case "Flankensteilheit":if(v[0]!=='2')return 'Der lokale Filter hat die Ordnung zwei.';break;
     case "Analyseprofil":if(v[0]!=='Standard')return 'YAML und Kommandozeilenwerte erfordern den entsprechenden Zugang.';break;
     case "Rest abhören":
@@ -4023,9 +4943,9 @@ function taskBindingProblem(task){
       if(task.flow.fields.some((field,i)=>field.initial!==v[i]))return 'Der lokale Vergleich stellt nur das Standardpaar ohne zusätzliche Ausrichtung bereit.';
       break;
     case "Chorus schätzen":if(v[0]!=='Gesamt')return 'Die lokale Modellkurve arbeitet mit der vollständigen Mono-Spur.';
-      if(!result?.cfg.modules.includes('chorus'))return 'Zuerst das lokale Chorus-Beispiel öffnen.';
+      if(!complete()||!result.cfg.modules.includes('chorus')||!showsExamples(result.cfg))return 'Zuerst das lokale Chorus-Beispiel öffnen.';
       break;
-    case "Bericht erstellen":if(!result||v[1]!=='Gesamt')return 'Der lokale Export braucht ein abgeschlossenes Ergebnis mit Gesamtumfang.';break;
+    case "Bericht erstellen":if(!complete()||v[1]!=='Gesamt')return 'Der lokale Export braucht ein abgeschlossenes Ergebnis mit Gesamtumfang.';break;
     case "Pegel und Spektrum":if(v[0]!=='Mono')return 'Die lokale Messspur ist mono.';break;
     case "Transformation":if(v[0]!=='FFT')return 'Das lokale Werkzeug berechnet die Vorwärts-FFT.';break;
   }
@@ -4980,7 +5900,7 @@ function showTask(task){
   shortcuts.replaceChildren();
   for(const action of task.actions||[]){
     const button=taskButton(shortcuts,action.label,action.open);
-    if(action.label==='Ergebnis exportieren'&&!result){
+    if(action.label==='Ergebnis exportieren'&&!complete()){
       button.textContent='Erst einen Auftrag einrichten';button.onclick=()=>showPage('setup');
     }
   }
@@ -5270,9 +6190,9 @@ function newID(prefix){
   do id=prefix+randomHex(4);while(used.has(id));
   return id;
 }
-// Wirksame Einstellungen ohne Beispieldaten. Beispieldatei und eigene WAV-Datei verwenden dieselbe Form.
+// Wirksame Einstellungen der gewählten Module. Beispieldatei und eigene WAV-Datei verwenden dieselbe Form.
 function configOf(cfg){
-  const synth=cfg.kind==='synth',used=blocks.filter(m=>m.id==='osc'?synth:cfg.modules.includes(m.id)&&!exampleModules.includes(m.id));
+  const synth=cfg.kind==='synth',used=blocks.filter(m=>m.id==='osc'?synth:cfg.modules.includes(m.id));
   const values={};
   for(const m of used)for(const [id] of m.fields)if(id in cfg.values)values[id]=cfg.values[id];
   if(synth&&cfg.values.partials)values.partials=[...cfg.values.partials];
@@ -5284,7 +6204,7 @@ function profileProblem({config,resource_ids}){
   const {source,modules:ids,values}=config,own=(o,k)=>Object.hasOwn(o,k);
   if(Object.keys(config).some(k=>!['source','modules','values'].includes(k))||!['file','synth'].includes(source)||
     !Array.isArray(ids)||!ids.length||new Set(ids).size<ids.length||!values||typeof values!=='object'||Array.isArray(values))return 'unbekannter Aufbau';
-  const odd=ids.find(id=>!modules.some(m=>m.id===id)||exampleModules.includes(id));
+  const odd=ids.find(id=>!modules.some(m=>m.id===id));
   if(odd!==undefined)return 'unbekanntes Modul '+odd;
   const additive=source==='synth'&&values.engine==='Additiv';
   const optional=id=>id==='wave'&&additive||id==='pulse'&&(additive||values.wave!=='Puls')||
@@ -5319,7 +6239,6 @@ function applyProfile(config){
   for(const [id,input] of formFields)if(Object.hasOwn(config.values,id))set(input,config.values[id]);
   (config.values.partials??[]).forEach((v,i)=>byId('part'+(i+1)).value=v);
   enabled.clear();for(const id of config.modules)enabled.add(id);
-  exampleParked=false;
   for(const m of modules)byId('use-'+m.id).checked=enabled.has(m.id);
   selectModule(modules.find(m=>enabled.has(m.id)));
   sourceType(config.source);
@@ -5478,7 +6397,6 @@ function addProfile(){
   const cfg=profile();
   if(cfg.error&&cfg.faulty!=='wav')return tellProject('Die Einstellungen unter „Einrichten“ sind nicht gültig. '+cfg.error,true);
   const config=configOf(cfg);
-  if(!config.modules.length)return tellProject('Der Chorus-Vergleich enthält Beispieldaten. Bitte unter „Einrichten“ ein weiteres Modul wählen.',true);
   const entry={id:newID('p'),name:'Profil '+(project.profiles.length+1),config,resource_ids:[]};
   projectUndo=null;project.profiles.push(entry);
   changeProject(entry.name+' mit den Werten aus „Einrichten“ eingetragen.');
@@ -5556,7 +6474,7 @@ async function launchJob(){
   localInput=null;inputNote=startStop(input.name,state);preview();
 }
 function adoptRun(){
-  if(!result)return;
+  if(!complete())return;
   const note=text=>byId('adoptHint').textContent=text;
   if(!project){
     showPage('project');
@@ -5564,6 +6482,7 @@ function adoptRun(){
   }
   if(projectWork)return note('Das Projekt wird gerade geprüft. Bitte danach erneut übernehmen.');
   if(result.cfg.kind!=='file'||!result.origin)return note('Übernehmen lässt sich ein Lauf mit eigener WAV-Datei.');
+  if(result.origin.raw)return note('RAW-Aufnahmen lassen sich im Prototyp nicht übernehmen.');
   if(project.runs.some(r=>r.analysis_id===result.run))return note('Dieser Lauf steht bereits im Projekt.');
   const scope=byId('exportScope').value;
   let items;
@@ -5587,7 +6506,7 @@ function adoptRun(){
   }
   const name=result.run+'.json';
   project.runs.push({id:newID('l'),recording_id:recording.id,profile_id:used.id,analysis_id:result.run,build_version:buildVersion,
-    module_versions:Object.fromEntries(config.modules.map(id=>[id,buildVersion])),seeds:{},
+    module_versions:Object.fromEntries(config.modules.filter(id=>!exampleModules.includes(id)).map(id=>[id,buildVersion])),seeds:{},
     result:{name,bytes:parts.reduce((n,p)=>n+p.length,0),sha256:sum.hex(),path:null}});
   downloadParts(name,parts,'application/json');
   projectUndo=null;changeProject('Lauf '+result.run+' übernommen.');
@@ -5717,7 +6636,7 @@ function initDrop(){
     const files=Array.from(event.dataTransfer?.files??[]);
     if(!files.length)return;
     event.preventDefault();
-    if(running()||projectWork)return;
+    if(running()||projectWork||document.body.classList.contains('locked'))return;
     const saved=files.find(f=>/\.json$/i.test(f.name));
     if(saved){
       showPage('project');

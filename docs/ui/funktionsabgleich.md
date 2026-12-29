@@ -21,7 +21,7 @@ Die Merkliste vergleicht vorbereitete Varianten. Der Entwurfsdownload erfasst se
 
 **Werkzeug öffnen.** Bei lokaler Anbindung nennt die Werkstatt die übertragbaren Einstellungen.
 Der Nutzer öffnet das Ziel, prüft die Werte und startet eine Berechnung selbst. Unverträgliche Optionen
-sperren die Übergabe mit einer Erklärung. Die Sitzungssimulation arbeitet unabhängig vom Dateiauftrag.
+sperren die Übergabe mit einer Erklärung. Die Sitzungssimulation der Werkstatt arbeitet unabhängig vom Dateiauftrag.
 
 **Prüfprotokoll.** Über die Fachaufgabe ist eine passende Prüfkarte erreichbar. Die Suche erschließt
 75 Prüfkarten zur Qualität und vier zu Betriebsbedingungen. Ein Eintrag gehört zu Profil, Lauf und Herkunft.
@@ -39,7 +39,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Verarbeitung | Bedeutung |
 |---|---|
 | Lokale Rechnung | Der Browser berechnet die genannte Teilfunktion mit lokalen Daten |
-| Beispieldaten | Das Ergebnisfenster zeigt feste Chorus-Befunde. Der Export enthält sie nicht |
+| Beispieldaten | Ergebnisse, Hypothesenschleife, Quellenvergleich oder Raumantwort zeigen feste Werte. Der Export enthält sie nicht |
 | Bedienprobe | Die Eingaben sind bedienbar, die Antwort ist vorbereitet. Bei einigen Aufgaben berechnet der Browser einen Hilfswert aus den Eingaben |
 | Diagnose | Die Ansicht zeigt eine vorbereitete Diagnose ohne Auftrag |
 
@@ -55,6 +55,8 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 - `processor`, `renderResult` und `exportResult` trennen berechnete Fenster von Beispielbefunden.
 - `toneDetector` bestimmt Grundtöne aus Spektralmaxima, `drawTable` zeigt die Werte der Zeitachse als Tabelle.
 - `keepJob` und `restoreJob` sichern den Auftrag im Tab und setzen ihn nach dem Neuladen fort.
+- `partialResult` rechnet nach einem Abbruch den Teilstand bis zum letzten bestätigten Frame.
+- `loopAdvance` führt die Hypothesenschleife mit festen Fehlerwerten, `abCompare` berechnet Differenz und Fehlermaße.
 - `oscillator`, `makeFilter` und `compareSources` zeigen die tatsächlich erzeugten Signalvarianten.
 - `keyDown` und `keyUp` verwalten Ereignisse getrennt vom Audioprozessor.
 - `inspectSignal` und `spectrum` unterscheiden das Signal am Cursor vom Impuls des einzelnen Filters.
@@ -73,33 +75,33 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Ergebnisse bereitstellen | Aufnahme und Befunde → Befunde ausgeben · Umfang, Bericht | Lokale Rechnung | Ergebnisse exportiert Pegel, Spektrum und Töne. |
 | Analyse konfigurieren und zurücksetzen | Aufnahme und Befunde → Analyseprofil · Vorgabe, Fenster (Frames) | Lokale Rechnung | Einrichten erlaubt Parameter und Neustart. |
 | Live-Audioaufnahme | Aufnahme und Befunde → Aufnahme starten · Gerät, Abtastrate (Hz) | Bedienprobe | Vorbereitete Antwort |
-| Tonverlauf und Lautstärke | Aufnahme und Befunde → Tonspur verfolgen · Spur, Ausschnitt | Bedienprobe | Vorbereitete Antwort |
-| Akkorderkennung | Aufnahme und Befunde → Akkorde prüfen · Tonklassen, Zeitfenster (ms) | Bedienprobe | Vorbereitete Antwort |
-| MIDI und Notentranskription | Aufnahme und Befunde → Noten übertragen · Ziel, Ticks je Viertel | Bedienprobe | Vorbereitete Antwort |
-| Mehrstimmiger Gesang und Instrumente | Aufnahme und Befunde → Stimmen trennen · Ziel, Quellen | Bedienprobe | Vorbereitete Antwort |
+| Tonverlauf und Lautstärke | Aufnahme und Befunde → Tonspur verfolgen · Spur, Ausschnitt | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Akkorderkennung | Aufnahme und Befunde → Akkorde prüfen · Tonklassen, Zeitfenster (ms) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| MIDI und Notentranskription | Aufnahme und Befunde → Noten übertragen · Ziel, Ticks je Viertel | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Mehrstimmiger Gesang und Instrumente | Aufnahme und Befunde → Stimmen trennen · Ziel, Quellen | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 
 ## Effektanalyse und Darstellung
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Flanger erkennen | Effekte und Zeitachse → Flanger · Verzögerung bis (ms), Kanal | Bedienprobe | Vorbereitete Antwort |
-| Phaser erkennen | Effekte und Zeitachse → Phaser · Prüfband, Stufen | Bedienprobe | Vorbereitete Antwort |
-| Vibrato erkennen | Effekte und Zeitachse → Vibrato · Trägerspur, Suchgrenze (Hz) | Bedienprobe | Vorbereitete Antwort |
-| Tremolo erkennen | Effekte und Zeitachse → Tremolo · Pegelbezug, Raster (ms) | Bedienprobe | Vorbereitete Antwort |
-| Delay erkennen | Effekte und Zeitachse → Echozeiten · Maximale Laufzeit (ms), Anzahl Echos | Bedienprobe | Vorbereitete Antwort |
-| Reverb erkennen | Effekte und Zeitachse → Hall erkennen · Abklingfenster (s), Band | Bedienprobe | Vorbereitete Antwort |
-| Distortion erkennen | Effekte und Zeitachse → Verzerrung erkennen · Testsignal, Messgrenze (Hz) | Bedienprobe | Vorbereitete Antwort |
-| Kombinierte Effekterkennung | Effekte und Zeitachse → Effektkombination · Familien, Stufen | Bedienprobe | Vorbereitete Antwort |
-| Erweiterte Chorus-Parameter und Stereobreite | Effekte und Zeitachse → Stereobreite · Paar, Darstellung | Bedienprobe | Vorbereitete Antwort |
+| Flanger erkennen | Effekte und Zeitachse → Flanger · Verzögerung bis (ms), Kanal | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Phaser erkennen | Effekte und Zeitachse → Phaser · Prüfband, Stufen | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Vibrato erkennen | Effekte und Zeitachse → Vibrato · Trägerspur, Suchgrenze (Hz) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Tremolo erkennen | Effekte und Zeitachse → Tremolo · Pegelbezug, Raster (ms) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Delay erkennen | Effekte und Zeitachse → Echozeiten · Maximale Laufzeit (ms), Anzahl Echos | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Reverb erkennen | Effekte und Zeitachse → Hall erkennen · Abklingfenster (s), Band | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Distortion erkennen | Effekte und Zeitachse → Verzerrung erkennen · Testsignal, Messgrenze (Hz) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Kombinierte Effekterkennung | Effekte und Zeitachse → Effektkombination · Familien, Stufen | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Erweiterte Chorus-Parameter und Stereobreite | Effekte und Zeitachse → Stereobreite · Paar, Darstellung | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Visualisierung | Effekte und Zeitachse → Zeitachsen koppeln · Rate (Hz), Tiefe (ms), Verzögerung (ms) | Lokale Rechnung | Ergebnisse zeigt Zeitachse und Chorus-Simulation. |
-| Refrain-Erkennung | Effekte und Zeitachse → Refrain finden · Mindestdauer (s), Wiederholungen | Bedienprobe | Vorbereitete Antwort |
+| Refrain-Erkennung | Effekte und Zeitachse → Refrain finden · Mindestdauer (s), Wiederholungen | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 
 ## Ein- und Ausgabe
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Audio-Dateiformate | Medien und Berichte → Datei dekodieren · Rate (Hz), Kanäle, Wortbreite | Lokale Rechnung | Der WAV-Import liest PCM16 mit 48 kHz. |
-| Einheitlicher Audio-Datenvertrag | Medien und Berichte → Kanalbezug prüfen · Kanal, Bezug | Diagnose | Der Import führt Stereo auf Mono zusammen. |
+| Audio-Dateiformate | Medien und Berichte → Datei dekodieren · Rate (Hz), Kanäle, Wortbreite | Lokale Rechnung | Der Import liest PCM16 mit 48 kHz als WAV oder als RAW mit Formatangaben. |
+| Einheitlicher Audio-Datenvertrag | Medien und Berichte → Kanalbezug prüfen · Kanal, Bezug | Diagnose | Der Import mischt Stereo für Wiedergabe und Export zu Mono. Ergebnisse zeigt je Spur Mischung, linken oder rechten Kanal. |
 | Streaming-Ein- und -Ausgabe | Medien und Berichte → Stream verbinden · Eingang, Senke, Blockgröße | Bedienprobe | Vorbereitete Antwort. Berechnet: Dauer eines Blocks bei 48 kHz. |
 | Analyse- und Berichtsformate | Medien und Berichte → Bericht erstellen · Bericht, Umfang | Lokale Rechnung | Ergebnisse bietet JSON, JSONL und CSV. |
 | MIDI-Referenzeingabe und Testsignale | Medien und Berichte → Referenz ausrichten · Referenz, Zeitbasis | Bedienprobe | Vorbereitete Antwort |
@@ -112,10 +114,10 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Modulare Audiosynthese | Rekonstruktion → Quelle aufbauen · Quelle, Kette | Lokale Rechnung | Einrichten verbindet eine Quelle mit fester Effektfolge. |
 | Parametrische Signalrekonstruktion | Rekonstruktion → Parameter anpassen · Modell, Komponenten | Bedienprobe | Vorbereitete Antwort |
 | Phasenkohärente Signalrekonstruktion | Rekonstruktion → Phase ausrichten · Startphase (Grad), Startframe | Bedienprobe | Vorbereitete Antwort |
-| Signal- und Residualbildung | Rekonstruktion → Rest abhören · Referenz, Schätzung, Ausrichtung | Lokale Rechnung | Der Vergleich zeigt eine Differenzkurve. |
-| Iterative Residualanalyse | Rekonstruktion → Rest erneut analysieren · Restschwelle (dB), Schritte | Bedienprobe | Vorbereitete Antwort |
+| Signal- und Residualbildung | Rekonstruktion → Rest abhören · Referenz, Schätzung, Ausrichtung | Lokale Rechnung | Der Quellenvergleich spielt zwei Spuren und ihre Differenz an derselben Position. |
+| Iterative Residualanalyse | Rekonstruktion → Rest erneut analysieren · Restschwelle (dB), Schritte | Beispieldaten | Die Hypothesenschleife übernimmt die Schrittzahl und zeigt feste Fehlerwerte. |
 | Adaptive Parameteroptimierung | Rekonstruktion → Parameter nachführen · Parameter, Schrittweite (%) | Bedienprobe | Vorbereitete Antwort |
-| Konvergenz- und Abbruchkontrolle | Rekonstruktion → Suche beenden · Schrittbudget, Toleranz | Bedienprobe | Vorbereitete Antwort mit den eingegebenen Stoppregeln |
+| Konvergenz- und Abbruchkontrolle | Rekonstruktion → Suche beenden · Schrittbudget, Toleranz | Beispieldaten | Die Hypothesenschleife wendet Budget und Toleranz auf feste Fehlerwerte an. |
 | Rekonstruktion von Audioeffekten | Rekonstruktion → Effekt rekonstruieren · Effekt, Referenz | Bedienprobe | Vorbereitete Antwort |
 | Selektive Entfernung von Signalkomponenten | Rekonstruktion → Komponente isolieren · Ziel, Aktion | Bedienprobe | Vorbereitete Antwort |
 | Entfernung und Veränderung von Audioeffekten | Rekonstruktion → Effekt reduzieren · Effekt, Restanteil (%) | Bedienprobe | Vorbereitete Antwort |
@@ -126,18 +128,18 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Konfigurierbare Signal- und Modellannahmen | Modellsuche → Annahmen festlegen · Familie, Stufen | Lokale Rechnung | Der Quellenvergleich begrenzt die Quellfamilien. |
-| Automatische Hypothesengenerierung | Modellsuche → Kandidaten bilden · Beobachtung, Suchbudget | Lokale Rechnung | Der Quellenvergleich erzeugt bis zu sieben Varianten. |
+| Konfigurierbare Signal- und Modellannahmen | Modellsuche → Annahmen festlegen · Familie, Stufen | Beispieldaten | Die Hypothesenschleife begrenzt Effektstufen und zeigt feste Fehlerwerte. Der Variantenvergleich begrenzt die Quellfamilien. |
+| Automatische Hypothesengenerierung | Modellsuche → Kandidaten bilden · Beobachtung, Suchbudget | Lokale Rechnung | Der Variantenvergleich erzeugt bis zu sieben Varianten. |
 | Bewertung konkurrierender Signalmodelle | Modellsuche → Modelle vergleichen · Profil, Kontrolle | Lokale Rechnung | Die Rangliste zeigt Anpassung und Kontrolle. |
 | Regularisierte inverse Signalrekonstruktion | Modellsuche → Inverse Lösung stabilisieren · Modell, Gewicht | Bedienprobe | Vorbereitete Antwort |
-| Erkennung der Effektkettenreihenfolge | Modellsuche → Reihenfolge prüfen · Stufen, Tiefe | Bedienprobe | Vorbereitete Antwort |
+| Erkennung der Effektkettenreihenfolge | Modellsuche → Reihenfolge prüfen · Stufen, Tiefe | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Gemeinsame Optimierung von Quelle und Effektkette | Modellsuche → Quelle und Kette abstimmen · Freigabe, Schritte | Bedienprobe | Vorbereitete Antwort |
 | Modellbasierte Rekonstruktion verlorener Signalanteile | Modellsuche → Lücke ergänzen · Beginn (ms), Ende (ms) | Bedienprobe | Vorbereitete Antwort. Berechnet: Länge bei 48 kHz. |
-| Adaptive Auswahl und Verfeinerung von Hypothesen | Modellsuche → Suche verfeinern · Raster, Restbudget | Bedienprobe | Vorbereitete Antwort |
+| Adaptive Auswahl und Verfeinerung von Hypothesen | Modellsuche → Suche verfeinern · Raster, Restbudget | Beispieldaten | Die Hypothesenschleife übernimmt das Restbudget und zeigt feste Fehlerwerte. |
 | Bewertung der Modellkomplexität | Modellsuche → Komplexität prüfen · Kandidat A, Kandidat B | Bedienprobe | Vorbereitete Antwort |
 | Unsicherheits- und Sensitivitätsanalyse | Modellsuche → Empfindlichkeit · Parameter, Variation (%) | Bedienprobe | Vorbereitete Antwort |
 | Export und Wiederverwendung von Modellannahmen | Modellsuche → Annahmen übertragen · Aktion, Profil | Bedienprobe | Vorbereitete Antwort |
-| Manuelle Vorgabe und Einschränkung von Hypothesen | Modellsuche → Suchraum begrenzen · Quellenzahl, Festwert (Hz) | Lokale Rechnung | Der Quellenvergleich bietet Familienwahl und Budget. |
+| Manuelle Vorgabe und Einschränkung von Hypothesen | Modellsuche → Suchraum begrenzen · Quellenzahl, Festwert (Hz) | Lokale Rechnung | Der Variantenvergleich bietet Familienwahl und Budget. |
 
 ## Synthesizer und Stimmen
 
@@ -160,9 +162,9 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Modellierung analoger Nichtidealitäten | Klangerzeugung → Bauteiltoleranzen · Seed, Drift (Cent) | Bedienprobe | Vorbereitete Antwort |
 | Oversampling und Anti-Aliasing | Klangerzeugung → Aliasing prüfen · Faktor, Quelle | Lokale Rechnung | Additiv überspringt Teiltöne ab der Nyquistfrequenz. |
 | Synthesizer-Presets und Patch-Import/-Export | Klangerzeugung → Patch übertragen · Aktion, Version | Bedienprobe | Vorbereitete Antwort |
-| Automatische Erkennung von Syntheseverfahren | Klangerzeugung → Syntheseart erkennen · Familie, Budget | Lokale Rechnung | Der Quellenvergleich ordnet bekannte Synthesequellen ein. |
-| Automatische Synthesizer-Parameterrekonstruktion | Klangerzeugung → Patch schätzen · Ziel, Budget | Bedienprobe | Vorbereitete Antwort |
-| Hypothesenbasierte Rekonstruktion von Synthesizer-Patches | Klangerzeugung → Patchvarianten · Quellen, Budget | Lokale Rechnung | Der Quellenvergleich prüft feste Patches bei bekannter Hüllkurve. |
+| Automatische Erkennung von Syntheseverfahren | Klangerzeugung → Syntheseart erkennen · Familie, Budget | Lokale Rechnung | Der Variantenvergleich ordnet bekannte Synthesequellen ein. Das Modul unter Einrichten zeigt feste Befunde. |
+| Automatische Synthesizer-Parameterrekonstruktion | Klangerzeugung → Patch schätzen · Ziel, Budget | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Hypothesenbasierte Rekonstruktion von Synthesizer-Patches | Klangerzeugung → Patchvarianten · Quellen, Budget | Lokale Rechnung | Der Variantenvergleich prüft feste Patches bei bekannter Hüllkurve. |
 | Hybride Kombination verschiedener Syntheseverfahren | Klangerzeugung → Quellen mischen · Zweig A, Zweig B, Anteil A (%) | Bedienprobe | Vorbereitete Antwort |
 | Spektral-, Vektor- und Waveshaping-Synthese | Klangerzeugung → Klang formen · Formung, Stärke (%) | Bedienprobe | Vorbereitete Antwort |
 
@@ -179,28 +181,28 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Resonanz und kontrollierte Filter-Selbstoszillation | Filterentwurf → Selbstoszillation · Betrieb, Grenze (dBFS) | Lokale Rechnung | Die Güte ist einstellbar. |
 | Filter-Keytracking und Filterhüllkurven | Filterentwurf → Keytracking · Bezug (Hz), Tracking (%) | Bedienprobe | Vorbereitete Antwort |
 | Serielle und parallele Filtertopologien | Filterentwurf → Filterzweige · Topologie, Zweig A (%) | Bedienprobe | Vorbereitete Antwort |
-| Inverse Filterparameteranalyse mit Referenzsignal | Filterentwurf → Filter messen · Anregung, Antwort | Bedienprobe | Vorbereitete Antwort |
-| Blinde inverse Filter- und Topologieanalyse | Filterentwurf → Blindschätzung · Beobachtung, Ordnung | Bedienprobe | Vorbereitete Antwort |
-| Adaptive Filterrekonstruktion und Parameterverläufe | Filterentwurf → Filterfahrt · Fenster (ms), Änderung (%) | Bedienprobe | Vorbereitete Antwort |
+| Inverse Filterparameteranalyse mit Referenzsignal | Filterentwurf → Filter messen · Anregung, Antwort | Beispieldaten | Der Quellenvergleich zeigt feste Werte zu einem Beispielpaar. |
+| Blinde inverse Filter- und Topologieanalyse | Filterentwurf → Blindschätzung · Beobachtung, Ordnung | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Adaptive Filterrekonstruktion und Parameterverläufe | Filterentwurf → Filterfahrt · Fenster (ms), Änderung (%) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 
 ## Transformationen und Merkmale
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
 | Fourier- und Zeit-Frequenz-Transformation | Spektren und Merkmale → Transformation · Richtung, Länge (Frames), Fenster, Hop (Frames) | Lokale Rechnung | FFT & IR zeigt einseitige Beträge. |
-| Musikalische und mehrskalige Transformationen | Spektren und Merkmale → Skalen vergleichen · Skala, Stufen | Bedienprobe | Vorbereitete Antwort |
-| Hilbert-, Korrelations- und Cepstrumanalyse | Spektren und Merkmale → Signalbezug · Methode, Bezug | Bedienprobe | Vorbereitete Antwort |
+| Musikalische und mehrskalige Transformationen | Spektren und Merkmale → Skalen vergleichen · Skala, Stufen | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Hilbert-, Korrelations- und Cepstrumanalyse | Spektren und Merkmale → Signalbezug · Methode, Bezug | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Faltung und lange Impulsantworten | Spektren und Merkmale → Impulsantwort falten · Antwort, Route | Bedienprobe | Vorbereitete Antwort |
 | Allgemeines FIR-/IIR-Filterdesign und Filterbänke | Spektren und Merkmale → Filter entwerfen · Typ, Ordnung, Grenze (Hz) | Lokale Rechnung | Die Filtervorschau zeigt den IIR-Frequenzgang. |
 | Resampling und Fractional Delay | Spektren und Merkmale → Zeitbasis ändern · Zielrate (Hz), Verzögerung (Frames) | Bedienprobe | Vorbereitete Antwort. Berechnet: Verhältnis zur Quelle mit 48 kHz. |
 | Quantisierung, Dither, Noise Shaping und DC-Korrektur | Spektren und Merkmale → Wortbreite reduzieren · Bits, Dither, Seed, DC | Bedienprobe | Vorbereitete Antwort |
-| Oberton-, Inharmonizitätsanalyse und Partial Tracking | Spektren und Merkmale → Teiltöne verfolgen · Grundton (Hz), Teiltöne | Bedienprobe | Vorbereitete Antwort |
-| Formant-, LPC- und spektrale Hüllkurvenanalyse | Spektren und Merkmale → Formanten messen · LPC-Ordnung, Fenster (ms) | Bedienprobe | Vorbereitete Antwort |
-| Mel-Spektrogramm und MFCC | Spektren und Merkmale → Mel und MFCC · Mel-Bänder, Koeffizienten | Bedienprobe | Vorbereitete Antwort |
-| Spektrale Klangmerkmale | Spektren und Merkmale → Klangfarbe messen · Merkmal, Band bis (Hz) | Bedienprobe | Vorbereitete Antwort |
-| Transienten-, Onset- und harmonisch-perkussive Analyse | Spektren und Merkmale → Anschläge finden · Detektor, Schwelle (%) | Bedienprobe | Vorbereitete Antwort |
-| Rauschprofil- und Modulationsspektrumanalyse | Spektren und Merkmale → Rauschprofil · Profil, Abschnitt (ms) | Bedienprobe | Vorbereitete Antwort |
-| Klangähnlichkeit und Audio-Fingerprinting | Spektren und Merkmale → Aufnahmen abgleichen · Abfrage, Verfahren | Bedienprobe | Vorbereitete Antwort |
+| Oberton-, Inharmonizitätsanalyse und Partial Tracking | Spektren und Merkmale → Teiltöne verfolgen · Grundton (Hz), Teiltöne | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Formant-, LPC- und spektrale Hüllkurvenanalyse | Spektren und Merkmale → Formanten messen · LPC-Ordnung, Fenster (ms) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Mel-Spektrogramm und MFCC | Spektren und Merkmale → Mel und MFCC · Mel-Bänder, Koeffizienten | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Spektrale Klangmerkmale | Spektren und Merkmale → Klangfarbe messen · Merkmal, Band bis (Hz) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Transienten-, Onset- und harmonisch-perkussive Analyse | Spektren und Merkmale → Anschläge finden · Detektor, Schwelle (%) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Rauschprofil- und Modulationsspektrumanalyse | Spektren und Merkmale → Rauschprofil · Profil, Abschnitt (ms) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Klangähnlichkeit und Audio-Fingerprinting | Spektren und Merkmale → Aufnahmen abgleichen · Abfrage, Verfahren | Beispieldaten | Der Quellenvergleich zeigt feste Werte zu einem Beispielpaar. |
 
 ## Dynamik
 
@@ -211,19 +213,19 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Multiband-Dynamik und De-Esser | Dynamik → Bänder bearbeiten · Trennung (Hz), Ziel | Bedienprobe | Vorbereitete Antwort |
 | Transient Shaper | Dynamik → Transienten formen · Attack (%), Sustain (%) | Bedienprobe | Vorbereitete Antwort |
 | Sidechain und Lookahead | Dynamik → Steuersignal · Sidechain, Vorlauf (ms) | Bedienprobe | Vorbereitete Antwort |
-| Inverse Dynamikparameteranalyse | Dynamik → Kennlinie schätzen · Eingang, Ausgang | Bedienprobe | Vorbereitete Antwort |
+| Inverse Dynamikparameteranalyse | Dynamik → Kennlinie schätzen · Eingang, Ausgang | Beispieldaten | Der Quellenvergleich zeigt feste Werte zu einem Beispielpaar. |
 | Inverse Dynamikbearbeitung | Dynamik → Dynamik zurückgewinnen · Modell, Anhebung (dB) | Bedienprobe | Vorbereitete Antwort |
 
 ## Raum und Kanäle
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Systemidentifikation und Raumimpulsantworten | Raum und Kanäle → Raumantwort messen · Anregung, Antwort, Tail (ms) | Bedienprobe | Vorbereitete Antwort |
-| Raumakustische Faltung und Nachhallmerkmale | Raum und Kanäle → Nachhall untersuchen · Messgröße, Band (Hz) | Bedienprobe | Vorbereitete Antwort |
+| Systemidentifikation und Raumimpulsantworten | Raum und Kanäle → Raumantwort messen · Anregung, Antwort, Tail (ms) | Beispieldaten | FFT & IR zeigt einen Beispielraum. Eigene Impulsantworten werden auf Format und Rate geprüft. |
+| Raumakustische Faltung und Nachhallmerkmale | Raum und Kanäle → Nachhall untersuchen · Messgröße, Band (Hz) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Dereverberation, akustische Entfaltung und Raumkorrektur | Raum und Kanäle → Raum korrigieren · Ziel, Maximale Anhebung (dB) | Bedienprobe | Vorbereitete Antwort |
-| Stereoanalyse, Panning und Mid/Side | Raum und Kanäle → Stereobild prüfen · Ansicht, Panorama (%) | Bedienprobe | Vorbereitete Antwort |
+| Stereoanalyse, Panning und Mid/Side | Raum und Kanäle → Stereobild prüfen · Ansicht, Panorama (%) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Binaurale Synthese, HRTF/HRIR und Ambisonics | Raum und Kanäle → Räumlich rendern · Profil, Azimut (Grad) | Bedienprobe | Vorbereitete Antwort |
-| Mehrkanalige Ortung und Beamforming | Raum und Kanäle → Richtung schätzen · Geometrie, Richtung (Grad) | Bedienprobe | Vorbereitete Antwort |
+| Mehrkanalige Ortung und Beamforming | Raum und Kanäle → Richtung schätzen · Geometrie, Richtung (Grad) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 
 ## Zeit, Tonhöhe und Struktur
 
@@ -235,12 +237,12 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Pitch Correction und Harmonizer | Zeit und Tonhöhe → Stimmung korrigieren · Skala, Zusatzstimmen | Bedienprobe | Vorbereitete Antwort |
 | Vocoder | Zeit und Tonhöhe → Vocoder · Träger, Modulator, Bänder | Bedienprobe | Vorbereitete Antwort |
 | Spektrales Morphing | Zeit und Tonhöhe → Spektren überblenden · Quelle A, Quelle B, Anteil (%) | Bedienprobe | Vorbereitete Antwort |
-| Tempo-, BPM- und Beat-Tracking | Rhythmus und Struktur → Tempo messen · Untergrenze (BPM), Obergrenze (BPM) | Bedienprobe | Vorbereitete Antwort. Berechnet: Pulsabstand. |
-| Downbeat-, Taktart- und Tempokartenanalyse | Rhythmus und Struktur → Taktkarte · Beatspur, Taktart | Bedienprobe | Vorbereitete Antwort |
-| Swing-, Groove- und Timinganalyse | Rhythmus und Struktur → Groove messen · Raster, Bezug | Bedienprobe | Vorbereitete Antwort |
-| Tonart-, Tonleiter- und Modalitätsanalyse | Rhythmus und Struktur → Tonvorrat · Bereich, Modus | Bedienprobe | Vorbereitete Antwort |
-| Harmonische Funktionsanalyse | Rhythmus und Struktur → Harmonie prüfen · Kontext, Akkordspur | Bedienprobe | Vorbereitete Antwort |
-| Musikalische Struktur-, Percussion- und Instrumentenanalyse | Rhythmus und Struktur → Abschnitte gliedern · Ebene, Auflösung | Bedienprobe | Vorbereitete Antwort |
+| Tempo-, BPM- und Beat-Tracking | Rhythmus und Struktur → Tempo messen · Untergrenze (BPM), Obergrenze (BPM) | Beispieldaten | Modul unter Einrichten mit festen Befunden. Berechnet: Pulsabstand. |
+| Downbeat-, Taktart- und Tempokartenanalyse | Rhythmus und Struktur → Taktkarte · Beatspur, Taktart | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Swing-, Groove- und Timinganalyse | Rhythmus und Struktur → Groove messen · Raster, Bezug | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Tonart-, Tonleiter- und Modalitätsanalyse | Rhythmus und Struktur → Tonvorrat · Bereich, Modus | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Harmonische Funktionsanalyse | Rhythmus und Struktur → Harmonie prüfen · Kontext, Akkordspur | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Musikalische Struktur-, Percussion- und Instrumentenanalyse | Rhythmus und Struktur → Abschnitte gliedern · Ebene, Auflösung | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 
 ## Weitere Syntheseverfahren
 
@@ -259,17 +261,17 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
 | Spektrale und mehrskalige Rekonstruktionsmetriken | Qualität und Reparatur → Rekonstruktion bewerten · Fenster (Frames), Gewichtung | Lokale Rechnung | Der Vergleich zeigt eine Log-Spektraldistanz. |
-| Lautheits- und True-Peak-Messung | Qualität und Reparatur → Lautheit messen · Modus, Kanalprofil | Bedienprobe | Vorbereitete Antwort |
-| Gehörorientierte Filterbänke und Maskierungsmodelle | Qualität und Reparatur → Maskierung · Skala, Maskierer | Bedienprobe | Vorbereitete Antwort |
-| Transienten- und räumliche Fehlerbewertung | Qualität und Reparatur → Fehler lokalisieren · Bezug, Ausrichtung | Bedienprobe | Vorbereitete Antwort |
-| Signalqualitätsmetriken SNR, SDR und SI-SDR | Qualität und Reparatur → Referenzqualität · Referenz, Schätzung, Aggregation | Lokale Rechnung | SNR und SI-SDR vergleichen Quelle und Ausgang. |
+| Lautheits- und True-Peak-Messung | Qualität und Reparatur → Lautheit messen · Modus, Kanalprofil | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Gehörorientierte Filterbänke und Maskierungsmodelle | Qualität und Reparatur → Maskierung · Skala, Maskierer | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
+| Transienten- und räumliche Fehlerbewertung | Qualität und Reparatur → Fehler lokalisieren · Bezug, Ausrichtung | Beispieldaten | Der Quellenvergleich zeigt feste Werte zu einem Beispielpaar. |
+| Signalqualitätsmetriken SNR, SDR und SI-SDR | Qualität und Reparatur → Referenzqualität · Referenz, Schätzung, Aggregation | Lokale Rechnung | Der Quellenvergleich berechnet SDR und SI-SDR zweier Spuren, die Werkstatt SNR und SI-SDR von Quelle und Ausgang. |
 | Wahrnehmungsorientierte kombinierte Optimierung | Qualität und Reparatur → Optimierungsziel · Ziel, Gewicht | Bedienprobe | Vorbereitete Antwort |
 | Denoise und De-Hum | Qualität und Reparatur → Rauschen entfernen · Störung, Netzfrequenz (Hz) | Bedienprobe | Vorbereitete Antwort |
 | De-Click und De-Crackle | Qualität und Reparatur → Klicks reparieren · Art, Empfindlichkeit (%) | Bedienprobe | Vorbereitete Antwort |
-| Clipping- und Dropout-Analyse mit Reparatur | Qualität und Reparatur → Defekte reparieren · Defekt, Kontext (ms) | Bedienprobe | Vorbereitete Antwort |
+| Clipping- und Dropout-Analyse mit Reparatur | Qualität und Reparatur → Defekte reparieren · Defekt, Kontext (ms) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Wind- und Plosivlautreduktion | Qualität und Reparatur → Luftstöße reduzieren · Störung, Dämpfung (dB) | Bedienprobe | Vorbereitete Antwort |
 | Bandbreiten- und Quantisierungsrauschrekonstruktion | Qualität und Reparatur → Band ergänzen · Ziel, Obergrenze (Hz) | Bedienprobe | Vorbereitete Antwort |
-| Verzerrungs-, Intermodulations- und Signalqualitätsmessung | Qualität und Reparatur → Verzerrung messen · Prüfung, Band (Hz) | Bedienprobe | Vorbereitete Antwort |
+| Verzerrungs-, Intermodulations- und Signalqualitätsmessung | Qualität und Reparatur → Verzerrung messen · Prüfung, Band (Hz) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 
 ## Betrieb, Labor und Webanwendung
 
@@ -283,4 +285,4 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Deterministische Block-/Sampleverarbeitung und Rendering | Betrieb und Messlabor → Rendering vergleichen · Teilung, Ansicht | Diagnose | Die Pegelprobe vergleicht drei Blockaufteilungen. |
 | Echtzeit-Diagnostik und Ressourcenüberwachung | Betrieb und Messlabor → Auslastung überwachen · Zeitfenster (s), Anzeige | Bedienprobe | Vorbereitete Antwort |
 | Virtuelles DSP-Messlabor und Testsignalgenerator | Betrieb und Messlabor → Messsignal vorbereiten · Anregung, Pegel (dBFS), Seed | Lokale Rechnung | Der Synthesizer erzeugt Sinus und Mehrton. |
-| Lokale Web-GUI zur Dateianalyse | Betrieb und Messlabor → Sitzung öffnen · Sitzung, Dateimodule | Lokale Rechnung | Dateiauftrag, Abbruch und Downloads sind bedienbar. |
+| Lokale Web-GUI zur Dateianalyse | Betrieb und Messlabor → Sitzung öffnen · Sitzung, Dateimodule | Lokale Rechnung | Dateiauftrag, Abbruch mit Teilstand und Downloads sind bedienbar. Startcode, Übertragung und Verbindungsverlust sind nachgestellt. |

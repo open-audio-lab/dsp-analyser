@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="864" viewBox="0 0 1280 864" role="img" aria-labelledby="name detail">
-<title id="name">Analyse einrichten</title><desc id="detail">Ausgewählte Datei, drei angeforderte Module und editierbare Pegelparameter. Die rechte Seite zeigt die wirksame Konfiguration vor dem Start.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1064" viewBox="0 0 1280 1064" role="img" aria-labelledby="name detail">
+<title id="name">Analyse einrichten</title><desc id="detail">Ausgewählte Datei, Signalweg, gruppierte Analysen mit drei gewählten Modulen und editierbare Pegelparameter. Die rechte Seite zeigt die wirksame Konfiguration vor dem Start.</desc>
 <g font-family="DejaVu Sans, Arial, sans-serif">
-<rect x="0" y="0" width="1280" height="864" rx="0" fill="#f2f6f7" stroke="none"/>
+<rect x="0" y="0" width="1280" height="1064" rx="0" fill="#f2f6f7" stroke="none"/>
 <rect x="0" y="0" width="1280" height="72" rx="0" fill="#172c3c" stroke="none"/>
 <rect x="42" y="32.0" width="4" height="8" rx="2" fill="#6fdbc3" stroke="none"/>
 <rect x="48" y="26.5" width="4" height="19" rx="2" fill="#6fdbc3" stroke="none"/>
@@ -26,19 +26,19 @@
 <text x="320" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Ergebnisse</text>
 <path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
 <text x="452" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">FFT &amp; IR</text>
-<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Quellenvergleich</text>
-<text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
-<text x="784" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
-<text x="884" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
-<text x="995" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Projekt</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Hypothesen</text>
+<text x="650" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="740" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
+<text x="840" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<text x="951" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Projekt</text>
 <text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
 <text x="40" y="187" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Analyse einrichten</text>
-<path d="M40 810L1240 810" stroke="#d4dfe3" stroke-width="1" stroke-dasharray="none"/>
-<text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
-<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   1 von 9</text>
+<path d="M40 1010L1240 1010" stroke="#d4dfe3" stroke-width="1" stroke-dasharray="none"/>
+<text x="40" y="1039" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
+<text x="1240" y="1039" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   1 von 10</text>
 <rect x="40" y="219" width="766" height="136" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
-<rect x="40" y="371" width="766" height="410" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
-<rect x="824" y="219" width="416" height="562" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
+<rect x="40" y="371" width="766" height="610" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
+<rect x="824" y="219" width="416" height="762" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
 <text x="65" y="256" text-anchor="start" font-size="20" fill="#172c3c" font-weight="700">Audiodatei</text>
 <rect x="66" y="278" width="42" height="50" rx="8" fill="#f2f6f7" stroke="#d4dfe3"/>
 <path d="M76 299L76 307" stroke="#006c64" stroke-width="3" stroke-dasharray="none"/>
@@ -50,25 +50,46 @@
 <text x="125" y="321" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Mono   ·   48 kHz   ·   PCM 16 Bit   ·   2,000 s</text>
 <rect x="600" y="281" width="180" height="40" rx="7" fill="#ffffff" stroke="#a8bdc6"/>
 <text x="690" y="307" text-anchor="middle" font-size="15" fill="#172c3c" font-weight="600">Datei wechseln</text>
-<text x="65" y="409" text-anchor="start" font-size="20" fill="#172c3c" font-weight="700">Analysemodule</text>
+<text x="65" y="409" text-anchor="start" font-size="20" fill="#172c3c" font-weight="700">Module und Signalweg</text>
 <text x="780" y="407" text-anchor="end" font-size="15" fill="#006c64" font-weight="700">3 ausgewählt</text>
 <rect x="65" y="430" width="715" height="42" rx="6" fill="#ffffff" stroke="#91a7b3"/>
 <text x="81" y="457" text-anchor="start" font-size="16" fill="#425d6c" font-weight="400">Modul suchen</text>
-<rect x="65" y="483" width="288" height="44" rx="5" fill="#e0f3ed" stroke="none"/>
-<rect x="78" y="495" width="20" height="20" rx="4" fill="#006c64" stroke="#006c64"/>
-<path d="M82 505 l4 4 8 -9" fill="none" stroke="white" stroke-width="2.4"/>
-<text x="108" y="511" text-anchor="start" font-size="16" fill="#172c3c" font-weight="600">Pegel und Spektrum</text>
-<rect x="78" y="547" width="20" height="20" rx="4" fill="#006c64" stroke="#006c64"/>
-<path d="M82 557 l4 4 8 -9" fill="none" stroke="white" stroke-width="2.4"/>
-<text x="108" y="563" text-anchor="start" font-size="16" fill="#172c3c" font-weight="600">Tonerkennung</text>
-<rect x="78" y="599" width="20" height="20" rx="4" fill="#006c64" stroke="#006c64"/>
-<path d="M82 609 l4 4 8 -9" fill="none" stroke="white" stroke-width="2.4"/>
-<text x="108" y="615" text-anchor="start" font-size="16" fill="#172c3c" font-weight="600">Chorus</text>
-<rect x="78" y="651" width="20" height="20" rx="4" fill="#ffffff" stroke="#8ca5b0"/>
-<text x="108" y="667" text-anchor="start" font-size="16" fill="#172c3c" font-weight="400">Filter</text>
-<rect x="78" y="703" width="20" height="20" rx="4" fill="#ffffff" stroke="#8ca5b0"/>
-<text x="108" y="719" text-anchor="start" font-size="16" fill="#172c3c" font-weight="400">Kompressor</text>
-<path d="M369 493L369 755" stroke="#d4dfe3" stroke-width="1" stroke-dasharray="none"/>
+<text x="65" y="504" text-anchor="start" font-size="16" fill="#172c3c" font-weight="700">Signalweg</text>
+<rect x="78" y="518" width="20" height="20" rx="4" fill="#ffffff" stroke="#8ca5b0"/>
+<text x="108" y="534" text-anchor="start" font-size="15" fill="#172c3c" font-weight="400">Filter</text>
+<rect x="78" y="552" width="20" height="20" rx="4" fill="#ffffff" stroke="#8ca5b0"/>
+<text x="108" y="568" text-anchor="start" font-size="15" fill="#172c3c" font-weight="400">Kompressor</text>
+<rect x="78" y="586" width="20" height="20" rx="4" fill="#ffffff" stroke="#8ca5b0"/>
+<text x="108" y="602" text-anchor="start" font-size="15" fill="#172c3c" font-weight="400">Delay</text>
+<text x="65" y="648" text-anchor="start" font-size="16" fill="#172c3c" font-weight="700">Analyse</text>
+<text x="65" y="680" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▾ Grundmerkmale und Töne</text>
+<text x="353" y="680" text-anchor="end" font-size="14" fill="#006c64" font-weight="700">2 von 3</text>
+<rect x="65" y="690" width="288" height="38" rx="5" fill="#e0f3ed" stroke="none"/>
+<rect x="78" y="700" width="20" height="20" rx="4" fill="#006c64" stroke="#006c64"/>
+<path d="M82 710 l4 4 8 -9" fill="none" stroke="white" stroke-width="2.4"/>
+<text x="108" y="716" text-anchor="start" font-size="15" fill="#172c3c" font-weight="600">Pegel und Spektrum</text>
+<rect x="78" y="738" width="20" height="20" rx="4" fill="#006c64" stroke="#006c64"/>
+<path d="M82 748 l4 4 8 -9" fill="none" stroke="white" stroke-width="2.4"/>
+<text x="108" y="754" text-anchor="start" font-size="15" fill="#172c3c" font-weight="600">Tonerkennung</text>
+<rect x="78" y="774" width="20" height="20" rx="4" fill="#ffffff" stroke="#8ca5b0"/>
+<text x="108" y="790" text-anchor="start" font-size="15" fill="#172c3c" font-weight="400">Tonverlauf</text>
+<rect x="288" y="774" width="62" height="20" rx="4" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="319" y="788" text-anchor="middle" font-size="12" fill="#425d6c" font-weight="400">Beispiel</text>
+<text x="65" y="822" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Effekte</text>
+<text x="353" y="822" text-anchor="end" font-size="14" fill="#006c64" font-weight="700">1 von 11</text>
+<text x="65" y="844" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Musik</text>
+<text x="353" y="844" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">7 Module</text>
+<text x="65" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Rhythmus</text>
+<text x="353" y="866" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">3 Module</text>
+<text x="65" y="888" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Klangmerkmale</text>
+<text x="353" y="888" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">8 Module</text>
+<text x="65" y="910" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Raum und Stereo</text>
+<text x="353" y="910" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">3 Module</text>
+<text x="65" y="932" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Pegel und Qualität</text>
+<text x="353" y="932" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">4 Module</text>
+<text x="65" y="954" text-anchor="start" font-size="14" fill="#172c3c" font-weight="700">▸ Synthese und Filter</text>
+<text x="353" y="954" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">4 Module</text>
+<path d="M369 493L369 955" stroke="#d4dfe3" stroke-width="1" stroke-dasharray="none"/>
 <text x="393" y="512" text-anchor="start" font-size="18" fill="#172c3c" font-weight="700">Pegel und Spektrum</text>
 <text x="393" y="542" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Parameter für diese Analyse</text>
 <text x="393" y="585" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Fensterlänge</text>

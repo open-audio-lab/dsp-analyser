@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="960" viewBox="0 0 1280 960" role="img" aria-labelledby="name detail">
+<title id="name">Hypothesen prüfen</title><desc id="detail">Hypothesenschleife nach zehn Schritten mit Beispielwerten und zehn Effektfamilien. H10 ist der aktive Stand mit Fehler 0,02000.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1280" height="960" rx="0" fill="#f2f6f7" stroke="none"/>
+<rect x="0" y="0" width="1280" height="72" rx="0" fill="#172c3c" stroke="none"/>
+<rect x="42" y="32.0" width="4" height="8" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="48" y="26.5" width="4" height="19" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="54" y="20.0" width="4" height="32" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="60" y="29.0" width="4" height="14" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="66" y="24.0" width="4" height="24" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="72" y="31.5" width="4" height="9" rx="2" fill="#6fdbc3" stroke="none"/>
+<text x="92" y="43" text-anchor="start" font-size="22" fill="#ffffff" font-weight="700">DSP-Analyser</text>
+<text x="640" y="42" text-anchor="middle" font-size="14" fill="#c1d9e0" font-weight="600">LOKAL  /  BEISPIELDATEN</text>
+<circle cx="1080" cy="36" r="5" fill="#6fdbc3"/>
+<text x="1095" y="42" text-anchor="start" font-size="16" fill="#ffffff" font-weight="400">Sitzung aktiv</text>
+<rect x="0" y="72" width="1280" height="61" rx="0" fill="#ffffff" stroke="none"/>
+<circle cx="54" cy="102" r="13" fill="#f2f6f7"/>
+<text x="54" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">1</text>
+<text x="74" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Einrichten</text>
+<circle cx="184" cy="102" r="13" fill="#f2f6f7"/>
+<text x="184" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">2</text>
+<text x="204" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Analyse</text>
+<circle cx="300" cy="102" r="13" fill="#f2f6f7"/>
+<text x="300" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">3</text>
+<text x="320" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Ergebnisse</text>
+<path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="452" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">FFT &amp; IR</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">Hypothesen</text>
+<path d="M538 131H632" stroke="#006c64" stroke-width="4" fill="none"/>
+<text x="650" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="740" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
+<text x="840" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<text x="951" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Projekt</text>
+<text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
+<text x="40" y="180" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Hypothesen prüfen</text>
+<text x="40" y="206" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Ein Modell der Aufnahme schrittweise verbessern</text>
+<rect x="40" y="224" width="1200" height="664" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="62" y="260" text-anchor="start" font-size="20" fill="#172c3c" font-weight="700">Hypothesenschleife</text>
+<rect x="942" y="240" width="276" height="30" rx="5" fill="#e0f3ed"/>
+<text x="1080" y="260" text-anchor="middle" font-size="13" fill="#006c64" font-weight="700">Beispiel · vorbereitete Fehlerwerte</text>
+<rect x="62.0" y="286" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="75.0" y="309" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Chorus</text>
+<text x="270.0" y="309" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="295.5" y="286" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="308.5" y="309" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Delay</text>
+<text x="503.5" y="309" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="529.0" y="286" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="542.0" y="309" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Distortion</text>
+<text x="737.0" y="309" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="762.5" y="286" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="775.5" y="309" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Equalizer</text>
+<text x="970.5" y="309" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="996.0" y="286" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="1009.0" y="309" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Flanger</text>
+<text x="1204.0" y="309" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="62.0" y="330" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="75.0" y="353" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Kompressor</text>
+<text x="270.0" y="353" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="295.5" y="330" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="308.5" y="353" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Phaser</text>
+<text x="503.5" y="353" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="529.0" y="330" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="542.0" y="353" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Reverb</text>
+<text x="737.0" y="353" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="762.5" y="330" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="775.5" y="353" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Tremolo</text>
+<text x="970.5" y="353" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<rect x="996.0" y="330" width="222" height="36" rx="7" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="1009.0" y="353" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Vibrato</text>
+<text x="1204.0" y="353" text-anchor="end" font-size="14" fill="#425d6c" font-weight="600">Frei ▾</text>
+<text x="62" y="403" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Höchstens Stufen je Kette</text>
+<rect x="250" y="378" width="56" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="263" y="403" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">3</text>
+<text x="340" y="403" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Schrittbudget</text>
+<rect x="448" y="378" width="56" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="461" y="403" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">32</text>
+<text x="540" y="403" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Mindestverbesserung in %</text>
+<rect x="730" y="378" width="56" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="743" y="403" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">0,1</text>
+<rect x="62" y="430" width="150" height="38" rx="7" fill="#006c64" stroke="#006c64"/>
+<text x="137.0" y="454" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="600">Nächster Schritt</text>
+<rect x="226" y="430" width="170" height="38" rx="7" fill="#ffffff" stroke="#a8bdc6"/>
+<text x="311.0" y="454" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="600">Automatisch weiter</text>
+<rect x="410" y="430" width="110" height="38" rx="7" fill="#ffffff" stroke="#a8bdc6"/>
+<text x="465.0" y="454" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="600">Abbrechen</text>
+<rect x="534" y="430" width="126" height="38" rx="7" fill="#ffffff" stroke="#a8bdc6"/>
+<text x="597.0" y="454" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="600">Zurücksetzen</text>
+<text x="682" y="454" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Suchraum: 1 111 Ketten aus 10 Familien</text>
+<text x="62" y="499" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Schritt 10 · Budget 10 von 32 · Erfolglos in Folge 0 von 3 · Bester Fehler 0,02000 (H10)</text>
+<rect x="62.0" y="516" width="222" height="88" rx="8" fill="#f8fbfc" stroke="#d4dfe3"/>
+<text x="75.0" y="540" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">1 · Hypothese</text>
+<text x="75.0" y="564" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H10 aus H7: Delay</text>
+<text x="75.0" y="584" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">140 ms · 25 % ergänzt</text>
+<rect x="295.5" y="516" width="222" height="88" rx="8" fill="#f8fbfc" stroke="#d4dfe3"/>
+<text x="308.5" y="540" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">2 · Rendern</text>
+<text x="308.5" y="564" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Sägezahn 440 Hz →</text>
+<text x="308.5" y="584" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Equalizer → Chorus → Delay</text>
+<rect x="529.0" y="516" width="222" height="88" rx="8" fill="#f8fbfc" stroke="#d4dfe3"/>
+<text x="542.0" y="540" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">3 · Rest bilden</text>
+<text x="542.0" y="564" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Kein Muster über</text>
+<text x="542.0" y="584" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">der Schwelle</text>
+<rect x="762.5" y="516" width="222" height="88" rx="8" fill="#f8fbfc" stroke="#d4dfe3"/>
+<text x="775.5" y="540" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">4 · Bewerten</text>
+<text x="775.5" y="564" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Fehler 0,02000</text>
+<text x="775.5" y="584" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">−66,67 %</text>
+<rect x="996.0" y="516" width="222" height="88" rx="8" fill="#f8fbfc" stroke="#d4dfe3"/>
+<text x="1009.0" y="540" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">5 · Entscheiden</text>
+<text x="1009.0" y="564" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Angenommen</text>
+<text x="74" y="638" text-anchor="start" font-size="14" fill="#425d6c" font-weight="700">Kennung</text>
+<text x="190" y="638" text-anchor="start" font-size="14" fill="#425d6c" font-weight="700">Aus</text>
+<text x="270" y="638" text-anchor="start" font-size="14" fill="#425d6c" font-weight="700">Änderung</text>
+<text x="620" y="638" text-anchor="start" font-size="14" fill="#425d6c" font-weight="700">Fehler</text>
+<text x="760" y="638" text-anchor="start" font-size="14" fill="#425d6c" font-weight="700">Zum Stand</text>
+<text x="930" y="638" text-anchor="start" font-size="14" fill="#425d6c" font-weight="700">Entscheidung</text>
+<rect x="62" y="652" width="1156" height="38" fill="#e0f3ed"/>
+<text x="74" y="676" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">H10 · aktiv</text>
+<text x="190" y="676" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">H7</text>
+<text x="270" y="676" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Delay 140 ms · 25 % ergänzt</text>
+<text x="620" y="676" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">0,02000</text>
+<text x="760" y="676" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">−66,67 %</text>
+<text x="930" y="676" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Angenommen</text>
+<path d="M62 690H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="74" y="714" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H9</text>
+<text x="190" y="714" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H7</text>
+<text x="270" y="714" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Delay 140 ms · 100 % ergänzt</text>
+<text x="620" y="714" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">nicht endlich</text>
+<text x="760" y="714" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">–</text>
+<text x="930" y="714" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Verworfen · Render nicht endlich</text>
+<path d="M62 728H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="74" y="752" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H8</text>
+<text x="190" y="752" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H7</text>
+<text x="270" y="752" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Reverb 0,6 s · 20 % ergänzt</text>
+<text x="620" y="752" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">0,06180</text>
+<text x="760" y="752" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">+3,00 %</text>
+<text x="930" y="752" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Verworfen · Fehler steigt</text>
+<path d="M62 766H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="74" y="790" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H7</text>
+<text x="190" y="790" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H4</text>
+<text x="270" y="790" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Chorus 2 Hz · 3 ms ergänzt</text>
+<text x="620" y="790" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">0,06000</text>
+<text x="760" y="790" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">−66,67 %</text>
+<text x="930" y="790" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Angenommen</text>
+<path d="M62 804H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="74" y="828" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H6</text>
+<text x="190" y="828" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H4</text>
+<text x="270" y="828" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Flanger 2 Hz · 4 ms ergänzt</text>
+<text x="620" y="828" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">0,18540</text>
+<text x="760" y="828" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">+3,00 %</text>
+<text x="930" y="828" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Verworfen · Fehler steigt</text>
+<path d="M62 842H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="74" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H5</text>
+<text x="190" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">H4</text>
+<text x="270" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">EQ-Güte auf 3 erhöht</text>
+<text x="620" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">0,21060</text>
+<text x="760" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">+17,00 %</text>
+<text x="930" y="866" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Verworfen · Fehler steigt</text>
+<path d="M62 880H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<path d="M40 906H1240" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="40" y="935" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
+<text x="1240" y="935" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   5 von 10</text>
+</g>
+</svg>

@@ -6,11 +6,13 @@ ob der Browser rechnet oder eine vorbereitete Antwort zeigt.
 ## [Klickbaren Prototyp öffnen](prototyp.html)
 
 Die HTML-Datei lokal speichern und im Browser öffnen. Auf GitHub öffnet „Download raw file“ die Datei zum
-Speichern. Der Prototyp läuft offline ohne Server, Startcode, Installation oder persönliche Aufnahme.
+Speichern. Der Prototyp läuft offline ohne Server, Installation oder persönliche Aufnahme. Den Startcode zeigt
+er nach „Sitzung beenden“ in einem nachgestellten Terminal.
 
 Der Prototyp zeigt die Bedienung. Maßgebliche Berechnungen führt das Go-Programm `dsp-analyser` aus. Damit
 sich die Abläufe ausprobieren lassen, rechnet der Browser Pegel, Filterung, Spektren und Töne vereinfacht
-nach. Diese Werte sind keine Messergebnisse. Die Chorus-Befunde sind Beispieldaten.
+nach. Diese Werte sind keine Messergebnisse. Module mit dem Zeichen „Beispiel“ und „Chorus erkennen“ zeigen
+vorbereitete Befunde.
 
 In der Tonspur sind bestätigte Töne gefüllt und unsichere gestrichelt. Reicht die Auswahl von vier Tönen
 nicht aus, nennen Anzeige, Tabelle und Export die Auswahlgrenze. Nicht ausgewählte Töne und vermutete
@@ -24,17 +26,27 @@ Die Navigation trennt die drei Arbeitsschritte von den Werkzeugen. Analyse und E
 einem Auftrag erreichbar.
 
 - **Einrichten** bietet Beispieldatei, eigene WAV-Datei oder Synthesizer. Dateien lassen sich auch in das
-  Fenster ziehen. Eigene Dateien sind PCM16 mit 48 kHz, höchstens 30 s lang und 6,5 MB groß. Stereo wird zu
-  Mono gemischt. Bei „Additiv“ die 32 Teiltonpegel bearbeiten, bei „Subtraktiv“ Tiefpass und Resonanz
-  einstellen. Die ADSR-Grafik zeigt zwei Sekunden. Bei einem ungültigen Wert führt „Zum Eingabefeld“ an die
-  betroffene Stelle.
-- **Module** sind Filter, Kompressor, Delay, Tonerkennung sowie Pegel und Spektrum. Der Chorus-Vergleich zeigt
-  Beispieldaten und steht nur für die Beispieldatei ohne aktive Effekte bereit.
-- **Analyse** zeigt Fortschritt und Abbruch. Nach dem Neuladen im selben Tab läuft der Auftrag unter derselben
-  Kennung weiter, auch das letzte Ergebnis bleibt erhalten. Der Browser sichert dafür Profil, Stand und eigene
-  Samples im Sitzungsspeicher des Tabs. Den bereits verarbeiteten Teil rechnet er beim Fortsetzen erneut.
+  Fenster ziehen. Eigene Dateien sind PCM16 mit 48 kHz, höchstens 30 s lang und 6,5 MB groß. Stereo wird zu Mono
+  gemischt. Bei RAW-Dateien fragt ein Formular Abtasttyp, Rate und Kanalzahl ab. „Vorschau anhören“ spielt den
+  Synthesizer mit Signalweg ohne Auftrag. Bei „Additiv“ die 32 Teiltonpegel bearbeiten, bei „Subtraktiv“
+  Tiefpass und Resonanz einstellen. Die ADSR-Grafik zeigt zwei Sekunden. Bei einem ungültigen Wert führt „Zum
+  Eingabefeld“ an die betroffene Stelle.
+- **Module** teilen sich in „Signalweg“ und „Analyse“. Filter, Kompressor und Delay bearbeiten das Signal.
+  Die Analysen liegen in acht Gruppen, die Suche öffnet passende Gruppen. Der Browser rechnet Pegel, Spektrum
+  und Töne. Die anderen Analysen liefern Beispielbefunde für die Beispieldatei ohne Signalweg. Bei anderen
+  Eingaben nennt das Ergebnis sie als nicht berechnet. „Wirksames Profil“ führt benötigte Vorleistungen
+  getrennt auf. Analysen mit einer zweiten Aufnahme oder Referenz stehen im Quellenvergleich.
+- **Analyse** zeigt Übertragung, Fortschritt und Abbruch. Nach einem Abbruch öffnet „Teilstand ansehen“ die
+  Werte bis zum letzten bestätigten Frame, der Export bleibt gesperrt. „Verbindungsverlust ausprobieren“ hält
+  die Anzeige an, „Erneut verbinden“ holt den Stand nach. Übertragung und Verbindung sind nachgestellt. Nach dem
+  Neuladen im selben Tab läuft der Auftrag unter derselben Kennung weiter, auch das letzte Ergebnis bleibt
+  erhalten. Der Browser sichert dafür Profil, Stand und eigene Samples im Sitzungsspeicher des Tabs. Den bereits
+  verarbeiteten Teil rechnet er beim Fortsetzen erneut.
 - **Ergebnisse** vergleicht Eingang und Ausgang und exportiert JSON, JSONL, CSV oder den Ausgang als WAV.
-  Wellenform, Pegel, Spektrum, Töne, Effekte und Chorus teilen eine Zeitachse. Jede Spur lässt sich
+  Wellenform, Pegel, Spektrum, Töne, Befunde und Chorus teilen eine Zeitachse. Befunde lassen sich nach Status
+  und Modul filtern. Bei Stereo lässt sich für Wellenform, Pegel, Spektrum und Töne je Spur die Mono-Mischung,
+  der linke oder der rechte Kanal anzeigen. Wiedergabe und Export verwenden die Mono-Mischung.
+  „Stereo-Beispiel laden“ unter „Eigene WAV-Datei“ liefert eine passende Aufnahme. Jede Spur lässt sich
   ausblenden. Ein Klick in die Spektrumspur wählt Zeit und Frequenz, ohne Wahl gilt das Maximum im Fenster.
   „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und Status. Der Export enthält Pegel und Spektrum je
   Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. Die Messwerte am
@@ -42,8 +54,17 @@ einem Auftrag erreichbar.
 - **Projekt** ordnet Aufnahmen, Profile und übernommene Läufe in einer Datei, siehe
   [Projektdatei](#projektdatei).
 - **FFT & IR** zeigt am Ergebniscursor das Spektrum. „Filter-IR“ verwendet den Filter aus „Einrichten“.
-- **Quellenvergleich** vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen Varianten. Bei
-  anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
+  „Raumantwort“ prüft bis zu acht Impulsantworten auf Format und Rate. Die gezeigten Nachhallzeiten sind
+  Beispielwerte.
+- **Hypothesen** enthält drei Abschnitte. Die Hypothesenschleife zeigt Schritt für Schritt, wie ein Modell
+  vorgeschlagen, bewertet und angenommen oder verworfen wird. Jede der zehn
+  Effektfamilien lässt sich freigeben, vorgeben oder ausschließen. Die Fehlerwerte der Schleife sind
+  Beispieldaten. Der
+  Quellenvergleich spielt zwei Spuren und ihre Differenz und berechnet Fehlermaße, bei Stereo auch je Kanal.
+  Weitere Auswertungen wie Klangbild oder Filtermessung zeigen Beispielwerte. Er verlangt gleiche Rate, Länge
+  und Kanalzahl. Der Variantenvergleich vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen
+  Varianten. Bei anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
+- **Sitzung beenden** in der Kopfzeile verwirft Auftrag und Ergebnis. Danach verlangt die Seite den neuen Startcode.
 - **Stimmen** simuliert die Ereigniszuordnung. „16 Noten laden“ und danach „Note-on“ prüft den Überlauf. Für
   den FIFO-Test zweimal dieselbe Note starten und einmal freigeben. Die ältere Stimme geht in Release.
 - **Werkstatt** führt durch die einzelnen Aufgaben. Die Fachfelder behalten beim Aufgabenwechsel ihren
@@ -74,7 +95,7 @@ erklärt den fachlichen Grenzfall. Ein lokaler Feldfehler blockiert die Freigabe
 „Transformation“ beispielsweise die Länge 1024 Frames und als Hop 2048 Frames setzen. Die Prüfung markiert
 den Hop. Nach Korrektur auf 256 Frames lassen sich Fenster und Länge an die FFT übergeben.
 
-29 Aufgaben öffnen nach Bestätigung ein vorhandenes Werkzeug. Die Übernahme überträgt die genannten Werte.
+78 Aufgaben öffnen nach Bestätigung ein vorhandenes Werkzeug. Die Übernahme überträgt die genannten Werte.
 Eine gesperrte Aktion erklärt die lokale Grenze. In den übrigen Aufgaben dient der bestätigte Stand zum
 Vergleichen und Speichern der Einstellungen. Der Rückweg führt zur zuletzt geöffneten Aufgabe derselben
 Seite. Beim Neuladen gehen Entwürfe verloren, Auftrag und Projekt bleiben. „Einrichten“ zeigt danach die
@@ -162,25 +183,26 @@ Bis zum Speichern gelten Änderungen nur im Tab. Nach dem Neuladen ist das Proje
 sind dann erneut auszuwählen, auch eine unter „Einrichten“ geladene Aufnahme. Übernehmen lassen sich Läufe
 mit eigener WAV-Datei. Profile mit fremden Modulen, weiteren Dateien oder Zufallswerten bleiben beim
 Speichern erhalten, sind hier aber nicht ausführbar. RAW-Aufnahmen lassen sich anzeigen und prüfen, aber
-weder eintragen noch analysieren.
+weder eintragen noch aus dem Projekt starten.
 
 ## Statische Ansichten
 
-Neun statische Wireframes zeigen je eine Ansicht mit Beispieldaten. Einrichten, Analyse und Ergebnisse
+Zehn statische Wireframes zeigen je eine Ansicht mit Beispieldaten. Einrichten, Analyse und Ergebnisse
 gehören zu demselben Auftrag. Diese drei Bilder stellen die Weboberfläche mit lokalem Dienst dar und
-enthalten daher Abläufe wie die Übertragung, die der Prototyp nicht ausführt. Pegel, Spektrum und Töne im
-Ergebnisbild sowie die Werte der ersten fünf Werkzeugbilder stammen aus dem Prototyp. Das Projektbild
-zeigt erdachte Einträge.
+enthalten daher Abläufe wie die Übertragung, die der Prototyp nur nachstellt. Pegel, Spektrum und Töne im
+Ergebnisbild sowie die Werte der Werkzeugbilder bis zum Prüfprotokoll stammen aus dem Prototyp. Das
+Projektbild zeigt erdachte Einträge.
 
 - **Arbeitsschritte:** [Einrichten](#einrichten) · [Analyse](#analyse) · [Ergebnisse](#ergebnisse)
-- **Werkzeuge:** [FFT & IR](#fft-und-impulsantwort) · [Quellenvergleich](#quellenvergleich) ·
-  [Stimmen](#stimmen) · [Werkstatt](#werkstatt) · [Prüfprotokoll](#prüfprotokoll) ·
-  [Projekt](#projekt)
+- **Werkzeuge:** [FFT & IR](#fft-und-impulsantwort) · [Hypothesen](#hypothesen) ·
+  [Variantenvergleich](#variantenvergleich) · [Stimmen](#stimmen) · [Werkstatt](#werkstatt) ·
+  [Prüfprotokoll](#prüfprotokoll) · [Projekt](#projekt)
 
 ## Einrichten
 
-Die Datei umfasst 96 000 Frames. Links sind Pegel und Spektrum, Tonerkennung und Chorus ausgewählt. Das
-geöffnete Modul zeigt seine Parameter. Die rechte Spalte fasst die Auswahl vor dem Start zusammen.
+Die Datei umfasst 96 000 Frames. Links stehen Signalweg und Analysegruppen. Pegel und Spektrum, Tonerkennung und
+Chorus sind ausgewählt. Das geöffnete Modul zeigt seine Parameter. Die rechte Spalte fasst die Auswahl vor dem
+Start zusammen.
 
 ![Einrichten mit Dateiauswahl, Modulparametern und Startfreigabe](einrichten.svg)
 
@@ -198,7 +220,7 @@ unsichere sind gestrichelt. Das Beispiel zeigt Frame 24 000 bei 0,500 Sekunden. 
 20 ms. Die Simulation liegt mit 16 ms um 4 ms darunter. Bei 1,500 Sekunden endet die gültige Messspur. Die
 gestrichelte Modellkurve setzt sich bis zum Ende fort.
 
-![Ergebnisse mit Pegel, Spektrum, Tonhöhen, Effekten und Chorus-Vergleich](ergebnisse.svg)
+![Ergebnisse mit Pegel, Spektrum, Tonhöhen, Effekten und Chorus-Spur](ergebnisse.svg)
 
 ## FFT und Impulsantwort
 
@@ -207,7 +229,14 @@ des Spektrums bei 515,625 Hz und −31,253 dBFS.
 
 ![Zeitverlauf und Spektrum des Eingangs mit Achsenwerten](spektrum.svg)
 
-## Quellenvergleich
+## Hypothesen
+
+Zehn Effektfamilien stehen zur Wahl, eine Kette hat höchstens drei Stufen. Nach zehn von höchstens 32
+Schritten ist H10 der aktive Stand. Die Fehlerwerte sind Beispieldaten.
+
+![Hypothesenschleife mit fünf Teilschritten und Protokoll der Hypothesen H5 bis H10](hypothesen.svg)
+
+## Variantenvergleich
 
 Der gefilterte Sägezahn dient als Beispiel. Die subtraktive Variante mit 1200 Hz Tiefpass steht auf Rang 1
 und weicht nicht ab. Sinus und additive Synthese liegen am Ende der Liste.

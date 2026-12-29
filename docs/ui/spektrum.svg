@@ -26,11 +26,11 @@
 <path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
 <text x="452" y="107" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">FFT &amp; IR</text>
 <path d="M452 131H519" stroke="#006c64" stroke-width="4" fill="none"/>
-<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Quellenvergleich</text>
-<text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
-<text x="784" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
-<text x="884" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
-<text x="995" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Projekt</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Hypothesen</text>
+<text x="650" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="740" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
+<text x="840" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<text x="951" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Projekt</text>
 <text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
 <text x="40" y="180" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">FFT und Impulsantwort</text>
 <text x="40" y="206" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Zeitverlauf und Spektrum eines Fensters. Änderungen rechnen sofort neu.</text>
@@ -91,6 +91,6 @@
 <text x="62" y="777" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Binbreite 46,875 Hz · Maximum bei 515,625 Hz · −31,253 dBFS</text>
 <path d="M40 810H1240" stroke="#d4dfe3" stroke-width="1" fill="none"/>
 <text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
-<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   4 von 9</text>
+<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   4 von 10</text>
 </g>
 </svg>
