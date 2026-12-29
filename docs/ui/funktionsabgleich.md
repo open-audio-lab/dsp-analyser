@@ -39,7 +39,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Verarbeitung | Bedeutung |
 |---|---|
 | Lokale Rechnung | Der Browser berechnet die genannte Teilfunktion mit lokalen Daten |
-| Beispieldaten | Das Ergebnisfenster zeigt feste Chorus-Befunde |
+| Beispieldaten | Das Ergebnisfenster zeigt feste Chorus-Befunde. Der Export enthält sie nicht |
 | Bedienprobe | Die Eingaben sind bedienbar, die Antwort ist vorbereitet. Bei einigen Aufgaben berechnet der Browser einen Hilfswert aus den Eingaben |
 | Diagnose | Die Ansicht zeigt eine vorbereitete Diagnose ohne Auftrag |
 
@@ -53,6 +53,8 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 
 - `loadWav`, `profile` und `startJob` bestimmen Eingabegrenzen, wirksame Einstellungen und Auftragsstart.
 - `processor`, `renderResult` und `exportResult` trennen berechnete Fenster von Beispielbefunden.
+- `toneDetector` bestimmt Grundtöne aus Spektralmaxima, `drawTable` zeigt die Werte der Zeitachse als Tabelle.
+- `keepJob` und `restoreJob` sichern den Auftrag im Tab und setzen ihn nach dem Neuladen fort.
 - `oscillator`, `makeFilter` und `compareSources` zeigen die tatsächlich erzeugten Signalvarianten.
 - `keyDown` und `keyUp` verwalten Ereignisse getrennt vom Audioprozessor.
 - `inspectSignal` und `spectrum` unterscheiden das Signal am Cursor vom Impuls des einzelnen Filters.
@@ -64,11 +66,11 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Audiodateien analysieren | Aufnahme und Befunde → Datei prüfen · Quelle, Kanal | Lokale Rechnung | Einrichten liest PCM16 mit 48 kHz bis 30 s und 6,5 MB. |
 | Fortlaufende Audiodaten analysieren | Aufnahme und Befunde → Stream verfolgen · Quelle, Blockgröße (Frames) | Bedienprobe | Vorbereitete Antwort. Berechnet: Blockdauer bei 48 kHz. |
 | Analysemodule auswählen und erweitern | Aufnahme und Befunde → Module kombinieren · Modulgruppe, Abhängigkeiten | Lokale Rechnung | Einrichten kombiniert feste Module. |
-| Akustische Grundmerkmale bestimmen | Aufnahme und Befunde → Pegel und Spektrum · Kanal, Fenster (Frames), Hop (Frames) | Lokale Rechnung | Ergebnisse zeigt RMS und Peak, FFT & IR einzelne Fenster. |
-| Mehrstimmige Töne erkennen | Aufnahme und Befunde → Gleichzeitige Töne · Stimmenlimit, Konfidenz (%) | Bedienprobe | Vorbereitete Antwort |
+| Akustische Grundmerkmale bestimmen | Aufnahme und Befunde → Pegel und Spektrum · Kanal, Fenster (Frames), Hop (Frames) | Lokale Rechnung | Ergebnisse zeigt RMS, Peak und den Spektrumverlauf, FFT & IR einzelne Fenster. |
+| Mehrstimmige Töne erkennen | Aufnahme und Befunde → Gleichzeitige Töne · Stimmenlimit, Konfidenz (%) | Bedienprobe | Vorbereitete Antwort. Das Modul Tonerkennung unter Einrichten berechnet bis zu vier Grundtöne. |
 | Chorus-Effekt erkennen | Aufnahme und Befunde → Chorus suchen · Kanalmodus, Fenster (ms) | Beispieldaten | Ergebnisse zeigt fest vorgegebene Chorus-Befunde. |
 | Chorus-Parameter schätzen | Aufnahme und Befunde → Chorus schätzen · Spur, Grundverzögerung (ms) | Beispieldaten | „Messwerte übernehmen“ kopiert die Beispieldaten in die Simulation. |
-| Ergebnisse bereitstellen | Aufnahme und Befunde → Befunde ausgeben · Umfang, Bericht | Lokale Rechnung | Ergebnisse exportiert die lokalen Messfenster. |
+| Ergebnisse bereitstellen | Aufnahme und Befunde → Befunde ausgeben · Umfang, Bericht | Lokale Rechnung | Ergebnisse exportiert Pegel, Spektrum und Töne. |
 | Analyse konfigurieren und zurücksetzen | Aufnahme und Befunde → Analyseprofil · Vorgabe, Fenster (Frames) | Lokale Rechnung | Einrichten erlaubt Parameter und Neustart. |
 | Live-Audioaufnahme | Aufnahme und Befunde → Aufnahme starten · Gerät, Abtastrate (Hz) | Bedienprobe | Vorbereitete Antwort |
 | Tonverlauf und Lautstärke | Aufnahme und Befunde → Tonspur verfolgen · Spur, Ausschnitt | Bedienprobe | Vorbereitete Antwort |

@@ -280,6 +280,65 @@ input[type="range"]{min-width:0}
   #studio .actions button,.workflow label, .workflow input{white-space:normal;overflow-wrap:anywhere}
   #flowFields,.auditGrid{grid-template-columns:minmax(0,1fr)}
 }
+:root{accent-color:var(--accent)}
+[tabindex="-1"]:focus{outline:none}
+[aria-invalid=true]{border:2px solid #a2251c!important}
+summary{cursor:pointer}
+input::placeholder,textarea::placeholder{color:#5b7280;opacity:1}
+nav{justify-content:flex-start;gap:0 28px}
+nav>div{display:flex;flex-wrap:wrap;gap:0 22px}
+nav .tools{border-left:1px solid var(--edge);padding-left:28px}
+#fixField{margin-top:8px}
+#resultProfile #quickStats{justify-content:flex-start;gap:12px 32px;padding:4px 0 8px}
+#quickStats div+div{padding-left:32px}
+#resultProfile details{margin-top:8px}
+.keys{font-size:14px;color:var(--sub);margin:6px 0 10px}
+.keys p{margin-top:6px}
+kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f8fbfc;white-space:nowrap}
+.trace{display:block;width:100%;margin-top:8px}
+.trace text{font:13px system-ui,sans-serif;fill:var(--sub)}
+#lab section>*+*,#hyp section>*+*,#voices section>*+*{margin-top:14px}
+#lab section>h2,#voices section>h2{margin-top:24px}
+#lab .actions,#hyp .actions,#voices .actions{gap:10px 16px}
+#lab,#hyp,#voices,#studio,#checks{margin-bottom:20px}
+#voiceLog{margin-bottom:0}
+#choices h3{position:sticky;top:-12px;background:white;padding:12px 4px 6px;font-size:14px;color:var(--sub);z-index:1}
+#choices button[data-done]::after{content:"✓";content:"✓" / "bestätigt";float:right;color:var(--accent)}
+#checks>section{margin-bottom:18px}
+#checks section>h2:first-child,#checks section>.between:first-child h2{margin-top:0}
+#checks label{font-size:14px}
+#checks input,#checks textarea,#taskSearch{border:1px solid #9db4bf;border-radius:7px;min-height:42px;font-size:15px}
+#checks select,#area{min-height:42px}
+#checks label:has(>#auditItem),#checks label:has(>#auditObservation){display:grid;gap:5px;margin-top:12px}
+#auditItem{width:100%}
+@media(max-width:1240px){nav .tools{border:0;padding:0}}
+@media(max-width:700px){
+  nav{display:block}
+  nav>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+  nav .tools{border-top:1px solid var(--edge);grid-template-columns:repeat(2,minmax(0,1fr))}
+  .heading .actions>button,.heading .actions>select{flex:1 1 auto}
+  #quickStats div+div{padding-left:0}
+}
+#plot .halo{paint-order:stroke;stroke:#f5f9fa;stroke-width:4px}
+#specControls{margin:10px 0}
+#specControls input{width:125px}
+#specLegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--sub)}
+#specLegend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#specLegend i{width:16px;height:12px;border:1px solid var(--edge)}
+#exportHint{display:block;margin-top:4px}
+#values,#specValue,#toneValue{margin-top:4px}
+#tableView{margin-top:14px;border-top:1px solid var(--edge);padding-top:12px}
+.tablebox{overflow-x:auto;max-height:420px;overflow-y:auto;margin-top:8px;border:1px solid var(--edge)}
+.tablebox table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.tablebox th{position:sticky;top:0;background:var(--pale);text-align:left}
+.tablebox th,.tablebox td{padding:5px 10px;border-bottom:1px solid var(--edge);white-space:nowrap}
+.tablebox td:nth-child(3){text-align:right}
+.tablebox td button{min-height:0;padding:3px 8px;font-size:14px}
+.tablebox tr.now{background:var(--pale)}
+#tableMode[aria-pressed=true]{background:var(--pale)}
+#modelLegend b{font-size:12px;color:#006c64}#modelLegend .model b{color:#6541a2}
+#voices label{min-width:0;max-width:100%}#voices select{max-width:100%}
+#auditTitle{overflow-wrap:anywhere;hyphens:auto}
 </style>
 </head>
 <body>
@@ -289,15 +348,19 @@ input[type="range"]{min-width:0}
 DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
 </div></header>
 <main>
-<nav aria-label="Arbeitsablauf">
+<nav aria-label="Ansichten">
+  <div role="group" aria-label="Arbeitsschritte">
   <button id="navSetup">1 · Einrichten</button>
   <button id="navRun">2 · Analyse</button>
   <button id="navResult">3 · Ergebnisse</button>
-  <button id="navLab">4 · FFT &amp; IR</button>
-  <button id="navHyp">5 · Quellenvergleich</button>
-  <button id="navVoices">6 · Stimmen</button>
-  <button id="navStudio">7 · Werkstatt</button>
-  <button id="navChecks">8 · Prüfprotokoll</button>
+  </div>
+  <div role="group" aria-label="Werkzeuge" class="tools">
+  <button id="navLab">FFT &amp; IR</button>
+  <button id="navHyp">Quellenvergleich</button>
+  <button id="navVoices">Stimmen</button>
+  <button id="navStudio">Werkstatt</button>
+  <button id="navChecks">Prüfprotokoll</button>
+  </div>
 </nav>
 <div class="between"><button id="returnDraft" hidden>← Zum Entwurf zurück</button>
 <small id="draftOrigin" role="status"></small></div>
@@ -308,7 +371,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
     <div class="actions">
       <button id="openStudio">Aufgabe auswählen</button>
       <button id="demoResults">Chorus-Beispiel öffnen</button>
-      <button id="patchPreset" class="primary">Synth + Filter ausprobieren →</button>
+      <button id="patchPreset">Synth + Filter ausprobieren</button>
     </div>
   </div>
   <div class="layout">
@@ -322,7 +385,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
         </div>
         <div id="sourceDemo">
           <h3>messung.wav · 2,000 s</h3>
-          <p class="notice">Technisches Testsignal mit drei vorbereiteten Chorus-Befunden.</p>
+          <p class="notice">Technisches Testsignal mit gleitendem Ton und drei vorbereiteten Chorus-Befunden.</p>
         </div>
         <div id="sourceFile" hidden>
           <label for="wav">WAV-Datei auswählen</label>
@@ -376,6 +439,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       <div id="plan"></div>
       <p class="notice" id="previewInfo">Die Quelldatei bleibt unverändert. Jeder Start verwendet die angezeigten Einstellungen.</p>
       <p role="alert" id="validation"></p>
+      <button id="fixField" class="wide" hidden>Zum Eingabefeld</button>
       <button id="launch" class="primary wide">Analyse starten →</button>
       <button id="returnResult" class="wide" hidden>Zum letzten Ergebnis</button>
     </aside>
@@ -402,14 +466,14 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       </div>
     </section>
     <aside><h2>Auftragsdetails</h2><div id="jobProfile"></div>
-      <p class="notice">Der lokale Ablauf ist für die Bedienprobe verlangsamt. Im Prototyp beendet das Neuladen die Sitzung.</p>
+      <p class="notice">Der lokale Ablauf ist für die Bedienprobe verlangsamt. <span id="reloadInfo"></span></p>
     </aside>
   </div>
 </div>
 <div id="results" hidden>
 
 <div class="between heading">
-  <div><h1 tabindex="-1">Ergebnisse untersuchen</h1><p id="resultFile"></p></div>
+  <div><h1 tabindex="-1">Ergebnisse untersuchen</h1><p id="resultFile"></p><small id="exportHint" role="status"></small></div>
   <div class="actions">
     <span class="status" id="resultID"></span>
     <button id="newJob">Neue Analyse</button>
@@ -417,11 +481,12 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       <option value="json">JSON</option><option value="jsonl">JSONL</option>
       <option value="csv">CSV</option><option value="wav">WAV · Ausgang</option>
     </select>
+    <select id="exportScope" aria-label="Umfang des Exports"><option value="all">Gesamte Aufnahme</option><option value="part">Auswahl</option></select>
     <button id="download" class="primary">Exportieren ↓</button>
   </div>
 </div>
 <section id="resultProfile">
-  <div class="between"><h2 id="scope"></h2>
+  <div class="between"><h2 id="scope"></h2><button id="reset">Beispiel zurücksetzen</button>
     <div class="row" id="inputAB"><span>Anhören und anzeigen</span>
       <button id="dry">Eingang</button><button id="processed">Ausgang</button>
     </div>
@@ -436,14 +501,13 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
   </div>
   <p id="compInfo"></p><p id="clipping"></p>
   <details><summary>Signalweg und Parameter anzeigen</summary><div id="resultChain"></div></details>
-  <div class="between"><small id="fileStats"></small><button id="reset">Beispiel zurücksetzen</button></div>
 </section>
 <div class="layout">
 <section aria-label="Zeitverlauf und Wiedergabe">
 <div class="between"><h2>Zeitverlauf</h2>
 <div class="actions">
-<button id="back" aria-label="Ausschnitt zurück">←</button><button id="forward" aria-label="Ausschnitt vor">→</button>
-<button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button>
+<button id="back" title="Ausschnitt zurück" aria-label="Ausschnitt zurück">←</button><button id="forward" title="Ausschnitt vor" aria-label="Ausschnitt vor">→</button>
+<button id="minus" title="Verkleinern" aria-label="Verkleinern">−</button><button id="plus" title="Vergrößern" aria-label="Vergrößern">+</button>
 <button id="all">Gesamt</button>
 </div></div>
 <div class="row transport">
@@ -453,26 +517,50 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
 <label class="small" for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" value="25">
 </div>
 <div class="stats">
-<label>Von <input type="number" id="start" min="0" max="95999" value="12000"></label>
-<label>Bis <input type="number" id="end" min="1" max="96000" value="36000"></label>
+<label>Von Frame <input type="number" id="start" min="0" max="95999" value="12000"></label>
+<label>Bis Frame <input type="number" id="end" min="1" max="96000" value="36000"></label>
 <span id="duration" class="small"></span>
 <button id="clear">Auswahl löschen</button>
 </div>
-<p class="notice" id="help">Klicken setzt den Cursor. Ziehen markiert einen Bereich. „Bis“ ist der erste ausgeschlossene Frame.</p>
+<p class="notice" id="help">Klicken setzt den Cursor. Ziehen markiert einen Bereich. „Bis“ ist der erste ausgeschlossene Frame.
+Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
+<details class="keys"><summary>Tastatur auf der Zeitachse</summary>
+<p><kbd>←</kbd> <kbd>→</kbd> ein Frame · mit <kbd>Umschalt</kbd> 10 ms · <kbd>Bild auf</kbd> <kbd>Bild ab</kbd> Ausschnitt verschieben ·
+<kbd>Pos1</kbd> <kbd>Ende</kbd> Rand des Ausschnitts · <kbd>+</kbd> <kbd>−</kbd> Zoom · <kbd>0</kbd> Gesamtansicht ·
+<kbd>Leertaste</kbd> Start und Pause</p></details>
 <p id="alert" role="alert"></p>
 <svg id="plot" tabindex="0" role="slider" aria-label="Cursor in Frames" aria-describedby="help"
  aria-valuemin="0" aria-valuemax="95999" aria-valuenow="24000" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="specControls" class="between">
+<div class="row"><label class="small">Spektrum bis <select id="specMax"><option value="2000">2 kHz</option><option value="4000" selected>4 kHz</option><option value="12000">12 kHz</option><option value="24000">24 kHz</option></select></label>
+<label class="small">Frequenz in Hz <input type="number" id="specHz" min="0" max="24000" step="any" placeholder="Maximum"></label></div>
+<div id="specLegend" aria-label="Pegelskala des Spektrums in dBFS"></div>
+</div>
 <div class="legend" id="modelLegend">
-<span><i></i><output id="observed"></output></span>
-<span class="model"><i class="dashed"></i><output id="simulated"></output></span>
+<span><i></i><b aria-hidden="true">●</b> <output id="observed"></output></span>
+<span class="model"><i class="dashed"></i><b aria-hidden="true">■</b> <output id="simulated"></output></span>
 <strong class="model" id="delta"></strong>
 </div>
 <div class="between" style="border-top:1px solid var(--edge);padding-top:13px;margin-top:14px">
 <label class="small">Cursor in Frames <input type="number" id="frame" min="0" max="95999" value="24000"></label>
-<div class="options"><label><input id="showWave" type="checkbox" checked> Wellenform</label>
-<label><input id="showEvents" type="checkbox" checked> Befunde</label></div>
+<div class="options" role="group" aria-label="Spuren"><label><input id="showWave" type="checkbox" checked> Wellenform</label>
+<label><input id="showLevel" type="checkbox" checked> Pegel</label>
+<label><input id="showSpec" type="checkbox" checked> Spektrum</label>
+<label><input id="showTones" type="checkbox" checked> Töne</label>
+<label><input id="showEvents" type="checkbox" checked> Befunde</label>
+<label><input id="showChorus" type="checkbox" checked> Chorus</label>
+<button id="tableMode" aria-pressed="false" aria-controls="tableView">Als Tabelle</button></div>
 </div>
 <div id="values"></div>
+<p id="specValue" class="small"></p><p id="toneValue" class="small"></p>
+<div id="tableView" hidden>
+<div class="between"><label class="small">Werte <select id="tableTrack"></select></label>
+<div class="row"><small id="tableInfo" role="status"></small>
+<button id="tablePrev" aria-label="Vorherige Zeilen">←</button><button id="tableNext" aria-label="Nächste Zeilen">→</button></div></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="Werte der Zeitachse"><table>
+<thead><tr><th scope="col">Zeit</th><th scope="col">Spur und Größe</th><th scope="col">Wert</th><th scope="col">Einheit</th><th scope="col">Status</th></tr></thead>
+<tbody id="tableBody"></tbody></table></div>
+</div>
 </section>
 <aside id="chorusControls" aria-label="Vergleichsparameter">
 <h2>Chorus vergleichen</h2>
@@ -495,21 +583,21 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
 <option value="all">Alle Befunde</option><option value="hit">Treffer</option>
 <option value="gap">Messlücken</option><option value="open">Unbestimmt</option>
 </select>
-<button id="prev" aria-label="Vorheriger Befund">←</button>
-<button id="next" aria-label="Nächster Befund">→</button>
+<button id="prev" title="Vorheriger Befund" aria-label="Vorheriger Befund">←</button>
+<button id="next" title="Nächster Befund" aria-label="Nächster Befund">→</button>
 </div></div>
 <div class="list" id="list"></div>
 <p id="description" aria-live="polite"></p>
 </section>
 </div>
 <div id="lab" hidden>
-<h1 tabindex="-1">FFT und Impulsantwort</h1>
+<div class="heading"><h1 tabindex="-1">FFT und Impulsantwort</h1>
+<p>Zeitverlauf und Spektrum eines Fensters. Änderungen rechnen sofort neu.</p></div>
 <section>
 <div class="actions">
 <label>Signal <select id="probe"><option value="Eingang">Eingang</option><option value="Ausgang">Ausgang</option><option value="Filter-IR">Filter-IR</option></select></label>
 <label>FFT-Länge <select id="fftN"><option value="1024">1024</option><option value="4096">4096</option><option value="16384">16384</option></select></label>
 <label>Fenster <select id="win"><option value="Rechteck">Rechteck</option><option value="Hann">Hann</option></select></label>
-<button id="inspect" class="primary">Berechnen</button>
 </div>
 <p id="origin"></p>
 <h2>Zeitbereich · Samplewert</h2><div id="timeView"></div>
@@ -520,9 +608,9 @@ Rechteckfenster. Eingang und Ausgang beginnen am Cursor des Ergebnisses. Ohne Au
 </section>
 </div>
 <div id="hyp" hidden>
-<h1 tabindex="-1">Synthesehypothesen</h1>
+<div class="heading"><h1 tabindex="-1">Quellenvergleich</h1>
+<p id="hypTarget"></p></div>
 <section>
-<p id="hypTarget"></p>
 <p>Verglichen werden die Quellen vor der Effektkette. Grundfrequenz, Pegel und ADSR sind vorgegeben.
 Additiv nutzt das Teiltonspektrum des Auftrags oder die Folge 1/n. Subtraktiv nutzt einen Sägezahn mit Q = 0,7.</p>
 <div class="actions">
@@ -538,9 +626,9 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
 </section>
 </div>
 <div id="voices" hidden>
-<div class="between"><h1 tabindex="-1">Polyphone Stimmenverwaltung</h1>
+<div class="between heading"><div><h1 tabindex="-1">Polyphone Stimmenverwaltung</h1>
+<p>Ereignissimulation auf MIDI-Kanal 1. Release endet hier manuell.</p></div>
 <button id="backSynth">Zum Synthesizer</button></div>
-<p>Ereignissimulation auf MIDI-Kanal 1. Release endet hier manuell.</p>
 <section>
 <div class="actions">
 <label>Modus <select id="voiceMode"><option value="poly">Poly · 16</option><option value="mono">Mono · Retrigger</option>
@@ -562,7 +650,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
 <h2 id="voiceCount"></h2>
 <p id="voiceMessage" role="status"></p>
 <div id="voiceList" class="actions"></div>
-<h2>Ereignisse</h2><ol id="voiceLog" style="max-height:230px;overflow:auto"></ol>
+<h2>Ereignisse</h2><ol reversed id="voiceLog" style="max-height:230px;overflow:auto"></ol>
 </section>
 </div>
 <div id="studio" hidden>
@@ -682,6 +770,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
         <button id="pinCase" class="primary">Variante merken</button>
       </div></details>
       <div class="actions">
+        <button id="prevTask">← Vorherige Aufgabe</button>
         <button id="nextTask">Nächste Aufgabe →</button>
       </div>
     </section>
@@ -758,8 +847,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
     </section>
   </div>
 </div>
-<footer>Bedienprototyp · Unabhängig vom DSP-Kern · Keine Dateiübertragung. Auf der Zeitachse: Pfeile für einzelne
-Frames, Leertaste für Start und Pause, + und − für Zoom, 0 für die Gesamtansicht.</footer>
+<footer>Bedienprototyp · Unabhängig vom DSP-Kern · Keine Dateiübertragung.</footer>
 </main>
 <script>
 'use strict';
@@ -774,7 +862,8 @@ const findings = [
   {kind:'open', label:'Chorus unbestimmt', from:81600, to:count,
    detail:'Nach der Lücke sind 0,300 s belegt. Für drei Perioden bei 2 Hz wären 1,500 s erforderlich.'}
 ];
-const format = (v,places=3) => v.toFixed(places).replace('.',',');
+const format = (v,places=3) => v.toFixed(places).replace('.',',').replace('-','−');
+const numberText=n=>n.toLocaleString('de-DE',{maximumFractionDigits:4}).replaceAll('.','\u202f').replace('-','−');
 const seconds = n => format(n/rate)+' s';
 const delay = (n,r,d,b) => b + d*Math.sin(2*Math.PI*r*n/rate);
 const profiles = [
@@ -936,7 +1025,7 @@ function updateCursor(){
   byId('confidence').textContent=ok?'Konfidenz 0,92 · 0,000 bis 1,500 s':e.detail;
   byId('estimate').textContent=ok?'2,0 Hz · 3,0 ms Tiefe · 20,0 ms Basis':'Übernahme gesperrt. Manuelle Simulation möglich.';
   byId('values').textContent='Ausschnitt '+seconds(left)+' – '+seconds(right)+' · Frame '+cursor+' · '+e.label;
-  updateLevels();
+  updateLevels();updateTracks();
   if(current!==active&&!byId('chorusControls').hidden){
     active=current;highlight();
   }
@@ -973,29 +1062,290 @@ function cards(){
 }
 let width=0;
 function plotX(n){return (n-left)*width/(right-left)}
+const trackBoxes=['showWave','showLevel','showSpec','showTones','showEvents','showChorus'];
+// Untergrenze der Pegelstufe in dBFS und Farbe. Werte unter der ersten Stufe bleiben leer.
+const spectrumSteps=[[-90,'#cfe2ea'],[-75,'#94bccd'],[-60,'#5690aa'],[-45,'#2a6483'],[-30,'#0f3450']];
+const spectrumFloors=spectrumSteps.map(([floor])=>10**(floor/20));
+const spectrumLimits=[2000,4000,12000,24000],spectrumRows=40;
+const fftLength=size=>2**Math.ceil(Math.log2(size));
+const hannWindows=new Map();
+function hann(size){
+  if(!hannWindows.has(size))hannWindows.set(size,Float64Array.from({length:size},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/size)));
+  return hannWindows.get(size);
+}
+// Einseitige Amplituden in FS ab Frame from. Bei Fenstersumme null gibt es keine Schätzung.
+function amplitudes(signal,from,size,length){
+  const weights=hann(size),data=new Float64Array(length),to=Math.min(signal.length,from+size);
+  let sum=0;
+  for(let i=0;i<to-from;i++){data[i]=signal[from+i]*weights[i];sum+=weights[i]}
+  if(!sum)return null;
+  const bins=spectrum(data);
+  for(let k=0;k<bins.length;k++)bins[k]*=(k&&k<length/2?2:1)/sum;
+  return bins;
+}
+function windowSpectrum(signal,index){
+  const {size,hop}=result.cfg.values;
+  return amplitudes(signal,index*hop,size,fftLength(size));
+}
+// Bins einer Bildzeile. Enthält die Zeile keine Binmitte, gilt der Bin, der ihrer Mitte am nächsten liegt.
+function rowBins(row,limit,step,last){
+  const from=Math.ceil(row*limit/spectrumRows/step);
+  const to=row===spectrumRows-1&&limit===rate/2?last+1:Math.ceil((row+1)*limit/spectrumRows/step);
+  if(to>from)return [from,to];
+  const nearest=Math.min(last,Math.round((row+.5)*limit/spectrumRows/step));
+  return [nearest,nearest+1];
+}
+// Pegelstufe je Fenster, Frequenzbereich und Zeile. Lange Aufnahmen füllen den Speicher abschnittsweise.
+let spectrumStore=null,cellCache={},topCache={},inputLevels={};
+function storedSpectrum(){
+  if(spectrumStore?.signal===pcm&&spectrumStore.result===result)return spectrumStore;
+  clearTimeout(spectrumStore?.timer);
+  const {size,hop}=result.cfg.values,length=fftLength(size),total=Math.ceil(count/hop);
+  spectrumStore={signal:pcm,result,total,done:0,classes:new Uint8Array(total*spectrumLimits.length*spectrumRows),
+    rows:spectrumLimits.flatMap(limit=>Array.from({length:spectrumRows},(_,row)=>rowBins(row,limit,rate/length,length/2)))};
+  fillStore(spectrumStore);
+  return spectrumStore;
+}
+function fillStore(store){
+  const start=performance.now(),width=store.rows.length;
+  while(store.done<store.total&&performance.now()-start<60){
+    const bins=windowSpectrum(store.signal,store.done);
+    if(bins)for(let row=0;row<width;row++){
+      const [from,to]=store.rows[row];
+      let top=0,level=0;
+      for(let k=from;k<to;k++)if(bins[k]>top)top=bins[k];
+      while(level<spectrumFloors.length&&top>=spectrumFloors[level])level++;
+      store.classes[store.done*width+row]=level;
+    }
+    store.done++;
+  }
+  if(store.done<store.total)store.timer=setTimeout(()=>{
+    if(store!==spectrumStore||store.result!==result)return;
+    fillStore(store);
+    if(!byId('results').hidden&&!drag)draw();
+  },15);
+}
+const spectrumColumns=()=>Math.max(1,Math.min(400,Math.floor(width/2),right-left));
+// Messfenster, deren Raster die Frames der Spalte belegt.
+function columnWindows(c){
+  const columns=spectrumColumns(),hop=result.cfg.values.hop;
+  return [Math.floor((left+Math.ceil(c*(right-left)/columns))/hop),
+    Math.floor((left+Math.ceil((c+1)*(right-left)/columns)-1)/hop)];
+}
+function spectrumMap(limit,height){
+  const store=storedSpectrum(),columns=spectrumColumns(),block=store.rows.length;
+  const offset=spectrumLimits.indexOf(limit)*spectrumRows,classes=[];
+  for(let c=0;c<columns;c++){
+    const [first,last]=columnWindows(c),levels=new Uint8Array(spectrumRows);
+    for(let i=first;i<=last&&i<store.done;i++)for(let row=0;row<spectrumRows;row++){
+      const level=store.classes[i*block+offset+row];
+      if(level>levels[row])levels[row]=level;
+    }
+    classes.push(levels);
+  }
+  const paths=spectrumSteps.map(()=>''),w=width/columns,h=height/spectrumRows;
+  for(let row=0;row<spectrumRows;row++)for(let c=0;c<columns;){
+    let end=c+1;
+    while(end<columns&&classes[end][row]===classes[c][row])end++;
+    if(classes[c][row])paths[classes[c][row]-1]+='M'+(c*w).toFixed(1)+' '+(height-(row+1)*h).toFixed(1)+
+      'h'+((end-c)*w+.3).toFixed(1)+'v'+(h+.3).toFixed(1)+'h-'+((end-c)*w+.3).toFixed(1)+'z';
+    c=end;
+  }
+  return paths.map((d,i)=>'<path d="'+d+'" fill="'+spectrumSteps[i][1]+'"/>').join('');
+}
+function columnSpectra(){
+  const c=Math.floor((cursor-left)*spectrumColumns()/(right-left)),[first,last]=columnWindows(c);
+  if(cellCache.signal!==pcm||cellCache.result!==result||cellCache.first!==first||cellCache.last!==last)
+    cellCache={signal:pcm,result,first,last,list:Array.from({length:last-first+1},(_,i)=>windowSpectrum(pcm,first+i))};
+  return cellCache;
+}
+const binWidth=()=>rate/fftLength(result.cfg.values.size);
+function chosenBin(){
+  const field=byId('specHz');
+  return field.value!==''&&field.validity.valid?Math.round(field.valueAsNumber/binWidth()):null;
+}
+function strongest(bins){
+  let best=0;
+  for(let k=1;k<bins.length;k++)if(bins[k]>bins[best])best=k;
+  return best;
+}
+// Wert eines Fensters: gewählte Binmitte, sonst Maximum. Der Grund nennt, warum ein Wert fehlt.
+function spectrumValue(bins){
+  if(!bins)return {reason:'keine Schätzung, nur ein Frame im Fenster'};
+  const chosen=chosenBin(),k=chosen??strongest(bins);
+  if(!bins[k])return {reason:'Stille',hz:chosen===null?undefined:k*binWidth()};
+  return {hz:k*binWidth(),level:db(bins[k]),chosen:chosen!==null,k};
+}
+function spectrumAtCursor(){
+  const column=columnSpectra(),index=Math.floor(cursor/result.cfg.values.hop);
+  const value=spectrumValue(column.list[index-column.first]);
+  if(column.last>column.first){
+    let top=0;
+    for(const bins of column.list)if(bins)top=Math.max(top,bins[value.k??chosenBin()??strongest(bins)]);
+    value.column=db(top);
+  }
+  return value;
+}
+// Stärkster Bin der angeklickten Zelle.
+function pickFrequency(share){
+  const limit=Number(byId('specMax').value),step=binWidth(),field=byId('specHz');
+  const row=Math.max(0,Math.min(spectrumRows-1,Math.floor(share*spectrumRows)));
+  const [from,to]=rowBins(row,limit,step,fftLength(result.cfg.values.size)/2);
+  let best=from,top=-1;
+  for(const bins of columnSpectra().list)if(bins)for(let k=from;k<to;k++)if(bins[k]>top){top=bins[k];best=k}
+  field.value=Number((best*step).toFixed(4));field.removeAttribute('aria-invalid');
+}
+function levelWindows(){
+  if(pcm===result.output)return result.windows;
+  if(inputLevels.signal!==pcm)inputLevels={signal:pcm,windows:measureWindows(pcm,result.cfg.values)};
+  return inputLevels.windows;
+}
+
+// Tonerkennung: Hann-Fenster mit 4096 Frames alle 50 ms, FFT-Länge 8192, Peaks bis 20 kHz und bis 50 dB unter
+// dem stärksten Peak. Grundtöne liegen zwischen 82,4 und 2093 Hz. Je Fenster nehmen die 14 stärksten Peaks teil.
+const toneGrid={size:4096,fft:8192,hop:2400,low:82.4,high:2093,band:20000,candidates:14};
+const cents=(a,b)=>1200*Math.log2(a/b);
+const noteNumber=hz=>69+12*Math.log2(hz/440);
+const noteName=hz=>{
+  const note=Math.round(noteNumber(hz));
+  return ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','H'][note%12]+(Math.floor(note/12)-1);
+};
+function tonePeaks(bins){
+  const step=rate/toneGrid.fft,last=Math.min(bins.length-2,Math.floor(toneGrid.band/step)),peaks=[];
+  let top=0;
+  for(let k=1;k<=last;k++)top=Math.max(top,bins[k]);
+  if(top<10**(-70/20))return peaks;
+  for(let k=1;k<=last;k++){
+    if(!(bins[k]>bins[k-1]&&bins[k]>=bins[k+1])||bins[k]<top*10**(-50/20))continue;
+    let shift=0,level=bins[k];
+    if(bins[k-1]>0&&bins[k+1]>0){
+      const a=Math.log(bins[k-1]),b=Math.log(bins[k]),c=Math.log(bins[k+1]),d=a-2*b+c;
+      if(d<0&&Math.abs((a-c)/(2*d))<=.5){shift=(a-c)/(2*d);level=Math.exp(b-(a-c)*shift/4)}
+    }
+    peaks.push({hz:(k+shift)*step,power:level*level});
+  }
+  return peaks;
+}
+function toneCandidate(peak,peaks){
+  const orders=Math.floor(toneGrid.band/peak.hz),hits=[];
+  let i=0,missing=0,all=0;
+  for(let j=1;j<=orders;j++){
+    const target=j*peak.hz;
+    while(i+1<peaks.length&&Math.abs(peaks[i+1].hz-target)<=Math.abs(peaks[i].hz-target))i++;
+    const hit=Math.abs(cents(peaks[i].hz,target))<=30&&Math.abs(peaks[i].hz-target)<=peak.hz/4;
+    hits.push(hit?i:-1);
+    if(j<=12){all+=1/j**2;if(!hit)missing+=1/j**2}
+  }
+  const power=n=>hits[n]>=0?peaks[hits[n]].power:0;
+  const claims=[];
+  hits.forEach((index,n)=>{
+    if(index>=0)claims.push([index,n?Math.max(3*peak.power/(n+1)**2,3*Math.sqrt(power(n-1)*power(n+1))):peak.power]);
+  });
+  return {...peak,claims,cost:.01+.01*missing/all,second:hits[1]>=0?peaks[hits[1]]:null};
+}
+// Kleinster Score über alle Teilmengen bis zur Größe limit samt gleichwertigen Auswahlen.
+function bestTones(candidates,peaks,limit){
+  const total=peaks.reduce((sum,p)=>sum+p.power,0),claimed=new Float64Array(peaks.length);
+  let best=1,sets=[[]];
+  function visit(start,chosen,open,cost){
+    for(let c=start;c<candidates.length;c++){
+      let rest=open;
+      for(const [i,claim] of candidates[c].claims){
+        const power=peaks[i].power;
+        rest-=Math.min(power,claimed[i]+claim)-Math.min(power,claimed[i]);claimed[i]+=claim;
+      }
+      const score=rest/total+cost+candidates[c].cost,next=[...chosen,c];
+      if(score<best-1e-9){best=score;sets=[next]}
+      else if(score<=best+1e-9)sets.push(next);
+      if(next.length<limit)visit(c+1,next,rest,cost+candidates[c].cost);
+      for(const [i,claim] of candidates[c].claims)claimed[i]-=claim;
+    }
+  }
+  visit(0,[],total,0);
+  return {score:best,sets};
+}
+function toneWindow(bins,limit){
+  const peaks=bins?tonePeaks(bins):[];
+  if(!peaks.length)return {state:'Stille',tones:[]};
+  const edge=2**(30/1200);
+  const candidates=peaks.filter(p=>p.hz>=toneGrid.low/edge&&p.hz<=toneGrid.high*edge)
+    .sort((a,b)=>b.power-a.power).slice(0,toneGrid.candidates).map(p=>toneCandidate(p,peaks));
+  const claimed=new Float64Array(peaks.length);
+  for(const c of candidates)for(const [i,claim] of c.claims)claimed[i]+=claim;
+  const total=peaks.reduce((sum,p)=>sum+p.power,0);
+  // Unerklärter Anteil aller Kandidaten zusammen: untere Schranke für jede Auswahl.
+  if(peaks.reduce((sum,p,i)=>sum+Math.max(0,p.power-claimed[i]),0)/total>.12)return {state:'tonlos',tones:[]};
+  const first=bestTones(candidates,peaks,limit);
+  let score=first.score,limited=false;
+  if(score>.12){
+    score=bestTones(candidates,peaks,6).score;limited=true;
+    if(score>.09)return {state:'tonlos',tones:[]};
+  }
+  const tones=first.sets[0].map(c=>({hz:candidates[c].hz,power:candidates[c].power,second:candidates[c].second,
+    sure:first.sets.every(set=>set.includes(c)),reason:'gleichwertige Auswahl'}));
+  return {state:limited?'Auswahlgrenze erreicht':'tonal',tones,evidence:1-first.score};
+}
+function toneDetector(signal,limit){
+  const {size,fft,hop}=toneGrid,windows=[],total=Math.max(0,Math.floor((signal.length-size/2)/hop));
+  return {
+    step(budget){
+      const start=performance.now();
+      while(windows.length<total&&performance.now()-start<budget)
+        windows.push(toneWindow(amplitudes(signal,(windows.length+1)*hop-size/2,size,fft),limit));
+      return windows.length===total;
+    },
+    finish(){
+      for(const [i,entry] of windows.entries())for(const tone of entry.tones){
+        const near=[windows[i-1],windows[i+1]].some(w=>w?.tones.some(t=>Math.abs(cents(t.hz,tone.hz))<=35));
+        tone.confirmed=tone.sure&&near;
+        if(tone.sure)tone.reason=near?'':'nur in einem Fenster';
+      }
+      const tracks=[];
+      for(const [i,entry] of windows.entries()){
+        const from=(i+1)*hop-hop/2,found=entry.tones.map(t=>({...t}));
+        for(const tone of entry.tones){
+          if(!tone.confirmed||!tone.second||tone.second.power<=.75*tone.power)continue;
+          if(!found.some(t=>Math.abs(cents(t.hz,tone.second.hz))<=35))
+            found.push({hz:tone.second.hz,confirmed:false,reason:'Oktave nicht trennbar'});
+        }
+        for(const tone of found){
+          const open=tracks.filter(t=>t.to===from&&t.confirmed===tone.confirmed&&t.reason===tone.reason&&
+            Math.abs(cents(tone.hz,t.last))<=35&&Math.abs(cents(tone.hz,t.sum/t.windows))<=50)
+            .sort((a,b)=>Math.abs(cents(tone.hz,a.last))-Math.abs(cents(tone.hz,b.last)))[0];
+          if(open)Object.assign(open,{to:from+hop,last:tone.hz,sum:open.sum+tone.hz,windows:open.windows+1,score:open.score+entry.evidence});
+          else tracks.push({from,to:from+hop,last:tone.hz,sum:tone.hz,windows:1,score:entry.evidence,confirmed:tone.confirmed,reason:tone.reason});
+        }
+      }
+      tracks.sort((a,b)=>a.from-b.from||a.sum/a.windows-b.sum/b.windows);
+      return {windows:total,limited:windows.filter(w=>w.state==='Auswahlgrenze erreicht').length,
+        tones:tracks.map((t,i)=>{
+          const hz=t.sum/t.windows;
+          return {id:'T'+(i+1),from:t.from,to:t.to,hz,note:noteName(hz),cent:100*(noteNumber(hz)-Math.round(noteNumber(hz))),
+            status:t.confirmed?'bestätigt':'unsicher',reason:t.reason,evidence:t.score/t.windows};
+        })};
+    }
+  };
+}
+let specTrack=null,chorusTrack=null;
 function draw(){
+  if(!result)return;
   width=Math.max(1,Math.round(plot.getBoundingClientRect().width));
-  const showModel=!byId('chorusControls').hidden;
-  const wave=byId('showWave').checked,events=showModel&&byId('showEvents').checked;
-  const row=wave?146:35,top=row+(events?66:2)+26,H=top+166;
-  plot.setAttribute('viewBox','0 0 '+width+' '+H);
-  plot.style.height=H+'px';
+  const showModel=!byId('chorusControls').hidden,dry=byId('dry').getAttribute('aria-pressed')==='true';
+  const on=id=>byId(id).checked&&!byId(id).parentElement.hidden;
   const rect=(x,y,w,h,color)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>';
   const label=(x,y,s,cls='',anchor='start')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>';
   const path=(d,c,sw,dash='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+sw+'" fill="none" stroke-dasharray="'+(dash||'none')+'"/>';
   const span=(a,b,y,h,c)=>rect(plotX(Math.max(a,left)),y,Math.max(0,plotX(Math.min(b,right))-plotX(Math.max(a,left))),h,c);
-  let svg=rect(0,30,width,H-40,'#f5f9fa');
-  if(selection)svg+=span(...selection,30,H-40,'#dbeeea');
-  const ticks=Math.min(right-left,width<520?2:4);
-  for(let i=0;i<=ticks;i++){
-    const x=width*i/ticks;
-    const frame=left+Math.floor((right-left)*i/ticks);
-    const title=right-left>=480?format(frame/rate,3)+' s':String(frame);
-    svg+=label(x,20,title,'',i===0?'start':i===ticks?'end':'middle');
-    svg+=path('M'+x+' 30V'+(H-10),'#c3d5db',1);
-  }
-  if(wave){
-    svg+=label(8,50,byId('dry').getAttribute('aria-pressed')==='true'?'Eingang · FS':'Ausgang · FS','label');
+  let y=30,body='';
+  const signal=dry?'Eingang':'Ausgang';
+  if(on('showWave')){
+    if(topCache.pcm!==pcm){
+      topCache={pcm,top:.05};
+      for(let i=0;i<count;i++)topCache.top=Math.max(topCache.top,Math.abs(pcm[i]));
+    }
+    const top=topCache.top;
+    const mid=y+66,scale=40/top;
+    body+=label(8,y+17,signal+' · FS · Skala ±'+format(top,2),'label');
     let shape='';
     for(let i=0;i<width;i++){
       const lo=left+Math.ceil(i*(right-left)/width);
@@ -1003,64 +1353,239 @@ function draw(){
       if(hi<=lo)continue;
       let min=pcm[lo],max=min;
       for(let j=lo+1;j<hi;j++){min=Math.min(pcm[j],min);max=Math.max(pcm[j],max)}
-      shape+='M'+i+' '+(95-100*max).toFixed(2)+'V'+(95-100*min+.85).toFixed(2);
+      shape+='M'+i+' '+(mid-scale*max).toFixed(2)+'V'+(mid-scale*min+.85).toFixed(2);
     }
-    svg+=path(shape,'#29617a',1);
+    body+=path(shape,'#29617a',1);y+=112;
   }
-  if(events){
-    svg+=label(8,row+13,'Befunde','label');
+  if(on('showLevel')){
+    const windows=levelWindows(),hop=result.cfg.values.hop;
+    const at=v=>y+26+(6-Math.max(-60,Math.min(6,v)))*1.1;
+    body+=label(8,y+17,width<420?'Pegel · dBFS · RMS dunkel':'Pegel · dBFS · Spitzenwert hell, RMS dunkel','label');
+    for(const d of [0,-24,-48])body+=path('M0 '+at(d)+'H'+width,'#cad9df',1)+(d===-24?'':label(width-4,at(d)-3,numberText(d),'','end'));
+    // Minimum und Maximum aller Messfenster je Bildspalte. Fenster mit Stille unterbrechen die Linie.
+    for(const [key,color,line] of [['peak','#8fb3c2',1.2],['rms','#006c64',2]]){
+      let shape='',open=false;
+      for(let i=0;i<width;i++){
+        const lo=left+Math.floor(i*(right-left)/width);
+        const hi=Math.max(lo+1,left+Math.ceil((i+1)*(right-left)/width));
+        let min=Infinity,max=-Infinity;
+        for(let w=Math.floor(lo/hop);w<=Math.floor((hi-1)/hop)&&w<windows.length;w++){
+          const v=windows[w][key]??-Infinity;
+          min=Math.min(min,v);max=Math.max(max,v);
+        }
+        if(max===-Infinity){open=false;continue}
+        shape+=(open?'L':'M')+i+' '+at(max).toFixed(2)+'V'+(at(min)+.4).toFixed(2);open=true;
+      }
+      body+=path(shape,color,line);
+    }
+    y+=106;
+  }
+  specTrack=null;
+  if(on('showSpec')){
+    const limit=Number(byId('specMax').value),height=100;
+    const map=spectrumMap(limit,height),share=spectrumStore.done/spectrumStore.total;
+    body+=label(8,y+17,'Spektrum · '+signal+(share<1?' · '+Math.floor(100*share)+' % berechnet':' · 0 bis '+limit/1000+' kHz'),'label');
+    body+='<g transform="translate(0 '+(y+26)+')">'+map+'</g>';
+    for(const f of [.5,1])body+=path('M0 '+(y+26+height*(1-f))+'H'+width,'#c9dade',1)+
+      label(width-4,y+26+height*(1-f)+13,numberText(limit*f/1000)+' kHz','halo','end');
+    specTrack={top:y+26,height,limit};y+=136;
+  }
+  if(on('showTones')){
+    const lanes=[],tones=result.tones.tones,busy=[];
+    let names='';
+    for(const tone of tones){
+      let lane=lanes.findIndex(end=>end<=tone.from);
+      if(lane<0)lane=lanes.length;
+      lanes[lane]=tone.to;tone.lane=lane;
+    }
+    body+=label(8,y+17,(width<420?'Töne · Hz':'Töne · Ausgang · Hz · gestrichelt unsicher')+(tones.length?'':' · keine Töne'),'label');
+    for(const tone of tones){
+      const a=Math.max(0,plotX(tone.from)),w=Math.min(width,plotX(tone.to))-a,top=y+25+tone.lane*22;
+      if(w<=0)continue;
+      const sure=tone.status==='bestätigt',inner=Math.max(1,w-2);
+      body+='<rect x="'+(a+.5)+'" y="'+top+'" width="'+inner+'" height="19" fill="'+(sure?'#dbeaf8':'#fff')+
+        '" stroke="'+(sure?'#dbeaf8':'#8a9ba6')+'" stroke-dasharray="'+(sure?'none':'3 2')+'"/>';
+      // Beschriftungen liegen über allen Kästen. Fehlt der Platz, bleibt der Wert über Cursor und Tabelle lesbar.
+      const text=String(Math.round(tone.hz)),need=text.length*8+6;
+      if(a>=(busy[tone.lane]||0)&&a+need<=width){
+        names+=label(a+4,top+14,text,'annot halo');busy[tone.lane]=a+need;
+      }
+    }
+    body+=names;
+    y+=34+Math.max(1,lanes.length)*22;
+  }
+  if(showModel&&on('showEvents')){
+    body+=label(8,y+17,'Effekte · Beispiel','label');
     for(let i=0;i<findings.length;i++){
       const e=findings[i],x=Math.max(0,plotX(e.from));
       const w=Math.min(width,plotX(e.to))-x;
       if(w<=0)continue;
-      svg+=rect(x,row+23,w-1>0?w-1:w,29,['#b1e3d6','#f6dfb4','#dfe4ed'][i]);
-      if(w>55)svg+=label(x+7,row+43,w>150?e.label:['Treffer','Lücke','Offen'][i],'annot');
+      body+=rect(x,y+25,w>2?w-2:w,27,['#b1e3d6','#f6dfb4','#dfe4ed'][i]);
+      if(w>55)body+=label(x+7,y+43,w>150?e.label:['Treffer','Lücke','Offen'][i],'annot');
     }
+    y+=62;
   }
-  if(showModel){
-  svg+=label(8,top-5,'Chorus · Verzögerung in ms','label');
-  const y=value=>top+151-(value-5)*4.7;
-  for(let ms of [10,20,30]){
-    svg+=path('M0 '+y(ms)+'H'+width,'#c9dade',1);
-    svg+=label(4,y(ms)-3,ms);
-  }
-  for(const sim of [false,true]){
-    const end=sim?right:Math.min(validEnd,right);
-    if(end<=left)continue;
-    const parts=Math.min(width,end-left);
-    let d='';
-    for(let j=0;j<=parts;j++){
-      const n=left+Math.min(end-left-1,Math.floor(j*(end-left)/parts));
-      const ms=sim?delay(n,...trial):delay(n,2,3,20);
-      d+=(j?'L':'M')+plotX(n).toFixed(2)+' '+y(ms).toFixed(2);
+  chorusTrack=null;
+  if(showModel&&on('showChorus')){
+    const base=y,at=value=>base+26+(35-value)*3.9;
+    chorusTrack=at;
+    body+=label(8,y+17,width<420?'Chorus · ms · Beispiel':'Chorus · Verzögerung in ms · Beispiel','label');
+    for(const ms of [10,20,30])body+=path('M0 '+at(ms)+'H'+width,'#c9dade',1)+label(4,at(ms)+14,ms);
+    for(const sim of [false,true]){
+      const end=sim?right:Math.min(validEnd,right);
+      if(end<=left)continue;
+      const parts=Math.min(width,end-left);
+      let d='';
+      for(let j=0;j<=parts;j++){
+        const n=left+Math.min(end-left-1,Math.floor(j*(end-left)/parts));
+        const ms=sim?delay(n,...trial):delay(n,2,3,20);
+        d+=(j?'L':'M')+plotX(n).toFixed(2)+' '+at(ms).toFixed(2);
+      }
+      body+=path(d,sim?'#6541a2':'#006c64',2.6,sim?'7 5':'');
     }
-    svg+=path(d,sim?'#6541a2':'#006c64',2.6,sim?'7 5':'');
+    y+=146;
   }
-  }else{
-    svg+=label(6,top-6,'Spitzenwerte · '+(result.windows.length?'Pegelraster':'Signalübersicht'),'label');
-    for(let d of [0,-24,-48]){
-      const y=top+20-d*2.35;
-      svg+=path('M0 '+y+'H'+width,'#cad9df',1)+label(4,y-4,d+' dBFS');
-    }
-    const selected=byId('dry').getAttribute('aria-pressed')==='true';
-    let line='';
-    for(let i=0;i<width;i++){
-      const lo=left+Math.floor(i*(right-left)/width);
-      const hi=Math.min(right,Math.max(lo+1,left+Math.ceil((i+1)*(right-left)/width)));
-      let peak=0;
-      for(let j=lo;j<hi;j++)peak=Math.max(peak,Math.abs(pcm[j]));
-      line+=(i?'L':'M')+i+' '+(top+20-Math.max(-55,Math.min(6,db(peak)??-55))*2.35).toFixed(2);
-    }
-    svg+=path(line,selected?'#465e83':'#006c64',1.8);
+  const bottom=y,H=y+8;
+  plot.setAttribute('viewBox','0 0 '+width+' '+H);
+  plot.style.height=H+'px';
+  let svg=rect(0,30,width,bottom-30,'#f5f9fa');
+  if(selection)svg+=span(...selection,30,bottom-30,'#dbeeea');
+  const ticks=Math.min(right-left,width<520?2:4);
+  for(let i=0;i<=ticks;i++){
+    const x=width*i/ticks;
+    const frame=left+Math.floor((right-left)*i/ticks);
+    const title=right-left>=480?format(frame/rate,3)+' s':String(frame);
+    svg+=label(x,20,title,'',i===0?'start':i===ticks?'end':'middle');
+    svg+=path('M'+x+' 30V'+bottom,'#c3d5db',1);
   }
+  svg+=body;
   if(selection)for(const edge of selection)if(edge>=left&&edge<=right)
-    svg+=path('M'+plotX(edge)+' 30V'+(H-10),'#006c64',1.4,'3 3');
-  svg+='<line id="needle" y1="30" y2="'+(H-10)+'" stroke="#142c3c" stroke-width="2"/>';
+    svg+=path('M'+plotX(edge)+' 30V'+bottom,'#006c64',1.4,'3 3');
+  svg+='<line id="needle" y1="30" y2="'+bottom+'" stroke="#142c3c" stroke-width="2"/>'+
+    '<circle id="specMark" r="5" fill="none" stroke="#b75d0b" stroke-width="2.5"/>'+
+    '<circle id="measureMark" r="5" fill="#006c64" stroke="#fff" stroke-width="1.5"/>'+
+    '<rect id="modelMark" width="10" height="10" fill="#6541a2" stroke="#fff" stroke-width="1.5"/>';
   plot.innerHTML=svg;
+  updateExport();
   byId('duration').textContent=selection?seconds(selection[1]-selection[0])+' markiert':'Keine Auswahl';
   if(selection){byId('start').value=selection[0];byId('end').value=selection[1]}
   else{byId('start').value='';byId('end').value=''}
   updateCursor();setButtons();
+  if(!byId('tableView').hidden&&byId('tableTrack').value!=='cursor')drawTable();
+}
+function toneText(tone){
+  return tone.note+' '+(tone.cent<0?'−':'+')+Math.abs(tone.cent).toFixed(0)+' Cent · '+format(tone.hz,1)+' Hz · '+
+    seconds(tone.from)+' bis '+seconds(tone.to)+' · '+tone.status+(tone.reason?' ('+tone.reason+')':'')+
+    ' · Evidenz '+format(tone.evidence,2);
+}
+const tonesAt=n=>result.tones?.tones.filter(t=>n>=t.from&&n<t.to)??[];
+function toneGap(){
+  const {hop,size}=toneGrid,total=result.tones.windows;
+  if(!total)return 'Aufnahme kürzer als '+format((hop+size/2)/rate,3)+' s';
+  return cursor<hop/2||cursor>=total*hop+hop/2?'Rand ohne vollständiges Fenster':'keine Töne';
+}
+function spectrumText(value){
+  if(value.reason)return value.reason;
+  return numberText(value.hz)+' Hz · '+dbText(value.level)+(value.chosen?' · gewählte Binmitte':' · Maximum im Fenster');
+}
+function updateTracks(){
+  const mark=byId('specMark'),cell=specTrack&&spectrumAtCursor();
+  byId('specValue').hidden=!specTrack;
+  mark.style.display=cell?.hz<=specTrack?.limit?'':'none';
+  if(cell?.hz!==undefined){
+    mark.setAttribute('cx',plotX(cursor));
+    mark.setAttribute('cy',specTrack.top+specTrack.height*(1-cell.hz/specTrack.limit));
+  }
+  if(cell)byId('specValue').textContent='Spektrum · '+spectrumText(cell)+
+    (cell.column===undefined?'':' · höchster Wert der Bildspalte '+dbText(cell.column));
+  const tones=byId('showTones').parentElement.hidden||!byId('showTones').checked?null:tonesAt(cursor);
+  byId('toneValue').hidden=!tones;
+  if(tones)byId('toneValue').textContent='Töne · '+(tones.map(toneText).join(' | ')||toneGap());
+  const measured=cursor<validEnd;
+  byId('measureMark').style.display=chorusTrack&&measured?'':'none';
+  byId('modelMark').style.display=chorusTrack?'':'none';
+  if(chorusTrack){
+    byId('measureMark').setAttribute('cx',plotX(cursor));
+    byId('measureMark').setAttribute('cy',chorusTrack(delay(cursor,2,3,20)));
+    byId('modelMark').setAttribute('x',plotX(cursor)-5);
+    byId('modelMark').setAttribute('y',chorusTrack(delay(cursor,...trial))-5);
+  }
+  if(!byId('tableView').hidden&&byId('tableTrack').value==='cursor')drawTable();
+}
+// Tabellenmodus: dieselben Werte wie in den Spuren, je Zeile Zeit, Größe, Wert, Einheit und Status.
+const pageRows=50;
+let tablePage=0;
+const available=id=>!byId(id).parentElement.hidden;
+function levelRows(w){
+  return [['Pegel · RMS',w.rms],['Pegel · Spitzenwert',w.peak]].map(([name,value])=>
+    [w.from,w.to,name,value===null?'–':format(value,2),'dBFS',value===null?'Stille':'gültig']);
+}
+function spectrumRow(index){
+  const w=levelWindows()[index],value=spectrumValue(windowSpectrum(pcm,index));
+  return [w.from,w.to,'Spektrum'+(value.hz===undefined?'':' · '+numberText(value.hz)+' Hz')+(value.chosen||value.reason?'':' · Maximum'),
+    value.reason?'–':format(value.level,2),'dBFS',value.reason||'gültig'];
+}
+const toneRow=t=>[t.from,t.to,'Ton '+t.id+' · '+t.note,format(t.hz,1),'Hz',t.status+(t.reason?' · '+t.reason:'')];
+const eventRow=e=>[e.from,e.to,'Effekt · '+e.label,e.kind==='hit'?'0,92':'–',e.kind==='hit'?'Konfidenz':'',
+  {hit:'erkannt',gap:'keine Messung',open:'unbestimmt'}[e.kind]+' · Beispiel'];
+function chorusRows(n){
+  const ok=n<validEnd,measured=delay(n,2,3,20),model=delay(n,...trial);
+  return [['Chorus · Messung',ok?format(measured,2):'–','ms',ok?'gültig · Beispiel':'keine Messung'],
+    ['Chorus · Simulation',format(model,2),'ms','simuliert'],
+    ['Chorus · Differenz',ok?format(model-measured,2):'–','ms',ok?'gültig':'offen']].map(row=>[n,n+1,...row]);
+}
+function tableRows(track){
+  const hop=result.cfg.values.hop,inside=e=>e.from<right&&e.to>left;
+  const first=Math.floor(left/hop),windows=Math.floor((right-1)/hop)-first+1;
+  if(track==='levels')return {total:2*windows,row:i=>levelRows(levelWindows()[first+(i>>1)])[i%2]};
+  if(track==='spectrum')return {total:windows,row:i=>spectrumRow(first+i)};
+  let rows=[];
+  if(track==='tones')rows=result.tones.tones.filter(inside).map(toneRow);
+  if(track==='events')rows=findings.filter(inside).map(eventRow);
+  if(track==='chorus'){
+    const grid=Math.min(2400,Math.max(1,Math.ceil((right-left)/pageRows)));
+    return {total:3*Math.ceil((right-left)/grid),row:i=>chorusRows(left+Math.floor(i/3)*grid)[i%3]};
+  }
+  if(track==='cursor'){
+    rows.push([cursor,cursor+1,'Wellenform',format(pcm[cursor],4),'FS','gültig']);
+    if(available('showLevel')){
+      rows.push(...levelRows(levelWindows()[Math.floor(cursor/hop)]),spectrumRow(Math.floor(cursor/hop)));
+    }
+    if(available('showTones')){
+      const tones=tonesAt(cursor);
+      rows.push(...tones.length?tones.map(toneRow):[[cursor,cursor+1,'Töne','–','Hz',toneGap()]]);
+    }
+    if(available('showChorus'))rows.push(...findings.filter(e=>cursor>=e.from&&cursor<e.to).map(eventRow),...chorusRows(cursor));
+  }
+  return {total:rows.length,row:i=>rows[i]};
+}
+function drawTable(){
+  const track=byId('tableTrack').value,{total,row}=tableRows(track);
+  const pages=Math.max(1,Math.ceil(total/pageRows)),focused=document.activeElement?.dataset?.row;
+  tablePage=Math.max(0,Math.min(pages-1,tablePage));
+  const first=tablePage*pageRows,last=Math.min(total,first+pageRows),body=byId('tableBody');
+  body.replaceChildren();
+  for(let i=first;i<last;i++){
+    const [from,to,...cells]=row(i),line=body.insertRow(),time=line.insertCell();
+    const text=seconds(from)+(to>from+1?' – '+seconds(to):'');
+    if(track==='cursor')time.textContent=text;
+    else{
+      const jump=document.createElement('button');
+      jump.textContent=text;jump.dataset.row=track+from+cells[0];
+      jump.setAttribute('aria-label','Cursor auf Frame '+Math.max(left,from)+' setzen');
+      if(cursor>=from&&cursor<to)line.className='now';
+      jump.onclick=()=>seek(Math.max(left,from));time.append(jump);
+      if(jump.dataset.row===focused)jump.focus({preventScroll:true});
+    }
+    for(const value of cells)line.insertCell().textContent=value;
+  }
+  byId('tableInfo').textContent=!total?'Keine Werte im Ausschnitt':
+    track==='cursor'?'Frame '+numberText(cursor):numberText(first+1)+' bis '+numberText(last)+' von '+numberText(total)+' im Ausschnitt';
+  byId('tablePrev').disabled=!tablePage;byId('tableNext').disabled=tablePage>=pages-1;
+}
+function setTable(on){
+  byId('tableView').hidden=!on;byId('tableMode').setAttribute('aria-pressed',String(on));
+  if(on)drawTable();
 }
 function column(e){
   const box=plot.getBoundingClientRect();
@@ -1077,7 +1602,7 @@ function mark(e){
 }
 plot.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary)return;
-  pause();plot.focus();plot.setPointerCapture(e.pointerId);
+  pause();plot.focus({preventScroll:true});plot.setPointerCapture(e.pointerId);
   const [start,end]=column(e);
   drag={id:e.pointerId,x:e.clientX,start,end,previous:selection,cursor};
 };
@@ -1089,7 +1614,12 @@ plot.onpointerup=e=>{
   if(!drag||drag.id!==e.pointerId)return;
   if(Math.abs(e.clientX-drag.x)<4){
     selection=drag.previous;
+    const box=plot.getBoundingClientRect(),y=e.clientY-box.top;
+    let picked=null;
+    if(specTrack&&y>=specTrack.top&&y<=specTrack.top+specTrack.height)
+      picked=1-(y-specTrack.top)/specTrack.height;
     seek(column(e)[0]);
+    if(picked!==null){pickFrequency(picked);message('');draw()}
   }else{
     mark(e);message('');
   }
@@ -1100,7 +1630,7 @@ plot.onpointercancel=()=>{
   selection=drag.previous;cursor=drag.cursor;drag=null;draw();
 };
 plot.onkeydown=e=>{
-  const handlers={ArrowLeft:()=>seek(cursor-1),ArrowRight:()=>seek(cursor+1),Home:()=>seek(left),End:()=>seek(right-1),
+  const handlers={ArrowLeft:()=>seek(cursor-(e.shiftKey?rate/100:1)),ArrowRight:()=>seek(cursor+(e.shiftKey?rate/100:1)),Home:()=>seek(left),End:()=>seek(right-1),
     PageUp:()=>pan(-1),PageDown:()=>pan(1),'+':()=>zoom(.5),'-':()=>zoom(2),'0':()=>zoom(count),' ':play};
   if(Object.hasOwn(handlers,e.key)){e.preventDefault();if(!e.repeat||e.key!==' ')handlers[e.key]()}
 };
@@ -1111,7 +1641,20 @@ byId('clear').onclick=()=>{pause();repeat=false;selection=null;draw()};
 byId('plus').onclick=()=>zoom(.5);byId('minus').onclick=()=>zoom(2);byId('all').onclick=()=>zoom(count);
 byId('back').onclick=()=>pan(-1);byId('forward').onclick=()=>pan(1);
 byId('next').onclick=()=>jump(1);byId('prev').onclick=()=>jump(-1);byId('filter').onchange=cards;
-byId('showWave').onchange=draw;byId('showEvents').onchange=draw;
+for(const id of trackBoxes)byId(id).onchange=draw;
+byId('specMax').onchange=draw;
+byId('specHz').oninput=e=>{
+  const ok=e.target.validity.valid;
+  e.target.toggleAttribute('aria-invalid',false);
+  message(ok?'':'Frequenz des Spektrums: 0 bis '+numberText(rate/2)+' Hz. Leer gilt das Maximum.');
+  if(ok)draw();else e.target.setAttribute('aria-invalid','true');
+};
+byId('tableMode').onclick=()=>setTable(byId('tableView').hidden);
+byId('tableTrack').onchange=()=>{tablePage=0;drawTable()};
+byId('tablePrev').onclick=()=>{tablePage--;drawTable()};
+byId('tableNext').onclick=()=>{tablePage++;drawTable()};
+byId('specLegend').innerHTML='<small>dBFS</small>'+spectrumSteps.map(([floor,color],i)=>
+  '<span><i style="background:'+color+'"></i>'+(i===spectrumSteps.length-1?'ab '+numberText(floor):numberText(floor)+' bis '+numberText(spectrumSteps[i+1][0]))+'</span>').join('');
 byId('copy').onclick=()=>parameters(true);
 byId('frame').onchange=e=>{
   if(e.target.validity.valid&&Number.isInteger(e.target.valueAsNumber)){message('');seek(e.target.valueAsNumber)}
@@ -1120,12 +1663,13 @@ byId('frame').onchange=e=>{
 for(const id of ['start','end'])byId(id).onchange=()=>interval(byId('start').valueAsNumber,byId('end').valueAsNumber);
 byId('reset').onclick=()=>{
   pause();left=0;right=count;cursor=Math.floor(count/4);selection=[Math.floor(count/8),Math.ceil(count*3/8)];repeat=false;
-  byId('filter').value='all';byId('showWave').checked=byId('showEvents').checked=true;
+  byId('filter').value='all';for(const id of trackBoxes)byId(id).checked=true;
+  byId('specHz').value='';byId('specHz').removeAttribute('aria-invalid');byId('specMax').value=4000;tablePage=0;
   byId('volume').value=25;if(volume)volume.gain.value=.25;
   parameters(false);cards();
 };
 
-// Kleine lokale Auswahl der Verfahren. Grenzen und Startwerte gelten für den Bedienversuch.
+// Module des Prototyps mit Grenzen und Startwerten.
 const blocks=[
  {id:'osc',name:'Synthesizer mit ADSR',fields:[
   ['engine','Synthese',['Oszillator','Additiv','Subtraktiv'],'Oszillator'],
@@ -1145,8 +1689,10 @@ const blocks=[
  {id:'echo',name:'Delay',info:'Die Kopien liegen im ursprünglichen Zeitfenster. Der Nachlauf endet mit der Probe.',fields:[
   ['lag','Laufzeit','ms',10,500,140,1],['feedback','Rückkopplung','%',0,80,25,1],
   ['wet','Nassanteil','%',0,100,30,1]]},
- {id:'levels',name:'Pegel',info:'RMS und absoluter Spitzenwert pro Fenster am Ende des Signalwegs.',fields:[
+ {id:'levels',name:'Pegel und Spektrum',info:'RMS, Spitzenwert und Hann-Spektrum pro Fenster am Ende des Signalwegs.',fields:[
   ['size','Fenster','Frames',64,8192,1024,1],['hop','Schrittweite','Frames',1,8192,256,1]]},
+ {id:'tones',name:'Tonerkennung',info:'Gleichzeitige Grundtöne von 82,4 bis 2093 Hz am Ende des Signalwegs, alle 50 ms. A4 = 440 Hz.',fields:[
+  ['poly','Stimmenlimit','Töne',1,4,4,1]]},
  {id:'chorus',name:'Chorus-Vergleich',info:'Vorbereitete Befunde des unveränderten Beispiels. Die Regler steuern die Modellkurve unter Ergebnisse.',fields:[
   ['speed','Rate','Hz',.1,5,1.5,.1],['amount','Tiefe','ms',1,5,4,.1],['delayMs','Grundverzögerung','ms',10,30,20,10/100]]}
 ];
@@ -1156,9 +1702,11 @@ let kind='demo', localInput=null, result=null, job=null, serial=41, timer=0, edi
 let handoverTask=null;
 const panelNames=['setup','run','results','lab','hyp','voices','studio','checks'];
 const routes=['einrichten','analyse','ergebnisse','spektrum','hypothesen','stimmen','werkstatt','pruefen'];
-const enabled=new Set(['levels','chorus']);
+const enabled=new Set(['levels','tones','chorus']);
+// Module mit Beispieldaten. Sie gelten nur für die unveränderte Beispieldatei und fehlen im Export.
+const exampleModules=['chorus'];
+let exampleParked=false;
 const formFields=new Map();
-const numberText=n=>n.toLocaleString('de-DE',{maximumFractionDigits:4});
 function showPage(id){
   const step=panelNames.indexOf(id);
   for(let i=0;i<panelNames.length;i++){
@@ -1175,6 +1723,8 @@ function showPage(id){
   byId('navSetup').disabled=running();
   byId('navRun').disabled=!job;
   byId('navResult').disabled=!result;
+  byId('navRun').title=job?'':'Verfügbar nach dem ersten Start';
+  byId('navResult').title=result?'':'Verfügbar nach einer abgeschlossenen Analyse';
   byId('returnResult').hidden=!result;
   byId('returnDraft').hidden=id==='studio'||running()||!handoverTask;
   byId('draftOrigin').textContent=byId('returnDraft').hidden?'':'Aus der Werkstatt · '+handoverTask.name+
@@ -1273,8 +1823,7 @@ function sourceType(next){
   }
   for(const name of ['Demo','File','Synth'])byId('source'+name).hidden=kind!==name.toLowerCase();
   if(kind!=='demo'){
-    enabled.delete('chorus');
-    if(editor==='chorus')selectModule(blocks.find(m=>m.id==='levels'));
+    if(exampleModules.includes(editor))selectModule(blocks.find(m=>m.id==='levels'));
   }
   if(kind==='synth'&&!enabled.size)enabled.add('levels');
   preview();
@@ -1283,27 +1832,31 @@ function effectsActive(){
   return ['filterBank','comp','echo'].some(id=>enabled.has(id));
 }
 function profile(){
-  if(effectsActive()||kind!=='demo')enabled.delete('chorus');
+  // Der Chorus-Vergleich kehrt zurück, sobald wieder die unveränderte Beispieldatei gewählt ist.
+  if(effectsActive()||kind!=='demo')exampleParked=enabled.delete('chorus')||exampleParked;
+  else if(exampleParked){enabled.add('chorus');exampleParked=false}
   const engine=formFields.get('engine').value;
   const additive=engine==='Additiv';
   const subtractive=engine==='Subtraktiv';
   const keys=blocks.filter(m=>m.id==='osc'?kind==='synth':enabled.has(m.id));
   const values={},summary=[];
-  let error='';
+  let error='',faulty='';
   for(const mod of keys){
     let parts=[];
-    for(const [id,label,unit,min,max] of mod.fields){
+    for(const [id,label,unit,min,max,,step] of mod.fields){
       const input=formFields.get(id);
       if(id==='wave'&&additive)continue;
       if(id==='pulse'&&(additive||formFields.get('wave').value!=='Puls'))continue;
       if(['synthCut','resonance'].includes(id)&&!subtractive)continue;
       if(Array.isArray(unit)){values[id]=input.value;parts.push(input.value);continue}
       if(!input.validity.valid||!Number.isFinite(input.valueAsNumber)){
-        error ||= label+' muss zwischen '+numberText(min)+' und '+numberText(max)+' '+unit+' liegen.';
+        faulty ||= id;
+        error ||= mod.name+' · '+label+(input.validity.stepMismatch?' erfordert Schritte von '+numberText(step)+' '+unit+'.':
+          ' muss zwischen '+numberText(min)+' und '+numberText(max)+' '+unit+' liegen.');
         continue;
       }
       values[id]=input.valueAsNumber;
-      parts.push(label+' '+numberText(values[id])+' '+unit);
+      parts.push(label+' '+numberText(values[id])+'\u00a0'+unit);
     }
     if(mod.id==='osc'&&additive){
       values.partials=partialValues(values.freq);
@@ -1315,14 +1868,14 @@ function profile(){
     }
     summary.push([mod.name,parts.join(' · ')]);
   }
-  if(values.hop>values.size)error='Die Schrittweite darf die Fensterlänge nicht überschreiten.';
+  if(values.hop>values.size){error='Die Schrittweite darf die Fensterlänge nicht überschreiten.';faulty='hop'}
   const media=inputSource();
   if(media&&values.hop&&Math.ceil(media.length/values.hop)>30000){
-    error='Für maximal 30 000 Fenster bitte die Schrittweite auf mindestens '+Math.ceil(media.length/30000)+' Frames erhöhen.';
+    error='Für maximal 30 000 Fenster bitte die Schrittweite auf mindestens '+Math.ceil(media.length/30000)+' Frames erhöhen.';faulty='hop';
   }
-  if(!enabled.size)error='Bitte mindestens ein Modul auswählen.';
-  if(kind==='file'&&!localInput)error='Bitte eine gültige WAV-Datei auswählen.';
-  return {values,summary,error,modules:Array.from(enabled),kind};
+  if(!enabled.size){error='Bitte mindestens ein Modul auswählen.';faulty=''}
+  if(kind==='file'&&!localInput){error='Bitte eine gültige WAV-Datei auswählen.';faulty='wav'}
+  return {values,summary,error,faulty,modules:Array.from(enabled),kind};
 }
 function describe(target,profile){
   const panel=byId(target);panel.replaceChildren();
@@ -1338,15 +1891,27 @@ function preview(){
   byId('mediaInfo').textContent=input?seconds(input.length)+' · 48 kHz · '+numberText(input.length)+' Frames':'Mono oder Stereo · 48 kHz';
   byId('launch').disabled=!!data.error||running();
   byId('validation').textContent=data.error;
+  for(const [id,input] of formFields){
+    if(id===data.faulty){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','validation')}
+    else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
+  }
+  byId('fixField').hidden=!data.faulty;
+  byId('fixField').onclick=()=>{
+    const target=data.faulty==='wav'?byId('wav'):formFields.get(data.faulty);
+    const mod=modules.find(m=>m.fields.some(f=>f[0]===data.faulty));
+    if(mod){selectModule(mod);preview()}
+    target.scrollIntoView({block:'center'});target.focus();
+  };
   const fx=effectsActive();
-  if(fx&&editor==='chorus')selectModule(blocks.find(m=>m.id==='filterBank'));
-  byId('use-chorus').disabled=kind!=='demo'||fx;
-  byId('use-chorus').checked=enabled.has('chorus')&&!fx&&kind==='demo';
-  byId('edit-chorus').disabled=kind!=='demo'||fx;
+  if(fx&&exampleModules.includes(editor))selectModule(blocks.find(m=>m.id==='filterBank'));
+  for(const id of exampleModules){
+    byId('use-'+id).disabled=byId('edit-'+id).disabled=kind!=='demo'||fx;
+    byId('use-'+id).checked=enabled.has(id)&&!fx&&kind==='demo';
+  }
   byId('use-levels').checked=enabled.has('levels');
   byId('previewInfo').textContent=fx||kind!=='demo'?
-    'Chorus-Beispielbefunde gelten nur für das unveränderte Prüfsignal.':
-    'Die Chorus-Befunde sind Beispieldaten. Pegel werden lokal berechnet.';
+    'Den Chorus-Vergleich gibt es nur für die unveränderte Beispieldatei.':
+    'Chorus-Befunde sind Beispieldaten. Pegel, Spektrum und Töne werden lokal berechnet.';
   describe('plan',data);
   responsePreview();
   byId('modInfo').textContent=blocks.find(b=>b.id===editor).info+
@@ -1473,6 +2038,16 @@ function makeFilter(p){
 }
 const db=x=>x>0?20*Math.log10(x):null;
 const dbText=x=>x===null?'Stille':format(x,2)+' dBFS';
+function measureWindows(signal,p){
+  const windows=[];
+  if(p.size)for(let from=0;from<signal.length;from+=p.hop){
+    let e=0,m=0;
+    const to=Math.min(signal.length,from+p.size);
+    for(let i=from;i<to;i++){e+=signal[i]**2;m=Math.max(m,Math.abs(signal[i]))}
+    windows.push({from,to,rms:db(Math.sqrt(e/(to-from))),peak:db(m)});
+  }
+  return windows;
+}
 function processor(input,plan){
   const p=plan.values;
   const generate=plan.kind==='synth'?oscillator(p):null;
@@ -1507,14 +2082,7 @@ function processor(input,plan){
       }
     },
     finish(){
-      const windows=[];
-      if(p.size)for(let from=0;from<n;from+=p.hop){
-        let e=0,m=0;
-        const to=Math.min(n,from+p.size);
-        for(let i=from;i<to;i++){e+=output[i]**2;m=Math.max(m,Math.abs(output[i]))}
-        windows.push({from,to,rms:db(Math.sqrt(e/(to-from))),peak:db(m)});
-      }
-      return {original,output,peak:db(peak),rms:db(Math.sqrt(sum/n)),maxReduction,windows};
+      return {original,output,peak:db(peak),rms:db(Math.sqrt(sum/n)),maxReduction,windows:measureWindows(output,p)};
     }
   };
 }
@@ -1563,7 +2131,7 @@ function patchPreset(){
   formFields.get('engine').value='Subtraktiv';
   const wave=formFields.get('wave');
   wave.value=wave.options[2].value;
-  enabled.clear();
+  enabled.clear();exampleParked=false;
   for(const m of modules){
     const chosen=['filterBank','comp','echo','levels'].includes(m.id);
     if(chosen)enabled.add(m.id);
@@ -1590,6 +2158,57 @@ function drawRunLog(){
   }
 }
 function running(){return !!job && job.state==='running'}
+function findTones(signal,cfg){
+  if(!cfg.values.poly)return null;
+  const detector=toneDetector(signal,cfg.values.poly);
+  detector.step(Infinity);
+  return detector.finish();
+}
+// Der Auftrag liegt im Sitzungsspeicher des Tabs. Samples stehen als 16-Bit-Zeichen mit getrennten
+// halben Stufen, die beim Mischen zweier Kanäle entstehen.
+let kept=false;
+function packSamples(signal){
+  const high=new Uint16Array(signal.length),low=new Uint16Array(Math.ceil(signal.length/16));
+  for(let i=0;i<signal.length;i++){
+    const step=Math.round(signal[i]*65536)+65536;
+    high[i]=step>>1;low[i>>4]|=(step&1)<<(i&15);
+  }
+  let text='';
+  for(const part of [high,low])for(let i=0;i<part.length;i+=8192)text+=String.fromCharCode(...part.subarray(i,i+8192));
+  return text;
+}
+function unpackSamples(text,length){
+  return Float32Array.from({length},(_,i)=>
+    (2*text.charCodeAt(i)+(text.charCodeAt(length+(i>>4))>>(i&15)&1)-65536)/65536);
+}
+function keepSource(){
+  try{
+    sessionStorage.removeItem('dsp-samples');
+    if(job.cfg.kind==='file')sessionStorage.setItem('dsp-samples',packSamples(job.input.pcm));
+    kept=true;
+  }catch{kept=false}
+}
+function keepJob(){
+  if(!kept)return;
+  const {id,state,cfg,done,events,label}=job;
+  try{
+    sessionStorage.setItem('dsp-job',JSON.stringify({version:1,id,state,cfg,done,events,label,serial,
+      input:{name:job.input.name,length:job.input.length}}));
+  }catch{kept=false}
+}
+function restoreJob(){
+  let saved;
+  try{
+    saved=JSON.parse(sessionStorage.getItem('dsp-job'));
+    if(saved?.version!==1)return false;
+    const input=saved.input;
+    input.pcm=saved.cfg.kind==='demo'?defaultData:null;
+    if(saved.cfg.kind==='file')input.pcm=unpackSamples(sessionStorage.getItem('dsp-samples'),input.length);
+  }catch{return false}
+  serial=saved.serial;kept=true;job=saved;
+  try{runJob();return true}
+  catch{sessionStorage.removeItem('dsp-job');job=result=null;return false}
+}
 function startJob(){
   if(running())return;
   const cfg=profile(),input=inputSource();
@@ -1598,7 +2217,15 @@ function startJob(){
   const id=++serial;
   job={id,state:'running',cfg,input,done:0};
   job.events=[];observeJob('Eingang angenommen');
-  result=null;
+  result=null;keepSource();keepJob();
+  runJob();
+}
+// Startet den angenommenen Auftrag oder setzt ihn nach einem Neuladen unter derselben Kennung fort.
+// Der bereits bestätigte Teil läuft dabei in einem Zug erneut durch, weil Filterzustände im Tab verloren gehen.
+function runJob(){
+  const {id,cfg,input,state,done,label}=job,resumed=done>0||state!=='running',history=[...job.events];
+  if(state==='running'&&resumed)observeJob('Nach dem Neuladen fortgesetzt');
+  job.state='running';
   showPage('run');
   byId('jobTitle').textContent='Analyse überwachen';
   byId('jobFile').textContent=input.name;
@@ -1627,18 +2254,30 @@ function startJob(){
       li.append(badge,document.createTextNode(value));byId('steps').append(li);
     });
   }
-  progress(1);
+  if(resumed){
+    calc.process(0,done);
+    progress(done===input.length?3:2);
+    if(state==='done'){
+      result={...calc.finish(),tones:findTones(calc.output,cfg),name:input.name,id,cfg};
+      job.state='done';progress(4);
+    }
+    if(state!=='running'){job.state=state;job.events=history;endJob(label,false);if(result)renderResult();return}
+  }else progress(1);
+  byId('reloadInfo').textContent=kept?'Der Auftrag läuft nach dem Neuladen im selben Tab unter derselben Kennung weiter.':
+    'Der Auftrag lässt sich in diesem Browser nicht sichern. Neuladen beendet ihn.';
   function work(){
     if(!running()||job.id!==id)return;
     try{
       const end=Math.min(input.length,job.done+Math.ceil(input.length/40));
-      calc.process(job.done,end);job.done=end;
+      calc.process(job.done,end);job.done=end;keepJob();
       progress(end===input.length?3:2);
       if(end<input.length){timer=setTimeout(work,135);return}
-      timer=setTimeout(()=>{
+      const detector=cfg.values.poly?toneDetector(calc.output,cfg.values.poly):null;
+      timer=setTimeout(function confirm(){
         if(!running()||job.id!==id)return;
         try{
-          result={...calc.finish(),name:input.name,id,cfg};
+          if(detector&&!detector.step(50)){timer=setTimeout(confirm,0);return}
+          result={...calc.finish(),tones:detector?detector.finish():null,name:input.name,id,cfg};
           job.state='done';progress(4);endJob('Abgeschlossen');
           renderResult();
         }catch(e){endJob('Berechnung fehlgeschlagen: '+e.message)}
@@ -1647,10 +2286,10 @@ function startJob(){
   }
   timer=setTimeout(work,480);
 }
-function endJob(label){
+function endJob(label,record=true){
   clearTimeout(timer);
   if(running())job.state='error';
-  if(job.events)observeJob(label);
+  if(record&&job.events){observeJob(label);job.label=label;keepJob()}
   byId('jobTitle').textContent=label;
   byId('phase').textContent=label;
   byId('stopBox').hidden=byId('stop').hidden=true;
@@ -1664,24 +2303,29 @@ function endJob(label){
 function renderResult(){
   const cfg=result.cfg,vals=cfg.values;
   const chorus=cfg.modules.includes('chorus');
-  count=result.output.length;
-  byId('resultFile').textContent=result.name+' · 48 kHz · Mono · '+seconds(count);
+  count=result.output.length;pcm=result.output;
+  byId('resultFile').textContent=result.name+' · 48 kHz · Mono · '+seconds(count)+' · '+numberText(count)+' Frames';
   byId('resultID').textContent='Auftrag '+result.id+' · Abgeschlossen';
   for(const id of ['frame','start','end'])byId(id).max=id==='end'?count:count-1;
   plot.setAttribute('aria-valuemax',count-1);
   byId('chorusControls').hidden=byId('modelLegend').hidden=byId('eventSection').hidden=
-    byId('showEvents').parentElement.hidden=!chorus;
+    byId('showEvents').parentElement.hidden=byId('showChorus').parentElement.hidden=!chorus;
+  byId('showTones').parentElement.hidden=!result.tones;
+  byId('showLevel').parentElement.hidden=byId('showSpec').parentElement.hidden=byId('specControls').hidden=!vals.size;
+  byId('tableTrack').innerHTML=[['cursor','Alle Spuren am Cursor',true],['levels','Pegel',vals.size],['spectrum','Spektrum',vals.size],
+    ['tones','Töne',result.tones],['events','Effekte',chorus],['chorus','Chorus',chorus]].filter(o=>o[2])
+    .map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
   byId('chorusControls').parentElement.classList.toggle('solo',!chorus);
   byId('reset').hidden=!chorus;
   byId('chorusControls').parentElement.classList.toggle('solo',!chorus);
   byId('scope').textContent=chorus?'Chorus-Beispiel · konstruiert':'Lokale Signalverarbeitung · 48 kHz';
   byId('levelResults').hidden=!vals.size;
-  byId('fileStats').textContent=numberText(count)+' Frames · '+seconds(count);
   byId('overallRMS').textContent=dbText(result.rms);
   byId('overallPeak').textContent=dbText(result.peak);
   byId('windowCount').textContent=numberText(result.windows.length);
   byId('compInfo').textContent=vals.ratio?'Maximale Absenkung: '+format(result.maxReduction,2)+' dB':'';
   byId('clipping').textContent=result.peak>0?'Spitzenwert über 0 dBFS. Die WAV-Ausgabe begrenzt auf PCM 16 Bit.':'';
+  updateExport();
   describe('resultChain',cfg);
   byId('inputAB').hidden=!vals.mode&&!vals.ratio&&!vals.lag;
   byId('modelHint').textContent='Die Regler verändern nur die gestrichelte Kurve. Du hörst das Prüfsignal.';
@@ -1707,37 +2351,80 @@ function setSignal(original){
 function updateLevels(){
   if(!result||!result.windows.length)return;
   const index=Math.floor(cursor/result.cfg.values.hop);
-  const part=result.windows[index];
-  byId('atCursor').textContent='Ausgang · Fenster '+(index+1)+' · ['+part.from+', '+part.to+') · RMS '+
+  const part=levelWindows()[index];
+  byId('atCursor').textContent=(pcm===result.output?'Ausgang':'Eingang')+' · Fenster '+(index+1)+' · ['+part.from+', '+part.to+') · RMS '+
     dbText(part.rms)+' · Peak '+dbText(part.peak);
+}
+const exampleKeys=blocks.filter(m=>exampleModules.includes(m.id)).flatMap(m=>m.fields.map(f=>f[0]));
+const spectrumLimit=4e6;
+function exportRange(){return byId('exportScope').value==='part'&&selection?selection:[0,count]}
+// Messfenster mit Beginn im gewählten Umfang.
+function exportWindows(){
+  const [from,to]=exportRange();
+  return result.windows.map((w,i)=>[w,i]).filter(([w])=>w.from>=from&&w.from<to);
+}
+const spectrumValues=()=>exportWindows().length*(fftLength(result.cfg.values.size)/2+1);
+function updateExport(){
+  if(!result)return;
+  byId('exportScope').options[1].disabled=!selection;
+  if(!selection)byId('exportScope').value='all';
+  const parts=[],vals=result.cfg.values,[from,to]=exportRange();
+  if(byId('fileType').value==='wav')parts.push('Ausgang als PCM 16 Bit');
+  else{
+    if(vals.size)parts.push(spectrumValues()>spectrumLimit?'Pegel je Fenster':'Pegel und Spektrum je Fenster');
+    if(result.tones)parts.push('Töne');
+    if(!parts.length)parts.push('Profil und Abschlussstatus, keine Messwerte');
+    if(vals.size&&spectrumValues()>spectrumLimit)parts.push('Spektrum zu groß, bitte Auswahl exportieren oder Schrittweite erhöhen');
+    if(result.cfg.modules.some(id=>exampleModules.includes(id)))parts.push('ohne Beispieldaten');
+  }
+  byId('exportHint').textContent='Export · Auftrag '+result.id+' · '+(to-from===count?'':seconds(from)+' bis '+seconds(to)+' · ')+parts.join(' · ');
+}
+// Alle Werte stammen vom Ausgang des Signalwegs, unabhängig von der angezeigten Spur.
+function exportItems(){
+  const [from,to]=exportRange(),vals=result.cfg.values,items=[];
+  const header={type:'profile',prototype:true,id:result.id,name:result.name,sampleRate:rate,
+    frames:count,range:{from,to},units:'dBFS',modules:result.cfg.modules.filter(id=>!exampleModules.includes(id)),
+    settings:Object.fromEntries(Object.entries(vals).filter(([key])=>!exampleKeys.includes(key)))};
+  items.push(header);
+  if(vals.size){
+    const length=fftLength(vals.size),included=spectrumValues()<=spectrumLimit;
+    header.spectrum={included,window:'hann',fftLength:length,binHz:rate/length,...(included?{}:{reason:'Umfang über '+spectrumLimit+' Werte'})};
+    for(const [w,i] of exportWindows()){
+      items.push({type:'level',...w});
+      if(!included)continue;
+      const bins=windowSpectrum(result.output,i);
+      items.push({type:'spectrum',from:w.from,to:w.to,status:bins?'valid':'undefined',reason:bins?null:'Fenstersumme null',
+        dBFS:bins?Array.from(bins,v=>v?Math.round(db(v)*100)/100:null):null});
+    }
+  }
+  for(const t of result.tones?.tones??[])if(t.from<to&&t.to>from)
+    items.push({type:'tone',id:t.id,from:t.from,to:t.to,hz:Number(t.hz.toFixed(3)),note:t.note,cent:Number(t.cent.toFixed(1)),
+      status:t.status==='bestätigt'?'valid':'undetermined',reason:t.reason||null,evidence:Number(t.evidence.toFixed(4))});
+  items.push({type:'end',status:'complete'});
+  return items;
 }
 function exportResult(){
   if(!result)return;
   const ext=byId('fileType').value;
-  const events=result.windows.map(w=>({type:'level',...w}));
-  if(result.cfg.modules.includes('chorus'))for(const f of findings)events.push({type:'demo',...f});
-  const header={type:'profile',prototype:true,id:result.id,name:result.name,sampleRate:rate,
-    frames:count,units:'dBFS',modules:result.cfg.modules,settings:result.cfg.values};
-  const items=[header,...events,{type:'end',status:'complete'}];
   let payload;
   if(ext==='wav'){
-    const n=count*2,raw=new ArrayBuffer(44+n),v=new DataView(raw);
+    const [first,end]=exportRange(),n=(end-first)*2,raw=new ArrayBuffer(44+n),v=new DataView(raw);
     function word(i,t){for(let j=0;j<t.length;j++)v.setUint8(i+j,t.charCodeAt(j))}
     word(0,'RIFF');v.setUint32(4,36+n,true);word(8,'WAVE');word(12,'fmt ');
     v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
     v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);
     v.setUint16(34,16,true);word(36,'data');v.setUint32(40,n,true);
-    for(let i=0;i<count;i++)v.setInt16(44+2*i,Math.min(32767,Math.max(-32768,Math.round(result.output[i]*32768))),true);
+    for(let i=first;i<end;i++)v.setInt16(44+2*(i-first),Math.min(32767,Math.max(-32768,Math.round(result.output[i]*32768))),true);
     payload=raw;
-  }else if(ext==='json')payload=JSON.stringify(items,null,2);
-  else if(ext==='jsonl')payload=items.map(x=>JSON.stringify(x)).join('\n')+'\n';
-  else{
-    const rows=['type,from,to,rms_dBFS,peak_dBFS,detail'];
-    for(const e of items){
-      const detail=e.type==='level'?'':JSON.stringify(e).replaceAll('"','""');
-      rows.push([e.type,e.from,e.to,e.rms,e.peak,'"'+detail+'"'].join(','));
-    }
-    payload=rows.join('\r\n')+'\r\n';
+  }else{
+    const items=exportItems();
+    if(ext==='json')payload='[\n'+items.map(x=>JSON.stringify(x)).join(',\n')+'\n]\n';
+    else if(ext==='jsonl')payload=items.map(x=>JSON.stringify(x)).join('\n')+'\n';
+    else payload='type,from,to,rms_dBFS,peak_dBFS,frequency_Hz,status,spectrum_dBFS,detail\r\n'+items.map(e=>{
+      const plain=['level','spectrum'].includes(e.type);
+      return [e.type,e.from,e.to,e.rms,e.peak,e.hz,e.status,e.dBFS&&e.dBFS.map(v=>v??'').join(';'),
+        plain?'':'"'+JSON.stringify(e).replaceAll('"','""')+'"'].map(v=>v??'').join(',');
+    }).join('\r\n')+'\r\n';
   }
   const link=document.createElement('a');
   const url=URL.createObjectURL(new Blob([payload],{type:ext==='wav'?'audio/wav':'application/octet-stream'}));
@@ -1758,6 +2445,7 @@ byId('confirmStop').onclick=()=>{
   if(running()){job.state='cancelled';endJob('Abgebrochen · unvollständig')}
 };
 byId('download').onclick=exportResult;
+byId('fileType').onchange=byId('exportScope').onchange=updateExport;
 byId('dry').onclick=()=>setSignal(true);
 byId('processed').onclick=()=>setSignal(false);
 byId('wav').onchange=e=>loadWav(e.target.files[0]);
@@ -1767,17 +2455,17 @@ for(const btn of byId('sources').querySelectorAll('button'))btn.onclick=()=>sour
 byId('demoResults').onclick=()=>{
   if(running())return;
   const id=++serial;
-  const cfg={kind:'demo',modules:['levels','chorus'],summary:[['Pegel','1 024 / 256 Frames'],['Chorus','Beispielbefunde']],
-    values:{size:1024,hop:256,speed:1.5,amount:4,delayMs:20}};
+  const cfg={kind:'demo',modules:['levels','tones','chorus'],summary:[['Pegel und Spektrum','1 024 / 256 Frames'],['Tonerkennung','Stimmenlimit 4 Töne'],['Chorus','Beispielbefunde']],
+    values:{size:1024,hop:256,poly:4,speed:1.5,amount:4,delayMs:20}};
   const proc=processor({length:defaultData.length,pcm:defaultData},cfg);
   proc.process(0,defaultData.length);
-  result={...proc.finish(),name:'messung.wav',id,cfg};
-  job={id,state:'done',cfg,input:{name:result.name,length:defaultData.length}};
+  result={...proc.finish(),tones:findTones(proc.output,cfg),name:'messung.wav',id,cfg};
+  job={id,state:'done',cfg,input:{name:result.name,length:defaultData.length,pcm:defaultData}};
   byId('jobFile').textContent=result.name;byId('jobID').textContent='Auftrag '+id;
   byId('pct').textContent='100 %';byId('progress').value=100;byId('frameInfo').textContent='96 000 Frames';
   byId('steps').replaceChildren();describe('jobProfile',cfg);
   job.events=[];job.done=result.output.length;observeJob('Beispiel geladen');
-  endJob('Abgeschlossen');renderResult();
+  keepSource();keepJob();endJob('Abgeschlossen');renderResult();
 };
 window.addEventListener('hashchange',()=>{if(!panelNames.some((id,i)=>!byId(id).hidden&&location.hash==='#'+routes[i]))route()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!byId('stopBox').hidden)byId('continue').click()});
@@ -1832,6 +2520,7 @@ function keyUp(note,event){
   }
   voiceDisplay('Note-off ohne passende gedrückte Taste · '+note);
 }
+byId('noteNumber').onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)byId('noteOn').click()};
 byId('noteOn').onclick=()=>keyDown(byId('noteNumber').valueAsNumber);
 byId('noteOff').onclick=()=>keyUp(byId('noteNumber').valueAsNumber);
 byId('pedal').onchange=()=>{
@@ -1861,38 +2550,57 @@ byId('fillVoices').onclick=()=>{
 };
 byId('manageVoices').onclick=byId('navVoices').onclick=()=>showPage('voices');
 voiceDisplay('Bereit');
+const twiddles=new Map();
 function spectrum(samples){
   const n=samples.length, real=Float64Array.from(samples), imag=new Float64Array(n);
+  if(!twiddles.has(n))twiddles.set(n,[Math.cos,Math.sin].map(f=>
+    Float64Array.from({length:n/2},(_,k)=>f(-2*Math.PI*k/n))));
+  const [cosine,sine]=twiddles.get(n);
   for(let i=1,j=0;i<n;i++){
     let bit=n>>1;
     while(j&bit){j^=bit;bit>>=1}
     j|=bit;
-    if(i<j)[real[i],real[j]]=[real[j],real[i]];
+    if(i<j){const value=real[i];real[i]=real[j];real[j]=value}
   }
   for(let width=2;width<=n;width*=2){
-    for(let k=0;k<width/2;k++){
-      const angle=-2*Math.PI*k/width,c=Math.cos(angle),s=Math.sin(angle);
-      for(let i=k;i<n;i+=width){
-        const j=i+width/2;
-        const x=c*real[j]-s*imag[j],y=s*real[j]+c*imag[j];
-        real[j]=real[i]-x;imag[j]=imag[i]-y;
-        real[i]+=x;imag[i]+=y;
-      }
+    const half=width/2,stride=n/width;
+    for(let i=0;i<n;i+=width)for(let k=0;k<half;k++){
+      const c=cosine[k*stride],s=sine[k*stride],a=i+k,b=a+half;
+      const x=c*real[b]-s*imag[b],y=s*real[b]+c*imag[b];
+      real[b]=real[a]-x;imag[b]=imag[a]-y;
+      real[a]+=x;imag[a]+=y;
     }
   }
-  return real.slice(0,n/2+1).map((x,i)=>Math.hypot(x,imag[i]));
+  const size=n/2+1,magnitude=new Float64Array(size);
+  for(let k=0;k<size;k++)magnitude[k]=Math.sqrt(real[k]*real[k]+imag[k]*imag[k]);
+  return magnitude;
 }
-function trace(id,data,min,max,end){
-  const points=[];
-  for(let x=0;x<800;x++){
-    const start=Math.floor(x*data.length/800);
-    const stop=Math.max(start+1,Math.floor((x+1)*data.length/800));
-    const bin=data.subarray(start,stop);
-    for(const v of [Math.min(...bin),Math.max(...bin)])points.push(x+','+150*(max-v)/(max-min));
+function niceStep(range,parts){
+  const raw=range/parts,base=10**Math.floor(Math.log10(raw));
+  return base*[1,2,5,10].find(m=>m*base>=raw*.999);
+}
+function trace(id,data,min,max,end,unit){
+  const host=byId(id),full=Math.max(280,Math.round(host.clientWidth)||800);
+  const pad=62,wide=full-pad-14,high=170,points=[];
+  const px=v=>pad+wide*v/end,py=v=>10+high*(max-v)/(max-min);
+  let grid='';
+  const line=(d,x,y,text,anchor)=>'<path d="'+d+'" stroke="#d4dfe3"/><text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+text+'</text>';
+  const dy=niceStep(max-min,5),dx=niceStep(end,full<520?3:6);
+  for(let k=Math.ceil(min/dy-1e-9);k*dy<=max+dy*1e-9;k++)grid+=line('M'+pad+' '+py(k*dy)+'H'+(pad+wide),pad-8,py(k*dy)+4,tickText(k*dy),'end');
+  for(let k=0;k*dx<=end*(1+1e-9);k++)grid+=line('M'+px(k*dx)+' 10V'+(10+high),px(k*dx),high+28,tickText(k*dx),'middle');
+  const columns=Math.min(wide,data.length);
+  for(let x=0;x<columns;x++){
+    const start=Math.floor(x*data.length/columns);
+    const stop=Math.max(start+1,Math.floor((x+1)*data.length/columns));
+    const bin=data.slice(start,stop),at=(pad+wide*x/Math.max(1,columns-1)).toFixed(1);
+    for(const v of bin.length>1?[Math.min(...bin),Math.max(...bin)]:bin)points.push(at+','+py(v).toFixed(2));
   }
-  byId(id).innerHTML='<svg viewBox="0 0 800 152" style="width:100%" aria-hidden="true">'+
-    '<polyline fill="none" stroke="currentColor" points="'+points.join(' ')+'"/></svg>'+
-    '<small>0 – '+end+' · Skala '+numberText(min)+' bis '+numberText(max)+'</small>';
+  host.innerHTML='<svg class="trace" viewBox="0 0 '+full+' '+(high+36)+'" aria-hidden="true">'+grid+
+    '<polyline fill="none" stroke="#006c64" stroke-width="1.6" stroke-linejoin="round" points="'+points.join(' ')+'"/></svg>'+
+    '<small>Waagerecht 0 bis '+numberText(end)+' '+unit+' · senkrecht '+tickText(min)+' bis '+tickText(max)+'</small>';
+}
+function tickText(v){
+  return Math.abs(v)<1e-12?'0':Math.abs(v)<.001?v.toExponential(1).replace('.',',').replaceAll('-','−'):numberText(v);
 }
 function inspectSignal(){
   const n=Number(byId('fftN').value),mode=byId('probe').value,ir=mode==='Filter-IR';
@@ -1916,7 +2624,7 @@ function inspectSignal(){
     byId('origin').textContent=(result?result.name:'Prüfsignal')+' · Frame '+start+' · '+slice.length+' gültig · '+(n-slice.length)+' Nullen ergänzt';
   }
   const limit=Math.max(.001,...samples.map(Math.abs));
-  trace('timeView',samples,-limit,limit,numberText(1000*n/rate)+' ms');
+  trace('timeView',samples,-limit,limit,1000*n/rate,'ms');
   let sum=0;
   for(let i=0;i<n;i++){
     const weight=!ir&&byId('win').value==='Hann'?.5-.5*Math.cos(2*Math.PI*i/n):1;
@@ -1925,7 +2633,7 @@ function inspectSignal(){
   const bins=spectrum(samples).map((v,i)=>ir?v:v*(i&&i<n/2?2:1)/sum);
   const peak=Math.max(...bins);
   const levels=bins.map(v=>Math.max(-120,db(v)??-120));
-  trace('freqView',levels,-120,Math.max(0,...levels),'24 kHz');
+  trace('freqView',levels,-120,Math.max(0,...levels),24,'kHz');
   byId('peakInfo').textContent='Binbreite '+numberText(rate/n)+' Hz · '+(peak?
     'Maximum bei '+numberText(bins.indexOf(peak)*rate/n)+' Hz · '+format(db(peak),3)+(ir?' dB':' dBFS'):'Stille');
 }
@@ -1974,7 +2682,6 @@ function compareSources(){
     '<table><thead><tr><th>Rang</th><th>Quelle</th><th>Tiefpass (Hz)</th><th>Anpassung</th><th>Kontrolle</th></tr></thead><tbody>'+
     rows.join('')+'</tbody></table>';
 }
-byId('inspect').onclick=inspectSignal;
 for(const id of ['probe','win','fftN'])byId(id).onchange=inspectSignal;
 byId('compare').onclick=compareSources;
 for(const id of ['single','add','sub','budget'])byId(id).oninput=()=>byId('ranking').textContent='Vergleich aktualisieren';
@@ -2195,7 +2902,7 @@ function compareWindow(){
   y.set(result.output.subarray(start,start+length));
   for(let i=0;i<length;i++)residual[i]=x[i]-y[i];
   const bound=Math.max(.000001,...residual.map(Math.abs));
-  trace('residualView',residual,-bound,bound,numberText(1000*n/rate)+' ms');
+  trace('residualView',residual,-bound,bound,1000*n/rate,'ms');
   const a=spectrum(x),b=spectrum(y);
   let squares=0;
   for(let k=0;k<a.length;k++){
@@ -2570,7 +3277,10 @@ function handoverDetails(){
 function updateHandover(){
   const n=tasks.reduce((sum,task)=>sum+Number(!!task.flow.confirmed),0);
   byId('archiveQueue').disabled=!n;
-  byId('snapshotInfo').textContent=n+' bestätigte Bedienproben · inklusive Einstellungen und Einheiten';
+  byId('snapshotInfo').textContent=n?n+' bestätigt':'';
+  for(const button of byId('choices').querySelectorAll('button')){
+    button.toggleAttribute('data-done',!!byTask.get(button.value)?.flow.confirmed);
+  }
 }
 function renderRecord(){
   const f=currentTask.flow;
@@ -2722,7 +3432,7 @@ function displayPhase(){
   const counter=f.phase==='counter';
   byId('flowName').textContent=title+' · '+(f.revision?'Stand '+f.revision:'Entwurf');
   byId('flowIntent').textContent=f.action;
-  byId('evidenceForTask').textContent='Prüfen · '+checkProfiles[evidenceTitles.get(task.name)].title;
+  byId('evidenceForTask').textContent='Prüfziel · '+checkProfiles[evidenceTitles.get(task.name)].title;
   byId('dataRoute').textContent=f.route==='I'?'Nachweis lesen · Bestehender Auftrag':
     f.route==='V'?'Lokale Ansicht · Messung bleibt erhalten':
     f.route==='W'?'Offline-Sitzungsprobe · Ereignisse oben öffnen':
@@ -2835,7 +3545,7 @@ function validateFlow(){
 function completeFlow(){
   const f=currentTask.flow;
   f.confirmed=f.values.slice();
-  f.phase='done';
+  f.phase='done';unsaved.add('drafts');
   if(!['I','V'].includes(f.route))f.revision++;
   f.position=paths[f.route].length-2;
   displayPhase();
@@ -2849,7 +3559,9 @@ function changePhase(phase){
 }
 function initFlows(){
   configureChecks();
-  byId('archiveQueue').onclick=()=>downloadLocal('bedienentwuerfe.json',{example:true,drafts:handoverDetails()});
+  byId('archiveQueue').onclick=()=>{
+    downloadLocal('bedienentwuerfe.json',{example:true,drafts:handoverDetails()});unsaved.delete('drafts');
+  };
 
   byId('workbench').addEventListener('keydown',event=>{
     if(event.key==='Escape'&&currentTask.flow.phase==='confirm'){
@@ -2944,7 +3656,7 @@ function bindLocalActions(){
     editBlock('filterBank',['cutoff','mode'])(values.slice(1));
   });
   bindTool("Audio ausgeben",'WAV als Ausgabeformat wählen',()=>{
-    showPage('results');byId('fileType').value='wav';
+    showPage('results');byId('fileType').value='wav';updateExport();
   });
   bindTool("Chorus schätzen",'Grundverzögerung am Chorus-Beispiel ändern',values=>{
     showPage('results');
@@ -2971,7 +3683,7 @@ function bindLocalActions(){
     selectModule(blocks.find(m=>enabled.has(m.id)));preview();
   });
   bindTool("Befunde ausgeben",'Gesamtbericht im Ergebnis auswählen',values=>{
-    showPage('results');byId('fileType').value=values[1].toLowerCase();byId('fileType').focus();
+    showPage('results');byId('fileType').value=values[1].toLowerCase();updateExport();byId('fileType').focus();
   });
   bindTool("Effekt rekonstruieren",'Effektparameter zum Ausprobieren öffnen',values=>{
     if(values[0]==='Chorus'){byId('demoResults').click();return}
@@ -3048,7 +3760,7 @@ function bindLocalActions(){
   });
   bindTool("Bericht erstellen",'Berichtsformat im Ergebnis wählen',values=>{
     if(!result)return;
-    showPage('results');byId('fileType').value=values[0].toLowerCase();byId('fileType').focus();
+    showPage('results');byId('fileType').value=values[0].toLowerCase();updateExport();byId('fileType').focus();
   });
   byTask.get("Flankensteilheit").flow.tool.step=[0,1];
   byTask.get("Pegel und Spektrum").flow.tool.step=[0, 1, 1];
@@ -3563,6 +4275,10 @@ const checkProfiles=[
   }
 ];
 const auditNotes=new Map();
+const unsaved=new Set();
+window.addEventListener('beforeunload',event=>{
+  if(unsaved.size||auditNotes.size||running()&&!kept)event.preventDefault();
+});
 const evidence=[];
 let activeCheck;
 function readNote(){
@@ -3587,6 +4303,9 @@ function loadCheck(){
   byId('auditSource').value=note?.source||'Sichtung';
   byId('auditVerdict').value=note?.verdict||'Offen';
   byId('auditProblem').textContent='';
+  for(const id of ['auditProfile','auditRun','auditObservation','auditVerdict','auditSource']){
+    byId(id).removeAttribute('aria-invalid');byId(id).removeAttribute('aria-describedby');
+  }
 }
 function fillChecks(){
   const query=byId('auditQuery').value.toLowerCase().trim();
@@ -3618,7 +4337,9 @@ function renderEvidence(){
     text.textContent=[entry.profile,entry.run,entry.source,entry.observation].join(' · ');
     box.appendChild(heading);box.appendChild(text);
     taskButton(box,'Entfernen',()=>{
-      evidence.splice(evidence.indexOf(entry),1);renderEvidence();
+      evidence.splice(evidence.indexOf(entry),1);
+      if(evidence.length)unsaved.add('evidence');else unsaved.delete('evidence');
+      renderEvidence();
     });
     list.appendChild(box);
   }
@@ -3627,7 +4348,8 @@ function recordCheck(){
   if(!activeCheck)return;
   const note=readNote();
   function reject(id,reason){
-    byId('auditProblem').textContent=reason;byId(id).focus();
+    byId('auditProblem').textContent=reason;
+    byId(id).setAttribute('aria-invalid','true');byId(id).setAttribute('aria-describedby','auditProblem');byId(id).focus();
   }
   if(!note.profile)return reject('auditProfile','Bitte das wirksame Profil mit Version angeben.');
   if(!note.run)return reject('auditRun','Bitte den Lauf oder Prüffall angeben.');
@@ -3639,7 +4361,7 @@ function recordCheck(){
   if(evidence.some(entry=>entry.title===activeCheck.title&&entry.profile===note.profile&&entry.run===note.run)){
     return reject('auditRun','Dieser Lauf ist bereits erfasst. Eine neue Revision braucht eine eigene Kennung.');
   }
-  evidence.push({...activeCheck,...note});
+  evidence.push({...activeCheck,...note});unsaved.add('evidence');
   auditNotes.delete(activeCheck);loadCheck();renderEvidence();
 }
 function levelEvents(rows,run){
@@ -3934,11 +4656,16 @@ function initChecks(){
   byId('auditGroup').onchange=byId('auditQuery').oninput=fillChecks;
   byId('auditItem').onchange=loadCheck;
   for(const id of ['auditProfile','auditRun','auditObservation','auditVerdict','auditSource']){
-    byId(id).oninput=()=>{if(activeCheck)auditNotes.set(activeCheck,readNote())};
+    byId(id).oninput=()=>{
+      byId(id).removeAttribute('aria-invalid');byId(id).removeAttribute('aria-describedby');byId('auditProblem').textContent='';
+      if(activeCheck)auditNotes.set(activeCheck,readNote());
+    };
   }
   byId('recordAudit').onclick=recordCheck;
   byId('resetAudit').onclick=()=>{auditNotes.delete(activeCheck);loadCheck()};
-  byId('exportAudit').onclick=()=>downloadLocal('pruefprotokoll.json',{assessment:'manual',entries:evidence});
+  byId('exportAudit').onclick=()=>{
+    downloadLocal('pruefprotokoll.json',{assessment:'manual',entries:evidence});unsaved.delete('evidence');
+  };
   byId('navChecks').onclick=()=>showPage('checks');
   byId('toStudio').onclick=()=>showPage('studio');
   renderEvidence();fillChecks();
@@ -4054,7 +4781,7 @@ function showTask(task){
   }
   task.variants.forEach((v,i)=>taskButton(variants,v.option,()=>select(i)));
   select(task.choice);
-  byId('nextTask').disabled=visibleTasks.length<2;
+  byId('prevTask').disabled=byId('nextTask').disabled=visibleTasks.length<2;
 }
 function listTasks(){
   const area=byId('area').value;
@@ -4068,8 +4795,16 @@ function listTasks(){
   list.replaceChildren();
   byId('found').textContent=visibleTasks.length?visibleTasks.length+' Aufgaben':'Keine Treffer · Suchbegriff oder Bereich ändern';
   byId('workbench').hidden=list.hidden=!visibleTasks.length;
+  let heading='';
   for(const task of visibleTasks){
-    taskButton(list,task.name,()=>showTask(task)).value=task.name;
+    if(!area&&task.group!==heading){
+      const title=document.createElement('h3');
+      title.textContent=heading=task.group;list.appendChild(title);
+    }
+    taskButton(list,task.name,()=>{
+      showTask(task);
+      if(matchMedia('(max-width:780px)').matches){byId('taskTitle').scrollIntoView();byId('taskTitle').focus({preventScroll:true})}
+    }).value=task.name;
   }
   if(visibleTasks.length)showTask(visibleTasks.includes(currentTask)?currentTask:visibleTasks[0]);
   list.scrollTop=0;
@@ -4111,7 +4846,7 @@ function updateQueue(){
 }
 function initStudio(){
   byId('returnJob').onclick=()=>{if(job)showPage('run')};
-  byId('pairSize').onchange=compareWindow;
+  byId('pairSize').onchange=byId('localPair').ontoggle=compareWindow;
   byId('toResults').onclick=()=>showPage('results');
   const area=byId('area');
   for(const group of ['',...workspaces]){
@@ -4121,10 +4856,14 @@ function initStudio(){
   }
   byId('taskSearch').oninput=area.onchange=listTasks;
   byId('clearSearch').onclick=()=>{area.value='';byId('taskSearch').value='';listTasks()};
-  byId('nextTask').onclick=()=>{
-    showTask(visibleTasks[(visibleTasks.indexOf(currentTask)+1)%visibleTasks.length]);
-    byId('choices').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'});
+  const stepTask=step=>{
+    showTask(visibleTasks[(visibleTasks.indexOf(currentTask)+step+visibleTasks.length)%visibleTasks.length]);
+    const list=byId('choices'),chosen=list.querySelector('[aria-pressed=true]');
+    list.scrollTop+=chosen.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/3;
+    byId('taskTitle').scrollIntoView({block:'nearest'});byId('taskTitle').focus({preventScroll:true});
   };
+  byId('nextTask').onclick=()=>stepTask(1);
+  byId('prevTask').onclick=()=>stepTask(-1);
   byId('openQueue').onclick=byId('pinCase').onclick=event=>{
     if(event.currentTarget===byId('pinCase'))savedCases.add(currentTask.variants[currentTask.choice]);
     updateQueue();showTask(currentTask);
@@ -4143,7 +4882,10 @@ function initStudio(){
 }
 initFlows();bindLocalActions();initChecks();initStudio();
 controls();createModules();buildPartials();sourceType('demo');
-if(location.hash==='#ergebnisse')byId('demoResults').click();
+const opened=location.hash;
+if(restoreJob()){
+  history.replaceState(null,'',opened||'#analyse');route();
+}else if(opened==='#ergebnisse')byId('demoResults').click();
 else route();
 new ResizeObserver(()=>{if(!byId('results').hidden)draw()}).observe(plot.parentElement);
 

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="864" viewBox="0 0 1280 864" role="img" aria-labelledby="name detail">
+<title id="name">Prüfprotokoll</title><desc id="detail">Die lokale Pegelprobe stimmt überein. Darunter stehen Prüffall und eigene Nachweise.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1280" height="864" rx="0" fill="#f2f6f7" stroke="none"/>
+<rect x="0" y="0" width="1280" height="72" rx="0" fill="#172c3c" stroke="none"/>
+<rect x="42" y="32.0" width="4" height="8" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="48" y="26.5" width="4" height="19" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="54" y="20.0" width="4" height="32" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="60" y="29.0" width="4" height="14" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="66" y="24.0" width="4" height="24" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="72" y="31.5" width="4" height="9" rx="2" fill="#6fdbc3" stroke="none"/>
+<text x="92" y="43" text-anchor="start" font-size="22" fill="#ffffff" font-weight="700">DSP-Analyser</text>
+<text x="640" y="42" text-anchor="middle" font-size="14" fill="#c1d9e0" font-weight="600">LOKAL  /  BEISPIELDATEN</text>
+<circle cx="1080" cy="36" r="5" fill="#6fdbc3"/>
+<text x="1095" y="42" text-anchor="start" font-size="16" fill="#ffffff" font-weight="400">Sitzung aktiv</text>
+<rect x="0" y="72" width="1280" height="61" rx="0" fill="#ffffff" stroke="none"/>
+<circle cx="54" cy="102" r="13" fill="#f2f6f7"/>
+<text x="54" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">1</text>
+<text x="74" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Einrichten</text>
+<circle cx="184" cy="102" r="13" fill="#f2f6f7"/>
+<text x="184" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">2</text>
+<text x="204" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Analyse</text>
+<circle cx="300" cy="102" r="13" fill="#f2f6f7"/>
+<text x="300" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">3</text>
+<text x="320" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Ergebnisse</text>
+<path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="452" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">FFT &amp; IR</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Quellenvergleich</text>
+<text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="784" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
+<text x="884" y="107" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">Prüfprotokoll</text>
+<path d="M884 131H988" stroke="#006c64" stroke-width="4" fill="none"/>
+<text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
+<text x="40" y="180" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Prüfprotokoll</text>
+<text x="40" y="206" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Lokale Sichtprüfung · Nachweise bleiben bis zum Schließen der Seite im Arbeitsspeicher.</text>
+<rect x="1064" y="160" width="176" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1152.0" y="185.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Zur Aufgabenwahl</text>
+<rect x="40" y="224" width="1200" height="196" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="62" y="256" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Lokale Pegelprobe</text>
+<rect x="1056" y="236" width="162" height="40" rx="6" fill="#006c64" stroke="#006c64"/>
+<text x="1137.0" y="261.0" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">Pegel berechnen</text>
+<text x="62" y="284" text-anchor="start" font-size="14" fill="#006c64" font-weight="600">Lokale Gegenprobe stimmt überein · RMS −9,03089987 dBFS · Peak −6,02059991 dBFS</text>
+<text x="62" y="306" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Restfenster Stille · Blockteilung identisch</text>
+<text x="62" y="336" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">0:0 · [0, 1024) · RMS 0,3536 FS · Peak 0,5 FS</text>
+<text x="472" y="336" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">1024:0 · [1024, 1025) · Stille · kein endlicher dB-Wert</text>
+<text x="852" y="336" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">end · [0, 1025) · Vollständig</text>
+<rect x="62" y="362" width="284" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="204.0" y="387.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Fenster und Abschluss als JSONL</text>
+<rect x="358" y="362" width="264" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="490.0" y="387.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Messwerte als JSON speichern</text>
+<rect x="40" y="436" width="840" height="356" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="62" y="466" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Prüffall vorbereiten</text>
+<text x="62" y="490" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Prüfbereich</text>
+<rect x="62" y="497" width="260" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="75" y="520.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Alle Prüfbereiche</text>
+<text x="308" y="520.0" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<text x="334" y="490" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Suche</text>
+<rect x="334" y="497" width="180" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="347" y="520.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600"></text>
+<text x="347" y="520" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">z. B. Zeitbezug</text>
+<text x="526" y="490" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Prüfziel · 79 Prüfziele</text>
+<rect x="526" y="497" width="332" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="539" y="520.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Verarbeitungsgeschwindigkeit</text>
+<text x="844" y="520.0" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<text x="62" y="563" text-anchor="start" font-size="17" fill="#172c3c" font-weight="700">Verarbeitungsgeschwindigkeit</text>
+<text x="62" y="586" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Bei 48 kHz Stereo und gleichzeitig aktivierten Grundanalyse-, Ton- und Chorus-Modulen beträgt die</text>
+<text x="62" y="606" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Verarbeitungszeit einer 60-sekündigen Datei höchstens 60 Sekunden auf der Linux-Referenzhardware …</text>
+<text x="62" y="634" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Profil mit Version</text>
+<rect x="62" y="641" width="193" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="75" y="664.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600"></text>
+<text x="71" y="664" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">z. B. Mono · 48 kHz · v1</text>
+<text x="263" y="634" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Prüffall und Revision</text>
+<rect x="263" y="641" width="193" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="276" y="664.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600"></text>
+<text x="272" y="664" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Lauf oder Prüfprotokoll</text>
+<text x="464" y="634" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Herkunft</text>
+<rect x="464" y="641" width="193" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="477" y="664.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Lokale Sichtung</text>
+<text x="643" y="664.0" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<text x="665" y="634" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Beobachtung</text>
+<rect x="665" y="641" width="193" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="678" y="664.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Offen</text>
+<text x="844" y="664.0" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<text x="62" y="700" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Befund mit Messwert, Einheit oder Grund</text>
+<rect x="62" y="707" width="796" height="30" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="75" y="727" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Beobachtung und Vergleich mit der Vorgabe</text>
+<rect x="62" y="746" width="140" height="36" rx="6" fill="#006c64" stroke="#006c64"/>
+<text x="132.0" y="769.0" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">Eintrag sichern</text>
+<rect x="214" y="746" width="206" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="317.0" y="769.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Eingaben zurücksetzen</text>
+<rect x="896" y="436" width="344" height="356" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="918" y="466" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Eigene Nachweise</text>
+<text x="918" y="494" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Die Beurteilung erfolgt manuell.</text>
+<text x="918" y="514" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Eine Beispieldarstellung liefert keinen</text>
+<text x="918" y="534" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">unabhängigen Prüfbeleg.</text>
+<rect x="918" y="552" width="300" height="62" rx="8" fill="#e0f3ed"/>
+<text x="932" y="578" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">0 von 79 Prüfzielen dokumentiert</text>
+<text x="932" y="600" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">0 Abweichungen</text>
+<rect x="918" y="630" width="300" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1068.0" y="655.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Prüfprotokoll als JSON speichern</text>
+<path d="M40 810H1240" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
+<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   8 von 8</text>
+</g>
+</svg>

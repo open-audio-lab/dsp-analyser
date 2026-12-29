@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="864" viewBox="0 0 1280 864" role="img" aria-labelledby="name detail">
+<title id="name">Audiowerkstatt</title><desc id="detail">Die Aufgabe Modulation erzeugen ist mit 80 ms Attack bestätigt. Die Werte lassen sich in den Synthesizer übernehmen.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1280" height="864" rx="0" fill="#f2f6f7" stroke="none"/>
+<rect x="0" y="0" width="1280" height="72" rx="0" fill="#172c3c" stroke="none"/>
+<rect x="42" y="32.0" width="4" height="8" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="48" y="26.5" width="4" height="19" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="54" y="20.0" width="4" height="32" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="60" y="29.0" width="4" height="14" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="66" y="24.0" width="4" height="24" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="72" y="31.5" width="4" height="9" rx="2" fill="#6fdbc3" stroke="none"/>
+<text x="92" y="43" text-anchor="start" font-size="22" fill="#ffffff" font-weight="700">DSP-Analyser</text>
+<text x="640" y="42" text-anchor="middle" font-size="14" fill="#c1d9e0" font-weight="600">LOKAL  /  BEISPIELDATEN</text>
+<circle cx="1080" cy="36" r="5" fill="#6fdbc3"/>
+<text x="1095" y="42" text-anchor="start" font-size="16" fill="#ffffff" font-weight="400">Sitzung aktiv</text>
+<rect x="0" y="72" width="1280" height="61" rx="0" fill="#ffffff" stroke="none"/>
+<circle cx="54" cy="102" r="13" fill="#f2f6f7"/>
+<text x="54" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">1</text>
+<text x="74" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Einrichten</text>
+<circle cx="184" cy="102" r="13" fill="#f2f6f7"/>
+<text x="184" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">2</text>
+<text x="204" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Analyse</text>
+<circle cx="300" cy="102" r="13" fill="#f2f6f7"/>
+<text x="300" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">3</text>
+<text x="320" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Ergebnisse</text>
+<path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="452" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">FFT &amp; IR</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Quellenvergleich</text>
+<text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="784" y="107" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">Werkstatt</text>
+<path d="M784 131H862" stroke="#006c64" stroke-width="4" fill="none"/>
+<text x="884" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
+<text x="40" y="180" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Audiowerkstatt</text>
+<text x="40" y="206" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Aufgabe wählen, Eingaben prüfen und den Ablauf mit Beispieldaten durchspielen.</text>
+<rect x="800" y="160" width="124" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="862.0" y="185.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Merkliste (0)</text>
+<rect x="936" y="160" width="304" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1088.0" y="185.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Bestätigte Einstellungen speichern</text>
+<rect x="40" y="222" width="250" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="53" y="247.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Klangerzeugung</text>
+<text x="276" y="247.0" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<rect x="302" y="222" width="230" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="315" y="247.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600"></text>
+<text x="315" y="247" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">z. B. Hall, MIDI, LFO</text>
+<rect x="544" y="222" width="136" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="612.0" y="247.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Alle anzeigen</text>
+<text x="696" y="247" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">22 Aufgaben   ·   1 bestätigt</text>
+<rect x="40" y="276" width="340" height="516" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<rect x="52" y="288" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="312" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Teiltöne formen</text>
+<rect x="52" y="333" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="357" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Wavetable</text>
+<rect x="52" y="378" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="402" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Sample und Körner</text>
+<rect x="52" y="423" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="447" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Resonanzkörper</text>
+<rect x="52" y="468" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="492" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Resonator</text>
+<rect x="52" y="513" width="316" height="38" rx="6" fill="#e0f3ed" stroke="#006c64"/>
+<text x="66" y="537" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">Modulation erzeugen</text>
+<text x="354" y="537" text-anchor="end" font-size="14" fill="#006c64" font-weight="700">✓</text>
+<rect x="52" y="558" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="582" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Modulationsmatrix</text>
+<rect x="52" y="603" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="627" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Signalfluss</text>
+<rect x="52" y="648" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="672" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Stimmen zuteilen</text>
+<rect x="52" y="693" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="717" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Automation</text>
+<rect x="52" y="738" width="316" height="38" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="66" y="762" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Bauteiltoleranzen</text>
+<rect x="396" y="276" width="844" height="516" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="418" y="304" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Klangerzeugung</text>
+<text x="418" y="332" text-anchor="start" font-size="20" fill="#172c3c" font-weight="700">Modulation erzeugen</text>
+<rect x="1042" y="292" width="176" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1130.0" y="317.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Synthesizer öffnen</text>
+<rect x="418" y="350" width="800" height="380" rx="10" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="436" y="378" text-anchor="start" font-size="15" fill="#172c3c" font-weight="700">Signalweg · Stand 1</text>
+<text x="1200" y="378" text-anchor="end" font-size="13" fill="#425d6c" font-weight="400">Bedienprobe · offline</text>
+<text x="436" y="402" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">ADSR, freie Segmente oder LFO mit Zeitbasis setzen</text>
+<text x="436" y="428" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Attack (ms)</text>
+<rect x="436" y="436" width="182" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="449" y="459.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">80</text>
+<text x="630" y="428" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Decay (ms)</text>
+<rect x="630" y="436" width="182" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="643" y="459.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">200</text>
+<text x="824" y="428" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Sustain (%)</text>
+<rect x="824" y="436" width="182" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="837" y="459.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">60</text>
+<text x="1018" y="428" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Release (ms)</text>
+<rect x="1018" y="436" width="182" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1031" y="459.0" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">450</text>
+<rect x="436" y="486" width="156" height="36" rx="6" fill="#006c64" stroke="#006c64"/>
+<text x="514.0" y="509.0" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">Eingaben prüfen</text>
+<rect x="604" y="486" width="104" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="656.0" y="509.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Vorgaben</text>
+<rect x="720" y="486" width="176" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="808.0" y="509.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Entwurf verwerfen</text>
+<rect x="436" y="536" width="764" height="180" rx="8" fill="#e0f3ed"/>
+<text x="452" y="561" text-anchor="start" font-size="15" fill="#172c3c" font-weight="700">Bedienprobe · Vergleich öffnen</text>
+<text x="452" y="585" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">Erwarteter Befund · Hüllkurve und wirksame Modulation</text>
+<text x="452" y="612" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Haltezeit innerhalb von 2 s</text>
+<text x="760" y="612" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">1 270 ms</text>
+<text x="452" y="636" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Pegel nach Decay</text>
+<text x="760" y="636" text-anchor="start" font-size="14" fill="#172c3c" font-weight="400">60 %</text>
+<rect x="452" y="662" width="326" height="40" rx="6" fill="#006c64" stroke="#006c64"/>
+<text x="615.0" y="687.0" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">ADSR in den Synthesizer übernehmen</text>
+<rect x="790" y="662" width="110" height="40" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="845.0" y="687.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Bearbeiten</text>
+<rect x="418" y="742" width="194" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="515.0" y="765.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">← Vorherige Aufgabe</text>
+<rect x="624" y="742" width="180" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="714.0" y="765.0" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Nächste Aufgabe →</text>
+<path d="M40 810H1240" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
+<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   7 von 8</text>
+</g>
+</svg>

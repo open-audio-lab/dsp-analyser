@@ -16,19 +16,25 @@
 <rect x="0" y="72" width="1280" height="61" rx="0" fill="#ffffff" stroke="none"/>
 <circle cx="54" cy="102" r="13" fill="#f2f6f7"/>
 <text x="54" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">1</text>
-<text x="79" y="108" text-anchor="start" font-size="16" fill="#425d6c" font-weight="400">Einrichten</text>
-<circle cx="248" cy="102" r="13" fill="#006c64"/>
-<text x="248" y="107" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">2</text>
-<text x="273" y="108" text-anchor="start" font-size="16" fill="#006c64" font-weight="700">Analyse</text>
-<path d="M235 131L389 131" stroke="#006c64" stroke-width="4" stroke-dasharray="none"/>
-<circle cx="442" cy="102" r="13" fill="#f2f6f7"/>
-<text x="442" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">3</text>
-<text x="467" y="108" text-anchor="start" font-size="16" fill="#425d6c" font-weight="400">Ergebnisse</text>
-<text x="1236" y="108" text-anchor="end" font-size="15" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
+<text x="74" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Einrichten</text>
+<circle cx="184" cy="102" r="13" fill="#006c64"/>
+<text x="184" y="107" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">2</text>
+<text x="204" y="107" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">Analyse</text>
+<path d="M171 131H267" stroke="#006c64" stroke-width="4" fill="none"/>
+<circle cx="300" cy="102" r="13" fill="#f2f6f7"/>
+<text x="300" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">3</text>
+<text x="320" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Ergebnisse</text>
+<path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="452" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">FFT &amp; IR</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Quellenvergleich</text>
+<text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="784" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
+<text x="884" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
 <text x="40" y="187" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Analyse überwachen</text>
 <path d="M40 810L1240 810" stroke="#d4dfe3" stroke-width="1" stroke-dasharray="none"/>
 <text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
-<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   LH-FA-156   /   2 von 3</text>
+<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   2 von 8</text>
 <text x="425" y="185" text-anchor="start" font-size="17" fill="#425d6c" font-weight="400">Auftrag 42</text>
 <rect x="40" y="219" width="770" height="562" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
 <rect x="828" y="219" width="412" height="562" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
