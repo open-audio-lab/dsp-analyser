@@ -534,6 +534,62 @@ Die Übernahme eines Laufs ist ein eigener Aufruf nach dessen Abschluss. ARC-002
 ARC-003 prüft den Eintrag gegen die aktuelle Fassung und lässt ihn über ARC-015 speichern. Zwischen ARC-003 und ARC-004
 entsteht dadurch keine zusätzliche Abhängigkeit.
 
+Das Diagramm zeigt `project run` mit Übernahme über die CLI.
+
+```mermaid
+sequenceDiagram
+    actor U as Nutzer
+    participant C as ARC-002 · CLI Driving Adapter
+    participant P as ARC-003 · Projekt und Planung
+    participant S as ARC-004 · Auftragsdienst
+    participant D as ARC-015 · Driven Adapter Dateien
+    U->>C: Lauf mit Projekt, Aufnahme, Profil und Übernahme anfordern
+    C->>P: Driving Port · Projekt öffnen und Start planen
+    P->>D: Projektdatei lesen
+    D-->>P: Inhalt und Prüfsumme der Fassung
+    P->>P: Aufbau, Kennungen und Pfade prüfen
+    P->>D: Benötigte Verweise prüfen
+    D-->>P: Größe und Prüfsumme oder Lesefehler
+    alt Projekt ungültig oder Verweis nicht unverändert
+        P-->>C: Ablehnung mit Feld oder Eintrag und Zustand
+        C-->>U: Diagnose ohne Start
+    else Start zulässig
+        P-->>C: Plan mit gebundener Prüfsumme und Seeds
+        C->>S: Driving Port · Auftrag ausführen
+        loop Bis zum Dateiende
+            S->>D: Eingabeblock lesen
+            D-->>S: PCM, Prüfsumme läuft mit
+        end
+        D-->>S: Größe und Prüfsumme der ganzen Datei
+        alt Aufnahme weicht vom Plan ab
+            S-->>C: Fehler, Lauf nicht übernehmbar
+            C-->>U: Diagnose, Projektdatei unverändert
+        else Lauf vollständig
+            S-->>C: Endstand, Versionen und Seeds
+            C->>P: Driving Port · Lauf mit Ort der Ergebnisdatei übernehmen
+            P->>D: Projektdatei erneut lesen, Ergebnisdatei prüfen
+            D-->>P: Aktuelle Fassung, Größe und Prüfsummen
+            alt Aufnahme oder Profil im Projekt geändert
+                P-->>C: Konflikt
+                C-->>U: Diagnose, Ergebnisdatei bleibt erhalten
+            else Eintrag passt zur aktuellen Fassung
+                P->>D: Neue Fassung mit Prüfsumme der gelesenen speichern
+                D->>D: Temporäre Datei schreiben, sperren und Prüfsumme vergleichen
+                alt Projektdatei seit dem Lesen geändert
+                    D-->>P: Konflikt, vorhandene Fassung bleibt
+                    P-->>C: Übernahme abgelehnt
+                    C-->>U: Diagnose, Ergebnisdatei bleibt erhalten
+                else Fassung unverändert
+                    D->>D: Projektdatei durch Umbenennen ersetzen
+                    D-->>P: Gespeichert
+                    P-->>C: Neue Revision mit übernommenem Lauf
+                    C-->>U: Bestätigung
+                end
+            end
+        end
+    end
+```
+
 Im Browser bleibt das Projekt Zustand der Präsentation in ARC-019. Sie öffnet, prüft und übernimmt nach denselben
 Regeln aus SPEC-110. Gemeinsame Prüffälle vergleichen ihre Zustände mit denen aus ARC-003. Der HTTP-Adapter erhält nur
 Aufnahme, Auftragsprofil und dessen Ressourcen. Sitzung und Ergebnisablage der lokalen Dateianalyse bleiben
