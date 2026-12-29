@@ -27,6 +27,7 @@ weil deren Skript sie nennt. Neue Kennungen folgen auf die höchste vergebene Nu
 | Prüfauftrag vorbereiten                  | LH-FA-155.a                         | SPEC-025, SPEC-039, SPEC-049                  | SPEC-053 und SPEC-064, Korpus und Eingangsprüfung |
 | Lokale Web-GUI bedienen | LH-FA-156.a | SPEC-022, SPEC-067 und SPEC-068 | LH-QA-75, CLI-Vergleich und Sitzungsende |
 | Erweiterte Werkstatt bedienen | LH-FA-157.a | SPEC-068 und SPEC-069 | LH-QA-76, Zeitbezug und unveränderter Export |
+| Projektdatei öffnen und speichern | LH-FA-158.a | SPEC-110 und SPEC-111 | LH-QA-77, Verweiszustand und Roundtrip |
 | Bedienwege je Aufgabe entwerfen | LH-FA-01.a bis LH-FA-156.a | SPEC-069 | Gültige Aktion und Gegenprobe je Zeile |
 
 Die fachlichen Abschnitte legen Eingaben und Entscheidungen fest. Bei einer Gegenprobe berechnet der Prüfer
@@ -9546,6 +9547,54 @@ steht die Hörprobe wieder bei 12 000. Ein Quellenvergleich mit den Werten (0,5,
 Differenz (0,25, 0). Ein geladenes Beispiel trägt die Kennzeichnung „Beispiel“ und fehlt im Export. Der Export vor
 und nach diesen Schritten ist fachlich gleich.
 
+### Lokale Projektdatei
+
+#### LH-FA-158.a — Lokale Projektdatei · Muss
+
+Die Projektdatei ordnet vorhandene Dateien über Verweise. Aufbau und Prüfregeln legt SPEC-110 fest. Ein Verweis bindet
+den Inhalt über Größe und SHA-256-Wert. Pfad und Dateiname dienen dem Auffinden. Geprüft wird die dem Verweis
+zugeordnete Datei. Das ist die vom Nutzer für diesen Eintrag angegebene Datei, sonst die Datei am eingetragenen Pfad.
+
+| Zustand | Bedingung |
+|---|---|
+| `unchecked` | Pfad eingetragen, die Ansicht hatte noch keinen Zugriff auf Projektordner oder Datei |
+| `unchanged` | Zugeordnete Datei stimmt in Größe und SHA-256-Wert überein |
+| `changed` | Zugeordnete Datei weicht in Größe oder SHA-256-Wert ab |
+| `missing` | An der angegebenen Stelle oder am eingetragenen Pfad liegt keine Datei |
+| `path_missing` | Kein Pfad eingetragen und keine Datei angegeben |
+| `unreadable` | Zugeordnete Stelle ist keine lesbare reguläre Datei oder ein Link aus dem Projektordner hinaus |
+
+Der Zustand entsteht bei jeder Prüfung neu und wird nicht gespeichert. `unchecked` gibt es nur im Browser. Bei
+`path_missing` zeigen CLI und Browser den Dateinamen mit dem Hinweis „Pfad fehlt“, etwa „messung.wav · Pfad fehlt“.
+Alle Angaben des Eintrags bleiben in jedem Zustand lesbar.
+
+**Lauf übernehmen.** Übernommen wird ein Lauf mit Abschluss `complete` und exportierter JSON-Datei nach SPEC-027.
+Der Eintrag bindet Aufnahme, Profil, Versionen, Seeds und Ergebnisdatei. Ein Lauf ohne diesen Abschluss bleibt außerhalb
+des Projekts. Der Start einer Analyse allein verändert die Projektdatei nicht.
+
+**Lauf wiederholen.** Der Start bindet Aufnahme, Profil und Seeds des Eintrags an einen neuen Auftrag nach SPEC-001. Er
+setzt den Zustand `unchanged` der Aufnahme und aller Ressourcen des Profils voraus. Weichen Programm- oder
+Modulversionen ab, nennt die Planung beide Stände vor dem Start. Der neue Lauf erhält eine eigene Kennung. Der
+bisherige Eintrag bleibt bestehen.
+
+##### Kontrollfall 158
+
+**Verweis auf eine kleine Datei**
+
+Das Projekt enthält zwei Aufnahmen. Die Datei zu `a1` hat die drei Bytes `61 62 63`, also die Größe 3 und den
+SHA-256-Wert `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`. Die Datei zu `a2` ist leer. Sie hat
+die Größe 0 und den SHA-256-Wert `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+
+| Schritt | `a1` | `a2` |
+|---|---|---|
+| Projekt mit der CLI öffnen | `unchanged` | `unchanged` |
+| Letztes Byte der ersten Datei durch `64` ersetzen | `changed` bei gleicher Größe | `unchanged` |
+| Erste Datei löschen | `missing` | `unchanged` |
+| Ursprünglichen Inhalt unter anderem Namen für `a1` angeben | `unchanged` | `unchanged` |
+| Eintrag `a1` ohne Pfad, keine Datei angegeben | `path_missing` | `unchanged` |
+| Eintrag `a1` ohne Pfad, Datei mit `61 62 64` für `a1` angegeben | `changed` | `unchanged` |
+| Ausgangsprojekt mit beiden Pfaden im Browser öffnen, nichts ausgewählt | `unchecked` | `unchecked` |
+
 ## 2. Datenstrukturen und Schemas
 
 ### SPEC-001 — Modulprofil und Auftrag
@@ -9695,7 +9744,8 @@ als Array, JSONL je Zeile einen vollständigen Datensatz. CSV verwendet eine Ere
 aus SPEC-003 einschließlich Revision. Eine Wertetabelle referenziert ihn und trägt Feldpfad, Typ, Wert,
 Einheit und Status. Arrayindizes im Feldpfad erhalten Reihenfolgen. Alle drei Ausgaben verwenden UTF-8.
 
-Der Full-Befehl `dsp-analyser web` startet die lokale Bedienung nach SPEC-067.
+Der Full-Befehl `dsp-analyser web` startet die lokale Bedienung nach SPEC-067. Der Full-Befehl `dsp-analyser
+project` verwaltet Projektdateien nach SPEC-110.
 
 ### SPEC-023 — Adapter und Betriebsprofile
 
@@ -9722,6 +9772,7 @@ kontrolliertem Abbruch entfernt. Für die klassische Hypothesensuche gelten 120 
 4 GiB temporäre Dateien nach LH-QA-27.
 
 Explizit exportierte Modelle, Patches und Berichte bleiben als eigenständige Dateien verfügbar.
+Eine Projektdatei nach SPEC-110 verweist auf solche Dateien und wird nur auf Anweisung des Nutzers geschrieben.
 Bei Lieferung von LH-FA-152 erfasst ein Snapshot an einer gemeinsamen Verarbeitungsgrenze Position, Puffer,
 Modulzustände, Stimmen, Phasen, Zufallszustände und Profil. Die Wiederaufnahme prüft Version und Ressourcen
 vor dem Zustandswechsel. Ein optionaler lokaler Abgleich nach LH-FA-103 kann einen aus autorisierten
@@ -9811,6 +9862,7 @@ Für jedes gelieferte Modul gelten darüber hinaus die auftragsweiten Prüfungen
 | LH-FA-152 bis LH-FA-155 | LH-QA-74                                               | Wiederaufnahme, Blockgrenzen, Diagnose und Messberichte          |
 | LH-FA-156 | LH-QA-75 | Lokale Bedienung, Isolation und Vergleich mit der CLI |
 | LH-FA-157 | LH-QA-76 | Schleifen, Messansichten, Kennzeichnung und unveränderter Export |
+| LH-FA-158 | LH-QA-77 | Erhalt der Felder, Verweiszustand, Speicherabbruch und unveränderte Quellen |
 
 ### SPEC-029 — Prüfablauf und Vergleichbarkeit
 
@@ -10012,6 +10064,8 @@ Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kan
 | Driven    | Ergebnisstand lesen      | Lokales Ergebnisziel liefert eine unveränderliche Sicht auf bestätigte Revisionen |
 | Driving   | PCM übergeben            | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch      |
 | Driven    | Audio lesen              | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler    |
+| Driving   | Projekt verwalten        | Projektdatei anlegen, öffnen, prüfen, ändern und speichern sowie Lauf übernehmen nach SPEC-110 |
+| Driven    | Projektdatei ablegen     | Gelesene Fassung oder Diagnose liefern, Größe und Prüfsumme verwiesener Dateien melden, neue Fassung vollständig ersetzen oder SPEC-111 melden |
 | Driven    | Ressourcen auflösen      | Kennung, Version und Fingerabdruck ergeben geprüfte lokale Daten oder Diagnose      |
 | Driven    | Ergebnis veröffentlichen | Das Ziel bestätigt die Übernahme eines Ereignisses oder meldet Rückstau oder Fehler |
 | Driven    | Audio schreiben          | Das Ziel bestätigt die übernommene Framezahl und den Abschluss des Mediums          |
@@ -10248,7 +10302,7 @@ Exitcode 0, auch bei fachlich unbestimmten Werten. Eine überbrückte Lücke nac
 | Exitcode | Anlass                                        | Zugeordnete Codes                                |
 | -------: | --------------------------------------------- | ------------------------------------------------ |
 |        0 | Vollständig bestätigter Abschluss             | keiner, SPEC-013 als Hinweis                     |
-|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105 |
+|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105, SPEC-111 |
 |        2 | Ungültige Argumente, Konfiguration, Ressource | SPEC-011, SPEC-016                               |
 |        3 | Unvollständiger Abschluss durch ein Limit     | SPEC-014                                         |
 |        4 | Bestätigter Benutzerabbruch                   | keiner                                           |
@@ -10924,8 +10978,8 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 |---|---|
 | GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
 | GET /jobs | Belegung, letzte Auftragskennung und nächste Startnummer |
-| POST /jobs | Multipart mit genau einer Datei und einem JSON-Auftragsprofil. Antwort 202 mit Kennung und Statusadresse nach Annahme |
-| GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose |
+| POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil mit dieser `id`. Antwort 202 mit Kennung und Statusadresse nach Annahme |
+| GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
 | GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
 | POST /jobs/{id}/cancel | 202 bei angenommenem Abbruch, bei bereits terminalem Lauf 200 mit bestehendem Endstand |
 | GET /jobs/{id}/result | Freigegebene Datensätze aus SPEC-003 mit Zeitachse, Modulstatus und `completion_status`. Nach abgebrochenem, unvollständigem oder fehlgeschlagenem Lauf der bestätigte Teilstand |
@@ -10956,12 +11010,15 @@ zuletzt bestätigte Teilstand gemäß SPEC-052 bis zum nächsten angenommenen Au
 Für konfigurierte Grenzwerte gelten die kleineren wirksamen Grenzen je Ressource. Der Modulabruf enthält
 die geltenden Limits. Ein blockierter oder geschlossener Ereignisstrom belegt keinen Ausführungsplatz.
 
-Der Adapter zählt Nutzbytes beim Empfang und prüft das deklarierte und dekodierte Profil gemäß
-SPEC-026 und SPEC-039. Er legt den Upload unter eigener Kennung mit privatem Zugriff im lokalen Auftragsbereich
-ab. Ein Dateiname ist nur Anzeigetext. Die Oberfläche akzeptiert weder Serverpfade noch URLs als Medienquelle.
-Konfiguration und Abhängigkeiten durchlaufen dieselbe Planung wie bei der CLI. Die Übergabe an den Kern
-erfolgt erst nach Eingang der vollständigen Datei und gültiger Planung. Bei unterstütztem RAW verlangt das Formular
-die Metadaten nach LH-FA-26.a und LH-FA-27.a. Diagramme und Meldungen behandeln Nutztexte als Text.
+Der Adapter zählt Nutzbytes beim Empfang und prüft das deklarierte und dekodierte Profil gemäß SPEC-026 und SPEC-039.
+Er legt den Upload unter eigener Kennung mit privatem Zugriff im lokalen Auftragsbereich ab. Ressourcen durchlaufen
+dieselben Größen- und Inhaltsprüfungen wie bei der CLI und zählen zum Speicherbedarf des Auftrags. Dateien, auf die
+eine Ressource verweist, ordnet die Planung über ihre Prüfsumme zu. Fehlt eine in `resource_ids` genannte Ressource
+oder ist eine nicht genannte beigefügt, lehnt die Planung mit 422 ab. Ein Dateiname ist nur Anzeigetext. Die
+Oberfläche akzeptiert weder Serverpfade noch URLs als Medienquelle. Konfiguration und Abhängigkeiten durchlaufen
+dieselbe Planung wie bei der CLI. Die Übergabe an den Kern erfolgt erst nach Eingang der vollständigen Datei und
+gültiger Planung. Bei unterstütztem RAW verlangt das Formular die Metadaten nach LH-FA-26.a und LH-FA-27.a. Diagramme
+und Meldungen behandeln Nutztexte als Text.
 
 **Zustände und Fortschritt.** Die Oberfläche unterscheidet Übertragung, Planung, Analyse, Abschlussphase,
 laufenden Abbruch und die Endzustände erfolgreich, abgebrochen oder fehlgeschlagen. Die Ansicht zeigt beim Upload
@@ -11290,7 +11347,7 @@ der letzte gültige Puffer bleibt hörbar. Die Vorschau trägt die Herkunft Simu
 **Herkunft der Vergleichsspuren.** Der Quellenvergleich hat zwei Plätze. Platz A enthält das Original der Hörprobe
 oder eine Klangvorschau. Platz B enthält eine zweite lokale Datei oder eine Klangvorschau. Getrennte und bearbeitete
 Fassungen entstehen in CLI oder Bibliothek und gelangen als Datei auf Platz B. Beide Dateien bleiben im Browser.
-Der Ergebnisstand der Sitzung bleibt unverändert, denn SPEC-067 bindet weiterhin eine Datei je Auftrag.
+Der Ergebnisstand der Sitzung bleibt unverändert, denn SPEC-067 bindet weiterhin eine Mediendatei je Auftrag.
 
 1. „Spur A“ und „Spur B“ wählen. Die Ansicht zeigt Name, Rate, Länge, Kanalzahl und SHA-256-Wert.
 2. „Vergleichen“ prüft Rate, Länge und Kanalzahl. Bei Abweichung nennt die Ansicht das Merkmal und berechnet nichts.
@@ -11333,14 +11390,13 @@ voller Belegung prüfbar. Die zeitliche Abnahme des Referenzpatches folgt LH-QA-
 
 ### SPEC-069 — Bedienwege und Ergebnisse je Fachaufgabe
 
-**Geltung.** LH-FA-156.a bestimmt den Lieferumfang der lokalen Dateianalyse, LH-FA-157.a den der Werkstatt
-mit Aufgabenübersicht. Die folgenden Bedienwege beschreiben je Fachaufgabe die ausgewiesene Betriebsart. Die
-Priorität und die vorgeschriebenen Zugänge der Fachfunktionen stehen im Lastenheft. Live-Aufnahme und freie
-Bearbeitung des Patch-Graphen stehen im Browser nicht zur Verfügung. Ihre Wege gelten für CLI, Bibliothek
-und Geräteadapter. Ein Gerät, eine zweite Datei oder ein Ereignisstrom erfordern eine dafür freigegebene
-Bindung. Die Dateisitzung akzeptiert weiterhin genau eine Datei je Auftrag. Fehlt der Zugang, nennt die
-Ansicht die benötigte Betriebsart und einen verfügbaren Zugang gemäß Modulprofil. Sie sendet keinen
-Teilauftrag.
+**Geltung.** LH-FA-156.a bestimmt den Lieferumfang der lokalen Dateianalyse, LH-FA-157.a den der Werkstatt mit
+Aufgabenübersicht. Die folgenden Bedienwege beschreiben je Fachaufgabe die ausgewiesene Betriebsart. Die Priorität und
+die vorgeschriebenen Zugänge der Fachfunktionen stehen im Lastenheft. Live-Aufnahme und freie Bearbeitung des
+Patch-Graphen stehen im Browser nicht zur Verfügung. Ihre Wege gelten für CLI, Bibliothek und Geräteadapter. Ein
+Gerät, eine zweite Datei oder ein Ereignisstrom erfordern eine dafür freigegebene Bindung. Die Dateisitzung akzeptiert
+genau eine Mediendatei je Auftrag und dazu die Ressourcen des Profils. Fehlt der Zugang, nennt die Ansicht die
+benötigte Betriebsart und einen verfügbaren Zugang gemäß Modulprofil. Sie sendet keinen Teilauftrag.
 
 **Aufgabe wählen.** Die Werkstatt öffnet den gewählten Arbeitsbereich. Die Suche berücksichtigt Tätigkeit,
 Verfahrensnamen, Parameter und Einheiten. Bereich und Suchtext wirken gemeinsam. Bei leerem Trefferfeld
@@ -11715,6 +11771,172 @@ Eine geänderte Simulation, ein gespeicherter Beispielfall und das Schließen de
 dieser Ausgaben. Für Aufgaben außerhalb der Dateisitzung prüft er den ausgewiesenen Adapter und dessen
 eigenen Abschlussvertrag.
 
+### SPEC-110 — Projektdatei
+
+Die Projektdatei ist ein JSON-Dokument in UTF-8 mit der Dokumentart `project` und der Dateiendung `.dspproject.json`.
+Sie ergänzt die Dokumentarten aus SPEC-004.
+
+| Feld | Typ und Regel |
+|---|---|
+| schema_version, document_type | Zeichenketten „1.0“ und „project“ |
+| project_id | UUID, beim Anlegen vergeben und danach unverändert |
+| revision | Ganzzahl ab 1, steigt je Speichervorgang um eins |
+| name, notes | Nicht leerer Projektname, Notiz als Zeichenkette oder JSON-null |
+| recordings | Liste mit `id`, `name`, `bytes`, `sha256`, `path`, `raw_format` und `notes` |
+| profiles | Liste mit `id`, `name`, `config` und `resource_ids` |
+| runs | Liste mit `id`, `recording_id`, `profile_id`, `analysis_id`, `build_version`, `module_versions`, `seeds`, `result` |
+| resources | Liste mit `id`, `kind`, `name`, `bytes`, `sha256` und `path` |
+
+| Feld in den Listen | Typ und Regel |
+|---|---|
+| id, recording_id, profile_id | Zeichenketten aus 1 bis 64 Zeichen a–z, A–Z, 0–9, `-` und `_`. Eine `id` kommt im Projekt genau einmal vor |
+| name | Nicht leere Zeichenkette, bei Dateien der Dateiname ohne Ordner |
+| bytes | Ganzzahl von 0 bis 2⁵³ − 1 |
+| sha256 | 64 Zeichen aus 0–9 und a–f |
+| path, notes | Zeichenkette oder JSON-null |
+| raw_format | Objekt mit den Pflichtangaben für RAW nach LH-FA-26.a, bei anderen Formaten JSON-null |
+| config | Objekt mit der vollständigen wirksamen Konfiguration nach SPEC-001 |
+| resource_ids | Liste aller Ressourcenkennungen, die `config` oder eine dieser Ressourcen verwendet, ohne Wiederholung |
+| kind | `signal_model`, `assumption_profile`, `patch` oder `audio` für Referenz- und Sampledateien |
+| analysis_id, build_version | Nicht leere Zeichenketten |
+| module_versions | Objekt mit Modulkennung als Schlüssel und Version als Zeichenkette |
+| seeds | Objekt mit Seedkennung als Schlüssel und Dezimalzahl als Zeichenkette, leer ohne Zufallsanteil |
+| result | Objekt mit `name`, `bytes`, `sha256` und `path` der Ergebnisdatei |
+
+Alle Felder sind Pflicht, auch wenn ihr Wert JSON-null ist. Listen dürfen leer sein. Seeds stehen als Zeichenkette,
+damit Werte über 2⁵³ in jeder Umgebung erhalten bleiben. Unbekannte Felder und Verweise auf fehlende Kennungen führen
+zur Ablehnung mit SPEC-012. Innerhalb von `config` gelten die Schlüssel des Auftrags. Die Reihenfolge der Listen
+bleibt beim Speichern erhalten. Das Beispiel verweist auf die erste Datei aus Kontrollfall 158.
+
+**Dateien in Profilen.** `config` nennt jede benötigte Datei über die `id` ihrer Ressource, nie über einen Pfad. Beim
+Eintragen einer YAML-Konfiguration legt das System für jede darin genannte lokale Datei eine Ressource an oder
+verwendet den Eintrag mit gleichem Inhalt. Danach ersetzt es die Angabe durch die `id`. Verweist eine Ressource selbst
+auf Dateien, trägt das System auch diese ein und nimmt sie in `resource_ids` auf. Ihr Inhalt bleibt dabei unverändert,
+die Zuordnung erfolgt über die darin genannte Prüfsumme. Der Start setzt die geprüften Dateien wieder ein.
+
+```json
+{
+  "schema_version": "1.0", "document_type": "project",
+  "project_id": "5f0c1a52-6d1e-4c57-9a53-0f6f1f0f2b11", "revision": 3,
+  "name": "Chorusvergleich", "notes": null,
+  "recordings": [
+    {"id": "a1", "name": "messung.wav", "bytes": 3, "path": "audio/messung.wav",
+     "raw_format": null, "notes": null,
+     "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
+  ],
+  "profiles": [], "runs": [], "resources": []
+}
+```
+
+**Pfade.** Ein Pfad ist relativ zum Ordner der Projektdatei und verwendet `/` als Trenner. Absolute Pfade, URLs und
+`..` führen beim Öffnen zur Ablehnung mit SPEC-012. Beim Eintragen löst das System symbolische Links auf. Liegt das
+Ziel außerhalb des Projektordners, trägt `path` JSON-null und `name` den Dateinamen ohne Ordner. Zeigt ein
+eingetragener Pfad später über einen Link nach außen, ist der Verweis `unreadable`. Das Ziel wird nicht gelesen, das
+Projekt bleibt geöffnet. Der Browser erfährt nicht, ob ein Pfad über einen Link führt. Er bewertet nur die Datei, die
+er bei der Ordnerauswahl erhält, sonst meldet er `missing`. Öffnen und Prüfen lesen nur eingetragene und ausdrücklich
+angegebene Dateien.
+
+**Bindung beim Start.** Vor dem Start prüft das System die benötigten Verweise erneut. Während der Analyse bildet es
+Größe und SHA-256-Wert der ganzen Datei über denselben geöffneten Dateizugriff, aus dem der Decoder liest. Bereiche,
+die der Decoder auslässt, liest es dafür bis zum Dateiende mit. Weichen sie am Ende vom Eintrag ab, endet der Lauf mit
+SPEC-016 und lässt sich nicht übernehmen. Ressourcen liest es vor dem Start vollständig und prüft den gelesenen
+Inhalt.
+
+**Prüfreihenfolge beim Öffnen.** Ressourcenbedarf nach SPEC-039, JSON-Syntax, Dokumentart, Version, Felder,
+Kennungen, Pfade. Die erste Verletzung beendet das Öffnen mit Feldpfad und Grund. Eine unbekannte Version endet mit
+SPEC-016, ein überschrittenes Auftragslimit mit SPEC-011. Danach entstehen die Zustände der Verweise. Abweichungen
+dort lassen das Projekt geöffnet. Texte und Namen gelten in jeder Ansicht als Text, nie als Markup oder Befehl.
+
+**Speichern über die CLI.** Der Schreiber legt die neue Fassung vollständig als temporäre Datei im selben Ordner ab,
+schreibt sie auf den Datenträger und ersetzt die Projektdatei durch Umbenennen. Vor dem Ersetzen vergleicht er unter
+einer exklusiven Sperre den SHA-256-Wert der vorhandenen Datei mit dem beim Öffnen gelesenen Stand. Bei Abweichung
+bricht er mit SPEC-111 ab. Ein Schreibfehler endet mit SPEC-015. In beiden Fällen bleibt die vorhandene Datei erhalten.
+
+| Befehl nach `dsp-analyser project` | Wirkung |
+|---|---|
+| `init <projekt> --name <name>` | Leeres Projekt anlegen |
+| `add <projekt> <datei> [--kind <art>] [--name <name>]` | Aufnahme, Profil oder Ressource eintragen und die neue `id` ausgeben |
+| `set <projekt> [<id>] [--name <name>] [--notes <text>] [--path <datei>]` | Name, Notiz oder Pfad ändern, ohne `id` Name und Notiz des Projekts |
+| `remove <projekt> <id>` | Eintrag entfernen, die verwiesene Datei bleibt erhalten |
+| `show <projekt>` | Einträge als JSON ausgeben |
+| `check <projekt> [--source <id>=<datei>]…` | Zustand jedes Verweises als JSON ausgeben |
+| `run <projekt> --run <id>` | Übernommenen Lauf mit Aufnahme, Profil und Seeds des Eintrags wiederholen |
+| `run <projekt> --recording <id> --profile <id>` | Neuen Lauf starten |
+
+**Regeln der Befehle.** `--kind` nennt `recording`, `profile` oder eine Ressourcenart. Ohne Angabe gilt YAML als
+Profil, ein JSON-Dokument nach SPEC-004 als Ressource seiner Dokumentart und jede andere Datei als Aufnahme. Eine
+Hypothese ist keine Projektressource und wird mit SPEC-012 abgelehnt. Für RAW verlangt `add` die Formatangaben wie die
+Analyse. `set --path` nimmt nur eine Datei im Projektordner an, deren Inhalt zum Eintrag passt. Bei einem Lauf meinen
+`--source` und `--path` die Ergebnisdatei. Notizen tragen Projekt und Aufnahmen, umbenennen lassen sich Projekt und
+Profile. `remove` lehnt einen Eintrag ab, auf den ein anderer verweist.
+
+`check` gibt eine JSON-Liste mit einem Objekt je Verweis aus. Es trägt `id`, `name`, `path`, `state` und `message`.
+`state` nennt den Zustand nach LH-FA-158.a, `message` den Text für den Nutzer, etwa „messung.wav · Pfad fehlt“. Die
+Reihenfolge ist `recordings`, `resources`, `runs`.
+
+`run` nimmt `--source` wie `check` entgegen, je Eintrag höchstens einmal. `--output <datei>` schreibt den JSON-Export,
+ohne Angabe geht er auf stdout. `--adopt` verlangt `--output` und übernimmt den erfolgreichen Lauf. Eine vorhandene
+Ausgabedatei wird nicht überschrieben. Vor der Übernahme liest die CLI das Projekt erneut. Sind Aufnahme und Profil
+des Laufs unverändert, ergänzt sie ihn in der aktuellen Fassung. Andernfalls endet sie mit SPEC-111, die Ergebnisdatei
+bleibt erhalten.
+
+| Anlass | Code | Exitcode |
+|---|---|---:|
+| Prüfung vollständig ausgeführt, auch mit Abweichungen | keiner | 0 |
+| Ziel von `init` oder `--output` besteht bereits | SPEC-015 | 1 |
+| Projektdatei fehlt, ist nicht lesbar oder verletzt Aufbau, Kennungen oder Pfadregeln | SPEC-012 | 1 |
+| Datei für `add` oder `set --path` fehlt, ist nicht lesbar, nicht eintragbar oder passt nicht zum Eintrag | SPEC-012 | 1 |
+| Projektdatei seit dem Lesen geändert | SPEC-111 | 1 |
+| Unbekannte `id`, unzulässige Angabe oder `remove` bei bestehendem Verweis | SPEC-011 | 2 |
+| Start mit `missing`, `path_missing` oder `unreadable` | SPEC-011 | 2 |
+| Start mit `changed`, Abweichung während des Laufs oder unbekannte Projektversion | SPEC-016 | 2 |
+
+Ein gesperrter Start nennt jeden betroffenen Eintrag mit seinem Zustand. Alle übrigen Ausgänge folgen SPEC-052.
+
+**Bedienung im Browser.** „Projekt öffnen“ liest die gewählte Datei im Tab. Verweise mit Pfad sind zunächst
+`unchecked` und zeigen „Noch nicht geprüft“. „Projektordner auswählen“ übergibt der Seite die Dateien des Ordners mit
+ihren relativen Pfaden. Die Seite liest daraus nur eingetragene Dateien. „Datei auswählen“ am Eintrag ordnet diesem
+genau eine Datei zu. Mehrere gemeinsam gewählte Dateien ordnet die Seite über Größe und SHA-256-Wert zu, nicht
+zuordenbare nennt sie mit Namen. Den SHA-256-Wert berechnet sie blockweise, sodass die Dateigrenze aus SPEC-026 ohne
+Laden der ganzen Datei in den Speicher erreichbar ist. Die Regeln für Aufbau, Kennungen, Pfade und Zustände sind
+dieselben wie in der CLI, ausgenommen Links, nicht reguläre Dateien und der Zustand `unchecked`.
+
+„Neues Projekt“ legt ein leeres Projekt mit Namen an. „Aufnahme hinzufügen“ trägt gewählte Dateien ein, bei RAW mit
+den Formatangaben. „Profil hinzufügen“ übernimmt die geprüften Werte aus „Einrichten“ samt ihren Ressourcen.
+„Umbenennen“, „Notiz“ und „Entfernen“ wirken auf dieselben Einträge und mit denselben Sperren wie `set` und `remove`.
+Jede Änderung gilt bis zum Speichern nur im Tab.
+
+„Projekt speichern“ lädt die neue Fassung herunter, die geöffnete Datei bleibt unverändert. Die Seite weist darauf hin,
+dass die Datei in den Projektordner gehört, weil die Pfade von dort aus gelten. Eingetragene Pfade bleiben erhalten.
+Eine aus dem Projektordner gewählte neue Aufnahme erhält ihren relativen Pfad. Eine einzeln gewählte Datei und der
+heruntergeladene JSON-Export erhalten `path` JSON-null. `project set --path` trägt den Pfad später nach.
+
+„Ins Projekt übernehmen“ steht nach erfolgreichem Lauf bereit. Die Seite lädt den JSON-Export derselben Revision
+herunter, bildet daraus Größe und SHA-256-Wert und übernimmt Programmversion, Modulversionen und Seeds aus dem
+Auftragsstatus nach SPEC-067. Fehlt die Aufnahme oder das Profil des Laufs im Projekt, trägt sie den fehlenden Eintrag
+mit ein. „Lauf wiederholen“ füllt das Formular in „Einrichten“ mit Aufnahme, Profil und Seeds des Eintrags. Ein
+Projektprofil füllt es ohne Seeds. Beides durchläuft die reguläre Planung. Die Ressourcen des Profils sendet die Seite
+mit dem Auftrag. Steht ein für diesen Start benötigter Verweis nicht auf `unchanged`, bleibt der Start gesperrt. Vor
+dem Versand prüft die Seite die benötigten Verweise erneut. Die Dateien werden so gesendet, wie sie geprüft wurden.
+Ändert sich eine dazwischen, bricht die Seite den Versand ab.
+
+Das Projekt bleibt im Tab. Der Dienst erhält davon nur Aufnahme, Auftragsprofil und dessen Ressourcen nach SPEC-067
+und führt weiterhin höchstens einen Auftrag und dessen Ergebnis. Projektstand, Kennzeichen für ungespeicherte
+Änderungen und die Zuordnung des Auftrags zu Aufnahme und Profil liegen im sitzungsgebundenen Speicher des Tabs. Nach
+dem Neuladen sind sie wieder vorhanden, und der Lauf bleibt übernehmbar. Der Dateizugriff endet mit dem Neuladen, die
+Verweise sind dann erneut `unchecked` oder `path_missing`. Reicht dieser Speicher nicht aus, weist die Seite vor dem
+Neuladen darauf hin. Vor dem Schließen mit ungespeicherten Änderungen warnt sie.
+
+**Gegenprobe nach LH-QA-77.** Der Prüfer speichert ein Projekt über die CLI, öffnet und speichert es im Browser und
+liest es erneut über die CLI. Außer `revision` stimmen alle Felder überein, auch der Seed `9007199254740993`. Zwei
+CLI-Prozesse lesen dieselbe Fassung und speichern nacheinander. Der zweite endet mit SPEC-111, die Datei trägt die
+Änderung des ersten. Ein Abbruch vor dem Umbenennen hinterlässt die alte Fassung. Projektdateien mit einem Pfad über
+`..`, einem absoluten Pfad oder doppelter Kennung werden vor dem ersten Zugriff auf eine verwiesene Datei abgelehnt.
+Ein Lauf mit Zufallsanteil liefert bei `project run --run` in gleicher Umgebung dieselben fachlichen Werte wie die
+eingetragene Ergebnisdatei. CLI und Browser liefern nach der Auswahl des Projektordners für dieselben Prüffälle
+dieselben Zustände. Fälle mit Links, Ordnern und anderen nicht regulären Dateien am eingetragenen Pfad prüft nur die
+CLI. Eine WAV-Datei mit einem Block nach den Audiodaten bleibt über den ganzen Lauf unverändert.
+
 ## 3. Defaults und Konstanten
 
 | ID       | Name             | Wert                                                           | Begründung                                            |
@@ -11760,6 +11982,7 @@ eigenen Abschlussvertrag.
 | SPEC-087 | EXPORT_PRECISION   | Exportraster verletzt die geforderte Zeitgenauigkeit   | Export vor Freigabe stoppen und Ereignis nennen |
 | SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf        | Verarbeitung mit Modulkennung beenden         |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
+| SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
 
 ### SPEC-017 — Diagnose
 
@@ -11821,3 +12044,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-27 | SPEC-069 ordnet den Fachaufgaben Bedienwege und Gegenproben zu. |
 | 2026-12-27 | LH-FA-157.a, Schema in SPEC-003, Konstanten SPEC-070 bis SPEC-085, Codes SPEC-086 bis SPEC-088, externe Verträge, Werkzeuge und präzisierte Rechenregeln. |
 | 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Statusregel für RT60 und EDT, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-109 und Abläufe zu LH-FA-157. |
+| 2026-12-29 | LH-FA-158.a, SPEC-110 und SPEC-111 für die lokale Projektdatei. |

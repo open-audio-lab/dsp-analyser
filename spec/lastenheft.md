@@ -1,9 +1,9 @@
 # Lastenheft — Modularer DSP-Analyser
 
-**Version:** 0.3.0<br>
+**Version:** 0.4.0<br>
 **Status:** Draft  
 **Autor:** Dietmar Burkard (Auftraggeber, Entwurf mit ChatGPT)  
-**Datum:** 2026-12-27
+**Datum:** 2026-12-29
 
 ---
 
@@ -85,7 +85,7 @@ ist Rückstau oder expliziter Abbruch/Lückenmeldung erforderlich; stiller Daten
 **Beschreibung:** Analysemodule müssen einzeln und kombiniert nutzbar sein. Neue Module müssen über eine dokumentierte
 Schnittstelle integrierbar sein, ohne bestehende Detektoren zu ändern.
 
-Alle bisherigen LH-FA-01–89 sind Muss, soweit einzelne Teilleistungen ausdrücklich Soll oder Kann sind. LH-FA-90–156
+Alle bisherigen LH-FA-01–89 sind Muss, soweit einzelne Teilleistungen ausdrücklich Soll oder Kann sind. LH-FA-90–158
 besitzen jeweils eine ausdrücklich angegebene Priorität. Muss bedeutet verpflichtend; Soll bedeutet erwarteter
 Lieferumfang mit dokumentierter Zustimmung des Auftraggebers bei Abweichung; Kann ist freiwillig. Eine als Soll/Kann
 bewertete zusätzliche Funktion senkt nie ein bestehendes Muss ab. Wird ein Soll-/Kann-Modul geliefert, gelten seine
@@ -3427,7 +3427,8 @@ Für Übertragung und Diagnose gelten LH-FA-08, LH-FA-29 und LH-QA-13.
 
 **Out-of-Scope:** Fernzugriff, dauerhafte Auftragshistorie und Mehrbenutzerbetrieb. Hörprobe,
 Klangwerkstatt, Messansicht und Bedienwege im Browser regelt LH-FA-157. Die Lieferpflichten der
-zugehörigen Fachfunktionen an anderen Schnittstellen gelten weiter.
+zugehörigen Fachfunktionen an anderen Schnittstellen gelten weiter. Vom Nutzer gespeicherte Projektdateien
+regelt LH-FA-158.
 
 ---
 
@@ -3460,7 +3461,48 @@ Verarbeitung folgen LH-FA-156. Die fachliche Prüfung erfolgt gemäß LH-QA-76.
   und Grenze und behält den letzten gültigen Stand.
 
 **Out-of-Scope:** Live-Aufnahme und Gerätezugriff im Browser, freie Bearbeitung des Patch-Graphen, Fernzugriff,
-dauerhafte Speicherung von Entwürfen und zertifizierte Messungen.
+dauerhafte Speicherung von Entwürfen und zertifizierte Messungen. Geprüfte Profile in Projektdateien regelt LH-FA-158.
+
+---
+
+### LH-FA-158 — Lokale Projektdatei
+
+**Priorität:** Muss
+
+**Lieferumfang:** Im Full-Build gemäß LH-RB-04 über CLI und lokale Web-GUI.
+
+**Beschreibung:** Nutzer müssen zusammengehörige Aufnahmen, Analyseprofile und Ergebnisse in einer lokalen
+Projektdatei ordnen, speichern und später wieder öffnen können. Die Projektdatei ist ein versioniertes
+JSON-Dokument im Besitz des Nutzers. Sie enthält:
+
+- Projektname, Projektkennung und Notizen.
+- je Aufnahme Dateiname, Größe und Prüfsumme, innerhalb des Projektordners den relativen Pfad, bei RAW die
+  Formatangaben, auf Wunsch eine Notiz.
+- je Analyseprofil die vollständige wirksame Konfiguration nach LH-FA-09.
+- je übernommenem Lauf Aufnahme, Profil, Programm- und Modulversionen, Seeds sowie Prüfsumme der Ergebnisdatei.
+- Verweise mit Prüfsumme auf Signalmodelle, Annahmenprofile und Patches nach LH-FA-42, LH-FA-54 und LH-FA-72 sowie
+  auf weitere lokale Dateien, die ein Profil benötigt.
+
+Audiodaten und Ergebniswerte bleiben in ihren eigenen Dateien. Das System weist je Verweis aus, ob die Datei
+unverändert vorliegt, verändert ist, fehlt oder nicht lesbar ist. Die CLI prüft beim Öffnen. Der Browser prüft, sobald
+der Nutzer den Projektordner oder einzelne Dateien auswählt, und weist Verweise bis dahin als ungeprüft aus. Zu
+einer Datei außerhalb des Projektordners zeigt das System den Dateinamen mit dem Hinweis „Pfad fehlt“, bis der
+Nutzer die Datei angibt. Ein Lauf gelangt nur durch ausdrückliche Übernahme in das Projekt. Ein übernommener Lauf
+lässt sich mit derselben Aufnahme, demselben Profil und denselben Seeds erneut starten. Speichern verändert weder
+Aufnahmen noch Ergebnisdateien. Die fachliche Prüfung erfolgt gemäß LH-QA-77.
+
+**Akzeptanzkriterien:**
+
+- **Happy Path:** Given ein gespeichertes Projekt mit zwei Aufnahmen, einem Profil und einem übernommenen Lauf, when es
+  auf demselben Rechner geöffnet und im Browser der Projektordner ausgewählt wird, then sind alle Einträge erhalten,
+  die Verweise als unverändert ausgewiesen und der Lauf ist mit demselben Profil und denselben Seeds erneut startbar.
+- **Boundary:** Given eine fehlende, veränderte oder ungeprüfte Aufnahme, when das Projekt geöffnet ist, then bleiben
+  alle übrigen Einträge nutzbar, der betroffene Verweis nennt seinen Zustand und ein Start mit ihm ist gesperrt.
+- **Negative:** Given eine beschädigte Datei, eine unbekannte Version oder ein Pfad außerhalb des Projektordners, when
+  das Projekt geöffnet wird, then wird es mit konkreter Meldung abgelehnt und die Datei bleibt unverändert.
+
+**Out-of-Scope:** Automatische Auftragshistorie, Mehrbenutzerbetrieb, Abgleich zwischen Rechnern, Versionsverwaltung,
+Einbettung von Audiodaten und Speicherung ungeprüfter Entwürfe.
 
 ---
 
@@ -4362,6 +4404,19 @@ dürfen nicht in Logs erscheinen.
   bekannten Sollwerten einschließlich Stille und fehlender Referenz, je ein ungültiger Wert pro Parametergruppe.
   Export vor und nach der Nutzung jeder Ansicht vergleichen. Ausführung bei gesperrtem externem Netz.
 
+### LH-QA-77 — Erhalt und Schutz der Projektdatei
+
+- **Anforderung:** Für LH-FA-158 gilt: Speichern und erneutes Öffnen erhalten alle fachlichen Felder und ihre
+  Reihenfolge. Jeder unveränderte, veränderte, fehlende, nicht lesbare und ungeprüfte Verweis sowie jeder fehlende
+  Pfad wird richtig ausgewiesen. Ein erneut gestarteter Lauf erfüllt bei gleicher Umgebung LH-QA-05. Ein
+  unterbrochener Speichervorgang hinterlässt die vorige oder die neue vollständige Fassung. Aufnahmen und
+  Ergebnisdateien bleiben bitgleich.
+- **Messmethode:** Mindestens 20 Projekte einschließlich eines leeren Projekts und eines Projekts mit 1000 Aufnahmen
+  über CLI und Browser wechselseitig speichern und öffnen. Je mindestens 10 veränderte, fehlende, verschobene und
+  nicht lesbare Dateien, 10 wiederholte Läufe mit Seeds, 10 unterbrochene Speichervorgänge und 10 unzulässige
+  Projektdateien prüfen. Prüfsummen aller verwiesenen Dateien vor und nach jedem Fall vergleichen. Ausführung bei
+  gesperrtem externem Netz.
+
 ### LH-RB-01 — Programmiersprache
 
 - **Art:** technisch
@@ -4493,3 +4548,4 @@ dürfen nicht in Logs erscheinen.
 | 0.1.0   | 2026-12-25 | Initiale Fassung | —       |
 | 0.2.0 | 2026-12-27 | Lokale Web-GUI ab erster Full-Auslieferung und Vergleich mit der CLI | LH-FA-156, LH-QA-75 |
 | 0.3.0 | 2026-12-27 | Erweiterte Werkstatt im Browser, Fallzahlen der Audiorestaurierung | LH-FA-157, LH-QA-71, LH-QA-76 |
+| 0.4.0 | 2026-12-29 | Lokale Projektdatei für Aufnahmen, Profile und Ergebnisse | LH-FA-158, LH-QA-77 |
