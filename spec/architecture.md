@@ -156,7 +156,7 @@ Auftrag. Zwei Aufträge können dieselbe unveränderliche Profildarstellung verw
 |---|---|---|---|
 | Driving | Auftrag planen und Lauf steuern | Driving Adapter für CLI, Bibliothek, Messlabor oder lokale Web-GUI | ARC-002, ARC-018 oder ARC-019 |
 | Driving | Module, Status und bestätigte Ergebnisse abrufen | CLI, Bibliothek und lokaler HTTP-Adapter | ARC-002 und ARC-019 |
-| Driving | Projekt verwalten | Driving Adapter für CLI und Bibliothek | ARC-002 |
+| Driving | Projekt verwalten | Driving Adapter für CLI | ARC-002 |
 | Driven | Bestätigte Revisionen bereitstellen | Lokaler Ergebnisadapter mit Lesezugriff | ARC-011 |
 | Driving | PCM direkt übergeben | Driving Adapter für Bibliotheksaufrufe | ARC-002 |
 | Driven | Audio lesen oder schreiben | Driven Adapter für Datei, Gerät oder Netzwerk | ARC-004 |
@@ -232,8 +232,8 @@ Vorgänge bedienen, etwa eine Filterantwort betrachten und anschließend zwei ge
 | Suche, Bereich, Fokus, Cursor, Zoom | Präsentation im jeweiligen Driving Adapter | Lokale Navigation, keine neue Fachrevision |
 | Varianten und Merkliste | Lokale Bedienprobe im Adapter | Deklarative Beispieldaten, direkter Download innerhalb der Ansicht |
 | Auswahl, Eingabefehler, Vorschau | Aufrufender Adapter | Sendet nur fachliche Eingaben an die Planung. Geräte und Dateien bleiben an ihren Zugang gebunden. |
-| Projekt über CLI oder Bibliothek | ARC-003 | Hält das Projekt je Aufruf. Gültig ist die über ARC-015 ersetzte Datei. |
-| Projekt im Browser | Präsentation in ARC-019 | Bleibt im Tab bis zum Herunterladen. Der Dienst erhält nur Aufnahme und Auftragsprofil. |
+| Projekt über CLI | ARC-003 | Hält das Projekt je Aufruf. Gültig ist die über ARC-015 ersetzte Datei. |
+| Projekt im Browser | Präsentation in ARC-019 | Bleibt im Tab bis zum Herunterladen. Der Dienst erhält nur Aufnahme, Auftragsprofil und dessen Ressourcen. |
 | Aufgelöstes Profil | ARC-003 | Prüft Abhängigkeiten, Ressourcen und Fähigkeiten erneut und liefert Plan oder Diagnose |
 | Reservierung und Zugang | ARC-019 für die lokale Dateisitzung | Bindet Sitzung und Anforderungskennung an höchstens eine aktive Auftragskennung |
 | Ausführung | ARC-004 | Besitzt Zeitposition, Budget, Abbruch, Schaltgrenzen und Laufende |
@@ -534,9 +534,10 @@ Die Übernahme eines Laufs ist ein eigener Aufruf nach dessen Abschluss. ARC-002
 ARC-003 prüft den Eintrag gegen die aktuelle Fassung und lässt ihn über ARC-015 speichern. Zwischen ARC-003 und ARC-004
 entsteht dadurch keine zusätzliche Abhängigkeit.
 
-Im Browser bleibt das Projekt Zustand der Präsentation in ARC-019. Sie öffnet, prüft und übernimmt nach denselben Regeln
-aus SPEC-110. Gemeinsame Prüffälle vergleichen ihre Zustände mit denen aus ARC-003. Der HTTP-Adapter erhält nur
-Aufnahme und Auftragsprofil. Sitzung und Ergebnisablage der lokalen Dateianalyse bleiben unverändert.
+Im Browser bleibt das Projekt Zustand der Präsentation in ARC-019. Sie öffnet, prüft und übernimmt nach denselben
+Regeln aus SPEC-110. Gemeinsame Prüffälle vergleichen ihre Zustände mit denen aus ARC-003. Der HTTP-Adapter erhält nur
+Aufnahme, Auftragsprofil und dessen Ressourcen. Sitzung und Ergebnisablage der lokalen Dateianalyse bleiben
+unverändert.
 
 ### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
 
