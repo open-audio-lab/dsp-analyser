@@ -524,10 +524,11 @@ freie Bearbeitung des Patch-Graphen gehören zu anderen Adaptern.
 
 ### LH-FA-158 — Projektdatei öffnen und speichern
 
-ARC-002 übersetzt die Projektbefehle der CLI in Aufrufe am Driving Port. ARC-003 prüft Aufbau, Kennungen und
-Verweise und plant aus Aufnahme, Profil und Seeds eines Eintrags einen regulären Auftrag. ARC-015 liest und ersetzt
-die Datei über den Driven Port und liefert Größe und Prüfsumme verwiesener Dateien. ARC-004 führt den Auftrag ohne
-Kenntnis des Projekts aus und vergleicht die beim Lesen gebildete Prüfsumme mit der im Plan gebundenen.
+ARC-002 übersetzt die Projektbefehle der CLI in Aufrufe am Driving Port. ARC-003 prüft Aufbau, Kennungen und Verweise
+und plant aus Aufnahme, Profil und Seeds eines Eintrags einen regulären Auftrag. ARC-015 liest und ersetzt die Datei
+über den Driven Port und liefert Größe und Prüfsumme verwiesener Dateien. ARC-004 führt den Auftrag ohne Kenntnis des
+Projekts aus. Die Aufnahme liest es über ARC-013 und vergleicht die dabei gebildete Prüfsumme mit der im Plan
+gebundenen. Den JSON-Export schreibt ARC-011 über ARC-013.
 
 Die Übernahme eines Laufs ist ein eigener Aufruf nach dessen Abschluss. ARC-002 erhält Endstand, Versionen und Seeds
 über den Driving Port des Auftrags und übergibt sie mit dem Ort der Ergebnisdatei an den Driving Port des Projekts.
@@ -542,48 +543,61 @@ sequenceDiagram
     participant C as ARC-002 · CLI Driving Adapter
     participant P as ARC-003 · Projekt und Planung
     participant S as ARC-004 · Auftragsdienst
-    participant D as ARC-015 · Driven Adapter Dateien
+    participant M as ARC-013 · Driven Adapter Medien
+    participant D as ARC-015 · Driven Adapter Ressourcen
     U->>C: Lauf mit Projekt, Aufnahme, Profil und Übernahme anfordern
     C->>P: Driving Port · Projekt öffnen und Start planen
     P->>D: Projektdatei lesen
     D-->>P: Inhalt und Prüfsumme der Fassung
     P->>P: Aufbau, Kennungen und Pfade prüfen
-    P->>D: Benötigte Verweise prüfen
-    D-->>P: Größe und Prüfsumme oder Lesefehler
-    alt Projekt ungültig oder Verweis nicht unverändert
-        P-->>C: Ablehnung mit Feld oder Eintrag und Zustand
-        C-->>U: Diagnose ohne Start
-    else Start zulässig
-        P-->>C: Plan mit gebundener Prüfsumme und Seeds
-        C->>S: Driving Port · Auftrag ausführen
-        loop Bis zum Dateiende
-            S->>D: Eingabeblock lesen
-            D-->>S: PCM, Prüfsumme läuft mit
-        end
-        D-->>S: Größe und Prüfsumme der ganzen Datei
-        alt Aufnahme weicht vom Plan ab
-            S-->>C: Fehler, Lauf nicht übernehmbar
-            C-->>U: Diagnose, Projektdatei unverändert
-        else Lauf vollständig
-            S-->>C: Endstand, Versionen und Seeds
-            C->>P: Driving Port · Lauf mit Ort der Ergebnisdatei übernehmen
-            P->>D: Projektdatei erneut lesen, Ergebnisdatei prüfen
-            D-->>P: Aktuelle Fassung, Größe und Prüfsummen
-            alt Aufnahme oder Profil im Projekt geändert
-                P-->>C: Konflikt
-                C-->>U: Diagnose, Ergebnisdatei bleibt erhalten
-            else Eintrag passt zur aktuellen Fassung
-                P->>D: Neue Fassung mit Prüfsumme der gelesenen speichern
-                D->>D: Temporäre Datei schreiben, sperren und Prüfsumme vergleichen
-                alt Projektdatei seit dem Lesen geändert
-                    D-->>P: Konflikt, vorhandene Fassung bleibt
-                    P-->>C: Übernahme abgelehnt
+    alt Projekt ungültig
+        P-->>C: Ablehnung mit Feld und Grund
+        C-->>U: Diagnose, verwiesene Dateien bleiben ungelesen
+    else Projekt gültig
+        P->>D: Benötigte Verweise und Ausgabeziel prüfen
+        D-->>P: Größe, Prüfsumme oder Lesefehler, Ziel frei oder belegt
+        alt Verweis nicht unverändert oder Ziel belegt
+            P-->>C: Ablehnung mit Eintrag und Zustand oder Ziel
+            C-->>U: Diagnose ohne Start
+        else Start zulässig
+            P-->>C: Plan mit gebundener Prüfsumme und Seeds
+            C->>S: Driving Port · Auftrag ausführen
+            loop Bis Dateiende, Fehler, Limit oder Abbruch
+                S->>M: Eingabeblock lesen
+                M-->>S: PCM, Prüfsumme läuft mit, oder Lesefehler
+            end
+            opt Dateiende erreicht
+                M-->>S: Größe und Prüfsumme der ganzen Datei
+                S->>S: Mit dem Plan vergleichen
+            end
+            S->>M: JSON-Export über ARC-011 schreiben und abschließen
+            M-->>S: Vollständig geschrieben oder Schreibfehler
+            alt Abweichung vom Plan, Lauf unvollständig oder Export gescheitert
+                S-->>C: Endstand mit Grund, Lauf nicht übernehmbar
+                C-->>U: Diagnose, Projektdatei unverändert
+            else Lauf vollständig und Export geschrieben
+                S-->>C: Endstand, Versionen und Seeds
+                C->>P: Driving Port · Lauf mit Ort der Ergebnisdatei übernehmen
+                P->>D: Projektdatei erneut lesen, Ergebnisdatei prüfen
+                D-->>P: Aktuelle Fassung, Größe und Prüfsummen
+                alt Aufnahme oder Profil im Projekt geändert
+                    P-->>C: Konflikt
                     C-->>U: Diagnose, Ergebnisdatei bleibt erhalten
-                else Fassung unverändert
-                    D->>D: Projektdatei durch Umbenennen ersetzen
-                    D-->>P: Gespeichert
-                    P-->>C: Neue Revision mit übernommenem Lauf
-                    C-->>U: Bestätigung
+                else Eintrag passt zur aktuellen Fassung
+                    P->>D: Neue Fassung mit Prüfsumme der gelesenen speichern
+                    D->>D: Temporäre Datei schreiben
+                    D->>D: Sperre nehmen, Prüfsumme vergleichen
+                    alt Projektdatei geändert oder Schreibfehler
+                        D->>D: Sperre lösen, temporäre Datei entfernen
+                        D-->>P: Grund, vorhandene Fassung bleibt
+                        P-->>C: Übernahme abgelehnt
+                        C-->>U: Diagnose, Ergebnisdatei bleibt erhalten
+                    else Fassung unverändert
+                        D->>D: Durch Umbenennen ersetzen, danach Sperre lösen
+                        D-->>P: Gespeichert
+                        P-->>C: Neue Revision mit übernommenem Lauf
+                        C-->>U: Bestätigung
+                    end
                 end
             end
         end
