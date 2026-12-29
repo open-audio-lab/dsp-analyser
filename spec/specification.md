@@ -10978,7 +10978,7 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 |---|---|
 | GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
 | GET /jobs | Belegung, letzte Auftragskennung und nächste Startnummer |
-| POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je benötigter Ressource einem weiteren Teil mit deren `id`. Antwort 202 mit Kennung und Statusadresse nach Annahme |
+| POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil mit dieser `id`. Antwort 202 mit Kennung und Statusadresse nach Annahme |
 | GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
 | GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
 | POST /jobs/{id}/cancel | 202 bei angenommenem Abbruch, bei bereits terminalem Lauf 200 mit bestehendem Endstand |
@@ -11012,12 +11012,13 @@ die geltenden Limits. Ein blockierter oder geschlossener Ereignisstrom belegt ke
 
 Der Adapter zählt Nutzbytes beim Empfang und prüft das deklarierte und dekodierte Profil gemäß SPEC-026 und SPEC-039.
 Er legt den Upload unter eigener Kennung mit privatem Zugriff im lokalen Auftragsbereich ab. Ressourcen durchlaufen
-dieselben Größen- und Inhaltsprüfungen wie bei der CLI und zählen zum Speicherbedarf des Auftrags. Fehlt eine im
-Profil genannte Ressource oder ist eine nicht genannte beigefügt, lehnt die Planung mit 422 ab. Ein Dateiname ist nur
-Anzeigetext. Die Oberfläche akzeptiert weder Serverpfade noch URLs als Medienquelle. Konfiguration und Abhängigkeiten
-durchlaufen dieselbe Planung wie bei der CLI. Die Übergabe an den Kern erfolgt erst nach Eingang der vollständigen
-Datei und gültiger Planung. Bei unterstütztem RAW verlangt das Formular die Metadaten nach LH-FA-26.a und LH-FA-27.a.
-Diagramme und Meldungen behandeln Nutztexte als Text.
+dieselben Größen- und Inhaltsprüfungen wie bei der CLI und zählen zum Speicherbedarf des Auftrags. Dateien, auf die
+eine Ressource verweist, ordnet die Planung über ihre Prüfsumme zu. Fehlt eine in `resource_ids` genannte Ressource
+oder ist eine nicht genannte beigefügt, lehnt die Planung mit 422 ab. Ein Dateiname ist nur Anzeigetext. Die
+Oberfläche akzeptiert weder Serverpfade noch URLs als Medienquelle. Konfiguration und Abhängigkeiten durchlaufen
+dieselbe Planung wie bei der CLI. Die Übergabe an den Kern erfolgt erst nach Eingang der vollständigen Datei und
+gültiger Planung. Bei unterstütztem RAW verlangt das Formular die Metadaten nach LH-FA-26.a und LH-FA-27.a. Diagramme
+und Meldungen behandeln Nutztexte als Text.
 
 **Zustände und Fortschritt.** Die Oberfläche unterscheidet Übertragung, Planung, Analyse, Abschlussphase,
 laufenden Abbruch und die Endzustände erfolgreich, abgebrochen oder fehlgeschlagen. Die Ansicht zeigt beim Upload
@@ -11346,7 +11347,7 @@ der letzte gültige Puffer bleibt hörbar. Die Vorschau trägt die Herkunft Simu
 **Herkunft der Vergleichsspuren.** Der Quellenvergleich hat zwei Plätze. Platz A enthält das Original der Hörprobe
 oder eine Klangvorschau. Platz B enthält eine zweite lokale Datei oder eine Klangvorschau. Getrennte und bearbeitete
 Fassungen entstehen in CLI oder Bibliothek und gelangen als Datei auf Platz B. Beide Dateien bleiben im Browser.
-Der Ergebnisstand der Sitzung bleibt unverändert, denn SPEC-067 bindet weiterhin eine Datei je Auftrag.
+Der Ergebnisstand der Sitzung bleibt unverändert, denn SPEC-067 bindet weiterhin eine Mediendatei je Auftrag.
 
 1. „Spur A“ und „Spur B“ wählen. Die Ansicht zeigt Name, Rate, Länge, Kanalzahl und SHA-256-Wert.
 2. „Vergleichen“ prüft Rate, Länge und Kanalzahl. Bei Abweichung nennt die Ansicht das Merkmal und berechnet nichts.
@@ -11795,7 +11796,7 @@ Sie ergänzt die Dokumentarten aus SPEC-004.
 | path, notes | Zeichenkette oder JSON-null |
 | raw_format | Objekt mit den Pflichtangaben für RAW nach LH-FA-26.a, bei anderen Formaten JSON-null |
 | config | Objekt mit der vollständigen wirksamen Konfiguration nach SPEC-001 |
-| resource_ids | Liste der Ressourcenkennungen, die `config` verwendet, ohne Wiederholung |
+| resource_ids | Liste aller Ressourcenkennungen, die `config` oder eine dieser Ressourcen verwendet, ohne Wiederholung |
 | kind | `signal_model`, `assumption_profile`, `patch` oder `audio` für Referenz- und Sampledateien |
 | analysis_id, build_version | Nicht leere Zeichenketten |
 | module_versions | Objekt mit Modulkennung als Schlüssel und Version als Zeichenkette |
@@ -11808,9 +11809,10 @@ zur Ablehnung mit SPEC-012. Innerhalb von `config` gelten die Schlüssel des Auf
 bleibt beim Speichern erhalten. Das Beispiel verweist auf die erste Datei aus Kontrollfall 158.
 
 **Dateien in Profilen.** `config` nennt jede benötigte Datei über die `id` ihrer Ressource, nie über einen Pfad. Beim
-Eintragen einer YAML-Konfiguration legt das System für jede darin genannte lokale Datei eine Ressource an oder verwendet
-den Eintrag mit gleichem Inhalt. Danach ersetzt es die Angabe durch die `id`. Der Start setzt die geprüfte Datei
-wieder ein.
+Eintragen einer YAML-Konfiguration legt das System für jede darin genannte lokale Datei eine Ressource an oder
+verwendet den Eintrag mit gleichem Inhalt. Danach ersetzt es die Angabe durch die `id`. Verweist eine Ressource selbst
+auf Dateien, trägt das System auch diese ein und nimmt sie in `resource_ids` auf. Ihr Inhalt bleibt dabei unverändert,
+die Zuordnung erfolgt über die darin genannte Prüfsumme. Der Start setzt die geprüften Dateien wieder ein.
 
 ```json
 {
@@ -11897,7 +11899,7 @@ ihren relativen Pfaden. Die Seite liest daraus nur eingetragene Dateien. „Date
 genau eine Datei zu. Mehrere gemeinsam gewählte Dateien ordnet die Seite über Größe und SHA-256-Wert zu, nicht
 zuordenbare nennt sie mit Namen. Den SHA-256-Wert berechnet sie blockweise, sodass die Dateigrenze aus SPEC-026 ohne
 Laden der ganzen Datei in den Speicher erreichbar ist. Die Regeln für Aufbau, Kennungen, Pfade und Zustände sind
-dieselben wie in der CLI, ausgenommen Links und der Zustand `unchecked`.
+dieselben wie in der CLI, ausgenommen Links, nicht reguläre Dateien und der Zustand `unchecked`.
 
 „Neues Projekt“ legt ein leeres Projekt mit Namen an. „Aufnahme hinzufügen“ trägt gewählte Dateien ein, bei RAW mit
 den Formatangaben. „Profil hinzufügen“ übernimmt die geprüften Werte aus „Einrichten“ samt ihren Ressourcen.
@@ -11911,12 +11913,12 @@ heruntergeladene JSON-Export erhalten `path` JSON-null. `project set --path` tr�
 
 „Ins Projekt übernehmen“ steht nach erfolgreichem Lauf bereit. Die Seite lädt den JSON-Export derselben Revision
 herunter, bildet daraus Größe und SHA-256-Wert und übernimmt Programmversion, Modulversionen und Seeds aus dem
-Auftragsstatus nach SPEC-067. Stehen Aufnahme oder Profil des Laufs noch nicht im Projekt, trägt sie beide mit ein.
-„Lauf wiederholen“ füllt das Formular in „Einrichten“ mit Aufnahme, Profil und Seeds des Eintrags. Ein Projektprofil
-füllt es ohne Seeds. Beides durchläuft die reguläre Planung. Die Ressourcen des Profils sendet die Seite mit dem
-Auftrag. Steht ein Verweis nicht auf `unchanged`, bleibt der Start gesperrt. Vor dem Versand prüft die Seite die
-benötigten Verweise erneut. Die Dateien werden so gesendet, wie sie geprüft wurden. Ändert sich eine dazwischen,
-bricht die Seite den Versand ab.
+Auftragsstatus nach SPEC-067. Fehlt die Aufnahme oder das Profil des Laufs im Projekt, trägt sie den fehlenden Eintrag
+mit ein. „Lauf wiederholen“ füllt das Formular in „Einrichten“ mit Aufnahme, Profil und Seeds des Eintrags. Ein
+Projektprofil füllt es ohne Seeds. Beides durchläuft die reguläre Planung. Die Ressourcen des Profils sendet die Seite
+mit dem Auftrag. Steht ein für diesen Start benötigter Verweis nicht auf `unchanged`, bleibt der Start gesperrt. Vor
+dem Versand prüft die Seite die benötigten Verweise erneut. Die Dateien werden so gesendet, wie sie geprüft wurden.
+Ändert sich eine dazwischen, bricht die Seite den Versand ab.
 
 Das Projekt bleibt im Tab. Der Dienst erhält davon nur Aufnahme, Auftragsprofil und dessen Ressourcen nach SPEC-067
 und führt weiterhin höchstens einen Auftrag und dessen Ergebnis. Projektstand, Kennzeichen für ungespeicherte
@@ -11932,8 +11934,8 @@ CLI-Prozesse lesen dieselbe Fassung und speichern nacheinander. Der zweite endet
 `..`, einem absoluten Pfad oder doppelter Kennung werden vor dem ersten Zugriff auf eine verwiesene Datei abgelehnt.
 Ein Lauf mit Zufallsanteil liefert bei `project run --run` in gleicher Umgebung dieselben fachlichen Werte wie die
 eingetragene Ergebnisdatei. CLI und Browser liefern nach der Auswahl des Projektordners für dieselben Prüffälle
-dieselben Zustände. Fälle mit Links prüft nur die CLI. Eine WAV-Datei mit einem Block nach den Audiodaten bleibt über
-den ganzen Lauf unverändert.
+dieselben Zustände. Fälle mit Links, Ordnern und anderen nicht regulären Dateien am eingetragenen Pfad prüft nur die
+CLI. Eine WAV-Datei mit einem Block nach den Audiodaten bleibt über den ganzen Lauf unverändert.
 
 ## 3. Defaults und Konstanten
 

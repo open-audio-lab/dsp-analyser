@@ -463,7 +463,7 @@ sequenceDiagram
     P-->>W: Module, Einheiten und Grenzen
     W-->>B: Formular mit wirksamen Vorgaben
     U->>B: Datei wählen, Module konfigurieren und starten
-    B->>W: POST /api/jobs mit Datei, Profil und Anforderungskennung
+    B->>W: POST /api/jobs mit Datei, Profil, Ressourcen und Anforderungskennung
     W->>P: Auftrag mit lokaler Medienreferenz planen
     P->>S: Profil und Ressourcen prüfen
     alt Planung abgelehnt
