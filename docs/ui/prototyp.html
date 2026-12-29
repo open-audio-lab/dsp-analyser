@@ -440,6 +440,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       <p class="notice" id="previewInfo">Die Quelldatei bleibt unverändert. Jeder Start verwendet die angezeigten Einstellungen.</p>
       <p role="alert" id="validation"></p>
       <button id="fixField" class="wide" hidden>Zum Eingabefeld</button>
+      <p class="small" id="replaceInfo" hidden></p>
       <button id="launch" class="primary wide">Analyse starten →</button>
       <button id="returnResult" class="wide" hidden>Zum letzten Ergebnis</button>
     </aside>
@@ -1074,11 +1075,16 @@ function hann(size){
   return hannWindows.get(size);
 }
 // Einseitige Amplituden in FS ab Frame from. Bei Fenstersumme null gibt es keine Schätzung.
-function amplitudes(signal,from,size,length){
+// Mit centered entfällt der gewichtete Mittelwert, damit ein Gleichanteil keinen Peak neben Bin 0 erzeugt.
+function amplitudes(signal,from,size,length,centered=false){
   const weights=hann(size),data=new Float64Array(length),to=Math.min(signal.length,from+size);
   let sum=0;
   for(let i=0;i<to-from;i++){data[i]=signal[from+i]*weights[i];sum+=weights[i]}
   if(!sum)return null;
+  if(centered){
+    const mean=data.reduce((a,v)=>a+v,0)/sum;
+    for(let i=0;i<to-from;i++)data[i]-=mean*weights[i];
+  }
   const bins=spectrum(data);
   for(let k=0;k<bins.length;k++)bins[k]*=(k&&k<length/2?2:1)/sum;
   return bins;
@@ -1264,26 +1270,48 @@ function bestTones(candidates,peaks,limit){
   visit(0,[],total,0);
   return {score:best,sets};
 }
+// Grundtöne ohne eigenen Peak. Die getroffenen Ordnungen haben keinen gemeinsamen Teiler,
+// sonst beschreibt ein höherer Vorschlag dieselben Teiltöne.
+function missingRoots(peaks,total){
+  const strong=peaks.slice().sort((a,b)=>b.power-a.power).filter((p,i,list)=>p.power>=list[0].power/100).slice(0,toneGrid.candidates),found=[];
+  const divisor=(a,b)=>b?divisor(b,a%b):a,near=(a,b)=>Math.abs(cents(a,b))<=30;
+  for(const peak of strong)for(let h=2;h<=12;h++){
+    const hz=peak.hz/h;
+    if(hz<toneGrid.low||hz>toneGrid.high||peaks.some(p=>near(p.hz,hz))||found.some(f=>near(f.hz,hz)))continue;
+    let common=0,power=0,hits=0;
+    for(const p of strong){
+      const order=Math.round(p.hz/hz);
+      if(order<2||order>12||!near(p.hz,order*hz))continue;
+      common=divisor(order,common);power+=p.power;hits++;
+    }
+    if(hits>1&&common===1&&power>=total/2)found.push({hz,evidence:power/total,reason:'Grundton nicht beobachtet'});
+  }
+  return found.sort((a,b)=>b.evidence-a.evidence).slice(0,4);
+}
 function toneWindow(bins,limit){
   const peaks=bins?tonePeaks(bins):[];
-  if(!peaks.length)return {state:'Stille',tones:[]};
+  if(!peaks.length)return {state:'leise',tones:[],others:[]};
   const edge=2**(30/1200);
   const candidates=peaks.filter(p=>p.hz>=toneGrid.low/edge&&p.hz<=toneGrid.high*edge)
     .sort((a,b)=>b.power-a.power).slice(0,toneGrid.candidates).map(p=>toneCandidate(p,peaks));
   const claimed=new Float64Array(peaks.length);
   for(const c of candidates)for(const [i,claim] of c.claims)claimed[i]+=claim;
   const total=peaks.reduce((sum,p)=>sum+p.power,0);
+  const open=(list,reason)=>list.map(c=>({hz:c.hz,evidence:c.power/total,reason}));
+  const toneless={state:'tonlos',tones:[],others:open(candidates,'Fenster nicht tonal')};
   // Unerklärter Anteil aller Kandidaten zusammen: untere Schranke für jede Auswahl.
-  if(peaks.reduce((sum,p,i)=>sum+Math.max(0,p.power-claimed[i]),0)/total>.12)return {state:'tonlos',tones:[]};
+  if(peaks.reduce((sum,p,i)=>sum+Math.max(0,p.power-claimed[i]),0)/total>.12)return toneless;
   const first=bestTones(candidates,peaks,limit);
-  let score=first.score,limited=false;
+  let score=first.score,limited=false,others=missingRoots(peaks,total);
   if(score>.12){
-    score=bestTones(candidates,peaks,6).score;limited=true;
-    if(score>.09)return {state:'tonlos',tones:[]};
+    const wide=bestTones(candidates,peaks,6);
+    score=wide.score;limited=true;
+    if(score>.09)return toneless;
+    others=[...open(wide.sets[0].filter(c=>!first.sets[0].includes(c)).map(c=>candidates[c]),'Auswahlgrenze erreicht'),...others];
   }
   const tones=first.sets[0].map(c=>({hz:candidates[c].hz,power:candidates[c].power,second:candidates[c].second,
     sure:first.sets.every(set=>set.includes(c)),reason:'gleichwertige Auswahl'}));
-  return {state:limited?'Auswahlgrenze erreicht':'tonal',tones,evidence:1-first.score};
+  return {state:limited?'Auswahlgrenze erreicht':'tonal',tones,others,evidence:1-first.score};
 }
 function toneDetector(signal,limit){
   const {size,fft,hop}=toneGrid,windows=[],total=Math.max(0,Math.floor((signal.length-size/2)/hop));
@@ -1291,7 +1319,7 @@ function toneDetector(signal,limit){
     step(budget){
       const start=performance.now();
       while(windows.length<total&&performance.now()-start<budget)
-        windows.push(toneWindow(amplitudes(signal,(windows.length+1)*hop-size/2,size,fft),limit));
+        windows.push(toneWindow(amplitudes(signal,(windows.length+1)*hop-size/2,size,fft,true),limit));
       return windows.length===total;
     },
     finish(){
@@ -1300,7 +1328,14 @@ function toneDetector(signal,limit){
         tone.confirmed=tone.sure&&near;
         if(tone.sure)tone.reason=near?'':'nur in einem Fenster';
       }
-      const tracks=[];
+      const tracks=[],others=[];
+      const extend=(list,tone,from,evidence)=>{
+        const open=list.filter(t=>t.to===from&&t.confirmed===tone.confirmed&&t.reason===tone.reason&&
+          Math.abs(cents(tone.hz,t.last))<=35&&Math.abs(cents(tone.hz,t.sum/t.windows))<=50)
+          .sort((a,b)=>Math.abs(cents(tone.hz,a.last))-Math.abs(cents(tone.hz,b.last)))[0];
+        if(open)Object.assign(open,{to:from+hop,last:tone.hz,sum:open.sum+tone.hz,windows:open.windows+1,score:open.score+evidence});
+        else list.push({from,to:from+hop,last:tone.hz,sum:tone.hz,windows:1,score:evidence,confirmed:tone.confirmed,reason:tone.reason});
+      };
       for(const [i,entry] of windows.entries()){
         const from=(i+1)*hop-hop/2,found=entry.tones.map(t=>({...t}));
         for(const tone of entry.tones){
@@ -1308,27 +1343,28 @@ function toneDetector(signal,limit){
           if(!found.some(t=>Math.abs(cents(t.hz,tone.second.hz))<=35))
             found.push({hz:tone.second.hz,confirmed:false,reason:'Oktave nicht trennbar'});
         }
-        for(const tone of found){
-          const open=tracks.filter(t=>t.to===from&&t.confirmed===tone.confirmed&&t.reason===tone.reason&&
-            Math.abs(cents(tone.hz,t.last))<=35&&Math.abs(cents(tone.hz,t.sum/t.windows))<=50)
-            .sort((a,b)=>Math.abs(cents(tone.hz,a.last))-Math.abs(cents(tone.hz,b.last)))[0];
-          if(open)Object.assign(open,{to:from+hop,last:tone.hz,sum:open.sum+tone.hz,windows:open.windows+1,score:open.score+entry.evidence});
-          else tracks.push({from,to:from+hop,last:tone.hz,sum:tone.hz,windows:1,score:entry.evidence,confirmed:tone.confirmed,reason:tone.reason});
-        }
+        for(const tone of found)extend(tracks,tone,from,entry.evidence);
+        for(const other of entry.others)extend(others,{...other,confirmed:false},from,other.evidence);
       }
-      tracks.sort((a,b)=>a.from-b.from||a.sum/a.windows-b.sum/b.windows);
-      return {windows:total,limited:windows.filter(w=>w.state==='Auswahlgrenze erreicht').length,
-        tones:tracks.map((t,i)=>{
-          const hz=t.sum/t.windows;
-          return {id:'T'+(i+1),from:t.from,to:t.to,hz,note:noteName(hz),cent:100*(noteNumber(hz)-Math.round(noteNumber(hz))),
-            status:t.confirmed?'bestätigt':'unsicher',reason:t.reason,evidence:t.score/t.windows};
-        })};
+      const limits=[];
+      for(const [i,w] of windows.entries()){
+        if(w.state!=='Auswahlgrenze erreicht')continue;
+        const from=(i+1)*hop-hop/2;
+        if(limits.at(-1)?.to===from)limits.at(-1).to=from+hop;else limits.push({from,to:from+hop});
+      }
+      const named=(list,prefix)=>list.sort((a,b)=>a.from-b.from||a.sum/a.windows-b.sum/b.windows).map((t,i)=>{
+        const hz=t.sum/t.windows;
+        return {id:prefix+(i+1),from:t.from,to:t.to,hz,note:noteName(hz),cent:100*(noteNumber(hz)-Math.round(noteNumber(hz))),
+          status:t.confirmed?'bestätigt':'unsicher',reason:t.reason,evidence:t.score/t.windows};
+      });
+      // Alternativen stehen in Tabelle, Cursoranzeige und Export. Die Tonspur zeigt nur ausgewählte Töne.
+      return {windows:total,limits,limit,states:windows.map(w=>w.state),tones:named(tracks,'T'),others:named(others,'A')};
     }
   };
 }
 let specTrack=null,chorusTrack=null;
 function draw(){
-  if(!result)return;
+  if(!result||byId('results').hidden)return;
   width=Math.max(1,Math.round(plot.getBoundingClientRect().width));
   const showModel=!byId('chorusControls').hidden,dry=byId('dry').getAttribute('aria-pressed')==='true';
   const on=id=>byId(id).checked&&!byId(id).parentElement.hidden;
@@ -1398,7 +1434,7 @@ function draw(){
       if(lane<0)lane=lanes.length;
       lanes[lane]=tone.to;tone.lane=lane;
     }
-    body+=label(8,y+17,(width<420?'Töne · Hz':'Töne · Ausgang · Hz · gestrichelt unsicher')+(tones.length?'':' · keine Töne'),'label');
+    body+=label(8,y+17,(width<420?'Töne · Ausgang · Hz':'Töne · Ausgang · Hz · gestrichelt unsicher')+(tones.length?'':' · keine Töne'),'label');
     for(const tone of tones){
       const a=Math.max(0,plotX(tone.from)),w=Math.min(width,plotX(tone.to))-a,top=y+25+tone.lane*22;
       if(w<=0)continue;
@@ -1473,16 +1509,28 @@ function draw(){
   updateCursor();setButtons();
   if(!byId('tableView').hidden&&byId('tableTrack').value!=='cursor')drawTable();
 }
+const atCursor=e=>cursor>=e.from&&cursor<e.to;
+const limitText=()=>'Auswahlgrenze '+result.tones.limit+' erreicht, weitere Töne möglich';
+const limitRow=e=>[e.from,e.to,'Töne · Auswahlgrenze',String(result.tones.limit),'Töne','weitere möglich'];
 function toneText(tone){
   return tone.note+' '+(tone.cent<0?'−':'+')+Math.abs(tone.cent).toFixed(0)+' Cent · '+format(tone.hz,1)+' Hz · '+
     seconds(tone.from)+' bis '+seconds(tone.to)+' · '+tone.status+(tone.reason?' ('+tone.reason+')':'')+
     ' · Evidenz '+format(tone.evidence,2);
 }
 const tonesAt=n=>result.tones?.tones.filter(t=>n>=t.from&&n<t.to)??[];
+const othersAt=n=>result.tones?.others.filter(t=>n>=t.from&&n<t.to)??[];
+function othersText(){
+  const list=othersAt(cursor);
+  return list.length?' · unsichere Alternativen: '+list.slice(0,4).map(t=>format(t.hz,1)+' Hz').join(', ')+(list.length>4?' und '+(list.length-4)+' weitere':'')+
+    ' ('+[...new Set(list.map(t=>t.reason))].join(', ')+')':'';
+}
 function toneGap(){
   const {hop,size}=toneGrid,total=result.tones.windows;
   if(!total)return 'Aufnahme kürzer als '+format((hop+size/2)/rate,3)+' s';
-  return cursor<hop/2||cursor>=total*hop+hop/2?'Rand ohne vollständiges Fenster':'keine Töne';
+  if(cursor<hop/2||cursor>=total*hop+hop/2)return 'Rand ohne vollständiges Fenster';
+  const state=result.tones.states[Math.floor((cursor+hop/2)/hop)-1];
+  return 'keine Töne von '+format(toneGrid.low,1)+' bis '+numberText(toneGrid.high)+' Hz erkannt'+
+    (state==='leise'?', kein Teilton ab −70 dBFS':state==='tonlos'?', Fenster nicht tonal':'');
 }
 function spectrumText(value){
   if(value.reason)return value.reason;
@@ -1500,7 +1548,8 @@ function updateTracks(){
     (cell.column===undefined?'':' · höchster Wert der Bildspalte '+dbText(cell.column));
   const tones=byId('showTones').parentElement.hidden||!byId('showTones').checked?null:tonesAt(cursor);
   byId('toneValue').hidden=!tones;
-  if(tones)byId('toneValue').textContent='Töne · '+(tones.map(toneText).join(' | ')||toneGap());
+  if(tones)byId('toneValue').textContent='Töne · '+(tones.map(toneText).join(' | ')||toneGap())+othersText()+
+    (result.tones.limits.some(atCursor)?' · '+limitText():'');
   const measured=cursor<validEnd;
   byId('measureMark').style.display=chorusTrack&&measured?'':'none';
   byId('modelMark').style.display=chorusTrack?'':'none';
@@ -1540,7 +1589,8 @@ function tableRows(track){
   if(track==='levels')return {total:2*windows,row:i=>levelRows(levelWindows()[first+(i>>1)])[i%2]};
   if(track==='spectrum')return {total:windows,row:i=>spectrumRow(first+i)};
   let rows=[];
-  if(track==='tones')rows=result.tones.tones.filter(inside).map(toneRow);
+  if(track==='tones')rows=[...[...result.tones.tones,...result.tones.others].filter(inside).map(toneRow),...result.tones.limits.filter(inside).map(limitRow)]
+    .sort((a,b)=>a[0]-b[0]);
   if(track==='events')rows=findings.filter(inside).map(eventRow);
   if(track==='chorus'){
     const grid=Math.min(2400,Math.max(1,Math.ceil((right-left)/pageRows)));
@@ -1553,12 +1603,14 @@ function tableRows(track){
     }
     if(available('showTones')){
       const tones=tonesAt(cursor);
-      rows.push(...tones.length?tones.map(toneRow):[[cursor,cursor+1,'Töne','–','Hz',toneGap()]]);
+      rows.push(...tones.length?tones.map(toneRow):[[cursor,cursor+1,'Töne','–','Hz',toneGap()]],...othersAt(cursor).map(toneRow),...result.tones.limits.filter(atCursor).map(limitRow));
     }
     if(available('showChorus'))rows.push(...findings.filter(e=>cursor>=e.from&&cursor<e.to).map(eventRow),...chorusRows(cursor));
   }
   return {total:rows.length,row:i=>rows[i]};
 }
+// Statusbereiche nur bei neuem Inhalt schreiben, damit Vorleseprogramme nichts wiederholen.
+function setText(id,text){if(byId(id).textContent!==text)byId(id).textContent=text}
 function drawTable(){
   const track=byId('tableTrack').value,{total,row}=tableRows(track);
   const pages=Math.max(1,Math.ceil(total/pageRows)),focused=document.activeElement?.dataset?.row;
@@ -1579,8 +1631,8 @@ function drawTable(){
     }
     for(const value of cells)line.insertCell().textContent=value;
   }
-  byId('tableInfo').textContent=!total?'Keine Werte im Ausschnitt':
-    track==='cursor'?'Frame '+numberText(cursor):numberText(first+1)+' bis '+numberText(last)+' von '+numberText(total)+' im Ausschnitt';
+  setText('tableInfo',!total?'Keine Werte im Ausschnitt':
+    track==='cursor'?'Werte an der Cursorposition':numberText(first+1)+' bis '+numberText(last)+' von '+numberText(total)+' im Ausschnitt');
   byId('tablePrev').disabled=!tablePage;byId('tableNext').disabled=tablePage>=pages-1;
 }
 function setTable(on){
@@ -1592,7 +1644,7 @@ function column(e){
   const j=Math.max(0,Math.min(width-1,Math.floor((e.clientX-box.left)*width/box.width)));
   const start=left+Math.ceil(j*(right-left)/width);
   const end=left+Math.ceil((j+1)*(right-left)/width);
-  return [Math.min(start,right-1),end];
+  return [Math.min(start,right-1),Math.max(end,Math.min(start,right-1)+1)];
 }
 function mark(e){
   const [a,b]=column(e);
@@ -1630,6 +1682,7 @@ plot.onpointercancel=()=>{
   selection=drag.previous;cursor=drag.cursor;drag=null;draw();
 };
 plot.onkeydown=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
   const handlers={ArrowLeft:()=>seek(cursor-(e.shiftKey?rate/100:1)),ArrowRight:()=>seek(cursor+(e.shiftKey?rate/100:1)),Home:()=>seek(left),End:()=>seek(right-1),
     PageUp:()=>pan(-1),PageDown:()=>pan(1),'+':()=>zoom(.5),'-':()=>zoom(2),'0':()=>zoom(count),' ':play};
   if(Object.hasOwn(handlers,e.key)){e.preventDefault();if(!e.repeat||e.key!==' ')handlers[e.key]()}
@@ -1725,7 +1778,8 @@ function showPage(id){
   byId('navResult').disabled=!result;
   byId('navRun').title=job?'':'Verfügbar nach dem ersten Start';
   byId('navResult').title=result?'':'Verfügbar nach einer abgeschlossenen Analyse';
-  byId('returnResult').hidden=!result;
+  byId('returnResult').hidden=byId('replaceInfo').hidden=!result;
+  if(result)byId('replaceInfo').textContent='Der Start ersetzt das Ergebnis von Auftrag '+result.id+'.';
   byId('returnDraft').hidden=id==='studio'||running()||!handoverTask;
   byId('draftOrigin').textContent=byId('returnDraft').hidden?'':'Aus der Werkstatt · '+handoverTask.name+
     ' · Stand '+handoverTask.flow.revision;
@@ -2181,41 +2235,55 @@ function unpackSamples(text,length){
   return Float32Array.from({length},(_,i)=>
     (2*text.charCodeAt(i)+(text.charCodeAt(length+(i>>4))>>(i&15)&1)-65536)/65536);
 }
+// Gesichert ist immer nur der aktuelle Auftrag. Die letzte Nummer liegt getrennt, damit sie auch ohne Sicherung gilt.
+function dropJob(){
+  kept=false;
+  try{for(const key of ['dsp-job','dsp-samples'])sessionStorage.removeItem(key)}catch{}
+}
 function keepSource(){
+  dropJob();
   try{
-    sessionStorage.removeItem('dsp-samples');
+    sessionStorage.setItem('dsp-serial',serial);
     if(job.cfg.kind==='file')sessionStorage.setItem('dsp-samples',packSamples(job.input.pcm));
     kept=true;
-  }catch{kept=false}
+  }catch{dropJob()}
 }
 function keepJob(){
   if(!kept)return;
-  const {id,state,cfg,done,events,label}=job;
+  const {id,run,state,cfg,done,events,label}=job;
   try{
-    sessionStorage.setItem('dsp-job',JSON.stringify({version:1,id,state,cfg,done,events,label,serial,
-      input:{name:job.input.name,length:job.input.length}}));
-  }catch{kept=false}
+    sessionStorage.setItem('dsp-job',JSON.stringify({version:2,id,run,state,cfg,done,events,label,serial,
+      input:{name:job.input.name,length:job.input.length,channels:job.input.channels}}));
+  }catch{
+    dropJob();
+    byId('reloadInfo').textContent=reloadText();
+  }
 }
+const reloadText=()=>kept?'Der Auftrag läuft nach dem Neuladen im selben Tab unter derselben Kennung weiter.':
+  'Der Auftrag lässt sich in diesem Browser nicht sichern. Neuladen beendet ihn.';
 function restoreJob(){
   let saved;
   try{
+    serial=Math.max(serial,Number(sessionStorage.getItem('dsp-serial')));
     saved=JSON.parse(sessionStorage.getItem('dsp-job'));
-    if(saved?.version!==1)return false;
+    if(saved?.version!==2)return false;
     const input=saved.input;
     input.pcm=saved.cfg.kind==='demo'?defaultData:null;
     if(saved.cfg.kind==='file')input.pcm=unpackSamples(sessionStorage.getItem('dsp-samples'),input.length);
   }catch{return false}
-  serial=saved.serial;kept=true;job=saved;
+  serial=Math.max(serial,saved.serial);kept=true;job=saved;
   try{runJob();return true}
   catch{sessionStorage.removeItem('dsp-job');job=result=null;return false}
 }
+// Kennung je Lauf. Sie bleibt beim Neuladen gleich und unterscheidet Läufe verschiedener Sitzungen.
+const runName=id=>'prototyp-'+Date.now().toString(36)+'-'+id;
 function startJob(){
   if(running())return;
   const cfg=profile(),input=inputSource();
   if(cfg.error||!input){preview();return}
   pause();
   const id=++serial;
-  job={id,state:'running',cfg,input,done:0};
+  job={id,run:runName(id),state:'running',cfg,input,done:0};
   job.events=[];observeJob('Eingang angenommen');
   result=null;keepSource();keepJob();
   runJob();
@@ -2258,13 +2326,12 @@ function runJob(){
     calc.process(0,done);
     progress(done===input.length?3:2);
     if(state==='done'){
-      result={...calc.finish(),tones:findTones(calc.output,cfg),name:input.name,id,cfg};
+      result={...calc.finish(),tones:findTones(calc.output,cfg),name:input.name,id,run:job.run,mixed:input.channels===2,cfg};
       job.state='done';progress(4);
     }
     if(state!=='running'){job.state=state;job.events=history;endJob(label,false);if(result)renderResult();return}
   }else progress(1);
-  byId('reloadInfo').textContent=kept?'Der Auftrag läuft nach dem Neuladen im selben Tab unter derselben Kennung weiter.':
-    'Der Auftrag lässt sich in diesem Browser nicht sichern. Neuladen beendet ihn.';
+  byId('reloadInfo').textContent=reloadText();
   function work(){
     if(!running()||job.id!==id)return;
     try{
@@ -2277,7 +2344,7 @@ function runJob(){
         if(!running()||job.id!==id)return;
         try{
           if(detector&&!detector.step(50)){timer=setTimeout(confirm,0);return}
-          result={...calc.finish(),tones:detector?detector.finish():null,name:input.name,id,cfg};
+          result={...calc.finish(),tones:detector?detector.finish():null,name:input.name,id,run:job.run,mixed:input.channels===2,cfg};
           job.state='done';progress(4);endJob('Abgeschlossen');
           renderResult();
         }catch(e){endJob('Berechnung fehlgeschlagen: '+e.message)}
@@ -2303,7 +2370,7 @@ function endJob(label,record=true){
 function renderResult(){
   const cfg=result.cfg,vals=cfg.values;
   const chorus=cfg.modules.includes('chorus');
-  count=result.output.length;pcm=result.output;
+  count=result.output.length;pcm=result.output;byId('exportScope').value='all';
   byId('resultFile').textContent=result.name+' · 48 kHz · Mono · '+seconds(count)+' · '+numberText(count)+' Frames';
   byId('resultID').textContent='Auftrag '+result.id+' · Abgeschlossen';
   for(const id of ['frame','start','end'])byId(id).max=id==='end'?count:count-1;
@@ -2355,13 +2422,42 @@ function updateLevels(){
   byId('atCursor').textContent=(pcm===result.output?'Ausgang':'Eingang')+' · Fenster '+(index+1)+' · ['+part.from+', '+part.to+') · RMS '+
     dbText(part.rms)+' · Peak '+dbText(part.peak);
 }
-const exampleKeys=blocks.filter(m=>exampleModules.includes(m.id)).flatMap(m=>m.fields.map(f=>f[0]));
+// Höchstzahl der Spektralwerte je Export, für alle Formate gleich.
 const spectrumLimit=4e6;
+// Ergebnisdatensatz im Austauschformat 1.0.
+const record=(run,module,event,kind,from,to,fields)=>({schema_version:'1.0',analysis_id:run,module_id:module,
+  event_id:event,revision:0,kind,section_id:'0',channel:null,start_frame:from,end_frame:to,rate_hz:rate,
+  execution:'executed',detection:null,confidence:null,final:true,model:null,values:{},completion_status:null,...fields});
+const entry=(value,unit=null,status='valid',reason=null)=>({value,unit,status,reason});
+function levelRecord(run,w,channel){
+  const linear=v=>v===null?0:10**(v/20);
+  return record(run,'level',w.from+':'+(channel??'mix'),'measurement',w.from,w.to,{channel,values:{
+    rms:entry(linear(w.rms),'FS'),peak:entry(linear(w.peak),'FS'),
+    rms_dbfs:w.rms===null?entry(null,'dBFS','undefined','silence'):entry(w.rms,'dBFS')}});
+}
+const eventColumns=['kind','section_id','channel','start_frame','end_frame','rate_hz','execution','detection',
+  'confidence','final','model_id','assumption_id','parent_revision','rank','completion_status'];
+const keyColumns=['schema_version','analysis_id','module_id','event_id','revision'];
+const valueColumns=['path','type','value','unit','status','reason'];
+const csvCell=v=>{const text=String(v??'');return /[",\r\n]/.test(text)?'"'+text.replaceAll('"','""')+'"':text};
+const csvHeader=()=>['record_type',...keyColumns,...eventColumns,...valueColumns].join(',')+'\r\n';
+// Eine Ereigniszeile, danach eine Zeile je Wert. Listenwerte tragen ihren Index im Pfad, etwa amplitude/11.
+function csvRecord(e){
+  const key=keyColumns.map(name=>csvCell(e[name])).join(',');
+  const lines=['event,'+key+','+eventColumns.map(name=>csvCell(name in e?e[name]:e.model?.[name])).join(',')+','.repeat(valueColumns.length)];
+  const lead='value,'+key+','.repeat(eventColumns.length)+',';
+  for(const [name,v] of Object.entries(e.values)){
+    const tail=','+[v.unit,v.status,v.reason].map(csvCell).join(',');
+    const add=(path,x)=>lines.push(lead+csvCell(path)+','+(x===null?'null':typeof x)+','+csvCell(x)+tail);
+    if(Array.isArray(v.value))v.value.forEach((x,i)=>add(name+'/'+i,x));else add(name,v.value);
+  }
+  return lines.join('\r\n')+'\r\n';
+}
 function exportRange(){return byId('exportScope').value==='part'&&selection?selection:[0,count]}
-// Messfenster mit Beginn im gewählten Umfang.
+// Messfenster, die den gewählten Umfang berühren.
 function exportWindows(){
   const [from,to]=exportRange();
-  return result.windows.map((w,i)=>[w,i]).filter(([w])=>w.from>=from&&w.from<to);
+  return result.windows.map((w,i)=>[w,i]).filter(([w])=>w.from<to&&w.to>from);
 }
 const spectrumValues=()=>exportWindows().length*(fftLength(result.cfg.values.size)/2+1);
 function updateExport(){
@@ -2373,34 +2469,47 @@ function updateExport(){
   else{
     if(vals.size)parts.push(spectrumValues()>spectrumLimit?'Pegel je Fenster':'Pegel und Spektrum je Fenster');
     if(result.tones)parts.push('Töne');
-    if(!parts.length)parts.push('Profil und Abschlussstatus, keine Messwerte');
-    if(vals.size&&spectrumValues()>spectrumLimit)parts.push('Spektrum zu groß, bitte Auswahl exportieren oder Schrittweite erhöhen');
+    if(!parts.length)parts.push('Abschlussstatus, keine Messwerte');
+    if(vals.size&&spectrumValues()>spectrumLimit)parts.push('unvollständig, Spektrum zu groß, bitte Auswahl exportieren oder Schrittweite erhöhen');
     if(result.cfg.modules.some(id=>exampleModules.includes(id)))parts.push('ohne Beispieldaten');
   }
-  byId('exportHint').textContent='Export · Auftrag '+result.id+' · '+(to-from===count?'':seconds(from)+' bis '+seconds(to)+' · ')+parts.join(' · ');
+  setText('exportHint','Export · Auftrag '+result.id+' · '+(to-from===count?'':seconds(from)+' bis '+seconds(to)+' · ')+parts.join(' · '));
 }
 // Alle Werte stammen vom Ausgang des Signalwegs, unabhängig von der angezeigten Spur.
 function exportItems(){
-  const [from,to]=exportRange(),vals=result.cfg.values,items=[];
-  const header={type:'profile',prototype:true,id:result.id,name:result.name,sampleRate:rate,
-    frames:count,range:{from,to},units:'dBFS',modules:result.cfg.modules.filter(id=>!exampleModules.includes(id)),
-    settings:Object.fromEntries(Object.entries(vals).filter(([key])=>!exampleKeys.includes(key)))};
-  items.push(header);
-  if(vals.size){
-    const length=fftLength(vals.size),included=spectrumValues()<=spectrumLimit;
-    header.spectrum={included,window:'hann',fftLength:length,binHz:rate/length,...(included?{}:{reason:'Umfang über '+spectrumLimit+' Werte'})};
+  const [from,to]=exportRange(),{run,tones}=result,size=result.cfg.values.size,items=[];
+  const channel=result.mixed?null:0,included=size&&spectrumValues()<=spectrumLimit;
+  const add=(...parts)=>items.push(record(run,...parts));
+  if(size){
+    const length=fftLength(size);
     for(const [w,i] of exportWindows()){
-      items.push({type:'level',...w});
+      items.push(levelRecord(run,w,channel));
       if(!included)continue;
       const bins=windowSpectrum(result.output,i);
-      items.push({type:'spectrum',from:w.from,to:w.to,status:bins?'valid':'undefined',reason:bins?null:'Fenstersumme null',
-        dBFS:bins?Array.from(bins,v=>v?Math.round(db(v)*100)/100:null):null});
+      add('spectrum',w.from+':'+(channel??'mix'),'measurement',w.from,w.to,{channel,values:{
+        amplitude:bins?entry(Array.from(bins,v=>Number(v.toPrecision(7))),'FS'):entry(null,'FS','undefined','window_sum_zero'),
+        bin_width:entry(rate/length,'Hz'),fft_length:entry(length,'frames'),window:entry('hann')}});
     }
+    if(!included)add('spectrum','limit','gap',from,to,{channel,execution:'not_executed',values:{
+      amplitude:entry(null,'FS','undetermined','export_limit_'+spectrumLimit+'_values')}});
   }
-  for(const t of result.tones?.tones??[])if(t.from<to&&t.to>from)
-    items.push({type:'tone',id:t.id,from:t.from,to:t.to,hz:Number(t.hz.toFixed(3)),note:t.note,cent:Number(t.cent.toFixed(1)),
-      status:t.status==='bestätigt'?'valid':'undetermined',reason:t.reason||null,evidence:Number(t.evidence.toFixed(4))});
-  items.push({type:'end',status:'complete'});
+  if(tones){
+    const inside=e=>e.from<to&&e.to>from,found=[...tones.tones,...tones.others].filter(inside);
+    for(const t of found){
+      const sure=t.status==='bestätigt';
+      add('pitch',t.id,'detection',t.from,t.to,{channel,detection:sure?'detected':'undetermined',confidence:Math.min(1,Math.max(0,t.evidence)),
+        values:{frequency:entry(t.hz,'Hz'),note:entry(t.note),deviation:entry(t.cent,'cent'),
+          ...(sure?{}:{assignment:entry(null,null,'undetermined',t.reason)})}});
+    }
+    for(const e of tones.limits.filter(inside))add('pitch','limit:'+e.from,'detection',e.from,e.to,{channel,detection:'undetermined',
+      values:{tone_count:entry(null,'tones','lower_bound','selection_limit_'+tones.limit)}});
+    // Tonfenster decken den Rand der Aufnahme nicht ab. Eine Aussage gilt nur für den abgedeckten Bereich.
+    const {hop}=toneGrid,first=Math.max(from,hop/2),last=Math.min(to,tones.windows*hop+hop/2);
+    if(first>=last)add('pitch','none','gap',from,to,{channel,execution:'not_executed',
+      values:{frequency:entry(null,'Hz','undetermined',tones.windows?'no_complete_window':'signal_too_short')}});
+    else if(!tones.tones.some(inside))add('pitch','none','detection',first,last,{channel,detection:'not_detected'});
+  }
+  add('analysis','end','completion',from,to,{completion_status:size&&!included?'incomplete':'complete'});
   return items;
 }
 function exportResult(){
@@ -2418,19 +2527,18 @@ function exportResult(){
     payload=raw;
   }else{
     const items=exportItems();
-    if(ext==='json')payload='[\n'+items.map(x=>JSON.stringify(x)).join(',\n')+'\n]\n';
-    else if(ext==='jsonl')payload=items.map(x=>JSON.stringify(x)).join('\n')+'\n';
-    else payload='type,from,to,rms_dBFS,peak_dBFS,frequency_Hz,status,spectrum_dBFS,detail\r\n'+items.map(e=>{
-      const plain=['level','spectrum'].includes(e.type);
-      return [e.type,e.from,e.to,e.rms,e.peak,e.hz,e.status,e.dBFS&&e.dBFS.map(v=>v??'').join(';'),
-        plain?'':'"'+JSON.stringify(e).replaceAll('"','""')+'"'].map(v=>v??'').join(',');
-    }).join('\r\n')+'\r\n';
+    if(ext==='json')payload=['[\n',...items.map((x,i)=>(i?',\n':'')+JSON.stringify(x)),'\n]\n'];
+    else if(ext==='jsonl')payload=items.map(x=>JSON.stringify(x)+'\n');
+    else payload=[csvHeader(),...items.map(csvRecord)];
   }
   const link=document.createElement('a');
-  const url=URL.createObjectURL(new Blob([payload],{type:ext==='wav'?'audio/wav':'application/octet-stream'}));
-  link.href=url;link.download='dsp-probe-'+result.id+'.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  const url=URL.createObjectURL(new Blob(ext==='wav'?[payload]:payload,{type:ext==='wav'?'audio/wav':'application/octet-stream'}));
+  link.href=url;link.download='dsp-probe-'+result.id+(exportRange()[1]-exportRange()[0]===count?'':'-'+exportRange().join('-'))+'.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-byId('navSetup').onclick=byId('newJob').onclick=byId('editJob').onclick=()=>showPage('setup');
+byId('navSetup').onclick=byId('editJob').onclick=()=>showPage('setup');
+byId('newJob').onclick=()=>{
+  readID++;localInput=null;byId('wav').value='';preview();showPage('setup');
+};
 byId('navRun').onclick=()=>showPage('run');
 byId('navResult').onclick=byId('returnResult').onclick=byId('openResult').onclick=()=>showPage('results');
 byId('patchPreset').onclick=patchPreset;
@@ -2459,8 +2567,8 @@ byId('demoResults').onclick=()=>{
     values:{size:1024,hop:256,poly:4,speed:1.5,amount:4,delayMs:20}};
   const proc=processor({length:defaultData.length,pcm:defaultData},cfg);
   proc.process(0,defaultData.length);
-  result={...proc.finish(),tones:findTones(proc.output,cfg),name:'messung.wav',id,cfg};
-  job={id,state:'done',cfg,input:{name:result.name,length:defaultData.length,pcm:defaultData}};
+  result={...proc.finish(),tones:findTones(proc.output,cfg),name:'messung.wav',id,run:runName(id),mixed:false,cfg};
+  job={id,run:result.run,state:'done',cfg,input:{name:result.name,length:defaultData.length,pcm:defaultData}};
   byId('jobFile').textContent=result.name;byId('jobID').textContent='Auftrag '+id;
   byId('pct').textContent='100 %';byId('progress').value=100;byId('frameInfo').textContent='96 000 Frames';
   byId('steps').replaceChildren();describe('jobProfile',cfg);
@@ -4365,22 +4473,7 @@ function recordCheck(){
   auditNotes.delete(activeCheck);loadCheck();renderEvidence();
 }
 function levelEvents(rows,run){
-  const events=[];
-  function append(type,moduleKey,eventKey,begin,end,values,status){
-    events.push({schema_version:'1.0',analysis_id:run,module_id:moduleKey,event_id:eventKey,
-      section_id:'0',revision:0,start_frame:begin,end_frame:end,rate_hz:48000,kind:type,
-      execution:'executed',detection:null,confidence:null,final:true,values,completion_status:status});
-  }
-  const measurement=(value,unit)=>({value,unit,status:value===null?'undefined':'valid',reason:value===null?'silence':null});
-  for(const window of rows){
-    const asFS=db=>db===null?0:10**(db/20);
-    append('measurement','level',window.from+':0',window.from,window.to,{
-      rms:measurement(asFS(window.rms),'FS'),peak:measurement(asFS(window.peak),'FS'),
-      rms_dbfs:measurement(window.rms,'dBFS')
-    },null);
-  }
-  append('completion','analysis','end',0,1025,{},'complete');
-  return events;
+  return [...rows.map(w=>levelRecord(run,w,0)),record(run,'analysis','end','completion',0,1025,{completion_status:'complete'})];
 }
 function saveLevelEvents(rows){
   const url=URL.createObjectURL(new Blob([rows.map(row=>JSON.stringify(row)+'\n').join('')],{type:'application/x-ndjson'}));

@@ -13,7 +13,12 @@ Beispieldaten.
 Die Tonerkennung sucht alle 50 ms bis zu vier gleichzeitige Grundtöne von 82,4 bis 2093 Hz. Ein Ton gilt
 als bestätigt, wenn ihn ein Nachbarfenster im Abstand von höchstens 35 Cent ebenfalls findet. Andere Töne
 erscheinen gestrichelt als unsicher. Das Testsignal gleitet von 380 bis 900 Hz. Im unteren Bereich steigt
-es zwischen zwei Fenstern um mehr als 35 Cent, viele Töne bleiben dort unsicher.
+es zwischen zwei Fenstern um mehr als 35 Cent, viele Töne bleiben dort unsicher. Bei Instrumenten können
+starke Obertöne zusätzlich als eigene Töne erscheinen. Tiefere Grundtöne, etwa das D2 eines Cellos mit
+73,4 Hz, liegen außerhalb des Bereichs. Reicht die Auswahl von vier Tönen nicht aus, nennen Anzeige,
+Tabelle und Export die Auswahlgrenze. Nicht ausgewählte Töne und vermutete Grundtöne stehen dort als
+unsichere Alternativen. An den Rändern des Tonbereichs gelten 30 Cent Toleranz. Teiltöne unter −70 dBFS
+bleiben unberücksichtigt.
 
 ### Bedienwege
 
@@ -33,9 +38,8 @@ einem Auftrag erreichbar.
   Wellenform, Pegel, Spektrum, Töne, Effekte und Chorus teilen eine Zeitachse. Jede Spur lässt sich
   ausblenden. Ein Klick in die Spektrumspur wählt Zeit und Frequenz, ohne Wahl gilt das Maximum im Fenster.
   „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und Status. Der Export enthält Pegel und Spektrum je
-  Fenster sowie die Töne, wahlweise nur für die Auswahl. Ab vier Millionen Spektralwerten entfällt das
-  Spektrum mit Hinweis. Beispieldaten fehlen im Export. „Tastatur auf der Zeitachse“ nennt die Tasten für
-  Cursor, Ausschnitt, Zoom und Wiedergabe.
+  Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. „Tastatur auf der
+  Zeitachse“ nennt die Tasten für Cursor, Ausschnitt, Zoom und Wiedergabe.
 - **FFT & IR** zeigt am Ergebniscursor das Spektrum. „Filter-IR“ verwendet den Filter aus „Einrichten“.
 - **Quellenvergleich** vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen Varianten.
   Bei anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
@@ -101,6 +105,23 @@ In „Einrichten“ auf „Chorus-Beispiel öffnen“ klicken.
    ist dort hörbar. Der Messwert fehlt. Der nächste Befund erklärt das unbestimmte Urteil ab 1,700 s.
 
 Bei aktiver Schleife wiederholt der Player den Bereich vom Startframe bis direkt vor das gewählte Ende.
+
+## Exportdateien
+
+JSON, JSONL und CSV enthalten dieselben Ergebnisdatensätze im Schema 1.0. Jeder Datensatz nennt Lauf, Modul,
+Zeitbereich in Frames, Status und Werte mit Einheit. Fehlende Werte tragen einen Grund.
+
+| Modul | Inhalt |
+|---|---|
+| `level` | Effektivwert und Spitzenwert je Fenster in FS, Effektivwert zusätzlich in dBFS |
+| `spectrum` | Amplituden je Fenster in FS, dazu Binabstand, FFT-Länge und Fensterfunktion |
+| `pitch` | Frequenz, Note und Abweichung in Cent. Unsichere Töne sind als unbestimmt gekennzeichnet |
+| `analysis` | Abschluss mit dem exportierten Zeitbereich |
+
+CSV schreibt eine Zeile je Datensatz und danach eine Zeile je Wert. Listenwerte tragen ihren Index im
+Pfad, zum Beispiel `amplitude/11`. Über vier Millionen Spektralwerten entfällt das Spektrum. Der Abschluss
+lautet dann `incomplete`. Der Ausschnittsexport enthält alle Messfenster, die den gewählten Bereich
+berühren. Die Einstellungen des Auftrags stehen nicht in den Dateien.
 
 ## Statische Ansichten
 
