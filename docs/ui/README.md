@@ -78,9 +78,10 @@ den Hop. Nach Korrektur auf 256 Frames lassen sich Fenster und Länge an die FFT
 Eine gesperrte Aktion erklärt die lokale Grenze. In den übrigen Aufgaben dient der bestätigte Stand zum
 Vergleichen und Speichern der Einstellungen. Der Rückweg führt zur zuletzt geöffneten Aufgabe derselben
 Seite. Beim Neuladen gehen Entwürfe verloren, Auftrag und Projekt bleiben. „Einrichten“ zeigt danach die
-Einstellungen des Auftrags. Der Browser fragt nach, solange bestätigte Entwürfe, Prüfnotizen oder
-Projektänderungen ungesichert sind oder sich ein laufender Auftrag nicht sichern ließ. Entwürfe und
-Prüfnotizen getrennt speichern.
+Einstellungen des Auftrags. Ohne Auftrag beginnt es mit den Startwerten. Später geänderte Eingaben und
+eine neu gewählte Datei gehen ohne Nachfrage verloren. Der Browser fragt nach, solange bestätigte
+Entwürfe, Prüfnotizen oder Projektänderungen ungesichert sind oder sich ein laufender Auftrag nicht
+sichern ließ. Entwürfe und Prüfnotizen getrennt speichern.
 
 ### Lokale Gegenproben
 
@@ -149,18 +150,19 @@ ihren eigenen Dateien. Der Prototyp verändert sie nicht.
 | Verändert | Der Inhalt weicht vom Eintrag ab |
 | Fehlt | Im gewählten Projektordner liegt keine Datei am eingetragenen Pfad |
 | Pfad fehlt | Kein Pfad ist eingetragen und keine Datei angegeben |
-| Nicht lesbar | Der Browser kann die Datei nicht lesen |
+| Nicht lesbar | Der Browser kann die Datei nicht lesen. In Chromium gilt das auch für eine einzeln gewählte Datei, die danach geändert wurde |
 
 Ein Start gelingt nur mit einer unveränderten Aufnahme. Vor dem Start liest der Browser sie erneut. Einzeln
 gewählte Aufnahmen und heruntergeladene Ergebnisse haben keinen Pfad. Einen Pfad erhält eine Aufnahme über
 die Liste „Aus dem Projektordner“, auch nachträglich bei gleichem Inhalt. Beschädigte Projektdateien und
-Pfade außerhalb des Ordners lehnt der Prototyp mit Grund ab. Das gilt auch für ganze Zahlen, die der Browser
-nicht genau speichern kann.
+Pfade außerhalb des Ordners lehnt der Prototyp mit Grund ab. Das gilt auch für Zahlen in Profilen mit einem
+Betrag über 9007199254740991.
 
-Bis zum Speichern gelten Änderungen nur im Tab. Nach dem Neuladen ist das Projekt wieder da, die Dateien sind
-dann erneut auszuwählen. Übernehmen lassen sich Läufe mit eigener WAV-Datei. Profile mit fremden Modulen, weiteren
-Dateien oder Zufallswerten bleiben beim Speichern erhalten, sind hier aber nicht ausführbar. RAW-Aufnahmen
-lassen sich anzeigen und prüfen, aber weder eintragen noch analysieren.
+Bis zum Speichern gelten Änderungen nur im Tab. Nach dem Neuladen ist das Projekt wieder da, die Dateien
+sind dann erneut auszuwählen, auch eine unter „Einrichten“ geladene Aufnahme. Übernehmen lassen sich Läufe
+mit eigener WAV-Datei. Profile mit fremden Modulen, weiteren Dateien oder Zufallswerten bleiben beim
+Speichern erhalten, sind hier aber nicht ausführbar. RAW-Aufnahmen lassen sich anzeigen und prüfen, aber
+weder eintragen noch analysieren.
 
 ## Statische Ansichten
 

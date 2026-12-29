@@ -303,6 +303,7 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #lab,#hyp,#voices,#studio,#checks{margin-bottom:20px}
 #voiceLog{margin-bottom:0}
 #choices h3{position:sticky;top:-12px;background:white;padding:12px 4px 6px;font-size:14px;color:var(--sub);z-index:1}
+#choices button{scroll-margin-top:48px}
 #choices button[data-done]::after{content:"✓";content:"✓" / "bestätigt";float:right;color:var(--accent)}
 #checks>section{margin-bottom:18px}
 #checks section>h2:first-child,#checks section>.between:first-child h2{margin-top:0}
@@ -357,6 +358,7 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #project select{text-overflow:ellipsis}
 #adoptHint,#projectOrigin{display:block;margin-top:4px}
 #trackBar{margin:12px 0}
+#tableView{margin-bottom:12px}
 .transport #frame{width:104px}
 #readout{margin-top:8px;padding:10px 14px;background:#f8fbfc;border:1px solid var(--edge);border-radius:7px}
 #help{margin-top:6px}
@@ -368,7 +370,6 @@ summary{min-height:24px;padding-block:2px}
   #quickStart{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;background:var(--bg);border-top:1px solid var(--edge)}
   #quickInfo{min-width:0;overflow-wrap:anywhere}
   #quickStart button{flex-shrink:0}
-  #setup .stack :is(button,input,select){scroll-margin-bottom:80px}
 }
 </style>
 </head>
@@ -572,6 +573,14 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <label><input id="showChorus" type="checkbox" checked> Chorus</label>
 <button id="tableMode" aria-pressed="false" aria-controls="tableView">Als Tabelle</button></div>
 </div>
+<div id="tableView" hidden>
+<div class="between"><label class="small">Werte <select id="tableTrack"></select></label>
+<div class="row"><small id="tableInfo" role="status"></small>
+<button id="tablePrev" aria-label="Vorherige Zeilen">←</button><button id="tableNext" aria-label="Nächste Zeilen">→</button></div></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="Werte der Zeitachse"><table>
+<thead><tr><th scope="col">Zeit</th><th scope="col">Spur und Größe</th><th scope="col">Wert</th><th scope="col">Einheit</th><th scope="col">Status</th></tr></thead>
+<tbody id="tableBody"></tbody></table></div>
+</div>
 <p id="alert" role="alert"></p>
 <svg id="plot" tabindex="0" role="slider" aria-label="Cursor in Frames" aria-describedby="help"
  aria-valuemin="0" aria-valuemax="95999" aria-valuenow="24000" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -587,14 +596,6 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <span><i></i><b aria-hidden="true">●</b> <output id="observed"></output></span>
 <span class="model"><i class="dashed"></i><b aria-hidden="true">■</b> <output id="simulated"></output></span>
 <strong class="model" id="delta"></strong>
-</div>
-<div id="tableView" hidden>
-<div class="between"><label class="small">Werte <select id="tableTrack"></select></label>
-<div class="row"><small id="tableInfo" role="status"></small>
-<button id="tablePrev" aria-label="Vorherige Zeilen">←</button><button id="tableNext" aria-label="Nächste Zeilen">→</button></div></div>
-<div class="tablebox" tabindex="0" role="region" aria-label="Werte der Zeitachse"><table>
-<thead><tr><th scope="col">Zeit</th><th scope="col">Spur und Größe</th><th scope="col">Wert</th><th scope="col">Einheit</th><th scope="col">Status</th></tr></thead>
-<tbody id="tableBody"></tbody></table></div>
 </div>
 </section>
 <aside id="chorusControls" aria-label="Vergleichsparameter">
@@ -705,7 +706,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
     <small id="snapshotInfo"></small>
   </div>
   <div class="desk">
-    <section id="choices" aria-label="Aufgaben, Auswahl mit Pfeiltasten"></section>
+    <section id="choices" aria-label="Aufgaben, Pfeiltasten bewegen den Fokus"></section>
     <section id="workbench">
       <small id="pathLabel"></small>
       <h2 id="taskTitle" tabindex="-1"></h2>
@@ -1794,7 +1795,10 @@ byId('specHz').oninput=e=>{
   message(ok?'':'Frequenz des Spektrums: 0 bis '+numberText(rate/2)+' Hz. Leer gilt das Maximum.');
   if(ok)draw();else e.target.setAttribute('aria-invalid','true');
 };
-byId('tableMode').onclick=()=>setTable(byId('tableView').hidden);
+byId('tableMode').onclick=()=>{
+  setTable(byId('tableView').hidden);
+  byId('tableView').scrollIntoView({block:'nearest'});
+};
 byId('tableTrack').onchange=()=>{tablePage=0;drawTable()};
 byId('tablePrev').onclick=()=>{tablePage--;drawTable()};
 byId('tableNext').onclick=()=>{tablePage++;drawTable()};
@@ -1959,6 +1963,8 @@ function createModules(){
   };
   selectModule(blocks.find(m=>m.id===editor));
 }
+// Grund für eine fehlende eigene Datei oder Hinweis zur letzten Auswahl.
+let inputNote='';
 function inputSource(){
   if(kind==='file')return localInput;
   return {name:kind==='demo'?'messung.wav':'Synthesizer · '+formFields.get('engine').value,length:defaultData.length,pcm:kind==='demo'?defaultData:null};
@@ -2021,7 +2027,7 @@ function profile(){
     error='Für maximal 30 000 Fenster bitte die Schrittweite auf mindestens '+Math.ceil(media.length/30000)+' Frames erhöhen.';faulty='hop';
   }
   if(!enabled.size){error='Bitte mindestens ein Modul auswählen.';faulty=''}
-  if(kind==='file'&&!localInput&&!error){error='Bitte eine gültige WAV-Datei auswählen.';faulty='wav'}
+  if(kind==='file'&&!localInput&&!error){error=inputNote||'Bitte eine gültige WAV-Datei auswählen.';faulty='wav'}
   return {values,summary,error,faulty,modules:Array.from(enabled),kind};
 }
 function describe(target,profile){
@@ -2041,7 +2047,7 @@ function preview(){
   if(loadedProfile&&(project?.project_id!==loadedProfile.project||kind==='file'&&localInput!==loadedProfile.input||
     sortedText(configOf(data))!==loadedProfile.config))loadedProfile=null;
   byId('projectOrigin').hidden=!loadedProfile;
-  byId('validation').textContent=data.error;
+  byId('validation').textContent=data.error||(kind==='file'?inputNote:'');
   for(const [id,input] of formFields){
     if(id===data.faulty){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','validation')}
     else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
@@ -2064,7 +2070,7 @@ function preview(){
     'Den Chorus-Vergleich gibt es nur für die unveränderte Beispieldatei.':
     'Chorus-Befunde sind Beispieldaten. Pegel, Spektrum und Töne werden lokal berechnet.';
   describe('plan',data);
-  byId('quickInfo').textContent=data.error||(input?input.name+' · ':'')+data.summary.length+(data.summary.length===1?' Modul':' Module');
+  byId('quickInfo').textContent=data.error||kind==='file'&&inputNote||(input?input.name+' · ':'')+data.summary.length+(data.summary.length===1?' Modul':' Module');
   byId('quickLaunch').textContent=data.faulty?'Zum Eingabefeld':'Analyse starten →';
   byId('quickLaunch').disabled=!!data.error&&!data.faulty||running();
   byId('quickLaunch').onclick=()=>byId(data.faulty?'fixField':'launch').click();
@@ -2109,18 +2115,22 @@ function decodeWav(buffer){
   for(let i=0;i<n;i++)for(let c=0;c<channels;c++)samples[i]+=data.getInt16(start+(i*channels+c)*2,true)/(32768*channels);
   return {length:n,channels,pcm:samples};
 }
-async function loadWav(file){
+// Mit keep bleibt die geladene Datei gültig, bis die neue geprüft ist.
+async function loadWav(file,{keep=false,note=''}={}){
   if(!file)return;
-  const attempt=++readID;
-  localInput=null;preview();
+  const attempt=++readID,before=keep?localInput:null;
+  inputNote=note;
+  if(!before)localInput=null;
+  preview();
   byId('mediaName').textContent='Datei wird geprüft …';
   try{
     if(file.size>6500000)throw Error('Datei überschreitet das Limit von 6,5 MB.');
-    const data=await file.arrayBuffer();
+    const data=await file.arrayBuffer().catch(()=>{throw Error('Datei ist nicht lesbar.')});
     if(attempt!==readID)return;
     localInput={name:file.name,...decodeWav(data),file,origin:{bytes:data.byteLength,sha256:digest(new Uint8Array(data))}};preview();
   }catch(err){
-    if(attempt===readID&&kind==='file'){preview();byId('validation').textContent=err.message}
+    if(attempt!==readID)return;
+    inputNote=[file.name+' · '+err.message,before?'Es gilt weiter '+before.name+'.':'',note].filter(Boolean).join(' ');preview();
   }
 }
 function harmonics(pattern){
@@ -2377,9 +2387,12 @@ function restoreJob(){
     if(saved.cfg.kind==='file')input.pcm=unpackSamples(sessionStorage.getItem('dsp-samples'),input.length);
   }catch{return false}
   serial=Math.max(serial,saved.serial);kept=true;job=saved;
-  if(saved.cfg.kind==='file')localInput=saved.input;
+  const bound=saved.cfg.kind==='file'&&saved.input.origin?.recording;
+  if(saved.cfg.kind==='file'&&!bound)localInput=saved.input;
   applyProfile({source:saved.cfg.kind,modules:saved.cfg.modules,values:saved.cfg.values});
   exampleParked=saved.parked===true;
+  // Der Dateizugriff endet mit dem Neuladen. Eine Aufnahme aus dem Projekt lässt sich danach nicht mehr prüfen.
+  if(bound){inputNote=saved.input.name+' stammt aus dem Projekt. Bitte die Datei erneut auswählen.';preview()}
   try{runJob();return true}
   catch{sessionStorage.removeItem('dsp-job');job=result=null;return false}
 }
@@ -5158,8 +5171,10 @@ function checkProject(p){
   const whole=(low,high)=>v=>Number.isInteger(v)&&v>=low&&v<=high?'':'ist keine Ganzzahl von '+low+' bis '+high;
   const raw={sample_type:v=>['pcm_s16','pcm_s24','pcm_s32','float32'].includes(v)?'':'nennt keinen bekannten Sampletyp',
     byte_order:v=>v==='little'?'':'ist nicht „little“',rate_hz:whole(8000,192000),channel_count:whole(1,8)};
-  const finite=v=>typeof v==='number'?Number.isFinite(v):v===null||typeof v!=='object'||Object.values(v).every(finite);
-  const data=v=>object(v)||(finite(v)?'':'enthält eine Zahl außerhalb des Wertebereichs');
+  const numbers=(value,path)=>{
+    if(typeof value==='number'&&!(Math.abs(value)<=Number.MAX_SAFE_INTEGER))fail(path,'enthält eine Zahl außerhalb von ±'+Number.MAX_SAFE_INTEGER);
+    if(value!==null&&typeof value==='object')for(const key in value)numbers(value[key],path+(Array.isArray(value)?'['+key+']':'.'+key));
+  };
   function fields(value,rules,path){
     if(!isObject(value))fail(path||'Dokument','ist kein Objekt');
     const at=key=>path?path+'.'+key:key;
@@ -5178,13 +5193,18 @@ function checkProject(p){
     recordings:list,profiles:list,runs:list,resources:list},'');
   const rules={
     recordings:{id:text,...file,raw_format:v=>v===null?'':object(v),notes:optional},
-    profiles:{id:text,name:filled,config:data,resource_ids:v=>list(v)||(v.some(x=>typeof x!=='string')?'enthält keine Kennung':'')},
+    profiles:{id:text,name:filled,config:object,resource_ids:v=>list(v)||(v.some(x=>typeof x!=='string')?'enthält keine Kennung':'')},
     runs:{id:text,recording_id:text,profile_id:text,analysis_id:filled,build_version:filled,module_versions:v=>texts(v),
       seeds:v=>texts(v,x=>typeof x==='string'&&/^-?[0-9]+$/.test(x)?'':'ist keine Dezimalzahl'),result:object},
     resources:{id:text,kind:v=>['signal_model','assumption_profile','patch','audio'].includes(v)?'':'nennt keine bekannte Art',...file}};
   for(const key in rules)p[key].forEach((entry,i)=>{
     fields(entry,rules[key],key+'['+i+']');
     if(key==='runs')fields(entry.result,file,key+'['+i+'].result');
+    if(key==='profiles'){
+      const at=key+'['+i+'].config';
+      if(Object.hasOwn(entry.config,'raw_format'))fail(at+'.raw_format','gehört zur Aufnahme');
+      numbers(entry.config,at);
+    }
     if(entry.raw_format)fields(entry.raw_format,raw,key+'['+i+'].raw_format');
   });
   const seen=new Set(),known=key=>new Set(p[key].map(e=>e.id));
@@ -5209,33 +5229,34 @@ function checkProject(p){
   });
   return p;
 }
-// Sucht in gültigem JSON den ersten mehrfachen Schlüssel und die erste ganze Zahl, die sich beim Speichern ändern würde.
+// Sucht in gültigem JSON den ersten mehrfachen Schlüssel und die erste Zeichenkette mit einzelnem Surrogat.
 function scanJSON(text){
-  const stack=[],found={twice:'',inexact:''};
+  const stack=[],found={twice:'',broken:false};
   const path=()=>stack.map(f=>f.keys?'.'+f.key:'['+f.index+']').join('').replace(/^\./,'');
-  for(const [t] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],]/g)){
+  for(const [t] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\],]/g)){
     const top=stack.at(-1);
     if(t==='{')stack.push({keys:new Set,key:'',open:true});
     else if(t==='[')stack.push({index:0});
     else if(t==='}'||t===']')stack.pop();
     else if(t===','){if(top.keys)top.open=true;else top.index++}
-    else if(t[0]==='"'){
+    else{
+      if(t.includes('\\u')&&/\p{Surrogate}/u.test(JSON.parse(t)))found.broken=true;
       if(!top?.open)continue;
       top.key=JSON.parse(t);top.open=false;
       if(top.keys.has(top.key))found.twice ||= path();
       top.keys.add(top.key);
-    }else if(/^-?\d+$/.test(t)&&BigInt(t)!==BigInt(Number(t)))found.inexact ||= path()+' enthält '+t;
+    }
   }
   return found;
 }
 function parseProject(buffer){
   let text,value;
-  try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer)}catch{throw Error('Die Datei ist kein UTF-8-Text.')}
+  try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(buffer)}catch{throw Error('Die Datei ist kein UTF-8-Text.')}
   try{value=JSON.parse(text)}catch{throw Error('Die Datei ist kein gültiges JSON.')}
   const notes=scanJSON(text);
+  if(notes.broken)throw Error('Die Datei enthält ein unvollständiges Unicode-Zeichen.');
   if(notes.twice)throw Error('Feld '+notes.twice+' kommt mehrfach vor.');
   checkProject(value);
-  if(notes.inexact)throw Error('Feld '+notes.inexact+'. Der Browser kann diese Zahl nicht genau speichern.');
   return value;
 }
 const randomHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -5404,7 +5425,8 @@ const chooseFolder=files=>withProject('Projektordner wird geprüft',async work=>
   projectFolder=folder;
   projectFiles.clear();
   for(const [id,entry] of found)projectFiles.set(id,entry);
-  return 'Geprüft · '+stateCount();
+  return 'Geprüft · '+stateCount()+([...projectFiles.values()].some(f=>f.own&&f.state==='unreadable')?
+    ' · Einzeln gewählte Dateien, die nicht mehr lesbar sind oder geändert wurden, bitte neu auswählen.':'');
 });
 const chooseFile=(id,file)=>withProject('Datei wird geprüft',async work=>{
   const ref=refsOf(project).find(r=>r.id===id),state=await fileState(ref,file,work);
@@ -5425,17 +5447,17 @@ const matchFiles=files=>withProject('Dateien werden zugeordnet',async work=>{
   }
   return hits+(hits===1?' Eintrag':' Einträge')+' zugeordnet'+(rest.length?' · ohne passenden Eintrag: '+rest.join(', '):'');
 });
-const addRecordings=items=>withProject('Aufnahme wird eingetragen',async work=>{
-  const added=[],skipped=[],placed=[];
+const addRecordings=(items,rest=[])=>withProject('Aufnahme wird eingetragen',async work=>{
+  const added=[],skipped=rest.map(name=>name+' (keine Audiodatei)'),placed=[];
   for(const {file,path} of items){
     if(/\.(raw|pcm)$/i.test(file.name)){skipped.push(file.name+' (RAW ohne Formatangaben)');continue}
     let sum;
     try{sum=await hashFile(file,work,'Eintragen')}
     catch(error){if(!error.unreadable)throw error;skipped.push(file.name+' (nicht lesbar)');continue}
-    if([...project.recordings,...added.map(a=>a.entry)].some(r=>r.sha256===sum&&r.bytes===file.size&&r.path===path)){
+    if([...project.recordings,...added.map(a=>a.entry)].some(r=>r.sha256===sum&&r.bytes===file.size&&r.raw_format===null&&r.path===path)){
       skipped.push(file.name+' (bereits eingetragen)');continue;
     }
-    const open=path!==null&&project.recordings.find(r=>r.path===null&&r.sha256===sum&&r.bytes===file.size&&!placed.some(p=>p.entry===r));
+    const open=path!==null&&project.recordings.find(r=>r.path===null&&r.raw_format===null&&r.sha256===sum&&r.bytes===file.size&&!placed.some(p=>p.entry===r));
     if(open){placed.push({file,path,entry:open});continue}
     added.push({file,entry:{id:newID('a'),name:file.name,bytes:file.size,sha256:sum,path,raw_format:null,notes:null}});
   }
@@ -5507,7 +5529,7 @@ const prepareRun=(recording,chosen,run)=>withProject('Lauf wird vorbereitet',asy
     const input=await readRecording(recording,work);
     if(running())throw Error('Es läuft bereits ein Auftrag.');
     input.origin.profile=chosen.id;
-    readID++;localInput=input;byId('wav').value='';
+    readID++;localInput=input;inputNote='';byId('wav').value='';
   }
   applyProfile(chosen.config);showPage('setup');
   const versions=run?[...new Set([run.build_version,...Object.values(run.module_versions)])].filter(v=>v!==buildVersion):[];
@@ -5531,8 +5553,7 @@ async function launchJob(){
   if(state==='unchanged'){preview();return startJob()}
   const {recording}=input.origin;
   if(project?.project_id===input.origin.project&&projectFiles.has(recording))projectFiles.set(recording,{...projectFiles.get(recording),state});
-  localInput=null;preview();
-  byId('validation').textContent=startStop(input.name,state);
+  localInput=null;inputNote=startStop(input.name,state);preview();
 }
 function adoptRun(){
   if(!result)return;
@@ -5551,7 +5572,7 @@ function adoptRun(){
   if(items.at(-1).completion_status!=='complete')return note('Der Export ist unvollständig. Bitte die Schrittweite erhöhen und erneut starten.');
   const sum=hasher(),encoder=new TextEncoder(),parts=jsonChunks(items).map(t=>encoder.encode(t));
   for(const part of parts)sum.add(part);
-  const {origin}=result,config=configOf(result.cfg),same=r=>r.sha256===origin.sha256&&r.bytes===origin.bytes;
+  const {origin}=result,config=configOf(result.cfg),same=r=>r.sha256===origin.sha256&&r.bytes===origin.bytes&&r.raw_format===null;
   let recording=project.recordings.find(r=>r.id===origin.recording&&same(r))??project.recordings.find(same);
   if(!recording){
     recording={id:newID('a'),name:result.name,bytes:origin.bytes,sha256:origin.sha256,path:null,raw_format:null,notes:null};
@@ -5684,11 +5705,13 @@ function replaceProject(action){
   box.hidden=false;byId('keepProject').focus();
   byId('dropProject').onclick=()=>{box.hidden=true;action()};
 }
-// Abgelegte Dateien öffnet die Seite selbst. Der Browser würde sie sonst anstelle der Seite anzeigen.
+// Abgelegte Dateien öffnet die Seite selbst. Was sie nicht übernimmt, nennt sie mit Namen.
 function initDrop(){
+  const audio=f=>f.type.startsWith('audio/')||/\.(wav|flac|mp3|aiff?|ogg|opus|m4a|aac|raw|pcm)$/i.test(f.name);
+  const others=list=>list.length?'Nicht übernommen: '+list.map(f=>f.name).join(', ')+'.':'';
   window.addEventListener('dragover',event=>{
     if(!event.dataTransfer?.types.includes('Files'))return;
-    event.preventDefault();event.dataTransfer.dropEffect=running()?'none':'copy';
+    event.preventDefault();event.dataTransfer.dropEffect=running()||projectWork?'none':'copy';
   });
   window.addEventListener('drop',event=>{
     const files=Array.from(event.dataTransfer?.files??[]);
@@ -5696,12 +5719,18 @@ function initDrop(){
     event.preventDefault();
     if(running()||projectWork)return;
     const saved=files.find(f=>/\.json$/i.test(f.name));
-    if(saved){showPage('project');return replaceProject(()=>openProjectFile(saved))}
-    if(!byId('project').hidden&&project)return addRecordings(files.map(file=>({file,path:null})));
-    showPage('setup');sourceType('file');byId('wav').value='';loadWav(files[0]);
+    if(saved){
+      showPage('project');
+      return replaceProject(()=>openProjectFile(saved,others(files.filter(f=>f!==saved))));
+    }
+    if(!byId('project').hidden&&project)
+      return addRecordings(files.filter(audio).map(file=>({file,path:null})),files.filter(f=>!audio(f)).map(f=>f.name));
+    const first=files.find(audio)??files[0];
+    showPage('setup');sourceType('file');byId('wav').value='';
+    loadWav(first,{keep:true,note:others(files.filter(f=>f!==first))});
   });
 }
-const openProjectFile=file=>withProject('Projekt wird geöffnet',async work=>{
+const openProjectFile=(file,note='')=>withProject('Projekt wird geöffnet',async work=>{
   let data;
   try{
     // Der Anfang genügt, um etwa eine versehentlich gewählte Audiodatei ohne vollständiges Lesen abzulehnen.
@@ -5712,7 +5741,7 @@ const openProjectFile=file=>withProject('Projekt wird geöffnet',async work=>{
   let value;
   try{value=parseProject(data)}catch(error){throw Error(file.name+' wurde nicht geöffnet. '+error.message)}
   byId('projectCreate').hidden=true;setProject(value,file.name,false);
-  return 'Geöffnet · '+stateCount();
+  return 'Geöffnet · '+stateCount()+(note&&' · '+note);
 });
 function initProject(){
   const files=(id,action)=>byId(id).onchange=event=>{
@@ -5758,12 +5787,24 @@ function initProject(){
   restoreProject();
 }
 // Bei schmalem Fenster bleibt der Start erreichbar, solange die Schaltfläche im Profil nicht sichtbar ist.
-new IntersectionObserver(list=>byId('quickStart').hidden=list.at(-1).isIntersecting).observe(byId('launch'));
+new IntersectionObserver(list=>{
+  const bar=byId('quickStart'),hide=list.at(-1).isIntersecting;
+  if(hide&&bar.contains(document.activeElement))byId(byId('launch').disabled?'fixField':'launch').focus({preventScroll:true});
+  bar.hidden=hide;
+}).observe(byId('launch'));
+// Fokussierte Elemente halten Abstand zur haftenden Leiste.
+new ResizeObserver(()=>{
+  const {offsetHeight}=byId('quickStart');
+  document.documentElement.style.scrollPaddingBottom=offsetHeight?offsetHeight+8+'px':'';
+}).observe(byId('quickStart'));
 byId('choices').onkeydown=event=>{
   const list=Array.from(byId('choices').querySelectorAll('button')),at=list.indexOf(event.target);
   const next={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:list.length-1}[event.key];
   if(at<0||next===undefined||event.ctrlKey||event.altKey||event.metaKey)return;
-  event.preventDefault();list[Math.min(list.length-1,Math.max(0,next))].focus();
+  event.preventDefault();
+  const target=list[Math.min(list.length-1,Math.max(0,next))];
+  for(const button of list)button.tabIndex=button===target?0:-1;
+  target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
 };
 initDrop();initProject();initFlows();bindLocalActions();initChecks();initStudio();
 controls();createModules();buildPartials();sourceType('demo');
