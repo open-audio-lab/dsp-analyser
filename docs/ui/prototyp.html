@@ -356,6 +356,20 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #project input[type=text],#project textarea{font:inherit;border:1px solid #9db4bf;border-radius:7px;padding:8px 12px;min-height:42px}
 #project select{text-overflow:ellipsis}
 #adoptHint,#projectOrigin{display:block;margin-top:4px}
+#trackBar{margin:12px 0}
+.transport #frame{width:104px}
+#readout{margin-top:8px;padding:10px 14px;background:#f8fbfc;border:1px solid var(--edge);border-radius:7px}
+#help{margin-top:6px}
+input[type=range]{min-height:24px}
+summary{min-height:24px;padding-block:2px}
+#setup .editor .mod input[type=checkbox]{width:24px;height:24px}
+#quickStart{display:none}
+@media(max-width:1099px){
+  #quickStart{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;background:var(--bg);border-top:1px solid var(--edge)}
+  #quickInfo{min-width:0;overflow-wrap:anywhere}
+  #quickStart button{flex-shrink:0}
+  #setup .stack :is(button,input,select){scroll-margin-bottom:80px}
+}
 </style>
 </head>
 <body>
@@ -406,7 +420,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
           <p class="notice">Technisches Testsignal mit gleitendem Ton und drei vorbereiteten Chorus-Befunden.</p>
         </div>
         <div id="sourceFile" hidden>
-          <label for="wav">WAV-Datei auswählen</label>
+          <label for="wav">WAV-Datei auswählen oder in das Fenster ziehen</label>
           <input id="wav" type="file" accept=".wav,audio/wav">
           <p class="notice">Im Prototyp: PCM 16 Bit, Mono oder Stereo, 48 kHz, maximal 30 s.
           Stereo wird für die Vorschau zu Mono gemischt.</p>
@@ -463,6 +477,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       <button id="returnResult" class="wide" hidden>Zum letzten Ergebnis</button>
     </aside>
   </div>
+  <div id="quickStart" role="group" aria-label="Schnellstart" hidden><small id="quickInfo"></small><button id="quickLaunch" class="primary"></button></div>
 </div>
 <div id="run" hidden>
   <div class="between heading"><h1 tabindex="-1" id="jobTitle">Analyse überwachen</h1>
@@ -517,7 +532,6 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
       <div><small>Ausgang · Peak</small><strong id="overallPeak"></strong></div>
       <div><small>Messfenster</small><strong id="windowCount"></strong></div>
     </div>
-    <p id="atCursor" class="small"></p>
   </div>
   <p id="compInfo"></p><p id="clipping"></p>
   <details><summary>Signalweg und Parameter anzeigen</summary><div id="resultChain"></div></details>
@@ -534,6 +548,7 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
 <button id="play" class="primary">▶ Abspielen</button>
 <button id="loop" aria-pressed="false">Schleife aus</button>
 <output class="time" id="position" aria-live="off">0,500 s</output>
+<label class="small">Frame <input type="number" id="frame" aria-label="Cursor in Frames" min="0" max="95999" value="24000"></label>
 <label class="small" for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" value="25">
 </div>
 <div class="stats">
@@ -542,15 +557,27 @@ DSP-Analyser</span><small>Lokaler Prototyp · offline</small>
 <span id="duration" class="small"></span>
 <button id="clear">Auswahl löschen</button>
 </div>
-<p class="notice" id="help">Klicken setzt den Cursor. Ziehen markiert einen Bereich. „Bis“ ist der erste ausgeschlossene Frame.
+<details class="keys"><summary>Maus und Tastatur auf der Zeitachse</summary>
+<p id="help">Klicken setzt den Cursor. Ziehen markiert einen Bereich. „Bis“ ist der erste ausgeschlossene Frame.
 Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
-<details class="keys"><summary>Tastatur auf der Zeitachse</summary>
 <p><kbd>←</kbd> <kbd>→</kbd> ein Frame · mit <kbd>Umschalt</kbd> 10 ms · <kbd>Bild auf</kbd> <kbd>Bild ab</kbd> Ausschnitt verschieben ·
 <kbd>Pos1</kbd> <kbd>Ende</kbd> Rand des Ausschnitts · <kbd>+</kbd> <kbd>−</kbd> Zoom · <kbd>0</kbd> Gesamtansicht ·
 <kbd>Leertaste</kbd> Start und Pause</p></details>
+<div class="between" id="trackBar">
+<div class="options" role="group" aria-label="Spuren"><label><input id="showWave" type="checkbox" checked> Wellenform</label>
+<label><input id="showLevel" type="checkbox" checked> Pegel</label>
+<label><input id="showSpec" type="checkbox" checked> Spektrum</label>
+<label><input id="showTones" type="checkbox" checked> Töne</label>
+<label><input id="showEvents" type="checkbox" checked> Befunde</label>
+<label><input id="showChorus" type="checkbox" checked> Chorus</label>
+<button id="tableMode" aria-pressed="false" aria-controls="tableView">Als Tabelle</button></div>
+</div>
 <p id="alert" role="alert"></p>
 <svg id="plot" tabindex="0" role="slider" aria-label="Cursor in Frames" aria-describedby="help"
  aria-valuemin="0" aria-valuemax="95999" aria-valuenow="24000" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="readout"><div id="values"></div>
+<p id="atCursor" class="small"></p>
+<p id="specValue" class="small"></p><p id="toneValue" class="small"></p></div>
 <div id="specControls" class="between">
 <div class="row"><label class="small">Spektrum bis <select id="specMax"><option value="2000">2 kHz</option><option value="4000" selected>4 kHz</option><option value="12000">12 kHz</option><option value="24000">24 kHz</option></select></label>
 <label class="small">Frequenz in Hz <input type="number" id="specHz" min="0" max="24000" step="any" placeholder="Maximum"></label></div>
@@ -561,18 +588,6 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <span class="model"><i class="dashed"></i><b aria-hidden="true">■</b> <output id="simulated"></output></span>
 <strong class="model" id="delta"></strong>
 </div>
-<div class="between" style="border-top:1px solid var(--edge);padding-top:13px;margin-top:14px">
-<label class="small">Cursor in Frames <input type="number" id="frame" min="0" max="95999" value="24000"></label>
-<div class="options" role="group" aria-label="Spuren"><label><input id="showWave" type="checkbox" checked> Wellenform</label>
-<label><input id="showLevel" type="checkbox" checked> Pegel</label>
-<label><input id="showSpec" type="checkbox" checked> Spektrum</label>
-<label><input id="showTones" type="checkbox" checked> Töne</label>
-<label><input id="showEvents" type="checkbox" checked> Befunde</label>
-<label><input id="showChorus" type="checkbox" checked> Chorus</label>
-<button id="tableMode" aria-pressed="false" aria-controls="tableView">Als Tabelle</button></div>
-</div>
-<div id="values"></div>
-<p id="specValue" class="small"></p><p id="toneValue" class="small"></p>
 <div id="tableView" hidden>
 <div class="between"><label class="small">Werte <select id="tableTrack"></select></label>
 <div class="row"><small id="tableInfo" role="status"></small>
@@ -690,7 +705,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
     <small id="snapshotInfo"></small>
   </div>
   <div class="desk">
-    <section id="choices" aria-label="Aufgaben"></section>
+    <section id="choices" aria-label="Aufgaben, Auswahl mit Pfeiltasten"></section>
     <section id="workbench">
       <small id="pathLabel"></small>
       <h2 id="taskTitle" tabindex="-1"></h2>
@@ -2049,6 +2064,10 @@ function preview(){
     'Den Chorus-Vergleich gibt es nur für die unveränderte Beispieldatei.':
     'Chorus-Befunde sind Beispieldaten. Pegel, Spektrum und Töne werden lokal berechnet.';
   describe('plan',data);
+  byId('quickInfo').textContent=data.error||(input?input.name+' · ':'')+data.summary.length+(data.summary.length===1?' Modul':' Module');
+  byId('quickLaunch').textContent=data.faulty?'Zum Eingabefeld':'Analyse starten →';
+  byId('quickLaunch').disabled=!!data.error&&!data.faulty||running();
+  byId('quickLaunch').onclick=()=>byId(data.faulty?'fixField':'launch').click();
   responsePreview();
   byId('modInfo').textContent=blocks.find(b=>b.id===editor).info+
     (enabled.has(editor)?'':' · Inaktiv. Zum Einschalten das Häkchen setzen.');
@@ -2338,7 +2357,7 @@ function keepJob(){
   if(!kept)return;
   const {id,run,state,cfg,done,events,label}=job;
   try{
-    sessionStorage.setItem('dsp-job',JSON.stringify({version:2,id,run,state,cfg,done,events,label,serial,
+    sessionStorage.setItem('dsp-job',JSON.stringify({version:2,id,run,state,cfg,done,events,label,serial,parked:exampleParked,
       input:{name:job.input.name,length:job.input.length,channels:job.input.channels,origin:job.input.origin}}));
   }catch{
     dropJob();
@@ -2358,6 +2377,9 @@ function restoreJob(){
     if(saved.cfg.kind==='file')input.pcm=unpackSamples(sessionStorage.getItem('dsp-samples'),input.length);
   }catch{return false}
   serial=Math.max(serial,saved.serial);kept=true;job=saved;
+  if(saved.cfg.kind==='file')localInput=saved.input;
+  applyProfile({source:saved.cfg.kind,modules:saved.cfg.modules,values:saved.cfg.values});
+  exampleParked=saved.parked===true;
   try{runJob();return true}
   catch{sessionStorage.removeItem('dsp-job');job=result=null;return false}
 }
@@ -2472,7 +2494,7 @@ function renderResult(){
   byId('reset').hidden=!chorus;
   byId('chorusControls').parentElement.classList.toggle('solo',!chorus);
   byId('scope').textContent=chorus?'Chorus-Beispiel · konstruiert':'Lokale Signalverarbeitung · 48 kHz';
-  byId('levelResults').hidden=!vals.size;
+  byId('levelResults').hidden=byId('atCursor').hidden=!vals.size;
   byId('overallRMS').textContent=dbText(result.rms);
   byId('overallPeak').textContent=dbText(result.peak);
   byId('windowCount').textContent=numberText(result.windows.length);
@@ -4923,6 +4945,7 @@ function taskButton(parent,label,action){
 }
 function showTask(task){
   currentTask=task;
+  for(const button of byId('choices').querySelectorAll('button'))button.tabIndex=button.value===task.name?0:-1;
   byId('sessionExample').hidden=task.flow.route!=='W';
   if(task.flow.route==='W'&&task.flow.phase!=='done'){
     byId('sessionGuide').textContent='Sitzung lokal durchspielen oder unten eine neue Dateikonfiguration vorbereiten.';
@@ -5132,6 +5155,9 @@ function checkProject(p){
   const fileName=v=>filled(v)||(v.includes('/')?'enthält einen Ordner':'');
   const texts=(v,rule=filled)=>object(v)||(Object.values(v).some(x=>rule(x))?'enthält einen unzulässigen Wert':'');
   const file={name:fileName,bytes:size,sha256:sum,path:optional};
+  const whole=(low,high)=>v=>Number.isInteger(v)&&v>=low&&v<=high?'':'ist keine Ganzzahl von '+low+' bis '+high;
+  const raw={sample_type:v=>['pcm_s16','pcm_s24','pcm_s32','float32'].includes(v)?'':'nennt keinen bekannten Sampletyp',
+    byte_order:v=>v==='little'?'':'ist nicht „little“',rate_hz:whole(8000,192000),channel_count:whole(1,8)};
   const finite=v=>typeof v==='number'?Number.isFinite(v):v===null||typeof v!=='object'||Object.values(v).every(finite);
   const data=v=>object(v)||(finite(v)?'':'enthält eine Zahl außerhalb des Wertebereichs');
   function fields(value,rules,path){
@@ -5151,7 +5177,7 @@ function checkProject(p){
     revision:v=>Number.isSafeInteger(v)&&v>0?'':'ist keine Ganzzahl ab 1',name:filled,notes:optional,
     recordings:list,profiles:list,runs:list,resources:list},'');
   const rules={
-    recordings:{id:text,...file,raw_format:v=>v===null?'':data(v)||(Object.keys(v).length?'':'nennt keine Formatangaben'),notes:optional},
+    recordings:{id:text,...file,raw_format:v=>v===null?'':object(v),notes:optional},
     profiles:{id:text,name:filled,config:data,resource_ids:v=>list(v)||(v.some(x=>typeof x!=='string')?'enthält keine Kennung':'')},
     runs:{id:text,recording_id:text,profile_id:text,analysis_id:filled,build_version:filled,module_versions:v=>texts(v),
       seeds:v=>texts(v,x=>typeof x==='string'&&/^-?[0-9]+$/.test(x)?'':'ist keine Dezimalzahl'),result:object},
@@ -5159,6 +5185,7 @@ function checkProject(p){
   for(const key in rules)p[key].forEach((entry,i)=>{
     fields(entry,rules[key],key+'['+i+']');
     if(key==='runs')fields(entry.result,file,key+'['+i+'].result');
+    if(entry.raw_format)fields(entry.raw_format,raw,key+'['+i+'].raw_format');
   });
   const seen=new Set(),known=key=>new Set(p[key].map(e=>e.id));
   for(const key in rules)p[key].forEach((entry,i)=>{
@@ -5182,19 +5209,33 @@ function checkProject(p){
   });
   return p;
 }
+// Sucht in gültigem JSON den ersten mehrfachen Schlüssel und die erste ganze Zahl, die sich beim Speichern ändern würde.
+function scanJSON(text){
+  const stack=[],found={twice:'',inexact:''};
+  const path=()=>stack.map(f=>f.keys?'.'+f.key:'['+f.index+']').join('').replace(/^\./,'');
+  for(const [t] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}[\],]/g)){
+    const top=stack.at(-1);
+    if(t==='{')stack.push({keys:new Set,key:'',open:true});
+    else if(t==='[')stack.push({index:0});
+    else if(t==='}'||t===']')stack.pop();
+    else if(t===','){if(top.keys)top.open=true;else top.index++}
+    else if(t[0]==='"'){
+      if(!top?.open)continue;
+      top.key=JSON.parse(t);top.open=false;
+      if(top.keys.has(top.key))found.twice ||= path();
+      top.keys.add(top.key);
+    }else if(/^-?\d+$/.test(t)&&BigInt(t)!==BigInt(Number(t)))found.inexact ||= path()+' enthält '+t;
+  }
+  return found;
+}
 function parseProject(buffer){
   let text,value;
   try{text=new TextDecoder('utf-8',{fatal:true}).decode(buffer)}catch{throw Error('Die Datei ist kein UTF-8-Text.')}
   try{value=JSON.parse(text)}catch{throw Error('Die Datei ist kein gültiges JSON.')}
+  const notes=scanJSON(text);
+  if(notes.twice)throw Error('Feld '+notes.twice+' kommt mehrfach vor.');
   checkProject(value);
-  // Ganze Zahlen, die der Browser nicht genau darstellt, würden sich beim Speichern ändern.
-  const mark='\uE000',marked=text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,t=>
-    /^-?\d+$/.test(t)&&BigInt(t)!==BigInt(Number(t))?JSON.stringify(mark+t):t);
-  if(marked!==text)(function find(v,path){
-    if(typeof v==='string'&&v.startsWith(mark))throw Error('Feld '+path+' enthält die Zahl '+v.slice(1)+
-      '. Der Browser kann sie nicht genau speichern.');
-    if(v&&typeof v==='object')for(const key of Object.keys(v))find(v[key],Array.isArray(v)?path+'['+key+']':path?path+'.'+key:key);
-  })(JSON.parse(marked),'');
+  if(notes.inexact)throw Error('Feld '+notes.inexact+'. Der Browser kann diese Zahl nicht genau speichern.');
   return value;
 }
 const randomHex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -5608,7 +5649,8 @@ function renderProject(){
   const fill=(id,rows,empty)=>byId(id).replaceChildren(...rows.length?rows:[node('p',empty,{className:'notice'})]);
   const pick=ref=>projectButton('pj-file-'+ref.id,'Datei auswählen',ref.name,()=>pickFor(ref.id));
   const drop=(list,id,label)=>projectButton('pj-drop-'+id,'Entfernen',label,()=>removeEntry(list,id));
-  fill('projectRecordings',project.recordings.map(r=>projectRow(r.name,[...refLines(r),r.raw_format&&'RAW mit Formatangaben',r.notes&&'Notiz: '+r.notes],r,
+  fill('projectRecordings',project.recordings.map(r=>projectRow(r.name,[...refLines(r),r.raw_format&&'RAW · '+{pcm_s16:'PCM 16 Bit',pcm_s24:'PCM 24 Bit',pcm_s32:'PCM 32 Bit',float32:'Float32'}[r.raw_format.sample_type]+
+      ' · '+numberText(r.raw_format.rate_hz)+' Hz · '+r.raw_format.channel_count+(r.raw_format.channel_count===1?' Kanal':' Kanäle'),r.notes&&'Notiz: '+r.notes],r,
     [pick(r),projectButton('pj-note-'+r.id,'Notiz',r.name,()=>openEdit(r.id,'notes')),drop('recordings',r.id,r.name)],r)),'Noch keine Aufnahme eingetragen.');
   fill('projectProfiles',project.profiles.map(p=>projectRow(p.name,[profileText(p)],null,
     [projectButton('pj-name-'+p.id,'Umbenennen',p.name,()=>openEdit(p.id,'name')),drop('profiles',p.id,p.name)],p)),'Noch kein Profil eingetragen.');
@@ -5626,8 +5668,8 @@ function renderProject(){
     byId(id).replaceChildren(...list.map(([value,text])=>node('option',text,{value})));
     if(list.some(([value])=>value===old))byId(id).value=old;
   };
-  options('runRecording',project.recordings.map(r=>[r.id,stateLine(r)]));
-  options('runProfile',project.profiles.map(p=>[p.id,p.name]));
+  options('runRecording',project.recordings.length?project.recordings.map(r=>[r.id,stateLine(r)]):[['','Keine Aufnahme eingetragen']]);
+  options('runProfile',project.profiles.length?project.profiles.map(p=>[p.id,p.name]):[['','Kein Profil eingetragen']]);
   byId('prepareRun').disabled=!project.profiles.length;
   const known=new Set(project.recordings.map(r=>r.path&&plainPath(r.path)));
   const free=projectFolder?[...projectFolder.keys()].filter(p=>/\.wav$/i.test(p)&&!known.has(p)&&!pathProblem(p)).sort():[];
@@ -5642,6 +5684,36 @@ function replaceProject(action){
   box.hidden=false;byId('keepProject').focus();
   byId('dropProject').onclick=()=>{box.hidden=true;action()};
 }
+// Abgelegte Dateien öffnet die Seite selbst. Der Browser würde sie sonst anstelle der Seite anzeigen.
+function initDrop(){
+  window.addEventListener('dragover',event=>{
+    if(!event.dataTransfer?.types.includes('Files'))return;
+    event.preventDefault();event.dataTransfer.dropEffect=running()?'none':'copy';
+  });
+  window.addEventListener('drop',event=>{
+    const files=Array.from(event.dataTransfer?.files??[]);
+    if(!files.length)return;
+    event.preventDefault();
+    if(running()||projectWork)return;
+    const saved=files.find(f=>/\.json$/i.test(f.name));
+    if(saved){showPage('project');return replaceProject(()=>openProjectFile(saved))}
+    if(!byId('project').hidden&&project)return addRecordings(files.map(file=>({file,path:null})));
+    showPage('setup');sourceType('file');byId('wav').value='';loadWav(files[0]);
+  });
+}
+const openProjectFile=file=>withProject('Projekt wird geöffnet',async work=>{
+  let data;
+  try{
+    // Der Anfang genügt, um etwa eine versehentlich gewählte Audiodatei ohne vollständiges Lesen abzulehnen.
+    data=/^\s*(\{|$)/.test(await file.slice(0,4096).text())?await file.arrayBuffer():null;
+  }catch{throw Error(file.name+' ist nicht lesbar.')}
+  if(!data)throw Error(file.name+' wurde nicht geöffnet. Die Datei enthält kein JSON-Objekt.');
+  work.check();
+  let value;
+  try{value=parseProject(data)}catch(error){throw Error(file.name+' wurde nicht geöffnet. '+error.message)}
+  byId('projectCreate').hidden=true;setProject(value,file.name,false);
+  return 'Geöffnet · '+stateCount();
+});
 function initProject(){
   const files=(id,action)=>byId(id).onchange=event=>{
     const chosen=Array.from(event.target.files);
@@ -5666,19 +5738,7 @@ function initProject(){
     tellProject('Projekt angelegt. Es gilt bis zum Speichern nur in diesem Tab.');byId('addRecording').focus();
   }
   byId('cancelCreate').onclick=()=>{byId('projectCreate').hidden=true;byId('newProject').focus()};
-  files('projectFile',([file])=>withProject('Projekt wird geöffnet',async work=>{
-    let data;
-    try{
-      // Der Anfang genügt, um etwa eine versehentlich gewählte Audiodatei ohne vollständiges Lesen abzulehnen.
-      data=/^\s*(\{|$)/.test(await file.slice(0,4096).text())?await file.arrayBuffer():null;
-    }catch{throw Error(file.name+' ist nicht lesbar.')}
-    if(!data)throw Error(file.name+' wurde nicht geöffnet. Die Datei enthält kein JSON-Objekt.');
-    work.check();
-    let value;
-    try{value=parseProject(data)}catch(error){throw Error(file.name+' wurde nicht geöffnet. '+error.message)}
-    byId('projectCreate').hidden=true;setProject(value,file.name,false);
-    return 'Geöffnet · '+stateCount();
-  }));
+  files('projectFile',([file])=>openProjectFile(file));
   opens('chooseFolder','folderInput');opens('matchFiles','matchInput');opens('addRecording','recordingInput');
   files('folderInput',chooseFolder);files('matchInput',matchFiles);
   files('recordingInput',list=>addRecordings(list.map(file=>({file,path:null}))));
@@ -5697,7 +5757,15 @@ function initProject(){
   byId('adopt').onclick=adoptRun;
   restoreProject();
 }
-initProject();initFlows();bindLocalActions();initChecks();initStudio();
+// Bei schmalem Fenster bleibt der Start erreichbar, solange die Schaltfläche im Profil nicht sichtbar ist.
+new IntersectionObserver(list=>byId('quickStart').hidden=list.at(-1).isIntersecting).observe(byId('launch'));
+byId('choices').onkeydown=event=>{
+  const list=Array.from(byId('choices').querySelectorAll('button')),at=list.indexOf(event.target);
+  const next={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:list.length-1}[event.key];
+  if(at<0||next===undefined||event.ctrlKey||event.altKey||event.metaKey)return;
+  event.preventDefault();list[Math.min(list.length-1,Math.max(0,next))].focus();
+};
+initDrop();initProject();initFlows();bindLocalActions();initChecks();initStudio();
 controls();createModules();buildPartials();sourceType('demo');
 const opened=location.hash;
 if(restoreJob()){

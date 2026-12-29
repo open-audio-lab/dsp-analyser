@@ -5,32 +5,31 @@ ob der Browser rechnet oder eine vorbereitete Antwort zeigt.
 
 ## [Klickbaren Prototyp öffnen](prototyp.html)
 
-Die HTML-Datei lokal speichern und im Browser öffnen. Auf GitHub öffnet „Download raw file“ die Datei
-zum Speichern. Der Prototyp läuft offline ohne Server, Startcode, Installation oder persönliche Aufnahme.
-Die lokale Bedienprobe berechnet Pegel, Filterung, Spektren und Töne. Die Chorus-Befunde sind
-Beispieldaten.
+Die HTML-Datei lokal speichern und im Browser öffnen. Auf GitHub öffnet „Download raw file“ die Datei zum
+Speichern. Der Prototyp läuft offline ohne Server, Startcode, Installation oder persönliche Aufnahme.
 
-Die Tonerkennung sucht alle 50 ms bis zu vier gleichzeitige Grundtöne von 82,4 bis 2093 Hz. Ein Ton gilt
-als bestätigt, wenn ihn ein Nachbarfenster im Abstand von höchstens 35 Cent ebenfalls findet. Andere Töne
-erscheinen gestrichelt als unsicher. Das Testsignal gleitet von 380 bis 900 Hz. Im unteren Bereich steigt
-es zwischen zwei Fenstern um mehr als 35 Cent, viele Töne bleiben dort unsicher. Bei Instrumenten können
-starke Obertöne zusätzlich als eigene Töne erscheinen. Tiefere Grundtöne, etwa das D2 eines Cellos mit
-73,4 Hz, liegen außerhalb des Bereichs. Reicht die Auswahl von vier Tönen nicht aus, nennen Anzeige,
-Tabelle und Export die Auswahlgrenze. Nicht ausgewählte Töne und vermutete Grundtöne stehen dort als
-unsichere Alternativen. An den Rändern des Tonbereichs gelten 30 Cent Toleranz. Teiltöne unter −70 dBFS
-bleiben unberücksichtigt.
+Der Prototyp zeigt die Bedienung. Maßgebliche Berechnungen führt das Go-Programm `dsp-analyser` aus. Damit
+sich die Abläufe ausprobieren lassen, rechnet der Browser Pegel, Filterung, Spektren und Töne vereinfacht
+nach. Diese Werte sind keine Messergebnisse. Die Chorus-Befunde sind Beispieldaten.
+
+In der Tonspur sind bestätigte Töne gefüllt und unsichere gestrichelt. Reicht die Auswahl von vier Tönen
+nicht aus, nennen Anzeige, Tabelle und Export die Auswahlgrenze. Nicht ausgewählte Töne und vermutete
+Grundtöne stehen dort als unsichere Alternativen. Die Spur umfasst Grundtöne von 82,4 bis 2093 Hz. Beim
+gleitenden Testsignal und bei Instrumenten mit starken Obertönen erscheinen unsichere oder zusätzliche
+Töne.
 
 ### Bedienwege
 
 Die Navigation trennt die drei Arbeitsschritte von den Werkzeugen. Analyse und Ergebnisse sind erst nach
 einem Auftrag erreichbar.
 
-- **Einrichten** bietet Beispieldatei, eigene WAV-Datei oder Synthesizer. Eigene Dateien sind PCM16 mit 48 kHz,
-  höchstens 30 s lang und 6,5 MB groß. Stereo wird zu Mono gemischt. Bei „Additiv“ die 32 Teiltonpegel
-  bearbeiten, bei „Subtraktiv“ Tiefpass und Resonanz einstellen. Die ADSR-Grafik zeigt zwei Sekunden.
-  Bei einem ungültigen Wert führt „Zum Eingabefeld“ an die betroffene Stelle.
-- **Module** sind Filter, Kompressor, Delay, Tonerkennung sowie Pegel und Spektrum. Der Chorus-Vergleich
-  zeigt Beispieldaten und steht nur für die Beispieldatei ohne aktive Effekte bereit.
+- **Einrichten** bietet Beispieldatei, eigene WAV-Datei oder Synthesizer. Dateien lassen sich auch in das
+  Fenster ziehen. Eigene Dateien sind PCM16 mit 48 kHz, höchstens 30 s lang und 6,5 MB groß. Stereo wird zu
+  Mono gemischt. Bei „Additiv“ die 32 Teiltonpegel bearbeiten, bei „Subtraktiv“ Tiefpass und Resonanz
+  einstellen. Die ADSR-Grafik zeigt zwei Sekunden. Bei einem ungültigen Wert führt „Zum Eingabefeld“ an die
+  betroffene Stelle.
+- **Module** sind Filter, Kompressor, Delay, Tonerkennung sowie Pegel und Spektrum. Der Chorus-Vergleich zeigt
+  Beispieldaten und steht nur für die Beispieldatei ohne aktive Effekte bereit.
 - **Analyse** zeigt Fortschritt und Abbruch. Nach dem Neuladen im selben Tab läuft der Auftrag unter derselben
   Kennung weiter, auch das letzte Ergebnis bleibt erhalten. Der Browser sichert dafür Profil, Stand und eigene
   Samples im Sitzungsspeicher des Tabs. Den bereits verarbeiteten Teil rechnet er beim Fortsetzen erneut.
@@ -38,18 +37,20 @@ einem Auftrag erreichbar.
   Wellenform, Pegel, Spektrum, Töne, Effekte und Chorus teilen eine Zeitachse. Jede Spur lässt sich
   ausblenden. Ein Klick in die Spektrumspur wählt Zeit und Frequenz, ohne Wahl gilt das Maximum im Fenster.
   „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und Status. Der Export enthält Pegel und Spektrum je
-  Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. „Tastatur auf der
-  Zeitachse“ nennt die Tasten für Cursor, Ausschnitt, Zoom und Wiedergabe.
-- **Projekt** ordnet Aufnahmen, Profile und übernommene Läufe in einer Datei, siehe [Projektdatei](#projektdatei).
+  Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. Die Messwerte am
+  Cursor stehen direkt unter der Zeitachse. „Maus und Tastatur auf der Zeitachse“ erklärt die Bedienung.
+- **Projekt** ordnet Aufnahmen, Profile und übernommene Läufe in einer Datei, siehe
+  [Projektdatei](#projektdatei).
 - **FFT & IR** zeigt am Ergebniscursor das Spektrum. „Filter-IR“ verwendet den Filter aus „Einrichten“.
-- **Quellenvergleich** vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen Varianten.
-  Bei anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
-- **Stimmen** simuliert die Ereigniszuordnung. „16 Noten laden“ und danach „Note-on“ prüft den Überlauf.
-  Für den FIFO-Test zweimal dieselbe Note starten und einmal freigeben. Die ältere Stimme geht in Release.
-- **Werkstatt** führt durch die einzelnen Aufgaben. Die Fachfelder behalten beim Aufgabenwechsel
-  ihren Entwurfsstand. Der Rückweg vom lokalen Werkzeug öffnet wieder die zuletzt bearbeitete Aufgabe.
-- **Prüfprotokoll** bietet eine lokale Pegelberechnung und ein manuelles Protokoll für Messungen,
-  Gegenproben und Betriebsbedingungen.
+- **Quellenvergleich** vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen Varianten. Bei
+  anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
+- **Stimmen** simuliert die Ereigniszuordnung. „16 Noten laden“ und danach „Note-on“ prüft den Überlauf. Für
+  den FIFO-Test zweimal dieselbe Note starten und einmal freigeben. Die ältere Stimme geht in Release.
+- **Werkstatt** führt durch die einzelnen Aufgaben. Die Fachfelder behalten beim Aufgabenwechsel ihren
+  Entwurfsstand. Pfeiltasten bewegen den Fokus in der Aufgabenliste. Der Rückweg vom lokalen Werkzeug öffnet
+  wieder die zuletzt bearbeitete Aufgabe.
+- **Prüfprotokoll** bietet eine lokale Pegelberechnung und ein manuelles Protokoll für Messungen, Gegenproben
+  und Betriebsbedingungen.
 
 ### Bedienprobe ausprobieren
 
@@ -76,9 +77,10 @@ den Hop. Nach Korrektur auf 256 Frames lassen sich Fenster und Länge an die FFT
 29 Aufgaben öffnen nach Bestätigung ein vorhandenes Werkzeug. Die Übernahme überträgt die genannten Werte.
 Eine gesperrte Aktion erklärt die lokale Grenze. In den übrigen Aufgaben dient der bestätigte Stand zum
 Vergleichen und Speichern der Einstellungen. Der Rückweg führt zur zuletzt geöffneten Aufgabe derselben
-Seite. Beim Neuladen gehen Formulareingaben und Entwürfe verloren, Auftrag und Projekt bleiben. Der
-Browser fragt nach, solange bestätigte Entwürfe, Prüfnotizen oder Projektänderungen ungesichert sind oder
-sich ein laufender Auftrag nicht sichern ließ. Entwürfe und Prüfnotizen getrennt speichern.
+Seite. Beim Neuladen gehen Entwürfe verloren, Auftrag und Projekt bleiben. „Einrichten“ zeigt danach die
+Einstellungen des Auftrags. Der Browser fragt nach, solange bestätigte Entwürfe, Prüfnotizen oder
+Projektänderungen ungesichert sind oder sich ein laufender Auftrag nicht sichern ließ. Entwürfe und
+Prüfnotizen getrennt speichern.
 
 ### Lokale Gegenproben
 
