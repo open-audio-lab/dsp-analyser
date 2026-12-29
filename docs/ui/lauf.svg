@@ -30,11 +30,12 @@
 <text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
 <text x="784" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
 <text x="884" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<text x="995" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Projekt</text>
 <text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
 <text x="40" y="187" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Analyse überwachen</text>
 <path d="M40 810L1240 810" stroke="#d4dfe3" stroke-width="1" stroke-dasharray="none"/>
 <text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
-<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   2 von 8</text>
+<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   2 von 9</text>
 <text x="425" y="185" text-anchor="start" font-size="17" fill="#425d6c" font-weight="400">Auftrag 42</text>
 <rect x="40" y="219" width="770" height="562" rx="11" fill="#ffffff" stroke="#d4dfe3"/>
 <rect x="828" y="219" width="412" height="562" rx="11" fill="#ffffff" stroke="#d4dfe3"/>

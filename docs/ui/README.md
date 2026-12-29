@@ -40,6 +40,7 @@ einem Auftrag erreichbar.
   „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und Status. Der Export enthält Pegel und Spektrum je
   Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. „Tastatur auf der
   Zeitachse“ nennt die Tasten für Cursor, Ausschnitt, Zoom und Wiedergabe.
+- **Projekt** ordnet Aufnahmen, Profile und übernommene Läufe in einer Datei, siehe [Projektdatei](#projektdatei).
 - **FFT & IR** zeigt am Ergebniscursor das Spektrum. „Filter-IR“ verwendet den Filter aus „Einrichten“.
 - **Quellenvergleich** vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen Varianten.
   Bei anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
@@ -75,9 +76,9 @@ den Hop. Nach Korrektur auf 256 Frames lassen sich Fenster und Länge an die FFT
 29 Aufgaben öffnen nach Bestätigung ein vorhandenes Werkzeug. Die Übernahme überträgt die genannten Werte.
 Eine gesperrte Aktion erklärt die lokale Grenze. In den übrigen Aufgaben dient der bestätigte Stand zum
 Vergleichen und Speichern der Einstellungen. Der Rückweg führt zur zuletzt geöffneten Aufgabe derselben
-Seite. Beim Neuladen gehen Formulareingaben und Entwürfe verloren, der Auftrag bleibt. Der Browser fragt nach,
-solange bestätigte Entwürfe oder Prüfnotizen ungesichert sind oder sich ein laufender Auftrag nicht sichern
-ließ. Entwürfe und Prüfnotizen getrennt speichern.
+Seite. Beim Neuladen gehen Formulareingaben und Entwürfe verloren, Auftrag und Projekt bleiben. Der
+Browser fragt nach, solange bestätigte Entwürfe, Prüfnotizen oder Projektänderungen ungesichert sind oder
+sich ein laufender Auftrag nicht sichern ließ. Entwürfe und Prüfnotizen getrennt speichern.
 
 ### Lokale Gegenproben
 
@@ -123,16 +124,54 @@ Pfad, zum Beispiel `amplitude/11`. Über vier Millionen Spektralwerten entfällt
 lautet dann `incomplete`. Der Ausschnittsexport enthält alle Messfenster, die den gewählten Bereich
 berühren. Die Einstellungen des Auftrags stehen nicht in den Dateien.
 
+## Projektdatei
+
+Eine Projektdatei ist ein JSON-Dokument mit der Endung `.dspproject.json`. Sie nennt jede Datei mit Name, Größe
+und SHA-256-Wert, innerhalb des Projektordners auch mit relativem Pfad. Audiodaten und Ergebnisse bleiben in
+ihren eigenen Dateien. Der Prototyp verändert sie nicht.
+
+1. In „Projekt“ auf „Neues Projekt“ klicken und einen Namen vergeben.
+2. In „Einrichten“ eine eigene WAV-Datei wählen, die Analyse starten und unter „Ergebnisse“ „Ins Projekt
+   übernehmen“ wählen. Der Browser lädt das Ergebnis als JSON herunter. Fehlende Einträge für Aufnahme und
+   Profil kommen automatisch hinzu.
+3. „Projekt speichern“ lädt die Projektdatei herunter. Sie gehört in den Projektordner, die Pfade gelten von
+   dort aus.
+4. Nach „Projekt öffnen“ den Projektordner auswählen. Einträge ohne Pfad brauchen zusätzlich „Dateien zuordnen“
+   oder „Datei auswählen“.
+5. „Lauf wiederholen“ lädt Aufnahme und Einstellungen in „Einrichten“. Den Start löst der Nutzer dort aus.
+
+| Zustand | Bedeutung |
+|---|---|
+| Noch nicht geprüft | Ein Pfad ist eingetragen, der Browser hatte noch keinen Zugriff |
+| Unverändert | Größe und Prüfsumme stimmen überein |
+| Verändert | Der Inhalt weicht vom Eintrag ab |
+| Fehlt | Im gewählten Projektordner liegt keine Datei am eingetragenen Pfad |
+| Pfad fehlt | Kein Pfad ist eingetragen und keine Datei angegeben |
+| Nicht lesbar | Der Browser kann die Datei nicht lesen |
+
+Ein Start gelingt nur mit einer unveränderten Aufnahme. Vor dem Start liest der Browser sie erneut. Einzeln
+gewählte Aufnahmen und heruntergeladene Ergebnisse haben keinen Pfad. Einen Pfad erhält eine Aufnahme über
+die Liste „Aus dem Projektordner“, auch nachträglich bei gleichem Inhalt. Beschädigte Projektdateien und
+Pfade außerhalb des Ordners lehnt der Prototyp mit Grund ab. Das gilt auch für ganze Zahlen, die der Browser
+nicht genau speichern kann.
+
+Bis zum Speichern gelten Änderungen nur im Tab. Nach dem Neuladen ist das Projekt wieder da, die Dateien sind
+dann erneut auszuwählen. Übernehmen lassen sich Läufe mit eigener WAV-Datei. Profile mit fremden Modulen, weiteren
+Dateien oder Zufallswerten bleiben beim Speichern erhalten, sind hier aber nicht ausführbar. RAW-Aufnahmen
+lassen sich anzeigen und prüfen, aber weder eintragen noch analysieren.
+
 ## Statische Ansichten
 
-Acht statische Wireframes zeigen je eine Ansicht mit Beispieldaten. Einrichten, Analyse und Ergebnisse
+Neun statische Wireframes zeigen je eine Ansicht mit Beispieldaten. Einrichten, Analyse und Ergebnisse
 gehören zu demselben Auftrag. Diese drei Bilder stellen die Weboberfläche mit lokalem Dienst dar und
-enthalten daher Abläufe wie die Übertragung, die der Prototyp nicht ausführt. Pegel, Spektrum und Töne
-im Ergebnisbild sowie die Werte der fünf Werkzeugbilder stammen aus dem Prototyp.
+enthalten daher Abläufe wie die Übertragung, die der Prototyp nicht ausführt. Pegel, Spektrum und Töne im
+Ergebnisbild sowie die Werte der ersten fünf Werkzeugbilder stammen aus dem Prototyp. Das Projektbild
+zeigt erdachte Einträge.
 
 - **Arbeitsschritte:** [Einrichten](#einrichten) · [Analyse](#analyse) · [Ergebnisse](#ergebnisse)
 - **Werkzeuge:** [FFT & IR](#fft-und-impulsantwort) · [Quellenvergleich](#quellenvergleich) ·
-  [Stimmen](#stimmen) · [Werkstatt](#werkstatt) · [Prüfprotokoll](#prüfprotokoll)
+  [Stimmen](#stimmen) · [Werkstatt](#werkstatt) · [Prüfprotokoll](#prüfprotokoll) ·
+  [Projekt](#projekt)
 
 ## Einrichten
 
@@ -191,3 +230,10 @@ Oben steht das Ergebnis der Pegelprobe. Darunter liegt ein leerer Prüffall, rec
 eigenen Nachweise.
 
 ![Pegelprobe, Prüffall und eigene Nachweise](pruefprotokoll.svg)
+
+## Projekt
+
+Das Projekt enthält zwei Aufnahmen, ein Profil und einen übernommenen Lauf. Eine Aufnahme liegt außerhalb des
+Projektordners und zeigt „Pfad fehlt“. Der Lauf lässt sich wiederholen, weil seine Aufnahme unverändert ist.
+
+![Projekt mit Aufnahmen, Profil, übernommenem Lauf und Prüfzuständen](projekt.svg)

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="864" viewBox="0 0 1280 864" role="img" aria-labelledby="name detail">
+<title id="name">Projekt</title><desc id="detail">Ein Projekt mit zwei Aufnahmen, einem Profil und einem übernommenen Lauf. Eine Aufnahme hat keinen Pfad.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1280" height="864" rx="0" fill="#f2f6f7" stroke="none"/>
+<rect x="0" y="0" width="1280" height="72" rx="0" fill="#172c3c" stroke="none"/>
+<rect x="42" y="32.0" width="4" height="8" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="48" y="26.5" width="4" height="19" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="54" y="20.0" width="4" height="32" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="60" y="29.0" width="4" height="14" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="66" y="24.0" width="4" height="24" rx="2" fill="#6fdbc3" stroke="none"/>
+<rect x="72" y="31.5" width="4" height="9" rx="2" fill="#6fdbc3" stroke="none"/>
+<text x="92" y="43" text-anchor="start" font-size="22" fill="#ffffff" font-weight="700">DSP-Analyser</text>
+<text x="640" y="42" text-anchor="middle" font-size="14" fill="#c1d9e0" font-weight="600">LOKAL  /  BEISPIELDATEN</text>
+<circle cx="1080" cy="36" r="5" fill="#6fdbc3"/>
+<text x="1095" y="42" text-anchor="start" font-size="16" fill="#ffffff" font-weight="400">Sitzung aktiv</text>
+<rect x="0" y="72" width="1280" height="61" rx="0" fill="#ffffff" stroke="none"/>
+<circle cx="54" cy="102" r="13" fill="#f2f6f7"/>
+<text x="54" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">1</text>
+<text x="74" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Einrichten</text>
+<circle cx="184" cy="102" r="13" fill="#f2f6f7"/>
+<text x="184" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">2</text>
+<text x="204" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Analyse</text>
+<circle cx="300" cy="102" r="13" fill="#f2f6f7"/>
+<text x="300" y="107" text-anchor="middle" font-size="14" fill="#425d6c" font-weight="700">3</text>
+<text x="320" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Ergebnisse</text>
+<path d="M430 84V121" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="452" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">FFT &amp; IR</text>
+<text x="538" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Quellenvergleich</text>
+<text x="694" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Stimmen</text>
+<text x="784" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Werkstatt</text>
+<text x="884" y="107" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Prüfprotokoll</text>
+<path d="M995 131H1050" stroke="#006c64" stroke-width="4" fill="none"/>
+<text x="995" y="107" text-anchor="start" font-size="14" fill="#006c64" font-weight="700">Projekt</text>
+<text x="1240" y="107" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Nur auf diesem Rechner</text>
+<text x="40" y="180" text-anchor="start" font-size="30" fill="#172c3c" font-weight="700">Projekt</text>
+<text x="40" y="206" text-anchor="start" font-size="15" fill="#425d6c" font-weight="400">Aufnahmen, Profile und übernommene Läufe in einer lokalen Datei ordnen.</text>
+<rect x="720" y="164" width="140" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="790.0" y="187" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Projekt öffnen</text>
+<rect x="872" y="164" width="144" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="944.0" y="187" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Neues Projekt</text>
+<rect x="1028" y="164" width="212" height="36" rx="6" fill="#006c64" stroke="#006c64"/>
+<text x="1134.0" y="187" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">Projekt speichern</text>
+<rect x="40" y="224" width="1200" height="122" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="62" y="256" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Chorusvergleich</text>
+<text x="62" y="280" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Revision 3 · Chorusvergleich.dspproject.json</text>
+<rect x="838" y="236" width="192" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="934.0" y="259" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Projekt umbenennen</text>
+<rect x="1042" y="236" width="176" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1130.0" y="259" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Projektnotiz</text>
+<rect x="62" y="294" width="220" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="172.0" y="317" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Projektordner auswählen</text>
+<rect x="290" y="294" width="170" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="375.0" y="317" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Dateien zuordnen</text>
+<text x="478" y="317" text-anchor="start" font-size="14" fill="#006c64" font-weight="600">Geprüft · Unverändert 2 · Pfad fehlt 1</text>
+<rect x="40" y="362" width="592" height="270" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="62" y="394" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Aufnahmen</text>
+<rect x="410" y="374" width="200" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="510.0" y="397" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Aufnahme hinzufügen</text>
+<text x="62" y="438" text-anchor="start" font-size="15" fill="#172c3c" font-weight="700">messung.wav</text>
+<rect x="500" y="420" width="110" height="26" rx="6" fill="#e0f3ed"/>
+<text x="555.0" y="438" text-anchor="middle" font-size="13" fill="#006c64" font-weight="700">Unverändert</text>
+<text x="62" y="460" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">192,0 kB · audio/messung.wav</text>
+<rect x="62" y="472" width="150" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="137.0" y="495" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Datei auswählen</text>
+<rect x="222" y="472" width="80" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="262.0" y="495" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Notiz</text>
+<rect x="312" y="472" width="110" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="367.0" y="495" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Entfernen</text>
+<path d="M62 520H610" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="62" y="546" text-anchor="start" font-size="15" fill="#172c3c" font-weight="700">vergleich.wav</text>
+<rect x="508" y="528" width="102" height="26" rx="6" fill="#fff1df"/>
+<text x="559.0" y="546" text-anchor="middle" font-size="13" fill="#7a400c" font-weight="700">Pfad fehlt</text>
+<text x="62" y="568" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">192,0 kB · kein Pfad eingetragen</text>
+<rect x="62" y="580" width="150" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="137.0" y="603" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Datei auswählen</text>
+<rect x="222" y="580" width="80" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="262.0" y="603" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Notiz</text>
+<rect x="312" y="580" width="110" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="367.0" y="603" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Entfernen</text>
+<rect x="648" y="362" width="592" height="270" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="670" y="394" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Profile</text>
+<rect x="918" y="374" width="300" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1068.0" y="397" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Profil aus „Einrichten“ hinzufügen</text>
+<text x="670" y="438" text-anchor="start" font-size="15" fill="#172c3c" font-weight="700">Pegel und Töne</text>
+<text x="670" y="460" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Pegel und Spektrum: Fenster 1 024 Frames, Schrittweite 256 Frames</text>
+<rect x="670" y="472" width="130" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="735.0" y="495" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Umbenennen</text>
+<rect x="810" y="472" width="110" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="865.0" y="495" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Entfernen</text>
+<path d="M670 520H1218" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="670" y="548" text-anchor="start" font-size="16" fill="#172c3c" font-weight="700">Neuen Lauf vorbereiten</text>
+<rect x="670" y="562" width="190" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="682" y="585" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">messung.wav</text>
+<text x="848" y="585" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<rect x="870" y="562" width="156" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="882" y="585" text-anchor="start" font-size="14" fill="#172c3c" font-weight="600">Pegel und Töne</text>
+<text x="1014" y="585" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">▾</text>
+<rect x="1036" y="562" width="186" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="1129.0" y="585" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">In „Einrichten“ laden</text>
+<rect x="40" y="646" width="1200" height="152" rx="12" fill="#ffffff" stroke="#d4dfe3"/>
+<text x="62" y="676" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">Übernommene Läufe</text>
+<text x="62" y="704" text-anchor="start" font-size="15" fill="#172c3c" font-weight="700">messung.wav · Pegel und Töne</text>
+<rect x="1108" y="686" width="110" height="26" rx="6" fill="#e0f3ed"/>
+<text x="1163.0" y="704" text-anchor="middle" font-size="13" fill="#006c64" font-weight="700">Unverändert</text>
+<text x="62" y="726" text-anchor="start" font-size="13" fill="#425d6c" font-weight="400">Ergebnis prototyp-42.json · 1,2 MB · ergebnisse/prototyp-42.json</text>
+<rect x="62" y="738" width="160" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="142.0" y="761" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Lauf wiederholen</text>
+<rect x="232" y="738" width="150" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="307.0" y="761" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Datei auswählen</text>
+<rect x="392" y="738" width="110" height="36" rx="6" fill="#ffffff" stroke="#9db4bf"/>
+<text x="447.0" y="761" text-anchor="middle" font-size="14" fill="#172c3c" font-weight="700">Entfernen</text>
+<path d="M40 810H1240" stroke="#d4dfe3" stroke-width="1" fill="none"/>
+<text x="40" y="839" text-anchor="start" font-size="14" fill="#425d6c" font-weight="400">Modularer DSP-Analyser    /    Lokale Web-GUI</text>
+<text x="1240" y="839" text-anchor="end" font-size="14" fill="#425d6c" font-weight="400">Wireframe   ·   9 von 9</text>
+</g>
+</svg>
