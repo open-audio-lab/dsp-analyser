@@ -79,6 +79,7 @@ Geräte und gelieferte Erweiterungen über die Adapterbindung ein.
 | Raten, Zeit und Diagnose | ARC-004, ARC-005 | Fällige Ereignisse und positionsgenaue Störungsmeldungen |
 | Virtuelles Messlabor | ARC-018 | Fallkennung, Sollprofil und ausgerichteter Ergebnisvergleich |
 | Lokale Web-GUI | ARC-019, ARC-002 | Modulwahl, Status, Abbruch, Ergebnisabruf und Export |
+| Projektdatei | ARC-003, ARC-015 | Geprüfte Verweise, Aufnahme und Profil für die Planung |
 
 ARC-018 bezeichnet die Prüfsteuerung des Messlabors aus LH-FA-155.a. Sie erzeugt eine definierte
 Anregung, legt das Auswerteprofil fest und betreibt den Prüfling über den regulären Auftragseingang.
@@ -179,7 +180,7 @@ schreibt diese Ereignisse in das Zielformat und meldet das Ergebnis der Rückles
 |---|---|---|---|
 | ARC-013 | Lokale Medien | Dateien und Standardströme für Audio und Berichte | Decoder und Encoder je Formatprofil |
 | ARC-014 | Geräte | Live-Audio und zeitgestempelte Steuerereignisse | Aufnahme- und Ereignisadapter |
-| ARC-015 | Lokale Ressourcen | Patches, Modelle, Sampledaten, Profile und Prüfsummen | Lokale Leser je Dokumentart |
+| ARC-015 | Lokale Ressourcen | Patches, Modelle, Sampledaten, Profile, Projektdateien und Prüfsummen | Lokale Leser je Dokumentart, Schreiber für Projektdateien |
 | ARC-016 | Netzwerk | Optionale Übertragung von Dateien, PCM und Ergebnissen | Explizit aktivierter Transport |
 | ARC-017 | Driven Adapter für Modelle | Auswertung lokal verfügbarer Modelle | Je nach ausgewiesenem Modulprofil |
 
@@ -213,6 +214,7 @@ Für die Lieferpriorität jedes Zweigs gilt das Lastenheft.
 | LH-FA-148 bis LH-FA-155 | Ausführung koordinieren und messen | Zeitraster, Wechsel, Snapshot und Messlabor |
 | LH-FA-156 | Lokale Dateianalyse bedienen | Web-GUI, Fortschritt, Ergebnisanzeige und Export |
 | LH-FA-157 | Erweiterte Werkstatt bedienen | Hörprobe, Klangansicht, Messansicht und lokale Beispiele |
+| LH-FA-158 | Projektdatei verwalten | Verweise prüfen, speichern und Lauf wiederholen |
 
 ### Bedienwege und Portgrenzen
 
@@ -515,6 +517,17 @@ erreicht keinen fachlichen Port. Eine zweite Vergleichsdatei verlässt den Brows
 bearbeitete Fassungen entstehen über CLI oder Bibliothek und gelangen als Datei in den Vergleich. Die
 Ansicht führt die Herkunft Messung, Simulation oder Beispiel an jedem dargestellten Wert mit. Geräte und
 freie Bearbeitung des Patch-Graphen gehören zu anderen Adaptern.
+
+### LH-FA-158 — Projektdatei öffnen und speichern
+
+ARC-002 übersetzt die Projektbefehle der CLI in Aufrufe am Driving Port. ARC-003 prüft Aufbau, Kennungen und
+Verweise und plant aus Aufnahme und Profil eines Eintrags einen regulären Auftrag. ARC-015 liest und ersetzt die Datei
+über den Driven Port und liefert Größe und Prüfsumme verwiesener Dateien. ARC-004 führt den Auftrag ohne Kenntnis des
+Projekts aus.
+
+Im Browser bleibt das Projekt Zustand der Präsentation in ARC-019. Der HTTP-Adapter erhält nur Aufnahme und
+Auftragsprofil. Sitzung und Ergebnisablage der lokalen Dateianalyse bleiben unverändert. Aufbau, Speichern und
+Verweiszustände folgen SPEC-110.
 
 ### LH-FA-02, LH-FA-04 und LH-FA-29 — Verbrauch und Ausgabe getrennt bestätigen
 
