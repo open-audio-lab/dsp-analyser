@@ -14,7 +14,10 @@
 **Schärft:** [`SPEC-002`](../../../spec/specification.md#spec-002--audioblock),
 [`SPEC-059`](../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests),
 [`LH-FA-51.a`](../../../spec/specification.md#lh-fa-51a--adaptive-auswahl-und-verfeinerung-von-hypothesen),
-[`LH-FA-70.a`](../../../spec/specification.md#lh-fa-70a--modellierung-analoger-nichtidealitäten)
+[`LH-FA-70.a`](../../../spec/specification.md#lh-fa-70a--modellierung-analoger-nichtidealitäten),
+[`SPEC-001`](../../../spec/specification.md#spec-001--modulprofil-und-auftrag),
+[`SPEC-110`](../../../spec/specification.md#spec-110--projektdatei),
+[Architektur §2, Hexagonale Architektur](../../../spec/architecture.md#hexagonale-architektur)
 
 **Regeln:** Baseline-Regelwerk `modul-04-adrs.md` §Ziel-Form: ADR (MADR).
 
@@ -41,13 +44,16 @@ Vier Eigenschaften von Go wirken darauf ein:
 Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in fester logischer Reihenfolge**.
 
 - **Zahlenformat:** Audioblöcke tragen Float32. Berechnungen und Zustände verwenden float64. Gerundet wird
-  einmal beim Schreiben in den Ausgabeblock.
+  einmal beim Schreiben in den Ausgabeblock. Das Paket der Umwandlung liest aus einem Block nach float64 und
+  schreibt aus float64 in einen Block, andere Ziele in Float32 bietet es nicht an. Verzögerungsspeicher und
+  Verläufe halten float64. Blöcke puffern nur ARC-004 und ARC-005, die darauf nicht rechnen.
 - **Zufall in Berechnungen:** Jede Verwendung in Analyse, Suche, Rendering und Messanregung erhält eine eigene
   PCG-Quelle aus `math/rand/v2`. Die globale Quelle des Pakets und die Uhrzeit sind hier als Zufallsquelle
   ausgeschlossen.
 - **Gebundene Seeds:** Der Auftrag bindet seine Seeds nach
-  [`SPEC-001`](../../../spec/specification.md#spec-001--modulprofil-und-auftrag) je Seedkennung. Der
-  Verwendungszweck nennt genau eine Seedkennung. Projektdatei und Modellexport führen Seedkennung und
+  [`SPEC-001`](../../../spec/specification.md#spec-001--modulprofil-und-auftrag) je Seedkennung, wie sie
+  [`SPEC-110`](../../../spec/specification.md#spec-110--projektdatei) in `seeds` führt.
+  Der Verwendungszweck nennt genau eine Seedkennung. Projektdatei und Modellexport führen Seedkennung und
   gebundenen Wert, nicht den abgeleiteten Startwert.
 - **Seed-Ableitung:** Die Felder sind in fester Folge die Kennung `dsp-seed-v1`, die Seedkennung, der gebundene
   Seed, der Verwendungszweck und die stabilen Kennungen in der Reihenfolge, die der Verwendungszweck
@@ -100,12 +106,15 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
 | Go-Test | Die ersten Werte der Zufallsfolge zu festen Kennungen stimmen mit abgelegten Sollwerten überein. Modul „1“ mit Stimme „12“ und Modul „11“ mit Stimme „2“ ergeben verschiedene Folgen. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Importprüfung | `math/rand/v2` wird nur im Paket der Seed-Ableitung importiert, `math/rand` nirgends. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Typprüfung mit `go/types` | Unter `src/hexagon` gibt es außerhalb des Pakets der Umwandlung keine Rechenoperation mit einem Operanden, dessen zugrunde liegender Typ `float32` oder `complex64` ist, und keine Umwandlung in diese Typen. Das gilt auch für abgeleitete und benannte Typen sowie für Typparameter, die sie zulassen. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Typprüfung mit `go/types` | Unter `src/hexagon/services` enthält der Typ keiner Variablen und keines Feldes `float32` oder `complex64`, ausgenommen die Blocktypen des Modells. Felder und Paketvariablen mit Blocktyp gibt es nur in den Paketen von ARC-004 und ARC-005. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | besteht nicht, entsteht mit dem ersten Produktcode |
 
 Die Typprüfung wertet den ermittelten Typ jedes Ausdrucks aus, nicht seinen Namen im Quelltext. Der
-Gegenversuch ist ein Filterzustand, der seinen Typ aus einem Blockwert ableitet: Er wird gemeldet. Lesen und
-Kopieren von Blockwerten bleibt ohne Befund.
+Gegenversuche sind ein Filterzustand, der seinen Typ aus einem Blockwert ableitet, und ein Echo, das seinen
+Verlauf als `[]float32` führt: Beide werden gemeldet. Lesen und Schreiben über das Paket der Umwandlung bleibt
+ohne Befund. Eine lokale Blockvariable, die eine Schleife als Speicher missbraucht, erfasst die Prüfung nicht,
+dafür bleibt das Review zuständig.
 
 ## Re-Evaluierungs-Trigger
 
