@@ -65,11 +65,13 @@ Wir wählen **zwei Verdrahtungen mit je einem eigenen Startprogramm**.
 | Tooling | Regel | Make-Target |
 |---|---|---|
 | Go-Compiler mit `CGO_ENABLED=0` | Core baut, seine Tests bestehen. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Auswertung von `go list -deps` mit `CGO_ENABLED=1` | Alle Adapterpakete und Fremdmodule, die das Startprogramm von Core erreicht, stehen in der Erlaubnisliste. Kein Paket außerhalb der Standardbibliothek enthält CGO-Dateien. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Auswertung von `go list -deps` mit `CGO_ENABLED=1` | Kein Paket außerhalb der Standardbibliothek, das Core erreicht, importiert `os/exec` oder `plugin`. Core startet damit weder Python noch ein anderes Programm. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Auswertung von `go list -deps` | Alle Adapterpakete und Fremdmodule, die das Startprogramm von Core erreicht, stehen in der Erlaubnisliste. Kein Paket außerhalb der Standardbibliothek enthält CGO-Dateien. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Auswertung von `go list -deps` und Typprüfung mit `go/types` | Kein Paket außerhalb der Standardbibliothek, das Core erreicht, importiert `os/exec` oder `plugin` oder verwendet `os.StartProcess`, `syscall.StartProcess`, `syscall.ForkExec` oder `syscall.Exec`. | besteht nicht, entsteht mit dem ersten Produktcode |
 
-Die Auswertung läuft mit eingeschaltetem CGO, weil Go Dateien mit CGO sonst übergeht und die Abhängigkeit
-unbemerkt bliebe. Direkte Prozessstarts über `syscall` erfasst sie nicht, dafür bleibt das Review zuständig.
+Beide Auswertungen laufen je Zielplattform mit `CGO_ENABLED=0` und mit `CGO_ENABLED=1`, ein Befund in einem Lauf
+genügt. Ohne CGO entspricht der Graph dem gebauten Programm. Mit CGO werden auch Dateien sichtbar, die Go sonst
+übergeht. Prozessstarts über rohe Systemaufrufe oder Assembler erfasst die Prüfung nicht, dafür bleibt das
+Review bei jeder Aufnahme in die Erlaubnisliste zuständig.
 
 ## Re-Evaluierungs-Trigger
 

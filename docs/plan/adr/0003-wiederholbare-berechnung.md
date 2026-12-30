@@ -8,7 +8,8 @@
 
 **Bezug:** [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--reproduzierbarkeit),
 [`LH-QA-30`](../../../spec/lastenheft.md#lh-qa-30--profilinteroperabilität-und-reproduzierbarkeit),
-[`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build)
+[`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build),
+[ADR-0001](0001-schichten-und-go-pakete.md)
 
 **Schärft:** [`SPEC-002`](../../../spec/specification.md#spec-002--audioblock),
 [`SPEC-059`](../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests),
@@ -41,11 +42,16 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
 
 - **Zahlenformat:** Audioblöcke tragen Float32. Berechnungen und Zustände verwenden float64. Gerundet wird
   einmal beim Schreiben in den Ausgabeblock.
-- **Zufall in Berechnungen:** Jede Verwendung in Analyse, Suche und Rendering erhält eine eigene PCG-Quelle
-  aus `math/rand/v2`. Die globale Quelle des Pakets und die Uhrzeit sind hier als Zufallsquelle ausgeschlossen.
-- **Seed-Ableitung:** Die Felder sind in fester Folge die Kennung `dsp-seed-v1`, der Auftragsseed, der
-  Verwendungszweck und die stabilen Kennungen in der Reihenfolge, die der Verwendungszweck festlegt, etwa
-  Patch, Modul, Stimme und Kornindex. Jedes Feld ist UTF-8-Text, Ganzzahlen stehen dezimal ohne führende
+- **Zufall in Berechnungen:** Jede Verwendung in Analyse, Suche, Rendering und Messanregung erhält eine eigene
+  PCG-Quelle aus `math/rand/v2`. Die globale Quelle des Pakets und die Uhrzeit sind hier als Zufallsquelle
+  ausgeschlossen.
+- **Gebundene Seeds:** Der Auftrag bindet seine Seeds nach
+  [`SPEC-001`](../../../spec/specification.md#spec-001--modulprofil-und-auftrag) je Seedkennung. Der
+  Verwendungszweck nennt genau eine Seedkennung. Projektdatei und Modellexport führen Seedkennung und
+  gebundenen Wert, nicht den abgeleiteten Startwert.
+- **Seed-Ableitung:** Die Felder sind in fester Folge die Kennung `dsp-seed-v1`, die Seedkennung, der gebundene
+  Seed, der Verwendungszweck und die stabilen Kennungen in der Reihenfolge, die der Verwendungszweck
+  festlegt, etwa Patch, Modul, Stimme und Kornindex. Jedes Feld ist UTF-8-Text, Ganzzahlen stehen dezimal ohne führende
   Nullen. Vor jedem Feld steht seine Bytelänge als vorzeichenlose 64-Bit-Zahl, höchstwertiges Byte zuerst.
   Über diese Bytefolge läuft SHA-256. Die Bytes 0 bis 7 bilden den ersten, die Bytes 8 bis 15 den zweiten
   Startwert der PCG-Quelle, jeweils mit dem höchstwertigen Byte zuerst.
@@ -61,6 +67,9 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
   CPU-Modell. `GOAMD64` ist auf `v1` festgelegt, damit der Compiler auf amd64 für jede CPU denselben Code
   erzeugt. Zwischen verschiedenen CPU-Modellen und Architekturen gelten die fachlichen Toleranzen der
   Qualitätsziele.
+- **Ort:** Seed-Ableitung, Zerlegung mit Zusammenführung und Umwandlung zwischen Float32 und float64 liegen
+  in je einem Paket unter `src/hexagon/model`. Dienste und Adapter dürfen das Modell nach Architektur §2
+  importieren, auch das Messlabor. Die drei Pakete greifen auf keine Dateien, Geräte oder Dienste zu.
 
 ## Verglichene Alternativen
 
@@ -80,9 +89,8 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
   Grenzen aus [`SPEC-026`](../../../spec/specification.md#spec-026--betriebsgrenzen).
 - Negativ: Ein Wechsel der Go-Version oder des CPU-Modells kann Ergebnisse in den letzten Stellen ändern und
   ist als Änderung der Umgebung zu behandeln. Vergleiche auf Identität brauchen denselben Rechnertyp.
-- Folgepflicht: Seed-Ableitung, Zerlegung mit Zusammenführung und Umwandlung zwischen Float32 und float64
-  liegen in je einem gemeinsamen Paket. Feste Sollwerte der
-  Zufallsfolgen machen eine Änderung durch eine neue Go-Version sichtbar.
+- Negativ: Das Modell enthält neben Fachtypen drei Pakete mit Rechenregeln, die mehrere Schichten brauchen.
+- Folgepflicht: Feste Sollwerte der Zufallsfolgen machen eine Änderung durch eine neue Go-Version sichtbar.
 
 ## Fitness Function (falls maschinell prüfbar)
 
@@ -91,8 +99,13 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
 | Go-Test | Derselbe Auftrag liefert mit `GOMAXPROCS` 1, 3 und 4 nach dem Vergleich aus SPEC-059 dieselben fachlichen Daten. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Go-Test | Die ersten Werte der Zufallsfolge zu festen Kennungen stimmen mit abgelegten Sollwerten überein. Modul „1“ mit Stimme „12“ und Modul „11“ mit Stimme „2“ ergeben verschiedene Folgen. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Importprüfung | `math/rand/v2` wird nur im Paket der Seed-Ableitung importiert, `math/rand` nirgends. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Prüfung am Syntaxbaum | Unter `src/hexagon/services` steht der Typ `float32` nur im Paket der Umwandlung, `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Typprüfung mit `go/types` | Unter `src/hexagon` gibt es außerhalb des Pakets der Umwandlung keine Rechenoperation mit einem Operanden, dessen zugrunde liegender Typ `float32` oder `complex64` ist, und keine Umwandlung in diese Typen. Das gilt auch für abgeleitete und benannte Typen sowie für Typparameter, die sie zulassen. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | besteht nicht, entsteht mit dem ersten Produktcode |
+
+Die Typprüfung wertet den ermittelten Typ jedes Ausdrucks aus, nicht seinen Namen im Quelltext. Der
+Gegenversuch ist ein Filterzustand, der seinen Typ aus einem Blockwert ableitet: Er wird gemeldet. Lesen und
+Kopieren von Blockwerten bleibt ohne Befund.
 
 ## Re-Evaluierungs-Trigger
 
