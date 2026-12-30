@@ -207,7 +207,7 @@ input[type="range"]{min-width:0}
 #modules summary{cursor:pointer;font-weight:650;font-size:15px;padding:9px 2px}
 #modules summary small{float:right;font-weight:500;color:var(--sub);line-height:1.6}
 #modules summary small.on{color:var(--accent);font-weight:700}
-.mod .tag{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid var(--edge);border-radius:5px;background:#fff;color:var(--sub);font-size:12px;font-weight:500}
+.mod .tag,.extra .tag,#soundExtras h3 .tag{display:inline-block;margin-left:7px;padding:0 6px;border:1px solid var(--edge);border-radius:5px;background:#fff;color:var(--sub);font-size:12px;font-weight:500}
 @media(min-width:1100px){#plan{max-height:34vh;overflow:auto;border-block:1px solid var(--edge)}}
 #setup .editor{grid-template-columns:minmax(0,46%) minmax(0,1fr)}
 @media(max-width:720px){#setup .editor{grid-template-columns:minmax(0,1fr)}}
@@ -270,6 +270,19 @@ header .session button:hover:enabled{background:#29475a}
 #partialSliders label{display:grid;justify-items:center;gap:4px;padding-block:6px;border-radius:4px;background:#eef5f7;font-size:12px}
 #partialSliders input{writing-mode:vertical-lr;direction:rtl;height:96px;width:26px;accent-color:var(--accent)}
 #partialSliders label:has(input:disabled){opacity:.52}
+.extra{border:1px solid var(--edge);border-radius:8px;padding:10px 12px;margin-top:8px}
+.extra summary{cursor:pointer;font-weight:650;overflow-wrap:anywhere}
+.extra summary small{color:var(--accent);font-weight:500}
+.extraFields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin:12px 0}
+.extraFields label{display:grid;align-content:end;gap:5px;font-size:14px}
+.extraFields input,.extraFields select{width:100%;min-width:0}
+.extraError{margin:0;color:#962a26}
+.extraError:empty{display:none}
+.extraList{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.extraList button{width:100%;text-align:left;font-size:14px;overflow-wrap:anywhere}
+.extra svg{display:block;width:100%}
+.extra h4{margin:14px 0 4px}
+#soundExtras{margin-top:18px}
 #partials{border:1px solid var(--edge);padding:12px;margin:12px 0;border-radius:8px}
 @media(max-width:840px){#partialSliders{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:430px){#partialSliders{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -280,6 +293,7 @@ header .session button:hover:enabled{background:#29475a}
 #taskSearch{font:inherit;padding:9px;border:1px solid var(--edge);border-radius:8px}
 #studio label{display:grid;gap:4px;font-size:14px}
 #studio .actions{align-items:end}
+#accessInfo{padding:12px 14px;border-left:4px solid var(--model);background:var(--bg);font-size:14px}
 #taskTitle,#setting,#shortcuts:not(:empty){margin:6px 0 18px}
 .scenario{padding:18px;background:var(--bg);border-radius:10px;margin-bottom:16px}
 .scenario strong{color:var(--model)}
@@ -520,7 +534,7 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
         <div class="between"><h2>Eingang</h2><span class="status">Lokal · offline</span></div>
         <div class="row tabs" id="sources">
           <button data-source="demo">Beispieldatei</button>
-          <button data-source="file">Eigene WAV-Datei</button>
+          <button data-source="file">Eigene Audiodatei</button>
           <button data-source="synth">Synthesizer</button>
         </div>
         <div id="sourceDemo">
@@ -528,8 +542,8 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
           <p class="notice">Technisches Testsignal mit gleitendem Ton und drei vorbereiteten Chorus-Befunden.</p>
         </div>
         <div id="sourceFile" hidden>
-          <label for="wav">WAV- oder RAW-Datei auswählen oder in das Fenster ziehen</label>
-          <input id="wav" type="file" accept=".wav,.raw,.pcm,audio/wav">
+          <label for="wav">WAV-, FLAC-, MP3- oder RAW-Datei auswählen oder in das Fenster ziehen</label>
+          <input id="wav" type="file" accept=".wav,.flac,.mp3,.raw,.pcm,audio/wav,audio/flac,audio/mpeg">
           <form id="rawForm" hidden novalidate>
             <strong id="rawName"></strong>
             <p class="notice">RAW-Dateien enthalten keine Angaben zum Format. Bytefolge: Little Endian.</p>
@@ -541,6 +555,7 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
           </form>
           <button id="stereoExample">Stereo-Beispiel laden</button>
           <p class="notice">Im Prototyp: PCM 16 Bit, Mono oder Stereo, 48 kHz, maximal 30 s.
+          FLAC und MP3 dekodiert das Programm <code>dsp-analyser</code>, der Prototyp zeigt dafür nur die Rückmeldung.
           Stereo läuft als Mono-Mischung, das Ergebnis zeigt auf Wunsch jeden Kanal.</p>
         </div>
         <div id="sourceSynth" hidden>
@@ -564,6 +579,11 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
 <svg id="envPlot" role="img" aria-label="Lautstärkehüllkurve über zwei Sekunden" viewBox="0 0 640 98"></svg>
           <small id="envText"></small>
           <div class="actions"><button id="soundPlay">Vorschau anhören</button><small id="soundState" role="status"></small></div>
+          <section id="soundExtras" aria-labelledby="soundExtrasTitle">
+            <h3 id="soundExtrasTitle">Weitere Klangbausteine <span class="tag">Bedienprobe</span></h3>
+            <p class="notice">Diese Werte zeigen die Bedienung. Der Browser rechnet damit nicht, Vorschau und Auftrag
+            enthalten sie nicht. Sie gelten bis zum Neuladen der Seite.</p>
+          </section>
         </div>
       </section>
       <section>
@@ -924,6 +944,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
       <small id="pathLabel"></small>
       <h2 id="taskTitle" tabindex="-1"></h2>
       <div id="shortcuts" class="actions"></div>
+      <p id="accessInfo" hidden></p>
       <p class="notice" id="localToolInfo"></p>
       <p id="sessionGuide" hidden>Der folgende Fall spielt Verbindungen und Fehler unabhängig vom
       lokalen Dateiwerkzeug durch. Beide lassen sich getrennt starten.</p>
@@ -943,7 +964,7 @@ Gleichstände teilen denselben Rang. Kleinere Werte bedeuten geringere Abweichun
       </details>
       <details id="runHistory" hidden>
         <summary>Lokale Laufdiagnose</summary>
-        <p>Letzter lokaler Auftrag · Während einer neuen Analyse bleibt die Werkstatt gesperrt.</p>
+        <p>Letzter lokaler Auftrag · Die Werkstatt bleibt während einer Analyse bedienbar. Werte lassen sich nach dem Abschluss übertragen.</p>
         <div id="runSummary"></div>
         <div id="runEvents"></div>
         <button id="returnJob">Laufansicht öffnen</button>
@@ -2148,7 +2169,7 @@ const blocks=[
  {id:'filterBank',name:'Filter',info:'Zweipoliger digitaler Filter. Höheres Q betont die Grenzfrequenz.',fields:[
   ['mode','Filtertyp',['Tiefpass','Hochpass','Bandpass','Kerbfilter'],'Tiefpass'],
   ['cutoff','Grenz- oder Mittenfrequenz','Hz',20,20000,1200,1],['q','Güte Q','',0.1,10,0.7,0.1]]},
- {id:'comp',name:'Kompressor',info:'Peak-Detektor mit hartem Knie. Attack und Release glätten die Absenkung.',fields:[
+ {id:'comp',name:'Kompressor',terms:'Detektor RMS Hold Knie Absenkung',info:'Peak-Detektor mit hartem Knie. Attack und Release glätten die Absenkung.',fields:[
   ['threshold','Schwelle','dBFS',-60,0,-24,1],['ratio','Ratio',': 1',1,20,4,0.5],
   ['atk','Attack','ms',0,200,10,1],['rel','Release','ms',0,1000,90,1],
   ['makeup','Aufholverstärkung','dB',0,12,0,1]]},
@@ -2414,7 +2435,7 @@ function profile(){
     error='Für maximal 30 000 Fenster bitte die Schrittweite auf mindestens '+Math.ceil(media.length/30000)+' Frames erhöhen.';faulty='hop';
   }
   if(!enabled.size){error='Bitte mindestens ein Modul auswählen.';faulty=''}
-  if(kind==='file'&&!localInput&&!error){error=inputNote||'Bitte eine gültige WAV-Datei auswählen.';faulty='wav'}
+  if(kind==='file'&&!localInput&&!error){error=inputNote||'Bitte eine gültige Audiodatei auswählen.';faulty='wav'}
   return {values,summary,error,faulty,modules:Array.from(enabled),kind};
 }
 function describe(target,profile){
@@ -2517,6 +2538,13 @@ async function loadWav(file,{keep=false,note=''}={}){
   byId('rawForm').hidden=true;
   if(/\.(raw|pcm)$/i.test(file.name))return askRaw(file);
   const attempt=++readID,before=keep?localInput:null;
+  const packed=file.name.match(/\.(flac|mp3)$/i)?.[1].toUpperCase();
+  if(packed){
+    if(!before)localInput=null;
+    inputNote=[file.name+' · '+packed+' erkannt. Das Dekodieren übernimmt das Programm dsp-analyser. Im Prototyp bitte eine WAV-Datei oder die Beispieldatei wählen.',
+      before?'Es gilt weiter '+before.name+'.':'',note].filter(Boolean).join(' ');
+    return preview();
+  }
   inputNote=note;
   if(!before)localInput=null;
   preview();
@@ -3509,8 +3537,8 @@ byId('exportClose').onclick=()=>closeExport();
 byId('dry').onclick=()=>setSignal(true);
 byId('processed').onclick=()=>setSignal(false);
 byId('wav').onchange=e=>loadWav(e.target.files[0]);
-byId('defaults').onclick=()=>resetModule(blocks.find(m=>m.id===editor));
-byId('synthDefault').onclick=()=>{resetModule(blocks[0]);harmonics(1)};
+byId('defaults').onclick=()=>{resetModule(blocks.find(m=>m.id===editor));resetExtras('fields-'+editor)};
+byId('synthDefault').onclick=()=>{resetModule(blocks[0]);harmonics(1);resetExtras(undefined)};
 for(const btn of byId('sources').querySelectorAll('button'))btn.onclick=()=>sourceType(btn.dataset.source);
 byId('demoResults').onclick=()=>{
   if(running()||!linked)return;
@@ -3975,7 +4003,7 @@ Echozeiten|Echofolge|Einfach=120 ms;Mehrfach=120 und 240 ms
 Hall erkennen|Raum|Klein=Abklingen 0,4 s;Groß=Abklingen 2,1 s
 Verzerrung erkennen|Kennlinie|Symmetrisch=Ungerade Harmonische;Asymmetrisch=Auch gerade Harmonische
 Effektkombination|Suchraum|Einzeleffekt=Restmodulation offen;Zwei Effekte=Chorus und Tremolo
-Stereobreite|Kanäle|Links und rechts=Breite 64 % · Versatz 3 ms;Mono=Breite unbestimmt
+Stereobreite|Kanäle|Links und rechts=Breite 64 % · Versatz 3 ms;Mono=Breite unbestimmt;Nassanteil=32 % der Mischung;Stimmenzahl=Zwei unterscheidbare Kopien;Dichter Chorus=Mehr als vier Stimmen
 Zeitachsen koppeln|Cursor|500 ms=Messung und Modell sichtbar;1500 ms=Messlücke bleibt sichtbar
 Refrain finden|Mindestwiederholungen|2=Abschnitte A und C;3=Kein Treffer
 #Medien und Berichte
@@ -4014,9 +4042,9 @@ Suchraum begrenzen|Vorgabe|Quelle fest=Nur Filter variabel;Filter gesperrt=Nur Q
 #Klangerzeugung
 Analoges Modell|Signalweg|VCO → VCF → VCA=Geformter Sägezahn;Rauschen → VCF=Bandbegrenztes Rauschen
 Digitale Quelle|Verfahren|Additiv=Teiltonsummen;Subtraktiv=Gefiltertes Rohsignal;Hybrid=Zwei Zweige
-Oszillator einstellen|Form|Sinus=Eine Spektrallinie;Puls 50 %=Ungerade Teiltöne;Rauschen=Breitbandig
+Oszillator einstellen|Form|Sinus=Eine Spektrallinie;Puls 50 %=Ungerade Teiltöne;Rauschen=Breitbandig;Hard Sync=Phase springt mit dem Führungsoszillator
 Modulation|Verfahren|AM=Träger und Seitenbänder;FM=Frequenzhub;PM=Phasenhub;Ringmodulation=Summe und Differenz
-Teiltöne formen|Modus|Additiv=32 Pegel;Subtraktiv=Quelle mit Tiefpass
+Teiltöne formen|Modus|Additiv=32 Pegel;Subtraktiv=Quelle mit Tiefpass;Inharmonisch=Teilton 3 beim 3,01-fachen Grundton
 Wavetable|Position|Anfang=Erste Tabelle;Mitte=Interpolation 50 %;Ende=Letzte Tabelle
 Sample und Körner|Wiedergabe|Loop=Schleifenbereich 0,2–0,6 s;Granular=40 ms pro Korn
 Resonanzkörper|Modell|Saite=Waveguide mit Rücklauf;Platte=Zwölf Moden
@@ -4058,7 +4086,7 @@ Wortbreite reduzieren|Profil|TPDF=16 Bit · Seed 17;Noise Shaping=Fehler in hohe
 Teiltöne verfolgen|Zuordnung|Harmonisch=Vier ganzzahlige Verhältnisse;Inharmonisch=Dritter Teilton um 14 Cent erhöht
 Formanten messen|LPC-Ordnung|12=Zwei stabile Maxima;24=Drittes Maximum unsicher
 Mel und MFCC|Darstellung|Mel=40 Frequenzbänder;MFCC=13 Koeffizienten je Fenster
-Klangfarbe messen|Merkmal|Schwerpunkt=1280 Hz;Flachheit=0,23;Roll-off=4100 Hz
+Klangfarbe messen|Merkmal|Schwerpunkt=1280 Hz;Flachheit=0,23;Roll-off=4100 Hz;Spektraler Fluss=0,08 je Fenster;Bandenergie=62 % unter 500 Hz
 Anschläge finden|Ansicht|Onsets=3 Ereignisse;Trennung=Harmonische und perkussive Spur
 Rauschprofil|Auswahl|Pause=Profil aus 4800 Frames;Modulation=Maximum bei 6 Hz;Leere Auswahl=Intervall erforderlich
 Aufnahmen abgleichen|Verfahren|Fingerprint=Treffer ab 1,25 s;Ähnlichkeit=Distanz 0,14
@@ -4074,7 +4102,7 @@ Dynamik zurückgewinnen|Abschnitt|Komprimiert=Expansion möglich;Hart begrenzt=S
 Raumantwort messen|Anregung|Impuls=Direktschall nach 144 Frames;Sweep=Übertragungsfunktion im Nutzband;MLS=Korrelation mit Referenz;Referenz fehlt=Paar unvollständig
 Nachhall untersuchen|Maß|RT60=1,2 s;EDT=0,9 s;Faltung=Nachlauf bis 2 s
 Raum korrigieren|Ziel|Enthallung=Späte Energie reduziert;Entfaltung=Inverse stabilisiert;Korrektur=Anhebung auf 6 dB begrenzt
-Stereobild prüfen|Ansicht|L und R=Korrelation 0,82;Mid/Side=Seite −20 dBFS;Pan=Mitte
+Stereobild prüfen|Ansicht|L und R=Korrelation 0,82;Mid/Side=Seite −20 dBFS;Pan=Mitte;Balance=2 % nach links;Pegeldifferenz=0,4 dB;Laufzeitdifferenz=3 Frames;Mono-Kompatibilität=0,6 dB Verlust in der Summe
 Räumlich rendern|Verfahren|HRIR=Zwei Ohrsignale;Ambisonics=Vier Kanäle erster Ordnung
 Richtung schätzen|Geometrie|Linear=Azimut 30° · Spiegelrichtung offen;Dreieck=Hauptkeule bei 30°
 #Zeit und Tonhöhe
@@ -4101,7 +4129,7 @@ Stimmung und Ausdruck|Quelle|Stimmtabelle=Individuelle Centwerte;MPE=Kanal je St
 Arpeggiator|Richtung|Aufwärts=Aufsteigende Ereignisfolge;Wechsel=Richtungswechsel am Rand
 #Qualität und Reparatur
 Rekonstruktion bewerten|Auflösung|Kurz=Transientenfehler 0,08;Lang=Spektralfehler 0,03
-Lautheit messen|Anzeige|Integriert=−18 LUFS;Kurzzeit=−16 LUFS;Momentan=−14 LUFS;True Peak=−1,2 dBTP
+Lautheit messen|Anzeige|Integriert=−18 LUFS;Kurzzeit=−16 LUFS;Momentan=−14 LUFS;True Peak=−1,2 dBTP;Lautheitsdifferenz=+5 LU gegenüber −23 LUFS
 Maskierung|Skala|Bark=Oberhalb der Schwelle;ERB=Zwei betroffene Hörbänder
 Fehler lokalisieren|Dimension|Zeit=Einsatz 3 ms zu spät;Raum=Richtung 8° versetzt
 Referenzqualität|Metrik|SNR=38 dB;SDR=24 dB;SI-SDR=27 dB
@@ -4111,7 +4139,7 @@ Klicks reparieren|Ereignis|Einzelklick=8 Samples interpoliert;Knistern=12 kurze 
 Defekte reparieren|Fehler|Clipping=4 begrenzte Spitzen;Dropout=3 ms ersetzt
 Luftstöße reduzieren|Störung|Wind=Tiefband gedämpft;Plosiv=Lokaler Eingriff bei 0,4 s
 Band ergänzen|Ziel|Hochton=Ab 8 kHz geschätzt;Quantisierungsrauschen=Restanteil ausgewiesen
-Verzerrung messen|Verfahren|THD=5 %;THD+N=6,25 %;IMD=Zweitonmessung 0,8 %
+Verzerrung messen|Verfahren|THD=5 %;THD+N=6,25 %;IMD=Zweitonmessung 0,8 %;Gleichanteil=0,2 % FS;Peak=−1,4 dBFS;Clippingquote=0,03 % der Frames;Quantisierung=16 Bit;Rauschboden=−92 dBFS
 #Betrieb und Messlabor
 Ratenübergang prüfen|Zweig|Halbe Rate=24 kHz · Zeitbasis erhalten;Doppelte Rate=96 kHz · Zeitbasis erhalten
 Kanäle synchronisieren|Ausgleich|Aus=Versatz 48 Frames;Ein=Restversatz 0 Frames
@@ -4388,7 +4416,7 @@ Echozeiten|A|Echo-Suchintervall wählen|Wiederholungen mit Abstand und Stärke|A
 Hall erkennen|A|Abklingabschnitt markieren|Hallbefund und Abklingdauer|Abgeschnittenen Nachlauf kennzeichnen|Abklingfenster (s):2,0.1,10;Band:Gesamt/Mitten
 Verzerrung erkennen|A|Anregung und Auswerteband festlegen|Verzerrungshinweise mit Spektralbezug|Übersteuerung der Quelle als Störung melden|Testsignal:Sinus/Unbekannt;Messgrenze (Hz):16000,100,23000
 Effektkombination|A|Effektfamilien gemeinsam prüfen|Einzelurteile und kombinierter Status|Widersprüchliche Befunde nebeneinander erhalten|Familien:Modulation und Delay/Alle;Stufen:2,1,8
-Stereobreite|A|Kanalpaar und erweitertes Chorus-Profil wählen|Breite und kanalbezogene Modulation|Bei Mono räumliche Aussage sperren|Paar:L und R/Mitte und Seite;Darstellung:Breite/Korrelation
+Stereobreite|A|Kanalpaar und erweitertes Chorus-Profil wählen|Breite und kanalbezogene Modulation|Bei Mono räumliche Aussage sperren|Paar:L und R/Mitte und Seite;Darstellung:Breite/Korrelation/Nassanteil/Stimmenzahl
 Zeitachsen koppeln|V|Cursor setzen, Messung und Simulation überlagern|Synchrone Spuren und Verzögerungskurve|Bei Lücke nur das Modell fortzeichnen|Rate (Hz):1.5,0.1,5;Tiefe (ms):4,1,5;Verzögerung (ms):20,10,30
 Refrain finden|A|Mindestlänge und Wiederholungen wählen|Anspringbare Refrainsegmente|Bei fehlender Wiederholung leere Trefferliste zeigen|Mindestdauer (s):4,1,60;Wiederholungen:2,2,10
 Datei dekodieren|E|Format erkennen oder Rohdatenprofil setzen|Geprüfte Rate, Wortbreite und Kanalzahl|Bei RAW fehlende Angaben nachfordern|Rate (Hz):48000/44100;Kanäle:Mono/Stereo;Wortbreite:16 Bit/24 Bit/32 Bit/Float32
@@ -4423,19 +4451,19 @@ Annahmen übertragen|B|Annahmen speichern, erneut laden und prüfen|Versions- un
 Suchraum begrenzen|P|Quellenzahl, Festwerte und Verbote setzen|Verbleibende Freiheitsgrade|Widerspruch an beiden Regeln markieren|Quellenzahl:1,1,4;Festwert (Hz):440,20,2000
 Analoges Modell|R|Oszillator, Rauschen, Filter und Verstärker koppeln|Signalweg und Ausgangspegel|Unzulässigen Arbeitspunkt anzeigen|Quelle:Puls/Sägezahn/Rauschen;Grenze (Hz):1200,20,20000
 Digitale Quelle|R|Digitale Klangquellen auswählen und summieren|Zweigsignale und Gesamtklang|Fehlende Quelle je Zweig melden|Verfahren:Additiv/Subtraktiv;Pegel (dBFS):-18,-60,-3
-Oszillator einstellen|R|Welle, Phase, Frequenz und Pulsbreite setzen|Schwingungsverlauf und wirksame Stimmung|Ungültige Pulsbreite zurückweisen|Frequenz (Hz):440,20,2000;Welle:Sinus/Dreieck/Sägezahn/Puls;Pulsbreite (%):50,10,90
-Modulation|R|Träger, Modulator und AM, FM, PM oder Ring wählen|Seitenbänder und Modulationssignal|Nicht darstellbare Bänder kennzeichnen|Modulation:AM/FM/PM/Ring;Träger (Hz):440,20,2000;Modulator (Hz):20,1,2000
-Teiltöne formen|R|Teiltonfrequenzen, Phasen und Pegel oder Filter setzen|Teiltonsummen oder gefilterte Quelle|Ausgeblendete Teiltöne oberhalb der Bandgrenze nennen|Synthese:Additiv/Subtraktiv;Grundton (Hz):440,20,2000
+Oszillator einstellen|R|Welle, Phase, Frequenz und Pulsbreite setzen|Schwingungsverlauf und wirksame Stimmung|Ungültige Pulsbreite zurückweisen|Frequenz (Hz):440,20,2000;Welle:Sinus/Dreieck/Sägezahn/Puls;Pulsbreite (%):50,10,90;Phase (Grad):0,0,360;Verstimmung (Cent):0,-100,100;Phase-Reset:Aus/Bei Note-on;Sync:Aus/Hard Sync;Rauschen:Aus/Weiß/Rosa/Braun;Rauschpegel (dBFS):-30,-60,0;Seed:17,0,99999
+Modulation|R|Träger, Modulator und AM, FM, PM oder Ring wählen|Seitenbänder und Modulationssignal|Nicht darstellbare Bänder kennzeichnen|Modulation:AM/FM/PM/Ring;Träger (Hz):440,20,2000;Modulator (Hz):20,1,2000;AM-Tiefe (%):50,0,100;FM-Hub (Hz):100,0,2000;PM-Index (rad):1,0,20;Modulatorphase (Grad):0,0,360
+Teiltöne formen|R|Teiltonfrequenzen, Phasen und Pegel oder Filter setzen|Teiltonsummen oder gefilterte Quelle|Ausgeblendete Teiltöne oberhalb der Bandgrenze nennen|Synthese:Additiv/Subtraktiv;Grundton (Hz):440,20,2000;Teilton:1,1,32;Frequenzfaktor:1,0.1,64;Phase (Grad):0,0,360
 Wavetable|R|Tabelle, Position und Interpolation wählen|Interpolierter Zyklus und Spektrum|Leere Tabelle ablehnen|Tabelle:A/B;Position (%):50,0,100;Interpolation:Linear/Kubisch
-Sample und Körner|R|Sample, Schleife, Körnerdauer und Dichte wählen|Kornpositionen und Vorschau|Schleife außerhalb des Samples abweisen|Modus:Sample/Granular;Korndauer (ms):40,1,500;Körner je Sekunde:20,1,100
+Sample und Körner|R|Sample, Schleife, Körnerdauer und Dichte wählen|Kornpositionen und Vorschau|Schleife außerhalb des Samples abweisen|Modus:Sample/Granular;Korndauer (ms):40,1,500;Körner je Sekunde:20,1,100;Transponieren (Halbtöne):0,-24,24;Start (ms):0,0,10000;Ende (ms):2000,1,10000;Schleife:Aus/Ein;Schleifenbeginn (ms):200,0,10000;Schleifenende (ms):600,1,10000;Sampleposition (%):0,0,100;Kornfenster:Hann/Dreieck/Rechteck;Zufallsvariation (%):0,0,100;Seed:17,0,99999
 Resonanzkörper|R|Anregung, Material und Resonanzmodell wählen|Moden und Ausschwingverlauf|Instabiles Modell vor Ausgabe stoppen|Modell:Saite/Waveguide/Modal;Dämpfung (%):20,0,100
 Resonator|R|Modus, Frequenz und Güte einstellen|Resonanzen und Übertragungsverlauf|Unzulässige Güte markieren|Filter:Tiefpass/Hochpass/Bandpass/Kerbfilter;Grenze (Hz):1200,20,20000;Güte:0.7,0.1,10
-Modulation erzeugen|R|ADSR, freie Segmente oder LFO mit Zeitbasis setzen|Hüllkurve und wirksame Modulation|Widersprüchliche Segmentzeiten markieren|Attack (ms):40,0,500;Decay (ms):200,0,500;Sustain (%):60,0,100;Release (ms):450,0,900
-Modulationsmatrix|P|Quelle, Ziel und Modulationstiefe verbinden|Matrix mit Polarität und Zielbereich|Unzulässiges Ziel sperren|Quelle:LFO/ADSR;Ziel:Tonhöhe/Grenzfrequenz;Tiefe (%):30,-100,100
+Modulation erzeugen|R|ADSR, freie Segmente oder LFO mit Zeitbasis setzen|Hüllkurve und wirksame Modulation|Widersprüchliche Segmentzeiten markieren|Attack (ms):40,0,500;Decay (ms):200,0,500;Sustain (%):60,0,100;Release (ms):450,0,900;Generator:LFO/Freie Hüllkurve/Schrittfolge/Sample and Hold;LFO-Form:Sinus/Dreieck/Sägezahn/Puls;LFO-Rate (Hz):2,0.01,20;Seed:17,0,99999;Stufe:1,1,16;Stufendauer (ms):250,0,10000;Stufenwert (%):50,-100,100
+Modulationsmatrix|P|Quelle, Ziel und Modulationstiefe verbinden|Matrix mit Polarität und Zielbereich|Unzulässiges Ziel sperren|Quelle:LFO/ADSR/Freie Hüllkurve/Schrittfolge/Sample and Hold/Velocity/MIDI-Controller;Ziel:Tonhöhe/Pulsbreite/Grenzfrequenz/Resonanz/Pegel/Wavetable-Position/Effektparameter;Tiefe (%):30,-100,100;Verbindung:1,1,32;Polarität:Bipolar/Unipolar/Invertiert;Skalierung:Linear/Exponentiell;Versatz (%):0,-100,100
 Signalfluss|P|Anschlüsse verbinden und Plan prüfen|Ausführbare Pfade und Rückführungen|Unverzögerten Zyklus am Pfad melden|Von:Oszillator/Filter;Nach:Filter/Ausgang;Rückführung:Aus/Ein Sample
 Stimmen zuteilen|R|Modus, Kapazität und Überlastregel wählen, Noten senden|Voice-ID, Sustain, Release und Ersetzungen|Fremdes Note-off melden, aktive Stimmen schützen|Modus:Poly/Mono/Legato;Überlauf:Ersetzen/Ablehnen
-Automation|L|MIDI-Kanal, Ereigniszeit und Parameter binden|Angewandte Ereignisse mit Sampleposition|Ungültige Zuordnung zurückweisen|MIDI-Kanal:1,1,16;Ereignis:Pitch Bend/CC 74/Sustain;Frame:0,0,96000
-Bauteiltoleranzen|R|Drift, Toleranzen und Startwert setzen|Wiederholbarer Verlauf je Stimme|Nicht reproduzierbare Konfiguration kennzeichnen|Seed:17,0,99999;Drift (Cent):3,0,100
+Automation|L|MIDI-Kanal, Ereigniszeit und Parameter binden|Angewandte Ereignisse mit Sampleposition|Ungültige Zuordnung zurückweisen|MIDI-Kanal:1,1,16;Ereignis:Pitch Bend/Note-on/Note-off/CC 1 Modulation/CC 64 Sustain/CC 74/Channel Pressure/All Notes Off/All Sound Off;Frame:0,0,96000;Note:60,0,127;Velocity:100,0,127;Controllerwert:64,0,127;Pitch-Bend-Wert:0,-8192,8191
+Bauteiltoleranzen|R|Drift, Toleranzen und Startwert setzen|Wiederholbarer Verlauf je Stimme|Nicht reproduzierbare Konfiguration kennzeichnen|Seed:17,0,99999;Drift (Cent):3,0,100;Drift aktiv:Ein/Aus;Verstimmung aktiv:Aus/Ein;Verstimmung (Cent):5,0,100;Toleranz aktiv:Aus/Ein;Toleranz (%):1,0,20;Rauschanteil aktiv:Aus/Ein;Rauschanteil (dBFS):-72,-120,-20;Sättigung aktiv:Aus/Ein;Sättigung (%):10,0,100;Nichtlineares Filter:Aus/Ein;Selbstoszillation:Aus/Ein
 Aliasing prüfen|R|Oversampling und Schutzprofil wählen|Interne Rate und Aliasvergleich|Zu teures Profil vor Start ablehnen|Faktor:1×/2×/4×/8×;Quelle:Sägezahn/Puls/FM
 Patch übertragen|B|Patch speichern oder in Entwurf laden|Module, Verbindungen und Versionsprüfung|Bei Importfehler bisherigen Patch erhalten|Aktion:Export/Import;Version:Aktuell/Vorversion
 Syntheseart erkennen|S|Aufnahme und zugelassene Synthesefamilien wählen|Plausible Verfahren mit Evidenz|Unbekannte Quelle offenlassen|Familie:Alle/Additiv/Subtraktiv;Budget:7,1,7
@@ -4450,7 +4478,7 @@ Dioden-Ladder|R|Diodenkennlinie und Pegel wählen|Arbeitspunkt und Obertonbild|F
 OTA-Filter|R|Steuerstrom und OTA-Profil setzen|Wirksame Grenzfrequenz und Ausgang|Strom außerhalb des Profils markieren|Steuerstrom (µA):50,1,500;Betrieb:Linear/Gesättigt
 Kaskade|R|Stufen und Filtermodi zusammenstellen|Einzelantworten und Kaskade|Nicht unterstützten Modus je Stufe melden|Stufe 1:Tiefpass/Hochpass;Stufe 2:Bandpass/Kerbfilter
 Selbstoszillation|R|Selbstoszillation ausdrücklich aktivieren und begrenzen|Schwingungspegel und Schutzstatus|Bei Grenzverletzung Ausgabe sicher stoppen|Betrieb:Stabil/Selbstoszillation;Grenze (dBFS):-12,-60,-3
-Keytracking|R|Bezugston, Tracking und Hüllkurve setzen|Grenzfrequenz über die Zeit|Überschreitung der Bandgrenze anzeigen|Bezug (Hz):440,20,2000;Tracking (%):100,0,200
+Keytracking|R|Bezugston, Tracking und Hüllkurve setzen|Grenzfrequenz über die Zeit|Überschreitung der Bandgrenze anzeigen|Bezug (Hz):440,20,2000;Tracking (%):100,-100,200
 Filterzweige|R|Zweige seriell oder parallel verbinden|Zweigpegel und Summenantwort|Fehlende Laufzeitanpassung melden|Topologie:Seriell/Parallel;Zweig A (%):50,0,100
 Filter messen|S|Anregung und Filterantwort ausrichten|Filterwerte und Anpassungsfehler|Unangeregte Bänder ausnehmen|Anregung:Impuls/Sweep;Antwort:Messpaar A/Messpaar B
 Blindschätzung|S|Beobachtung und mögliche Topologien wählen|Plausible Filter und Unsicherheit|Bei Stille keine Rangfolge behaupten|Beobachtung:Breitband/Tonal;Ordnung:Automatisch/2/4
@@ -4465,11 +4493,11 @@ Wortbreite reduzieren|T|Wortbreite, Dither, Seed und DC-Modus setzen|Quantisiert
 Teiltöne verfolgen|A|Grundtonspur und Teiltonfenster wählen|Teiltonbahnen und Inharmonizität|Kreuzende Spuren als unsicher markieren|Grundton (Hz):440,20,2000;Teiltöne:8,1,64
 Formanten messen|A|Sprachintervall und LPC-Ordnung wählen|Spektralhülle und Formantfrequenzen|Instabile Schätzung pro Fenster ausweisen|LPC-Ordnung:12,2,64;Fenster (ms):25,5,100
 Mel und MFCC|A|Mel-Bänder, Frequenzgrenzen und Koeffizientenzahl setzen|Mel-Karte und MFCC je Frame|Leeres Dreiecksband melden|Mel-Bänder:40,2,128;Koeffizienten:13,1,64
-Klangfarbe messen|A|Frequenzbereich und Merkmale wählen|Schwerpunkt, Flachheit und Roll-off|Bei Nullenergie Schwerpunkt offenlassen|Merkmal:Schwerpunkt/Flachheit/Roll-off;Band bis (Hz):16000,100,24000
+Klangfarbe messen|A|Frequenzbereich und Merkmale wählen|Schwerpunkt, Flachheit und Roll-off|Bei Nullenergie Schwerpunkt offenlassen|Merkmal:Schwerpunkt/Flachheit/Roll-off/Spektraler Fluss/Bandenergie;Band bis (Hz):16000,100,24000
 Anschläge finden|A|Einsatzschwelle und Trennprofil wählen|Anschläge sowie harmonische und perkussive Spur|Unklare Ereignisse mit Unsicherheit führen|Detektor:Onset/Trennung;Schwelle (%):50,1,100
 Rauschprofil|A|Rauschintervall und Modulationsband markieren|Rauschprofil und Modulationsspitzen|Zu kurze Referenz nachfordern|Profil:Rauschpause/Modulation;Abschnitt (ms):500,10,2000
 Aufnahmen abgleichen|A|Abfrage und Vergleichsbestand binden|Ähnlichkeit und lokalisierte Treffer|Treffer unter Schwelle auslassen|Abfrage:Ausschnitt/Gesamt;Verfahren:Fingerprint/Ähnlichkeit
-Kompression|R|Detektor, Knie, Schwelle, Verhältnis und Zeitkonstanten setzen|Pegelkennlinie und zeitliche Reduktion|Unzulässiges Verhältnis am Feld anzeigen|Schwelle (dBFS):-24,-60,0;Verhältnis:4,1,20;Attack (ms):10,0,200;Release (ms):90,0,1000
+Kompression|R|Detektor, Knie, Schwelle, Verhältnis und Zeitkonstanten setzen|Pegelkennlinie und zeitliche Reduktion|Unzulässiges Verhältnis am Feld anzeigen|Schwelle (dBFS):-24,-60,0;Verhältnis:4,1,20;Attack (ms):10,0,200;Release (ms):90,0,1000;Detektor:Peak/RMS;Hold (ms):0,0,500;Knie:Hart/Weich;Kniebreite (dB):6,0,24
 Pegel regeln|R|Regeltyp, Schwellen und Zielpegel setzen|Verstärkungsverlauf und Schaltzustände|Vertauschte Hysteresegrenzen ablehnen|Modus:Limiter/Expander/Gate/AGC;Schwelle (dBFS):-12,-60,0
 Bänder bearbeiten|R|Trennfrequenzen und Zischlautband wählen|Reduktion je Band und Summensignal|Überkreuzte Bandgrenzen markieren|Trennung (Hz):3000,20,20000;Ziel:Multiband/De-Esser
 Transienten formen|R|Attack- und Sustain-Anteil dosieren|Hüllkurve vor und nach dem Eingriff|Bei fehlender Transiente Bypass ausweisen|Attack (%):25,-100,100;Sustain (%):-10,-100,100
@@ -4479,7 +4507,7 @@ Dynamik zurückgewinnen|R|Dynamikmodell und maximale Anhebung setzen|Rekonstrukt
 Raumantwort messen|A|Anregung und Antwort mit gemeinsamer Zeitbasis wählen|IR mit Laufzeit und komplexer Übertragung|Nicht angeregte Bänder ausblenden|Anregung:Sweep/Impuls/MLS/Rauschen;Antwort:Raum A/Raum B;Tail (ms):1500,1,5000
 Nachhall untersuchen|T|Raumantwort und Auswerteband wählen|Faltung, Nachlauf und Nachhallmaße|Bei kurzem Abklingen ungültige Schätzung begründen|Messgröße:RT60/EDT/Faltung;Band (Hz):1000/2000/4000
 Raum korrigieren|R|Aufnahme, Raumantwort und Korrekturziel binden|Korrigierte Fassung und wirksame Begrenzung|Instabile Inversion verhindern|Ziel:Enthallung/Korrektur;Maximale Anhebung (dB):6,0,12
-Stereobild prüfen|T|Kanalpaar, Panorama und M/S-Richtung festlegen|Korrelation und getrennte Kanalpegel|Bei Mono Paaranalyse sperren|Ansicht:Stereo/Mid-Side;Panorama (%):0,-100,100
+Stereobild prüfen|T|Kanalpaar, Panorama und M/S-Richtung festlegen|Korrelation und getrennte Kanalpegel|Bei Mono Paaranalyse sperren|Ansicht:Stereo/Mid-Side/Balance/Pegeldifferenz/Laufzeitdifferenz/Mono-Kompatibilität;Panorama (%):0,-100,100
 Räumlich rendern|R|Richtung, Hörerprofil und Raumformat wählen|Ohrsignale oder räumliche Kanäle|Unpassende Kanalordnung melden|Profil:HRIR/Ambisonics;Azimut (Grad):30,-180,180
 Richtung schätzen|A|Mikrofonpositionen und Zielrichtung eintragen|Ortung und ausgerichteter Strahl|Mehrdeutige Geometrie anzeigen|Geometrie:Dreieck/Linear;Richtung (Grad):30,-180,180
 Dauer ändern|R|Zeitfaktor und Anker setzen|Neue Länge und Tonhöhenvergleich|Unvereinbare Zeitanker melden|Faktor:1.5,0.25,4;Anker:Beginn/Ende
@@ -4502,7 +4530,7 @@ Stimmen bündeln|R|Stimmenzahl, Spreizung und Gleitzeit setzen|Stimmverläufe un
 Stimmung und Ausdruck|L|Stimmungstabelle und Ausdruckskanäle zuordnen|Tonabweichung und Ausdruck je Stimme|Kanalüberschneidung melden|Stimmung:Gleichstufig/Tabelle;MPE-Zone:Untere/Obere
 Arpeggiator|R|Gehaltene Tasten, Richtung und Raster wählen|Zeitgeordnete Ereignisse und Freigaben|Bei leerer Eingabe verbleibende Noten beenden|Richtung:Aufwärts/Abwärts/Wechsel;Raster:Achtel/Sechzehntel
 Rekonstruktion bewerten|C|Ziel und Rekonstruktion mit Skalenprofil wählen|Spektralabstände je Auflösung und Gesamtfehler|Bei abweichender Normierung Vergleich sperren|Fenster (Frames):1024/256/4096;Gewichtung:Gleich/Fein
-Lautheit messen|A|Messprofil und Programmbereich wählen|LUFS je Zeitmaß und True Peak in dBTP|Bei fehlenden gültigen Blöcken Grund nennen|Modus:Integriert/Kurzzeit/Momentan/True Peak;Kanalprofil:Mono/Stereo
+Lautheit messen|A|Messprofil und Programmbereich wählen|LUFS je Zeitmaß und True Peak in dBTP|Bei fehlenden gültigen Blöcken Grund nennen|Modus:Integriert/Kurzzeit/Momentan/True Peak/Lautheitsdifferenz;Kanalprofil:Mono/Stereo
 Maskierung|T|Hörskala und Maskierer wählen|Schwellen und Abstand je Hörband|Leere Bänder kennzeichnen|Skala:Bark/ERB;Maskierer:Einzelton/Bandrauschen
 Fehler lokalisieren|C|Referenz und Prüfsignal zeitlich ausrichten|Transientenfehler und räumliche Abweichung|Bei Mono räumliche Terme ausnehmen|Bezug:Zeit/Raum;Ausrichtung:Automatisch/Manuell
 Referenzqualität|C|Referenz, Schätzung und Kanalregel festlegen|SNR, SDR und SI-SDR mit Sonderstatus|Nullreferenz von perfekter Rekonstruktion trennen|Referenz:Eingang/Prüfsignal;Schätzung:Ausgang/Modell;Aggregation:Mono/Kanalweise
@@ -4512,7 +4540,7 @@ Klicks reparieren|R|Klickmaske prüfen und Eingriffe bestätigen|Reparierte Fram
 Defekte reparieren|R|Übersteuerung oder Aussetzer markieren und Vorschau prüfen|Ersetzte Intervalle und Vertrauensstatus|Unzureichenden Kontext melden|Defekt:Clipping/Aussetzer;Kontext (ms):20,1,500
 Luftstöße reduzieren|R|Wind- oder Plosivbereich markieren|Lokale Dämpfung und Reststörung|Unbeteiligte Bereiche unverändert lassen|Störung:Wind/Plosiv;Dämpfung (dB):6,0,24
 Band ergänzen|S|Zielband und Rekonstruktionsprofil wählen|Gemessene und geschätzte Anteile getrennt|Bei fehlender Evidenz Ergänzung auslassen|Ziel:Bandbreite/Quantisierungsrauschen;Obergrenze (Hz):16000,100,23000
-Verzerrung messen|A|Prüftöne, Messband und Stützstellen wählen|THD, THD+N und IMD mit Bezugspegel|Kollidierende Linien als unbestimmt führen|Prüfung:THD/THD+N/IMD;Band (Hz):20000,1000,23000
+Verzerrung messen|A|Prüftöne, Messband und Stützstellen wählen|THD, THD+N und IMD mit Bezugspegel|Kollidierende Linien als unbestimmt führen|Prüfung:THD/THD+N/IMD/Gleichanteil/Peak/Clippingquote/Quantisierung/Rauschboden;Band (Hz):20000,1000,23000
 Ratenübergang prüfen|I|Zweig in der Ratenansicht öffnen|Ein- und Ausgangsrate mit Frameabbildung|Unzulässiges Verhältnis am Übergang melden|Zweig:Eingang/Filter/Ausgang;Achse:Frames/Sekunden
 Kanäle synchronisieren|I|Kanalgruppe und Latenzansicht öffnen|Ausgleich je Kanal und Restversatz|Fehlende Zeitreferenz ausweisen|Gruppe:Stereo/Mehrkanal;Maß:Frames/Millisekunden
 Steuerweg glätten|P|Sidechain und Glättungsdauer zuordnen|Steuerpfad und wirksame Rampe|Unzulässige Schleife vor Freigabe melden|Steuerung:Audio/Parameter;Rampe (ms):10,0,500
@@ -4523,6 +4551,137 @@ Auslastung überwachen|L|Zeitfenster und Ressourcenansicht wählen|Fristverletzu
 Messsignal vorbereiten|M|Referenz, Signalprofil und Prüfling auswählen|Anregung, Soll-Ist-Abweichung und Messurteil|Fehlende Sollreferenz vor Messbeginn melden|Anregung:Sinus/Mehrton/Impuls/Sweep/MLS/Rauschen;Pegel (dBFS):-18,-60,-3;Seed:17,0,99999
 Sitzung öffnen|W|Sitzung öffnen, Datei konfigurieren, starten und exportieren|Fortschritt, Zeitspuren und Download|Verbrauchten Startcode ablehnen und Neustart erklären|Sitzung:Neuer Tab/Neu laden/Erneut verbinden;Dateimodule:Pegel/Pegel und Chorus
 `;
+// Klangbausteine ohne lokale Rechnung. Felder und Grenzen stammen aus der Werkstattaufgabe.
+// skip lässt Felder aus, die der Synthesizer oder Kompressor bereits führt. entry nennt das Feld, das den Eintrag wählt,
+// per die Felder je Eintrag, fresh deren Vorgabe.
+const soundExtras=[
+  {task:"Oszillator einstellen",title:'Phase, Verstimmung und Rauschen',skip:3},
+  {task:"Modulation",title:'AM, FM, PM und Ringmodulation',skip:0,note:v=>v[0]==='FM'?
+    ['Modulationsindex',numberText(v[4]/v[2])]:['Frequenzverhältnis Modulator zu Träger',numberText(v[2]/v[1])]},
+  {task:"Teiltöne formen",title:'Frequenz und Phase je Teilton',skip:2,entry:'Teilton',per:['Frequenzfaktor','Phase (Grad)'],
+    fresh:n=>[n,0]},
+  {task:"Sample und Körner",title:'Sample und Körner',skip:0,note:v=>['Mittlere Überlappung',numberText(v[1]*v[2]/1000)+' Körner gleichzeitig']},
+  {task:"Modulation erzeugen",title:'LFO, freie Hüllkurve und Schrittfolge',skip:4,entry:'Stufe',per:['Stufendauer (ms)','Stufenwert (%)']},
+  {task:"Modulationsmatrix",title:'Modulationsmatrix',skip:0,entry:'Verbindung',
+    per:['Quelle','Ziel','Tiefe (%)','Polarität','Skalierung','Versatz (%)']},
+  {task:"Automation",title:'MIDI-Ereignisse',skip:0},
+  {task:"Bauteiltoleranzen",title:'Analoge Abweichungen',skip:0},
+  {task:"Kompression",title:'Detektor, Hold und Knie',skip:4,host:'fields-comp'}
+];
+const extraOf=name=>soundExtras.find(e=>e.task===name);
+function extraProblem(e,fail){
+  for(const input of e.inputs)if(input){input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
+  e.error.textContent=fail?fail[1]:'';
+  const input=fail&&e.inputs[fail[0]];
+  if(input){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',e.error.id)}
+}
+// Eingaben je Eintrag gelten erst nach „übernehmen“, alle anderen gültigen Eingaben sofort.
+function readExtra(e){
+  const {fields}=byTask.get(e.task).flow;
+  e.draft=fields.map((f,i)=>!e.inputs[i]?f.initial:f.options?e.inputs[i].value:e.inputs[i].value===''?NaN:Number(e.inputs[i].value));
+  const fail=flowProblem(byTask.get(e.task),e.draft);
+  extraProblem(e,fail);
+  if(!fail)e.values=e.draft.slice();
+  drawExtra(e);
+  return !fail;
+}
+function drawExtra(e){
+  const {fields}=byTask.get(e.task).flow;
+  const text=i=>fields[i].label+' '+(fields[i].options?e.values[i]:numberText(e.values[i]));
+  const own=fields.map((f,i)=>i).filter(i=>e.inputs[i]&&i!==e.at&&!e.perAt.includes(i)&&e.values[i]!==fields[i].initial);
+  const count=e.entries.size;
+  e.mark.textContent=[own.length?own.length+(own.length===1?' Wert geändert':' Werte geändert'):'',
+    count?count+' von '+fields[e.at].max+' belegt':''].filter(Boolean).join(' · ');
+  e.info.textContent=[own.length?'Geändert · '+own.map(text).join(' · '):'',e.note?e.note(e.values).join(' '):''].filter(Boolean).join(' · ');
+  if(!e.entry)return;
+  const n=e.inputs[e.at].value;
+  e.set.textContent=e.entry+' '+n+(e.entries.has(Number(n))?' ändern':' übernehmen');
+  e.drop.disabled=!e.entries.has(Number(n));
+  e.list.replaceChildren(...[...e.entries].sort((a,b)=>a[0]-b[0]).map(([key,row])=>{
+    const item=document.createElement('li'),button=document.createElement('button');
+    button.type='button';
+    button.textContent=e.entry+' '+key+' · '+row.map((v,k)=>{
+      const f=fields[e.perAt[k]];
+      return f.options?v:f.label+' '+numberText(v);
+    }).join(' · ');
+    button.onclick=()=>{e.inputs[e.at].value=key;loadEntry(e);e.inputs[e.at].focus()};
+    item.append(button);return item;
+  }));
+}
+function loadEntry(e){
+  const n=Number(e.inputs[e.at].value),{fields}=byTask.get(e.task).flow;
+  if(Number.isInteger(n)&&n>=fields[e.at].min&&n<=fields[e.at].max){
+    const row=e.entries.get(n)??e.fresh?.(n)??e.perAt.map(i=>fields[i].initial);
+    e.perAt.forEach((i,k)=>{e.inputs[i].value=row[k]});
+  }
+  readExtra(e);
+}
+function resetExtra(e){
+  byTask.get(e.task).flow.fields.forEach((f,i)=>{if(e.inputs[i])e.inputs[i].value=f.initial});
+  e.entries.clear();readExtra(e);
+}
+const resetExtras=host=>soundExtras.filter(e=>e.host===host).forEach(resetExtra);
+function fillExtra(name,values){
+  const e=extraOf(name);
+  values.forEach((v,i)=>{if(e.inputs[i])e.inputs[i].value=v});
+  if(readExtra(e)&&e.entry){e.entries.set(values[e.at],e.perAt.map(i=>values[i]));drawExtra(e)}
+  e.box.open=true;
+}
+function openExtra(name){
+  const e=extraOf(name);
+  editSynth();e.box.open=true;
+  e.box.scrollIntoView({block:'start'});e.box.querySelector('summary').focus({preventScroll:true});
+}
+function buildExtras(){
+  soundExtras.forEach((e,at)=>{
+    const {fields}=byTask.get(e.task).flow,index=label=>fields.findIndex(f=>f.label===label);
+    e.at=e.entry?index(e.entry):-1;e.perAt=(e.per??[]).map(index);e.entries=new Map();e.inputs=[];
+    const box=e.box=document.createElement('details');box.className='extra';
+    const id='extra'+at;
+    box.innerHTML='<summary>'+e.title+(e.host?' <span class="tag">Bedienprobe</span>':'')+' <small></small></summary>'+
+      (e.host?'<p class="notice">Der Browser rechnet mit Peak-Detektor und hartem Knie ohne Hold. Diese Werte zeigen die Bedienung.</p>':'')+
+      '<div class="extraFields"></div><p class="extraError" id="'+id+'Error" role="alert"></p>';
+    e.mark=box.querySelector('summary small');e.error=box.querySelector('.extraError');
+    const grid=box.querySelector('.extraFields');
+    fields.forEach((f,i)=>{
+      if(i<e.skip)return;
+      const label=document.createElement('label'),name=document.createElement('span');
+      name.textContent=f.label;
+      const input=e.inputs[i]=document.createElement(f.options?'select':'input');
+      input.id=id+'Field'+i;
+      if(f.options)for(const value of f.options)input.add(new Option(value));
+      else{
+        input.type='number';input.min=f.min;input.max=f.max;input.step=f.decimal?'any':1;input.required=true;
+        const bounds=document.createElement('small');bounds.textContent=numberText(f.min)+' bis '+numberText(f.max);name.append(' ',bounds);
+      }
+      input.value=f.initial;
+      input[f.options?'onchange':'oninput']=()=>i===e.at?loadEntry(e):readExtra(e);
+      label.append(name,input);
+      grid.append(label);
+    });
+    // Felder je Eintrag stehen nach dem Feld, das den Eintrag wählt.
+    if(e.entry)for(const i of [e.at,...e.perAt])grid.append(e.inputs[i].parentElement);
+    const row=document.createElement('div');row.className='actions';
+    const act=(text,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;row.append(b);return b};
+    if(e.entry){
+      e.set=act('',()=>{
+        if(!readExtra(e))return e.box.querySelector('[aria-invalid]')?.focus();
+        e.entries.set(e.values[e.at],e.perAt.map(i=>e.values[i]));drawExtra(e);
+      });
+      e.drop=act('Entfernen',()=>{e.entries.delete(Number(e.inputs[e.at].value));loadEntry(e);e.set.focus()});
+    }
+    act('Zurücksetzen',()=>resetExtra(e));
+    box.append(row);
+    if(e.entry){e.list=document.createElement('ul');e.list.className='extraList';box.append(e.list)}
+    e.info=document.createElement('small');box.append(e.info);
+    if(e.host)box.insertAdjacentHTML('beforeend','<h4>Pegelabsenkung</h4><svg viewBox="0 0 640 98" role="img" '+
+      'aria-label="Beispielkurve der Pegelabsenkung über zwei Sekunden, höchstens 6 dB"><path d="M2 8H638" stroke="#d4dfe3"/>'+
+      '<path fill="none" stroke="#006c64" stroke-width="2" d="M2 8H60C70 60 80 82 100 84H300C330 84 345 30 390 14L420 8H470C478 40 490 58 510 60H560C585 60 600 20 638 10"/></svg>'+
+      '<small>Beispielkurve · 0 bis 2 s · 0 bis −6 dB. Die berechnete größte Absenkung steht nach dem Lauf im Ergebnis.</small>');
+    byId(e.host??'soundExtras').append(box);
+    if(e.entry)loadEntry(e);else readExtra(e);
+  });
+}
 function handoverDetails(){
   const entries=[];
   for(const task of tasks){
@@ -4581,6 +4740,7 @@ function renderRecord(){
     case "Modulation erzeugen":
       show('Haltezeit innerhalb von 2 s',numberText(2000-first-second-fourth)+' ms');
       show('Pegel nach Decay',third+' %');break;
+    case "Keytracking":show('Grenzfrequenz je Oktave Notenhöhe',numberText(second/100)+' Oktaven');break;
     case "Aliasing prüfen":show('Interne Rate bei 48 kHz',parseInt(values[0],10)*48+' kHz');break;
     case "RC-Glied":show('Idealer RC-Grenzpunkt',numberText(1e6/(2*Math.PI*first*second))+' Hz');break;
     case "Flankensteilheit":show('Asymptotische Steilheit',format(20*Math.log10(2)*first,2)+' dB/Oktave');break;
@@ -4595,6 +4755,8 @@ function renderRecord(){
     case "Samplezonen":show('Belegte Tasten',String(second-first+1));break;
     case "Steuerweg glätten":show('Rampenlänge bei 48 kHz',numberText(second*48)+' Frames');break;
     case "Patch wechseln":show('Zielzeit bei 48 kHz',numberText(second/48)+' ms');break;
+    case "Modulation":
+    case "Sample und Körner":show(...soundExtras.find(e=>e.task===currentTask.name).note(values));break;
     default:show('Prüfstatus','Fachwert ausstehend · Erwartete Ansicht oben');
   }
 }
@@ -4624,7 +4786,7 @@ for(const row of instructions.trim().split('\n')){
     if(config.includes(',')){
       const [initial,min,max]=config.split(',').map(Number);
       const decimal=[initial,min,max].some(n=>!Number.isInteger(n))||
-        /Hz|Cent|dB|Steigung|Faktor|Verhältnis|Güte|ms|Gewicht|Stärke/.test(label);
+        /Hz|Cent|dB|rad|Steigung|Faktor|Verhältnis|Güte|ms|Gewicht|Stärke/.test(label);
       return {label,initial,min,max,decimal};
     }
     const options=config.split('/');
@@ -4660,26 +4822,26 @@ delays|Echozeiten|Delay erkennen||0-500 ! Beobachtung zu kurz: Echos bis 500 ms 
 hall|Hall erkennen|Reverb erkennen||0-1700 - Kein Hall: Kein abklingender Nachlauf nach den Signalenden.;1700-2000 ? Nachlauf abgeschnitten: Die Aufnahme endet vor dem Abklingen.
 verzerrung|Verzerrung erkennen|Distortion erkennen||0-1200 - Keine Verzerrung: Keine zusätzlichen Obertöne über der Schwelle.;1200-1400 + Verzerrung: Ungeradzahlige Obertöne steigen gemeinsam an.;1400-2000 - Keine Verzerrung: Keine zusätzlichen Obertöne über der Schwelle.
 effektkombi|Effektkombination|Kombinierte Effekte|chorus,flanger,phaser,vibrato,tremolo,delays|0-1500 + Chorus allein: Vibrato bleibt als schwächere Erklärung erhalten.;1500-2000 ? Kombination offen: Mehrere Einzelurteile sind unbestimmt.
-stereobreite|Stereobreite|Chorus-Stereobreite|chorus|0-2000 ! Nur ein Kanal: Eine Aussage zur Breite braucht zwei Kanäle.
+stereobreite|Stereobreite|Chorus-Stereobreite|chorus|0-2000 ! Nur ein Kanal: Eine Aussage zur Breite braucht zwei Kanäle.;0-1500 + Nassanteil 32 %: Zwei unterscheidbare Chorus-Stimmen ohne das Original.;1500-2000 ? Nassanteil offen: Ohne Messspur bleiben Anteil und Stimmenzahl unbestimmt.
 effektfolge|Reihenfolge prüfen|Reihenfolge der Effekte|effektkombi|0-2000 ? Reihenfolge offen: Beide Folgen erklären das Signal gleich gut.
 #Klangmerkmale
 teiltoene|Teiltöne verfolgen|Obertöne und Teiltöne|tones|0-1500 + 4 Teiltonbahnen: Die Frequenzen liegen nahe an ganzzahligen Vielfachen.;1500-2000 ? Bahnen kreuzen sich: Die Zuordnung der oberen Teiltöne ist unsicher.
 formanten|Formanten messen|Formanten und Hüllkurve||0-900 + 2 Formanten: Zwei stabile Maxima der Hüllkurve.;900-2000 ? Dritter Formant unsicher: Das Maximum wechselt zwischen den Fenstern.
 mel|Mel und MFCC|Mel-Spektrogramm und MFCC||0-2000 + 40 Bänder berechnet: Je Fenster 40 Mel-Bänder und 13 Koeffizienten.
-klangfarbe|Klangfarbe messen|Spektrale Klangmerkmale||0-2000 + Schwerpunkt 1 280 Hz: Mittelwert über alle Fenster mit Energie.
+klangfarbe|Klangfarbe messen|Spektrale Klangmerkmale||0-2000 + Schwerpunkt 1 280 Hz: Mittelwert über alle Fenster mit Energie.;0-2000 + Spektraler Fluss 0,08: Mittlere Änderung zwischen benachbarten Fenstern.;0-2000 + Bandenergie 62 %: Anteil der Energie unter 500 Hz.
 anschlaege|Anschläge finden|Transienten und Onsets||0-100 + Anschlag 1: Deutlicher Energieanstieg.;500-600 + Anschlag 2: Deutlicher Energieanstieg.;1000-1100 + Anschlag 3: Deutlicher Energieanstieg.;1500-1600 ? Schwacher Anstieg: Knapp unter der Schwelle.
 rauschprofil|Rauschprofil|Rauschprofil und Modulation||0-2000 ! Keine Rauschpause: Das Profil braucht einen Abschnitt ohne Nutzsignal.
 skalen|Skalen vergleichen|CQT und Wavelet||0-100 ! Randbereich: Tiefe Bänder sind am Anfang nicht vollständig gestützt.;100-1900 + 12 Bins je Oktave: Koeffizienten im gültigen Zeitbereich.;1900-2000 ! Randbereich: Tiefe Bänder sind am Ende nicht vollständig gestützt.
 signalbezug|Signalbezug|Hilbert, Korrelation, Cepstrum||0-2000 + Momentanamplitude: Analytisches Signal über die gesamte Aufnahme.
 #Raum und Stereo
 nachhall|Nachhall untersuchen|Nachhallzeit||0-2000 ! Kein Abklingen: Ohne freien Abklingabschnitt gibt es keine Nachhallzeit.
-stereobild|Stereobild prüfen|Stereobild und Panorama||0-2000 ! Nur ein Kanal: Die Paaranalyse braucht zwei Kanäle.
+stereobild|Stereobild prüfen|Stereobild und Panorama||0-2000 ! Nur ein Kanal: Balance, Pegel- und Laufzeitdifferenz und Mono-Kompatibilität brauchen zwei Kanäle.
 richtung|Richtung schätzen|Richtung der Quelle||0-2000 ! Nur ein Kanal: Die Ortung braucht mehrere Mikrofone mit bekannter Geometrie.
 #Pegel und Qualität
-lautheit|Lautheit messen|Lautheit und True Peak||0-400 ! Erster Block: Ein vollständiger Messblock dauert 400 ms.;400-2000 + −23,4 LUFS: Integrierte Lautheit der gültigen Blöcke.
+lautheit|Lautheit messen|Lautheit und True Peak||0-400 ! Erster Block: Ein vollständiger Messblock dauert 400 ms.;400-2000 + −23,4 LUFS: Integrierte Lautheit der gültigen Blöcke.;400-2000 + Differenz −0,4 LU: Abstand zum Bezugswert −23 LUFS.
 maskierung|Maskierung|Maskierung||0-2000 + 2 verdeckte Bänder: Zwei Hörbänder liegen unter der Schwelle.
 defekte|Defekte reparieren|Clipping und Dropouts||0-1500 - Keine Defekte: Keine begrenzten Spitzen und keine Aussetzer.;1500-1503 + Dropout: Drei Millisekunden ohne Signal.;1503-2000 - Keine Defekte: Keine begrenzten Spitzen und keine Aussetzer.
-klirr|Verzerrung messen|THD und Intermodulation||0-2000 ? Prüfton unbekannt: Ohne bekannte Anregung bleibt der Klirrfaktor offen.
+klirr|Verzerrung messen|THD und Intermodulation||0-2000 ? Prüfton unbekannt: Ohne bekannte Anregung bleibt der Klirrfaktor offen.;0-2000 - Kein Clipping: Clippingquote 0 % und Gleichanteil 0,0 % FS.;0-2000 + Rauschboden −92 dBFS: Quantisierung mit 16 Bit.
 #Synthese und Filter
 syntheseart|Syntheseart erkennen|Syntheseverfahren erkennen||0-2000 ? Mehrere Verfahren: Additive und subtraktive Synthese erklären das Signal.
 patch|Patch schätzen|Synthesizer-Parameter|syntheseart|0-2000 ? Attack 35 bis 45 ms: Nur die Hüllkurve lässt sich eingrenzen.
@@ -4721,6 +4883,9 @@ function configureChecks(){
   requireOrder("Tempo messen");
   requireOrder("Samplezonen",true);
   guard("Modulation erzeugen",v=>v[0]+v[1]+v[3]>2000?[3,'Attack, Decay und Release dürfen zusammen höchstens 2000 ms dauern.']:null);
+  guard("Sample und Körner",v=>v[5]<=v[4]?[5,'Das Ende muss nach dem Start liegen.']:
+    v[6]==='Ein'&&v[8]<=v[7]?[8,'Das Schleifenende muss nach dem Schleifenbeginn liegen.']:
+    v[6]==='Ein'&&(v[7]<v[4]||v[8]>v[5])?[v[7]<v[4]?7:8,'Die Schleife muss zwischen Start und Ende liegen.']:null);
   guard("Pegel und Spektrum",v=>Number(v[2])>Number(v[1])?[2,'Die Schrittweite darf die Fensterlänge nicht überschreiten.']:null);
   guard("Transformation",v=>Number(v[3])>Number(v[1])?[3,'Der Hop darf die Transformationslänge nicht überschreiten.']:null);
   guard("Mel und MFCC",v=>v[1]>v[0]?[1,'Für diese Probe höchstens einen Koeffizienten pro Mel-Band wählen.']:null);
@@ -4729,8 +4894,8 @@ function configureChecks(){
 function flowDescription(task,values){
   return task.flow.fields.map((field,i)=>field.label+' · '+values[i]).join('   /   ');
 }
-function flowProblem(task){
-  const {values,fields}=task.flow;
+function flowProblem(task,values=task.flow.values){
+  const {fields}=task.flow;
   for(let i=0;i<fields.length;i++){
     const field=fields[i],value=values[i];
     if(field.options){
@@ -5060,14 +5225,19 @@ function bindLocalActions(){
       preview();
     };
   }
-  bindTool("Oszillator einstellen",'Welle und Frequenz übernehmen',values=>{
-    changeOsc(['engine','freq','wave','pulse'])(['Oszillator',...values]);
-  });
+  // Werte ohne lokale Rechnung gehen in die Klangbausteine.
+  const withExtra=(name,transfer)=>values=>{transfer(values);fillExtra(name,values)};
+  bindTool("Oszillator einstellen",'Klangwerte in den Synthesizer übernehmen',withExtra("Oszillator einstellen",
+    values=>changeOsc(['engine','freq','wave','pulse'])(['Oszillator',...values])));
   bindTool("Digitale Quelle",'Synthese und Pegel übernehmen',changeOsc(['engine','gain']));
-  bindTool("Teiltöne formen",'Synthese und Grundton übernehmen',changeOsc(['engine','freq']));
-  bindTool("Modulation erzeugen",'ADSR in den Synthesizer übernehmen',changeOsc(['attack','decay','sustain','release']));
+  bindTool("Teiltöne formen",'Synthese, Grundton und Teilton übernehmen',withExtra("Teiltöne formen",changeOsc(['engine','freq'])));
+  bindTool("Modulation erzeugen",'ADSR in den Synthesizer übernehmen',withExtra("Modulation erzeugen",changeOsc(['attack','decay','sustain','release'])));
+  for(const name of ["Modulation","Sample und Körner","Modulationsmatrix","Automation","Bauteiltoleranzen"]){
+    bindTool(name,'Werte in den Klangbaustein übernehmen',values=>{openExtra(name);fillExtra(name,values)});
+    byTask.get(name).flow.tool.trial=true;
+  }
   bindTool("Resonator",'Filterwerte übernehmen',editBlock('filterBank',['mode','cutoff','q']));
-  bindTool("Kompression",'Kompressorwerte übernehmen',editBlock('comp',['threshold','ratio','atk','rel']));
+  bindTool("Kompression",'Kompressorwerte übernehmen',withExtra("Kompression",editBlock('comp',['threshold','ratio','atk','rel'])));
   bindTool("Pegel und Spektrum",'Fenster und Hop für Mono übernehmen',values=>{
     editBlock('levels',['size','hop'])(values.slice(1));
   });
@@ -6057,7 +6227,10 @@ registerTask("Filter entwerfen","Filter","Filter einstellen",()=>openModule('fil
 registerTask("Kompression","Kompressor","Kompressor einstellen",()=>openModule('comp'));
 registerTask("Echozeiten","Delay","Delay einstellen",()=>openModule('echo'));
 registerTask("Modulationsmatrix","Routing");
-registerTask("Signalfluss","Routing");
+registerTask("Signalfluss","Routing","Signalweg einrichten",()=>openModule('filterBank'));
+registerTask("Aufnahme starten","Live Mikrofon","Fertige Aufnahme als Datei wählen",()=>{showPage('setup');sourceType('file');byId('wav').focus()});
+for(const name of ["Modulation","Sample und Körner","Modulationsmatrix","Automation","Bauteiltoleranzen"])
+  registerTask(name,"Synthesizer","Klangbaustein öffnen",()=>openExtra(name));
 registerTask("Verzerrung messen","IMD THD");
 registerTask("Hall erkennen","Reverb");
 registerTask("Modulation erzeugen","LFO ADSR Hüllkurve Synthesizer","Synthesizer öffnen",editSynth);
@@ -6082,15 +6255,26 @@ function showShortcuts(task){
   }
   if(focused>=0)shortcuts.children[focused]?.focus();
 }
+// Aufgaben ohne Zugang im Browser: benötigte Betriebsart und verfügbarer Weg.
+const closedTasks={
+  "Aufnahme starten":'Im Browser nicht verfügbar. Benötigt wird die Live-Aufnahme mit Geräteadapter, der Zugang führt über Kommandozeile '+
+    'oder Bibliothek. Im Browser lässt sich eine fertige Aufnahme als Datei analysieren. Der Ablauf unten zeigt nur Beispieldaten.',
+  "Signalfluss":'Im Browser nicht verfügbar. Benötigt wird die freie Bearbeitung des Signalgraphen, der Zugang führt über Kommandozeile '+
+    'oder Bibliothek. Im Browser gilt der feste Weg Filter, Kompressor, Delay. Der Ablauf unten zeigt nur Beispieldaten.'
+};
 function showTask(task){
   currentTask=task;
+  byId('accessInfo').hidden=!closedTasks[task.name];
+  byId('accessInfo').textContent=closedTasks[task.name]??'';
   for(const button of byId('choices').querySelectorAll('button'))button.tabIndex=button.value===task.name?0:-1;
   byId('sessionExample').hidden=task.flow.route!=='W';
   if(task.flow.route==='W'&&task.flow.phase!=='done'){
     byId('sessionGuide').textContent='Sitzung lokal durchspielen oder unten eine neue Dateikonfiguration vorbereiten.';
   }
   byId('sessionGuide').hidden=task.flow.route!=='W';
-  byId('localToolInfo').textContent=task.flow.tool?
+  byId('localToolInfo').textContent=task.flow.tool?.trial?
+    'Bedienprobe · Nach Bestätigung kannst du die Werte in die Klangbausteine des Synthesizers übertragen. Der Browser rechnet damit nicht.':
+    task.flow.tool?
     'Lokales Werkzeug · Nach Bestätigung kannst du die angegebenen Werte ausdrücklich übertragen.':
     task.flow.route==='I'?'Diagnoseansicht · Die Gegenprobe simuliert den fehlenden Nachweis.':
     'Bedienprobe · Die Ansicht führt durch die Fachentscheidung und zeigt das vorgesehene Ergebnis.';
@@ -6139,7 +6323,10 @@ function listTasks(){
       if(matchMedia('(max-width:780px)').matches){byId('taskTitle').scrollIntoView();byId('taskTitle').focus({preventScroll:true})}
     }).value=task.name;
   }
-  if(visibleTasks.length)showTask(visibleTasks.includes(currentTask)?currentTask:visibleTasks[0]);
+  // Ein Treffer im Namen geht vor, sonst bleibt die offene Aufgabe gewählt.
+  const query=terms.join(' '),named=t=>t.name.toLowerCase().includes(query);
+  const kept=visibleTasks.includes(currentTask)&&(!query||named(currentTask))?currentTask:null;
+  if(visibleTasks.length)showTask(kept??(query&&visibleTasks.find(named))??(visibleTasks.includes(currentTask)?currentTask:visibleTasks[0]));
   list.scrollTop=0;
 }
 function savedRows(){
@@ -6939,7 +7126,7 @@ byId('choices').onkeydown=event=>{
   target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
 };
 initDrop();initProject();initFlows();bindLocalActions();initChecks();initStudio();
-controls();createModules();buildPartials();sourceType('demo');
+controls();createModules();buildPartials();buildExtras();sourceType('demo');
 const opened=location.hash;
 if(restoreJob()){
   history.replaceState(null,'',running()?'#analyse':opened||'#analyse');route();

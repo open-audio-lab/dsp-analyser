@@ -25,12 +25,18 @@ Töne.
 Die Navigation trennt die drei Arbeitsschritte von den Werkzeugen. Analyse und Ergebnisse sind erst nach
 einem Auftrag erreichbar.
 
-- **Einrichten** bietet Beispieldatei, eigene WAV-Datei oder Synthesizer. Dateien lassen sich auch in das
+- **Einrichten** bietet Beispieldatei, eigene Audiodatei oder Synthesizer. Dateien lassen sich auch in das
   Fenster ziehen. Eigene Dateien sind PCM16 mit 48 kHz, höchstens 30 s lang und 6,5 MB groß. Stereo wird zu Mono
-  gemischt. Bei RAW-Dateien fragt ein Formular Abtasttyp, Rate und Kanalzahl ab. „Vorschau anhören“ spielt den
-  Synthesizer mit Signalweg ohne Auftrag. Bei „Additiv“ die 32 Teiltonpegel bearbeiten, bei „Subtraktiv“
-  Tiefpass und Resonanz einstellen. Die ADSR-Grafik zeigt zwei Sekunden. Bei einem ungültigen Wert führt „Zum
-  Eingabefeld“ an die betroffene Stelle.
+  gemischt. FLAC und MP3 sind wählbar, der Prototyp zeigt dafür nur eine Rückmeldung und dekodiert sie nicht.
+  Bei RAW-Dateien fragt ein Formular Abtasttyp, Rate und Kanalzahl ab. „Vorschau anhören“ spielt den Synthesizer
+  mit Signalweg ohne Auftrag. Bei „Additiv“ die 32 Teiltonpegel bearbeiten, bei „Subtraktiv“ Tiefpass und
+  Resonanz einstellen. Die ADSR-Grafik zeigt zwei Sekunden. Bei einem ungültigen Wert führt „Zum Eingabefeld“ an
+  die betroffene Stelle.
+- **Weitere Klangbausteine** unter dem Synthesizer zeigen die Bedienung von Phase und Rauschen, Modulation,
+  Teiltonfrequenzen, Sample und Körnern, LFO und freier Hüllkurve, Modulationsmatrix, MIDI-Ereignissen und
+  analogen Abweichungen. Teiltöne, Stufen und Verbindungen wählt eine Nummer, „übernehmen“ legt den Eintrag an.
+  Der Kompressor hat einen eigenen Baustein für Detektor, Hold und Knie. Der Browser rechnet mit diesen Werten
+  nicht. Vorschau, Auftrag und Projekt enthalten sie nicht, beim Neuladen gehen sie verloren.
 - **Module** teilen sich in „Signalweg“ und „Analyse“. Filter, Kompressor und Delay bearbeiten das Signal.
   Die Analysen liegen in acht Gruppen, die Suche öffnet passende Gruppen. Der Browser rechnet Pegel, Spektrum
   und Töne. Die anderen Analysen liefern Beispielbefunde für die Beispieldatei ohne Signalweg. Bei anderen
@@ -49,7 +55,7 @@ einem Auftrag erreichbar.
   Zeitachse und lassen sich nach Status und Modul filtern. „Befund anhören“ spielt den gewählten Befund als
   Schleife. Die Wiedergabeleiste bleibt im Zeitverlauf beim Scrollen sichtbar. Bei Stereo lässt sich für
   Wellenform, Pegel, Spektrum und Töne je Spur die Mono-Mischung, der linke oder der rechte Kanal anzeigen.
-  Wiedergabe und Export verwenden die Mono-Mischung. „Stereo-Beispiel laden“ unter „Eigene WAV-Datei“ liefert
+  Wiedergabe und Export verwenden die Mono-Mischung. „Stereo-Beispiel laden“ unter „Eigene Audiodatei“ liefert
   eine passende Aufnahme. Jede Spur lässt sich ausblenden. Ein Klick in die Spektrumspur wählt Zeit und
   Frequenz, ohne Wahl gilt das Maximum im Fenster. „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und
   Status. „Exportieren“ öffnet die Wahl von Format und Umfang, Escape schließt sie. Der Export enthält Pegel
@@ -75,7 +81,8 @@ einem Auftrag erreichbar.
   den FIFO-Test zweimal dieselbe Note starten und einmal freigeben. Die ältere Stimme geht in Release.
 - **Werkstatt** führt durch die einzelnen Aufgaben. Die Fachfelder behalten beim Aufgabenwechsel ihren
   Entwurfsstand. Pfeiltasten bewegen den Fokus in der Aufgabenliste. Der Rückweg vom lokalen Werkzeug öffnet
-  wieder die zuletzt bearbeitete Aufgabe.
+  wieder die zuletzt bearbeitete Aufgabe. „Aufnahme starten“ und „Signalfluss“ nennen die benötigte Betriebsart
+  und den Zugang, weil der Browser Live-Aufnahme und freies Signalrouting nicht anbietet.
 - **Prüfprotokoll** bietet eine lokale Pegelberechnung und ein manuelles Protokoll für Messungen, Gegenproben
   und Betriebsbedingungen.
 
@@ -96,12 +103,12 @@ einem Auftrag erreichbar.
 
 ### Berechnung und Bedienprobe unterscheiden
 
-Die 156 Aufgaben in 15 Bereichen bieten 342 Eingabefelder und 13 Ablaufarten. Die angezeigte Gegenprobe
+Die 156 Aufgaben in 15 Bereichen bieten 396 Eingabefelder und 13 Ablaufarten. Die angezeigte Gegenprobe
 erklärt den fachlichen Grenzfall. Ein lokaler Feldfehler blockiert die Freigabe und erhält den Entwurf. Bei
 „Transformation“ beispielsweise die Länge 1024 Frames und als Hop 2048 Frames setzen. Die Prüfung markiert
 den Hop. Nach Korrektur auf 256 Frames lassen sich Fenster und Länge an die FFT übergeben.
 
-78 Aufgaben öffnen nach Bestätigung ein vorhandenes Werkzeug. Die Übernahme überträgt die genannten Werte.
+83 Aufgaben öffnen nach Bestätigung ein vorhandenes Werkzeug. Die Übernahme überträgt die genannten Werte.
 Eine gesperrte Aktion erklärt die lokale Grenze. In den übrigen Aufgaben dient der bestätigte Stand zum
 Vergleichen und Speichern der Einstellungen. Der Rückweg führt zur zuletzt geöffneten Aufgabe derselben
 Seite. Beim Neuladen gehen Entwürfe verloren, Auftrag und Projekt bleiben. „Einrichten“ zeigt danach die
@@ -261,7 +268,7 @@ ersetzt diese Stimme vor allen gedrückten.
 ## Werkstatt
 
 „Modulation erzeugen“ ist mit 80 ms Attack bestätigt und in der Liste abgehakt. Die Werte lassen sich
-in den Synthesizer übernehmen.
+in den Synthesizer übernehmen. Das Bild zeigt nur die vier ADSR-Felder der Aufgabe.
 
 ![Aufgabenliste, Eingabefelder und bestätigte Bedienprobe](werkstatt.svg)
 

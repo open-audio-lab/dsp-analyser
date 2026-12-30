@@ -5,7 +5,7 @@ ihren Eingaben und der Verarbeitung im Browser.
 
 ## Bedienprobe und lokale Verarbeitung
 
-Die Werkstatt enthält 156 Aufgaben mit 342 Feldern in 15 Bereichen. Die Auswahl der Aufgabe öffnet deren Eingabefelder
+Die Werkstatt enthält 156 Aufgaben mit 396 Feldern in 15 Bereichen. Die Auswahl der Aufgabe öffnet deren Eingabefelder
 mit Einheiten und den im Prototyp verwendeten Grenzen. Mit der Suche lassen sich Aufgaben über ihre
 fachlichen Namen oder Parameter finden. Die Tabelle nennt den Bedienweg und die bearbeitbaren Felder.
 Die Spalte „Verarbeitung“ sagt, ob der Prototyp dafür rechnet oder vorbereitete Daten zeigt.
@@ -58,6 +58,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 - `partialResult` rechnet nach einem Abbruch den Teilstand bis zum letzten bestätigten Frame.
 - `loopAdvance` führt die Hypothesenschleife mit festen Fehlerwerten, `abCompare` berechnet Differenz und Fehlermaße.
 - `oscillator`, `makeFilter` und `compareSources` zeigen die tatsächlich erzeugten Signalvarianten.
+- `soundExtras` führt die Klangbausteine ohne Rechnung, `readExtra` prüft ihre Werte.
 - `keyDown` und `keyUp` verwalten Ereignisse getrennt vom Audioprozessor.
 - `inspectSignal` und `spectrum` unterscheiden das Signal am Cursor vom Impuls des einzelnen Filters.
 
@@ -74,7 +75,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | Chorus-Parameter schätzen | Aufnahme und Befunde → Chorus schätzen · Spur, Grundverzögerung (ms) | Beispieldaten | „Messwerte übernehmen“ kopiert die Beispieldaten in die Simulation. |
 | Ergebnisse bereitstellen | Aufnahme und Befunde → Befunde ausgeben · Umfang, Bericht | Lokale Rechnung | Ergebnisse exportiert Pegel, Spektrum und Töne. |
 | Analyse konfigurieren und zurücksetzen | Aufnahme und Befunde → Analyseprofil · Vorgabe, Fenster (Frames) | Lokale Rechnung | Einrichten erlaubt Parameter und Neustart. |
-| Live-Audioaufnahme | Aufnahme und Befunde → Aufnahme starten · Gerät, Abtastrate (Hz) | Bedienprobe | Vorbereitete Antwort |
+| Live-Audioaufnahme | Aufnahme und Befunde → Aufnahme starten · Gerät, Abtastrate (Hz) | Bedienprobe | Hinweis, dass der Browser die Aufnahme nicht anbietet, mit benötigter Betriebsart und Zugang. Der Ablauf zeigt eine vorbereitete Antwort. |
 | Tonverlauf und Lautstärke | Aufnahme und Befunde → Tonspur verfolgen · Spur, Ausschnitt | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | Akkorderkennung | Aufnahme und Befunde → Akkorde prüfen · Tonklassen, Zeitfenster (ms) | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
 | MIDI und Notentranskription | Aufnahme und Befunde → Noten übertragen · Ziel, Ticks je Viertel | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
@@ -100,7 +101,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Audio-Dateiformate | Medien und Berichte → Datei dekodieren · Rate (Hz), Kanäle, Wortbreite | Lokale Rechnung | Der Import liest PCM16 mit 48 kHz als WAV oder als RAW mit Formatangaben. |
+| Audio-Dateiformate | Medien und Berichte → Datei dekodieren · Rate (Hz), Kanäle, Wortbreite | Lokale Rechnung | Der Import liest PCM16 mit 48 kHz als WAV oder als RAW mit Formatangaben. FLAC und MP3 sind wählbar, der Prototyp nennt das Dekodieren im Programm. |
 | Einheitlicher Audio-Datenvertrag | Medien und Berichte → Kanalbezug prüfen · Kanal, Bezug | Diagnose | Der Import mischt Stereo für Wiedergabe und Export zu Mono. Ergebnisse zeigt je Spur Mischung, linken oder rechten Kanal. |
 | Streaming-Ein- und -Ausgabe | Medien und Berichte → Stream verbinden · Eingang, Senke, Blockgröße | Bedienprobe | Vorbereitete Antwort. Berechnet: Dauer eines Blocks bei 48 kHz. |
 | Analyse- und Berichtsformate | Medien und Berichte → Bericht erstellen · Bericht, Umfang | Lokale Rechnung | Ergebnisse bietet JSON, JSONL und CSV. |
@@ -147,19 +148,19 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 |---|---|---|---|
 | Virtuell-analoge Synthese | Klangerzeugung → Analoges Modell · Quelle, Grenze (Hz) | Lokale Rechnung | Wellenform, Tiefpass und ADSR lassen sich verbinden. |
 | Digitale Synthese | Klangerzeugung → Digitale Quelle · Verfahren, Pegel (dBFS) | Lokale Rechnung | Additiv und Subtraktiv sind wählbar. |
-| Modulare Oszillatoren | Klangerzeugung → Oszillator einstellen · Frequenz (Hz), Welle, Pulsbreite (%) | Lokale Rechnung | Frequenz, Pegel, Wellenform und Pulsbreite sind einstellbar. |
-| AM, FM, PM und Ringmodulation | Klangerzeugung → Modulation · Modulation, Träger (Hz), Modulator (Hz) | Bedienprobe | Vorbereitete Antwort |
-| Additive und subtraktive Synthese | Klangerzeugung → Teiltöne formen · Synthese, Grundton (Hz) | Lokale Rechnung | 32 harmonische Pegel und ein Tiefpass sind einstellbar. |
+| Modulare Oszillatoren | Klangerzeugung → Oszillator einstellen · Frequenz (Hz), Welle, Pulsbreite (%), Phase (Grad), Verstimmung (Cent), Phase-Reset, Sync, Rauschen, Rauschpegel (dBFS), Seed | Lokale Rechnung | Frequenz, Pegel, Wellenform und Pulsbreite rechnet der Browser. Phase, Verstimmung, Phase-Reset, Sync und Rauschen sind als Klangbaustein bedienbar, ohne Rechnung. |
+| AM, FM, PM und Ringmodulation | Klangerzeugung → Modulation · Modulation, Träger (Hz), Modulator (Hz), AM-Tiefe (%), FM-Hub (Hz), PM-Index (rad), Modulatorphase (Grad) | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Berechnet: Frequenzverhältnis, bei FM der Modulationsindex. |
+| Additive und subtraktive Synthese | Klangerzeugung → Teiltöne formen · Synthese, Grundton (Hz), Teilton, Frequenzfaktor, Phase (Grad) | Lokale Rechnung | 32 harmonische Pegel und ein Tiefpass sind einstellbar. Frequenzfaktor und Phase je Teilton sind als Klangbaustein bedienbar, ohne Rechnung. |
 | Wavetable-Synthese | Klangerzeugung → Wavetable · Tabelle, Position (%), Interpolation | Bedienprobe | Vorbereitete Antwort |
-| Sample-basierte und granulare Synthese | Klangerzeugung → Sample und Körner · Modus, Korndauer (ms), Körner je Sekunde | Bedienprobe | Vorbereitete Antwort |
+| Sample-basierte und granulare Synthese | Klangerzeugung → Sample und Körner · Modus, Korndauer (ms), Körner je Sekunde, Transponieren (Halbtöne), Start (ms), Ende (ms), Schleife, Schleifenbeginn (ms), Schleifenende (ms), Sampleposition (%), Kornfenster, Zufallsvariation (%), Seed | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Berechnet: mittlere Überlappung. |
 | Physical Modeling, Waveguide- und Modalsynthese | Klangerzeugung → Resonanzkörper · Modell, Dämpfung (%) | Bedienprobe | Vorbereitete Antwort |
 | Modulare Filter und Resonatoren | Klangerzeugung → Resonator · Filter, Grenze (Hz), Güte | Lokale Rechnung | Filtermodus und Güte sind wählbar. |
-| Hüllkurven und Modulationsgeneratoren | Klangerzeugung → Modulation erzeugen · Attack (ms), Decay (ms), Sustain (%), Release (ms) | Lokale Rechnung | Die ADSR-Hüllkurve ist einstellbar. |
-| Modulationsmatrix | Klangerzeugung → Modulationsmatrix · Quelle, Ziel, Tiefe (%) | Bedienprobe | Vorbereitete Antwort |
-| Frei konfigurierbares Signalrouting | Klangerzeugung → Signalfluss · Von, Nach, Rückführung | Bedienprobe | Vorbereitete Antwort |
+| Hüllkurven und Modulationsgeneratoren | Klangerzeugung → Modulation erzeugen · Attack (ms), Decay (ms), Sustain (%), Release (ms), Generator, LFO-Form, LFO-Rate (Hz), Seed, Stufe, Stufendauer (ms), Stufenwert (%) | Lokale Rechnung | Die ADSR-Hüllkurve ist einstellbar. LFO, freie Hüllkurve, Schrittfolge und Sample and Hold sind als Klangbaustein bedienbar, ohne Rechnung. |
+| Modulationsmatrix | Klangerzeugung → Modulationsmatrix · Quelle, Ziel, Tiefe (%), Verbindung, Polarität, Skalierung, Versatz (%) | Bedienprobe | Klangbaustein im Synthesizer mit bis zu 32 Verbindungen, ohne Rechnung. |
+| Frei konfigurierbares Signalrouting | Klangerzeugung → Signalfluss · Von, Nach, Rückführung | Bedienprobe | Hinweis, dass der Browser die freie Bearbeitung nicht anbietet, mit benötigter Betriebsart und Zugang. Der Ablauf zeigt eine vorbereitete Antwort. |
 | Polyphone Stimmenverwaltung | Klangerzeugung → Stimmen zuteilen · Modus, Überlauf | Lokale Rechnung | Die Ansicht „Stimmen“ simuliert 16 Plätze, FIFO, Sustain und Überlauf ohne Ton. |
-| MIDI-Steuerung und Parameterautomation | Klangerzeugung → Automation · MIDI-Kanal, Ereignis, Frame | Bedienprobe | Vorbereitete Antwort |
-| Modellierung analoger Nichtidealitäten | Klangerzeugung → Bauteiltoleranzen · Seed, Drift (Cent) | Bedienprobe | Vorbereitete Antwort |
+| MIDI-Steuerung und Parameterautomation | Klangerzeugung → Automation · MIDI-Kanal, Ereignis, Frame, Note, Velocity, Controllerwert, Pitch-Bend-Wert | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. |
+| Modellierung analoger Nichtidealitäten | Klangerzeugung → Bauteiltoleranzen · Seed, Drift (Cent), Drift aktiv, Verstimmung aktiv, Verstimmung (Cent), Toleranz aktiv, Toleranz (%), Rauschanteil aktiv, Rauschanteil (dBFS), Sättigung aktiv, Sättigung (%), Nichtlineares Filter, Selbstoszillation | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Jede Abweichung ist einzeln schaltbar. |
 | Oversampling und Anti-Aliasing | Klangerzeugung → Aliasing prüfen · Faktor, Quelle | Lokale Rechnung | Additiv überspringt Teiltöne ab der Nyquistfrequenz. |
 | Synthesizer-Presets und Patch-Import/-Export | Klangerzeugung → Patch übertragen · Aktion, Version | Bedienprobe | Vorbereitete Antwort |
 | Automatische Erkennung von Syntheseverfahren | Klangerzeugung → Syntheseart erkennen · Familie, Budget | Lokale Rechnung | Der Variantenvergleich ordnet bekannte Synthesequellen ein. Das Modul unter Einrichten zeigt feste Befunde. |
@@ -179,7 +180,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 | OTA-Filtermodelle | Filterentwurf → OTA-Filter · Steuerstrom (µA), Betrieb | Bedienprobe | Vorbereitete Antwort |
 | Kaskadierte und multimodale Filter | Filterentwurf → Kaskade · Stufe 1, Stufe 2 | Lokale Rechnung | Filter bietet vier Modi. |
 | Resonanz und kontrollierte Filter-Selbstoszillation | Filterentwurf → Selbstoszillation · Betrieb, Grenze (dBFS) | Lokale Rechnung | Die Güte ist einstellbar. |
-| Filter-Keytracking und Filterhüllkurven | Filterentwurf → Keytracking · Bezug (Hz), Tracking (%) | Bedienprobe | Vorbereitete Antwort |
+| Filter-Keytracking und Filterhüllkurven | Filterentwurf → Keytracking · Bezug (Hz), Tracking (%) | Bedienprobe | Vorbereitete Antwort. Berechnet: Oktaven Grenzfrequenz je Oktave Notenhöhe. |
 | Serielle und parallele Filtertopologien | Filterentwurf → Filterzweige · Topologie, Zweig A (%) | Bedienprobe | Vorbereitete Antwort |
 | Inverse Filterparameteranalyse mit Referenzsignal | Filterentwurf → Filter messen · Anregung, Antwort | Beispieldaten | Der Quellenvergleich zeigt feste Werte zu einem Beispielpaar. |
 | Blinde inverse Filter- und Topologieanalyse | Filterentwurf → Blindschätzung · Beobachtung, Ordnung | Beispieldaten | Modul unter Einrichten mit festen Befunden. |
@@ -208,7 +209,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 
 | Funktion | Werkstatt → Aufgabe · Eingaben | Verarbeitung | Im Prototyp sichtbar |
 |---|---|---|---|
-| Parametrischer Kompressor | Dynamik → Kompression · Schwelle (dBFS), Verhältnis, Attack (ms), Release (ms) | Lokale Rechnung | Peak-Detektor, Threshold, Ratio, Attack, Release und Makeup sind einstellbar. |
+| Parametrischer Kompressor | Dynamik → Kompression · Schwelle (dBFS), Verhältnis, Attack (ms), Release (ms), Detektor, Hold (ms), Knie, Kniebreite (dB) | Lokale Rechnung | Peak-Detektor, Threshold, Ratio, Attack, Release und Makeup sind einstellbar. RMS-Detektor, Hold und weiches Knie sind bedienbar, ohne Rechnung. Die Kurve der Pegelabsenkung ist ein Beispiel. |
 | Limiter, Expander, Noise Gate und AGC | Dynamik → Pegel regeln · Modus, Schwelle (dBFS) | Bedienprobe | Vorbereitete Antwort |
 | Multiband-Dynamik und De-Esser | Dynamik → Bänder bearbeiten · Trennung (Hz), Ziel | Bedienprobe | Vorbereitete Antwort |
 | Transient Shaper | Dynamik → Transienten formen · Attack (%), Sustain (%) | Bedienprobe | Vorbereitete Antwort |
