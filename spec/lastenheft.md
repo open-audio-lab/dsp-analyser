@@ -4431,9 +4431,11 @@ dürfen nicht in Logs erscheinen.
 
 - **Art:** technisch
 - **Vorgabe:** Linux amd64 ist Muss; Linux arm64 ist Soll. Build und Tests laufen in einer festgelegten und
-  belegbaren Umgebung. Die Versionen der Build- und Testwerkzeuge sind im Repository gepinnt. Eine Prüfung vergleicht
-  sie vor Build und Tests mit der vorhandenen Umgebung und lehnt Abweichungen ab. Docker ist keine Voraussetzung.
-- **Nachweis:** Prüfprotokoll mit Werkzeug, Soll und Ist, danach erfolgreicher Build und automatisierter Testlauf.
+  belegbaren Umgebung. Die Versionen der Build- und Testwerkzeuge und der verwendeten nativen Bibliotheken sind im
+  Repository gepinnt. Eine Prüfung vergleicht sie vor Build und Tests mit der vorhandenen Umgebung und lehnt
+  Abweichungen ab. Docker ist keine Voraussetzung.
+- **Nachweis:** Prüfprotokoll mit Werkzeug oder Bibliothek, Soll und Ist, danach erfolgreicher Build und
+  automatisierter Testlauf.
 
 ### LH-RB-03 — Lokale Verarbeitung
 
@@ -4450,8 +4452,8 @@ dürfen nicht in Logs erscheinen.
 - **Vorgabe:** Core ist ohne CGO und ohne Python-Laufzeit baubar und enthält den klassischen DSP-Kern mit
   PCM-Schnittstelle. Full ergänzt alle verpflichtenden Formate sowie die gelieferten optionalen Codec-, Hardware- und
   Modelladapter. Beide Varianten sind in der geprüften Umgebung nach LH-RB-02 reproduzierbar baubar. Native
-  Abhängigkeiten sind dokumentiert und versioniert; die Muss-Anforderungen gelten für Full, sofern nicht
-  ausdrücklich Core zugeordnet. Core muss zusätzlich
+  Abhängigkeiten sind dokumentiert, versioniert und Teil dieser Prüfung; die Muss-Anforderungen gelten für Full,
+  sofern nicht ausdrücklich Core zugeordnet. Core muss zusätzlich
   LH-FA-32–38 und LH-FA-42–43 für die verpflichtenden klassischen Referenzmodelle auf PCM und LH-FA-39–41 für die
   synthetischen klassischen Referenzfälle ohne native Laufzeit erfüllen. Core muss auch LH-FA-44–55 und LH-FA-56–77
   für die verbindlichen klassischen Referenzmodelle, PCM und zeitgestempelte MIDI-Ereignisse ohne native Laufzeit
