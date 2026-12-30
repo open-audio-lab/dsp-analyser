@@ -277,7 +277,7 @@ header .session button:hover:enabled{background:#29475a}
 .extraFields label{display:grid;align-content:end;gap:5px;font-size:14px}
 .extraFields input,.extraFields select{width:100%;min-width:0}
 .extraError{margin:0;color:#962a26}
-.extraError:empty{display:none}
+.extraError:empty,.extra .notice:empty,.extraFields label[hidden],#flowFields label[hidden]{display:none}
 .extraList{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
 .extraList button{width:100%;text-align:left;font-size:14px;overflow-wrap:anywhere}
 .extra svg{display:block;width:100%}
@@ -1337,7 +1337,7 @@ function interval(a,b){
   message('');selection=[a,b];cursor=a;ensureVisible();draw();
 }
 // Befunde des geöffneten Ergebnisses in zeitlicher Folge, je Eintrag mit Modulkennung und Modulname.
-let shownFindings=[];
+let shownFindings=[],eventBoxes=[];
 const holds=(e,n)=>n>=e.from&&n<e.to;
 function updateCursor(){
   const current=findings.findIndex(e=>cursor>=e.from&&cursor<e.to);
@@ -1371,6 +1371,16 @@ function updateCursor(){
     const next=findingHere();
     if(next!==active){active=next;highlight()}
   }
+  frameActive();
+}
+// Rahmen um den gewählten Befund in der Zeitachse.
+function frameActive(){
+  const frame=byId('activeFrame'),box=eventBoxes.find(b=>b.index===active);
+  if(!frame)return;
+  frame.style.display=box?'':'none';
+  if(!box)return;
+  frame.setAttribute('x',box.x+1);frame.setAttribute('y',box.top+1);
+  frame.setAttribute('width',Math.max(1,box.right-box.x-2));frame.setAttribute('height',box.bottom-box.top-2);
 }
 // Gefilterter Befund am Cursor, sonst -1.
 const findingHere=()=>visible().find(i=>holds(shownFindings[i],cursor))??-1;
@@ -1379,6 +1389,7 @@ function highlight(){
   byId('description').textContent=e?e.name+' · '+e.label+' · '+e.detail:'Am Cursor liegt kein Befund dieser Auswahl.';
   // Ohne Befund gesperrt, aber fokussierbar: Die Sperre wechselt während der Wiedergabe.
   byId('listen').setAttribute('aria-disabled',String(!e));
+  frameActive();
   const list=byId('list');
   for(const btn of list.querySelectorAll('button')){
     const on=+btn.dataset.idx===active;
@@ -1804,6 +1815,7 @@ function draw(){
   const path=(d,c,sw,dash='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+sw+'" fill="none" stroke-dasharray="'+(dash||'none')+'"/>';
   const span=(a,b,y,h,c)=>rect(plotX(Math.max(a,left)),y,Math.max(0,plotX(Math.min(b,right))-plotX(Math.max(a,left))),h,c);
   let y=30,body='';
+  eventBoxes=[];
   const signal=dry?'Eingang':'Ausgang';
   if(on('showWave')){
     const wave=trackSignal('showWave');
@@ -1885,14 +1897,22 @@ function draw(){
   if(on('showEvents'))for(const module of new Set(shownFindings.map(e=>e.module))){
     const lane=shownFindings.filter(e=>e.module===module);
     body+=label(8,y+17,lane[0].name+' · Beispiel','label');
+    // Zeitgleiche Befunde eines Moduls stehen in eigenen Zeilen.
+    const ends=[];
     for(const e of lane){
+      let line=ends.findIndex(end=>end<=e.from);
+      if(line<0)line=ends.length;
+      ends[line]=e.to;
+      const top=y+25+line*31;
       const x=Math.max(0,plotX(e.from)),w=Math.min(width,plotX(e.to))-x,[color,short]=findingKinds[e.kind];
       if(w<=0)continue;
-      body+=rect(x,y+25,w>5?w-2:3,27,color);
+      const index=shownFindings.indexOf(e),wide=w>5?w-2:3;
+      body+=rect(x,top,wide,27,color);
+      eventBoxes.push({index,x,right:x+wide,top,bottom:top+27});
       const text=[e.label,short].find(t=>t.length*7.6+12<w);
-      if(text)body+=label(x+7,y+43,text,'annot');
+      if(text)body+=label(x+7,top+18,text,'annot');
     }
-    y+=62;
+    y+=31+ends.length*31;
   }
   chorusTrack=null;
   if(showModel&&on('showChorus')){
@@ -1922,7 +1942,7 @@ function draw(){
   svg+=body;
   if(selection)for(const edge of selection)if(edge>=left&&edge<=right)
     svg+=path('M'+plotX(edge)+' 30V'+bottom,'#006c64',1.4,'3 3');
-  svg+='<line id="needle" y1="30" y2="'+bottom+'" stroke="#142c3c" stroke-width="2"/>'+
+  svg+='<rect id="activeFrame" fill="none" stroke="#142c3c" stroke-width="2"/><line id="needle" y1="30" y2="'+bottom+'" stroke="#142c3c" stroke-width="2"/>'+
     '<circle id="specMark" r="5" fill="none" stroke="#b75d0b" stroke-width="2.5"/>'+
     '<circle id="measureMark" r="5" fill="#006c64" stroke="#fff" stroke-width="1.5"/>'+
     '<rect id="modelMark" width="10" height="10" fill="#6541a2" stroke="#fff" stroke-width="1.5"/>';
@@ -2096,11 +2116,15 @@ plot.onpointerup=e=>{
   if(!drag||drag.id!==e.pointerId)return;
   if(Math.abs(e.clientX-drag.x)<4){
     selection=drag.previous;
-    const box=plot.getBoundingClientRect(),y=e.clientY-box.top;
+    const box=plot.getBoundingClientRect(),y=e.clientY-box.top,x=e.clientX-box.left;
+    const hit=eventBoxes.find(b=>x>=b.x&&x<=b.right&&y>=b.top&&y<=b.bottom);
     let picked=null;
     if(specTrack&&y>=specTrack.top&&y<=specTrack.top+specTrack.height)
       picked=1-(y-specTrack.top)/specTrack.height;
+    const chosen=hit&&visible().includes(hit.index);
+    if(chosen)active=hit.index;
     seek(column(e)[0]);
+    if(chosen)highlight();
     if(picked!==null){pickFrequency(picked);message('');draw()}
   }else{
     mark(e);message('');
@@ -2388,6 +2412,8 @@ function sourceType(next){
   }
   for(const name of ['Demo','File','Synth'])byId('source'+name).hidden=kind!==name.toLowerCase();
   if(kind==='synth'&&!enabled.size)enabled.add('levels');
+  // Die Samplewahl der Klangbausteine hängt von der geladenen Datei ab.
+  if(kind==='synth')soundExtras.forEach(readExtra);
   preview();
 }
 function profile(){
@@ -2506,11 +2532,19 @@ function preview(){
     byId('envText').textContent='Hüllkurve · 0 bis 2 s · Loslassen bei '+seconds(Math.round(rate*2*d));
   }
 }
+// FLAC und MP3 am Dateianfang: Kennung „fLaC“, ID3-Block oder Rahmen der MPEG-Schicht 3.
+function refusePacked(head){
+  const text=String.fromCharCode(...head.subarray(0,4)),[a,b,c]=head;
+  const frame=a===255&&(b&224)===224&&(b&6)===2&&(b&24)!==8&&c>>4!==15&&(c&12)!==12;
+  const type=text==='fLaC'?'FLAC':text.startsWith('ID3')||frame?'MP3':'';
+  if(type)throw Error(type+' erkannt. Das Dekodieren übernimmt das Programm dsp-analyser. Im Prototyp bitte eine WAV-Datei oder die Beispieldatei wählen.');
+}
 // Mit open gelten auch andere Abtastraten. Kanäle bleiben dann getrennt.
 function decodeWav(buffer,open=false){
   const data=new DataView(buffer);
   const id=n=>String.fromCharCode(...new Uint8Array(data.buffer,n,4));
-  if(data.byteLength<44||id(0)!=='RIFF'||id(8)!=='WAVE')throw Error('Ungültiger WAV-Header.');
+  refusePacked(new Uint8Array(buffer,0,Math.min(12,buffer.byteLength)));
+  if(data.byteLength<44||id(0)!=='RIFF'||id(8)!=='WAVE')throw Error('Weder WAV noch FLAC oder MP3 erkannt.');
   let start=0,length=0,channels=0,found=rate;
   for(let i=12;i+8<=data.byteLength;){
     const len=data.getUint32(i+4,true);
@@ -2538,18 +2572,12 @@ async function loadWav(file,{keep=false,note=''}={}){
   byId('rawForm').hidden=true;
   if(/\.(raw|pcm)$/i.test(file.name))return askRaw(file);
   const attempt=++readID,before=keep?localInput:null;
-  const packed=file.name.match(/\.(flac|mp3)$/i)?.[1].toUpperCase();
-  if(packed){
-    if(!before)localInput=null;
-    inputNote=[file.name+' · '+packed+' erkannt. Das Dekodieren übernimmt das Programm dsp-analyser. Im Prototyp bitte eine WAV-Datei oder die Beispieldatei wählen.',
-      before?'Es gilt weiter '+before.name+'.':'',note].filter(Boolean).join(' ');
-    return preview();
-  }
   inputNote=note;
   if(!before)localInput=null;
   preview();
   byId('mediaName').textContent='Datei wird geprüft …';
   try{
+    refusePacked(new Uint8Array(await file.slice(0,12).arrayBuffer().catch(()=>{throw Error('Datei ist nicht lesbar.')})));
     if(file.size>6500000)throw Error('Datei überschreitet das Limit von 6,5 MB.');
     const data=await file.arrayBuffer().catch(()=>{throw Error('Datei ist nicht lesbar.')});
     if(attempt!==readID)return;
@@ -2882,6 +2910,7 @@ byId('abFile').onchange=async e=>{
   if(!file)return;
   abFileTrack=null;abChanged();
   try{
+    refusePacked(new Uint8Array(await file.slice(0,12).arrayBuffer().catch(()=>{throw Error('Datei ist nicht lesbar.')})));
     if(file.size>6500000)throw Error('Datei überschreitet das Limit von 6,5 MB.');
     const data=await file.arrayBuffer();
     if(attempt!==abRead)return;
@@ -3056,7 +3085,7 @@ function responsePreview(){
     (enabled.has('filterBank')?' · Aktiv':' · Vorschau bei Bypass')+'</small>';
 }
 function patchPreset(){
-  resetModule(blocks[0]);harmonics(1);
+  resetModule(blocks[0]);harmonics(1);resetExtras(undefined);
   formFields.get('engine').value='Subtraktiv';
   const wave=formFields.get('wave');
   wave.value=wave.options[2].value;
@@ -4416,7 +4445,7 @@ Echozeiten|A|Echo-Suchintervall wählen|Wiederholungen mit Abstand und Stärke|A
 Hall erkennen|A|Abklingabschnitt markieren|Hallbefund und Abklingdauer|Abgeschnittenen Nachlauf kennzeichnen|Abklingfenster (s):2,0.1,10;Band:Gesamt/Mitten
 Verzerrung erkennen|A|Anregung und Auswerteband festlegen|Verzerrungshinweise mit Spektralbezug|Übersteuerung der Quelle als Störung melden|Testsignal:Sinus/Unbekannt;Messgrenze (Hz):16000,100,23000
 Effektkombination|A|Effektfamilien gemeinsam prüfen|Einzelurteile und kombinierter Status|Widersprüchliche Befunde nebeneinander erhalten|Familien:Modulation und Delay/Alle;Stufen:2,1,8
-Stereobreite|A|Kanalpaar und erweitertes Chorus-Profil wählen|Breite und kanalbezogene Modulation|Bei Mono räumliche Aussage sperren|Paar:L und R/Mitte und Seite;Darstellung:Breite/Korrelation/Nassanteil/Stimmenzahl
+Stereobreite|A|Kanalpaar und erweitertes Chorus-Profil wählen|Breite, Nassanteil, Stimmenzahl und kanalbezogene Modulation|Bei Mono räumliche Aussage sperren|Paar:L und R/Mitte und Seite;Darstellung:Breite/Korrelation/Nassanteil/Stimmenzahl
 Zeitachsen koppeln|V|Cursor setzen, Messung und Simulation überlagern|Synchrone Spuren und Verzögerungskurve|Bei Lücke nur das Modell fortzeichnen|Rate (Hz):1.5,0.1,5;Tiefe (ms):4,1,5;Verzögerung (ms):20,10,30
 Refrain finden|A|Mindestlänge und Wiederholungen wählen|Anspringbare Refrainsegmente|Bei fehlender Wiederholung leere Trefferliste zeigen|Mindestdauer (s):4,1,60;Wiederholungen:2,2,10
 Datei dekodieren|E|Format erkennen oder Rohdatenprofil setzen|Geprüfte Rate, Wortbreite und Kanalzahl|Bei RAW fehlende Angaben nachfordern|Rate (Hz):48000/44100;Kanäle:Mono/Stereo;Wortbreite:16 Bit/24 Bit/32 Bit/Float32
@@ -4451,18 +4480,18 @@ Annahmen übertragen|B|Annahmen speichern, erneut laden und prüfen|Versions- un
 Suchraum begrenzen|P|Quellenzahl, Festwerte und Verbote setzen|Verbleibende Freiheitsgrade|Widerspruch an beiden Regeln markieren|Quellenzahl:1,1,4;Festwert (Hz):440,20,2000
 Analoges Modell|R|Oszillator, Rauschen, Filter und Verstärker koppeln|Signalweg und Ausgangspegel|Unzulässigen Arbeitspunkt anzeigen|Quelle:Puls/Sägezahn/Rauschen;Grenze (Hz):1200,20,20000
 Digitale Quelle|R|Digitale Klangquellen auswählen und summieren|Zweigsignale und Gesamtklang|Fehlende Quelle je Zweig melden|Verfahren:Additiv/Subtraktiv;Pegel (dBFS):-18,-60,-3
-Oszillator einstellen|R|Welle, Phase, Frequenz und Pulsbreite setzen|Schwingungsverlauf und wirksame Stimmung|Ungültige Pulsbreite zurückweisen|Frequenz (Hz):440,20,2000;Welle:Sinus/Dreieck/Sägezahn/Puls;Pulsbreite (%):50,10,90;Phase (Grad):0,0,360;Verstimmung (Cent):0,-100,100;Phase-Reset:Aus/Bei Note-on;Sync:Aus/Hard Sync;Rauschen:Aus/Weiß/Rosa/Braun;Rauschpegel (dBFS):-30,-60,0;Seed:17,0,99999
-Modulation|R|Träger, Modulator und AM, FM, PM oder Ring wählen|Seitenbänder und Modulationssignal|Nicht darstellbare Bänder kennzeichnen|Modulation:AM/FM/PM/Ring;Träger (Hz):440,20,2000;Modulator (Hz):20,1,2000;AM-Tiefe (%):50,0,100;FM-Hub (Hz):100,0,2000;PM-Index (rad):1,0,20;Modulatorphase (Grad):0,0,360
+Oszillator einstellen|R|Welle, Phase, Frequenz und Pulsbreite setzen|Schwingungsverlauf und wirksame Stimmung|Ungültige Pulsbreite zurückweisen|Frequenz (Hz):440,20,2000;Welle:Sinus/Dreieck/Sägezahn/Puls;Pulsbreite (%):50,10,90;Phase (Grad):0,0,360;Verstimmung (Cent):0,-100,100;Phase-Reset:Aus/Bei Note-on;Sync:Aus/Hard Sync;Rauschen:Aus/Weiß/Rosa/Braun;Rauschpegel (dBFS):-30,-60,0;Seed:17,0,99999;Stimmungsverhältnis:1,0.1,16;Führungsoszillator (Hz):220,20,2000;Rauschen bis (Hz):20000,20,24000
+Modulation|R|Träger, Modulator und AM, FM, PM oder Ring wählen|Seitenbänder und Modulationssignal|Nicht darstellbare Bänder kennzeichnen|Modulation:AM/FM/PM/Ring;Träger (Hz):440,20,2000;Modulator (Hz):20,1,2000;AM-Tiefe (%):50,0,100;FM-Hub (Hz):100,0,2000;PM-Index (rad):1,0,20;Modulatorphase (Grad):0,0,360;Weitere Operatoren:Ohne/Mit;Operator:2,2,8;Operatorziel:Modulator/Voriger Operator/Träger;Operatorfrequenz (Hz):5,1,2000;Operatortiefe (%):50,0,100
 Teiltöne formen|R|Teiltonfrequenzen, Phasen und Pegel oder Filter setzen|Teiltonsummen oder gefilterte Quelle|Ausgeblendete Teiltöne oberhalb der Bandgrenze nennen|Synthese:Additiv/Subtraktiv;Grundton (Hz):440,20,2000;Teilton:1,1,32;Frequenzfaktor:1,0.1,64;Phase (Grad):0,0,360
 Wavetable|R|Tabelle, Position und Interpolation wählen|Interpolierter Zyklus und Spektrum|Leere Tabelle ablehnen|Tabelle:A/B;Position (%):50,0,100;Interpolation:Linear/Kubisch
-Sample und Körner|R|Sample, Schleife, Körnerdauer und Dichte wählen|Kornpositionen und Vorschau|Schleife außerhalb des Samples abweisen|Modus:Sample/Granular;Korndauer (ms):40,1,500;Körner je Sekunde:20,1,100;Transponieren (Halbtöne):0,-24,24;Start (ms):0,0,10000;Ende (ms):2000,1,10000;Schleife:Aus/Ein;Schleifenbeginn (ms):200,0,10000;Schleifenende (ms):600,1,10000;Sampleposition (%):0,0,100;Kornfenster:Hann/Dreieck/Rechteck;Zufallsvariation (%):0,0,100;Seed:17,0,99999
+Sample und Körner|R|Sample, Schleife, Körnerdauer und Dichte wählen|Kornpositionen und Vorschau|Schleife außerhalb des Samples abweisen|Modus:Sample/Granular;Korndauer (ms):40,1,500;Körner je Sekunde:20,1,100;Transponieren (Halbtöne):0,-24,24;Start (ms):0,0,10000;Ende (ms):2000,1,10000;Schleife:Aus/Ein;Schleifenbeginn (ms):200,0,10000;Schleifenende (ms):600,1,10000;Sampleposition (%):0,0,100;Kornfenster:Hann/Dreieck/Rechteck;Zufallsvariation (%):0,0,100;Seed:17,0,99999;Sample:Beispielton/Geladene Audiodatei;Amplitudenhüllkurve:Aus/ADSR
 Resonanzkörper|R|Anregung, Material und Resonanzmodell wählen|Moden und Ausschwingverlauf|Instabiles Modell vor Ausgabe stoppen|Modell:Saite/Waveguide/Modal;Dämpfung (%):20,0,100
 Resonator|R|Modus, Frequenz und Güte einstellen|Resonanzen und Übertragungsverlauf|Unzulässige Güte markieren|Filter:Tiefpass/Hochpass/Bandpass/Kerbfilter;Grenze (Hz):1200,20,20000;Güte:0.7,0.1,10
-Modulation erzeugen|R|ADSR, freie Segmente oder LFO mit Zeitbasis setzen|Hüllkurve und wirksame Modulation|Widersprüchliche Segmentzeiten markieren|Attack (ms):40,0,500;Decay (ms):200,0,500;Sustain (%):60,0,100;Release (ms):450,0,900;Generator:LFO/Freie Hüllkurve/Schrittfolge/Sample and Hold;LFO-Form:Sinus/Dreieck/Sägezahn/Puls;LFO-Rate (Hz):2,0.01,20;Seed:17,0,99999;Stufe:1,1,16;Stufendauer (ms):250,0,10000;Stufenwert (%):50,-100,100
+Modulation erzeugen|R|ADSR, freie Segmente oder LFO mit Zeitbasis setzen|Hüllkurve und wirksame Modulation|Widersprüchliche Segmentzeiten markieren|Attack (ms):40,0,500;Decay (ms):200,0,500;Sustain (%):60,0,100;Release (ms):450,0,900;Generator:LFO/Freie Hüllkurve/Schrittfolge/Sample and Hold/ADSR bis 10 s;LFO-Form:Sinus/Dreieck/Sägezahn/Puls;LFO-Rate (Hz):2,0.01,20;Seed:17,0,99999;Stufe:1,1,16;Stufendauer (ms):250,0,10000;Stufenwert (%):50,-100,100;LFO-Phase (Grad):0,0,360;Zeitbezug:Hertz/Tempo;Tempo (BPM):120,20,300;Notenwert:Ganze/Halbe/Viertel/Achtel/Sechzehntel;Auslösung:Note-on/Gate/Frei laufend;Retrigger:Ab aktuellem Pegel/Von null;Wiederholung:Aus/Ein;Attack lang (ms):40,0,10000;Decay lang (ms):200,0,10000;Sustain lang (%):60,0,100;Release lang (ms):450,0,10000
 Modulationsmatrix|P|Quelle, Ziel und Modulationstiefe verbinden|Matrix mit Polarität und Zielbereich|Unzulässiges Ziel sperren|Quelle:LFO/ADSR/Freie Hüllkurve/Schrittfolge/Sample and Hold/Velocity/MIDI-Controller;Ziel:Tonhöhe/Pulsbreite/Grenzfrequenz/Resonanz/Pegel/Wavetable-Position/Effektparameter;Tiefe (%):30,-100,100;Verbindung:1,1,32;Polarität:Bipolar/Unipolar/Invertiert;Skalierung:Linear/Exponentiell;Versatz (%):0,-100,100
 Signalfluss|P|Anschlüsse verbinden und Plan prüfen|Ausführbare Pfade und Rückführungen|Unverzögerten Zyklus am Pfad melden|Von:Oszillator/Filter;Nach:Filter/Ausgang;Rückführung:Aus/Ein Sample
 Stimmen zuteilen|R|Modus, Kapazität und Überlastregel wählen, Noten senden|Voice-ID, Sustain, Release und Ersetzungen|Fremdes Note-off melden, aktive Stimmen schützen|Modus:Poly/Mono/Legato;Überlauf:Ersetzen/Ablehnen
-Automation|L|MIDI-Kanal, Ereigniszeit und Parameter binden|Angewandte Ereignisse mit Sampleposition|Ungültige Zuordnung zurückweisen|MIDI-Kanal:1,1,16;Ereignis:Pitch Bend/Note-on/Note-off/CC 1 Modulation/CC 64 Sustain/CC 74/Channel Pressure/All Notes Off/All Sound Off;Frame:0,0,96000;Note:60,0,127;Velocity:100,0,127;Controllerwert:64,0,127;Pitch-Bend-Wert:0,-8192,8191
+Automation|L|MIDI-Kanal, Ereigniszeit und Parameter binden|Angewandte Ereignisse mit Sampleposition|Ungültige Zuordnung zurückweisen|MIDI-Kanal:1,1,16;Ereignis:Pitch Bend/Note-on/Note-off/CC 1 Modulation/CC 64 Sustain/CC 74/Channel Pressure/All Notes Off/All Sound Off/Parameterautomation;Frame:0,0,96000;Note:60,0,127;Velocity:100,0,127;Controllerwert:64,0,127;Pitch-Bend-Wert:0,-8192,8191;Eintrag:1,1,32;Stimmung A4 (Hz):440,400,480;Automationsziel:Grenzfrequenz/Pegel/Tonhöhe/Nassanteil;Zielwert (%):50,0,100;Verlauf:Sprung/Linear
 Bauteiltoleranzen|R|Drift, Toleranzen und Startwert setzen|Wiederholbarer Verlauf je Stimme|Nicht reproduzierbare Konfiguration kennzeichnen|Seed:17,0,99999;Drift (Cent):3,0,100;Drift aktiv:Ein/Aus;Verstimmung aktiv:Aus/Ein;Verstimmung (Cent):5,0,100;Toleranz aktiv:Aus/Ein;Toleranz (%):1,0,20;Rauschanteil aktiv:Aus/Ein;Rauschanteil (dBFS):-72,-120,-20;Sättigung aktiv:Aus/Ein;Sättigung (%):10,0,100;Nichtlineares Filter:Aus/Ein;Selbstoszillation:Aus/Ein
 Aliasing prüfen|R|Oversampling und Schutzprofil wählen|Interne Rate und Aliasvergleich|Zu teures Profil vor Start ablehnen|Faktor:1×/2×/4×/8×;Quelle:Sägezahn/Puls/FM
 Patch übertragen|B|Patch speichern oder in Entwurf laden|Module, Verbindungen und Versionsprüfung|Bei Importfehler bisherigen Patch erhalten|Aktion:Export/Import;Version:Aktuell/Vorversion
@@ -4493,7 +4522,7 @@ Wortbreite reduzieren|T|Wortbreite, Dither, Seed und DC-Modus setzen|Quantisiert
 Teiltöne verfolgen|A|Grundtonspur und Teiltonfenster wählen|Teiltonbahnen und Inharmonizität|Kreuzende Spuren als unsicher markieren|Grundton (Hz):440,20,2000;Teiltöne:8,1,64
 Formanten messen|A|Sprachintervall und LPC-Ordnung wählen|Spektralhülle und Formantfrequenzen|Instabile Schätzung pro Fenster ausweisen|LPC-Ordnung:12,2,64;Fenster (ms):25,5,100
 Mel und MFCC|A|Mel-Bänder, Frequenzgrenzen und Koeffizientenzahl setzen|Mel-Karte und MFCC je Frame|Leeres Dreiecksband melden|Mel-Bänder:40,2,128;Koeffizienten:13,1,64
-Klangfarbe messen|A|Frequenzbereich und Merkmale wählen|Schwerpunkt, Flachheit und Roll-off|Bei Nullenergie Schwerpunkt offenlassen|Merkmal:Schwerpunkt/Flachheit/Roll-off/Spektraler Fluss/Bandenergie;Band bis (Hz):16000,100,24000
+Klangfarbe messen|A|Frequenzbereich und Merkmale wählen|Schwerpunkt, Flachheit, Roll-off, spektraler Fluss und Bandenergie|Bei Nullenergie Schwerpunkt offenlassen|Merkmal:Schwerpunkt/Flachheit/Roll-off/Spektraler Fluss/Bandenergie;Band bis (Hz):16000,100,24000
 Anschläge finden|A|Einsatzschwelle und Trennprofil wählen|Anschläge sowie harmonische und perkussive Spur|Unklare Ereignisse mit Unsicherheit führen|Detektor:Onset/Trennung;Schwelle (%):50,1,100
 Rauschprofil|A|Rauschintervall und Modulationsband markieren|Rauschprofil und Modulationsspitzen|Zu kurze Referenz nachfordern|Profil:Rauschpause/Modulation;Abschnitt (ms):500,10,2000
 Aufnahmen abgleichen|A|Abfrage und Vergleichsbestand binden|Ähnlichkeit und lokalisierte Treffer|Treffer unter Schwelle auslassen|Abfrage:Ausschnitt/Gesamt;Verfahren:Fingerprint/Ähnlichkeit
@@ -4507,7 +4536,7 @@ Dynamik zurückgewinnen|R|Dynamikmodell und maximale Anhebung setzen|Rekonstrukt
 Raumantwort messen|A|Anregung und Antwort mit gemeinsamer Zeitbasis wählen|IR mit Laufzeit und komplexer Übertragung|Nicht angeregte Bänder ausblenden|Anregung:Sweep/Impuls/MLS/Rauschen;Antwort:Raum A/Raum B;Tail (ms):1500,1,5000
 Nachhall untersuchen|T|Raumantwort und Auswerteband wählen|Faltung, Nachlauf und Nachhallmaße|Bei kurzem Abklingen ungültige Schätzung begründen|Messgröße:RT60/EDT/Faltung;Band (Hz):1000/2000/4000
 Raum korrigieren|R|Aufnahme, Raumantwort und Korrekturziel binden|Korrigierte Fassung und wirksame Begrenzung|Instabile Inversion verhindern|Ziel:Enthallung/Korrektur;Maximale Anhebung (dB):6,0,12
-Stereobild prüfen|T|Kanalpaar, Panorama und M/S-Richtung festlegen|Korrelation und getrennte Kanalpegel|Bei Mono Paaranalyse sperren|Ansicht:Stereo/Mid-Side/Balance/Pegeldifferenz/Laufzeitdifferenz/Mono-Kompatibilität;Panorama (%):0,-100,100
+Stereobild prüfen|T|Kanalpaar, Panorama und M/S-Richtung festlegen|Korrelation, Balance, Pegel- und Laufzeitdifferenz, Mono-Kompatibilität|Bei Mono Paaranalyse sperren|Ansicht:Stereo/Mid-Side/Balance/Pegeldifferenz/Laufzeitdifferenz/Mono-Kompatibilität;Panorama (%):0,-100,100
 Räumlich rendern|R|Richtung, Hörerprofil und Raumformat wählen|Ohrsignale oder räumliche Kanäle|Unpassende Kanalordnung melden|Profil:HRIR/Ambisonics;Azimut (Grad):30,-180,180
 Richtung schätzen|A|Mikrofonpositionen und Zielrichtung eintragen|Ortung und ausgerichteter Strahl|Mehrdeutige Geometrie anzeigen|Geometrie:Dreieck/Linear;Richtung (Grad):30,-180,180
 Dauer ändern|R|Zeitfaktor und Anker setzen|Neue Länge und Tonhöhenvergleich|Unvereinbare Zeitanker melden|Faktor:1.5,0.25,4;Anker:Beginn/Ende
@@ -4530,7 +4559,7 @@ Stimmen bündeln|R|Stimmenzahl, Spreizung und Gleitzeit setzen|Stimmverläufe un
 Stimmung und Ausdruck|L|Stimmungstabelle und Ausdruckskanäle zuordnen|Tonabweichung und Ausdruck je Stimme|Kanalüberschneidung melden|Stimmung:Gleichstufig/Tabelle;MPE-Zone:Untere/Obere
 Arpeggiator|R|Gehaltene Tasten, Richtung und Raster wählen|Zeitgeordnete Ereignisse und Freigaben|Bei leerer Eingabe verbleibende Noten beenden|Richtung:Aufwärts/Abwärts/Wechsel;Raster:Achtel/Sechzehntel
 Rekonstruktion bewerten|C|Ziel und Rekonstruktion mit Skalenprofil wählen|Spektralabstände je Auflösung und Gesamtfehler|Bei abweichender Normierung Vergleich sperren|Fenster (Frames):1024/256/4096;Gewichtung:Gleich/Fein
-Lautheit messen|A|Messprofil und Programmbereich wählen|LUFS je Zeitmaß und True Peak in dBTP|Bei fehlenden gültigen Blöcken Grund nennen|Modus:Integriert/Kurzzeit/Momentan/True Peak/Lautheitsdifferenz;Kanalprofil:Mono/Stereo
+Lautheit messen|A|Messprofil und Programmbereich wählen|LUFS je Zeitmaß, Lautheitsdifferenz und True Peak in dBTP|Bei fehlenden gültigen Blöcken Grund nennen|Modus:Integriert/Kurzzeit/Momentan/True Peak/Lautheitsdifferenz;Kanalprofil:Mono/Stereo
 Maskierung|T|Hörskala und Maskierer wählen|Schwellen und Abstand je Hörband|Leere Bänder kennzeichnen|Skala:Bark/ERB;Maskierer:Einzelton/Bandrauschen
 Fehler lokalisieren|C|Referenz und Prüfsignal zeitlich ausrichten|Transientenfehler und räumliche Abweichung|Bei Mono räumliche Terme ausnehmen|Bezug:Zeit/Raum;Ausrichtung:Automatisch/Manuell
 Referenzqualität|C|Referenz, Schätzung und Kanalregel festlegen|SNR, SDR und SI-SDR mit Sonderstatus|Nullreferenz von perfekter Rekonstruktion trennen|Referenz:Eingang/Prüfsignal;Schätzung:Ausgang/Modell;Aggregation:Mono/Kanalweise
@@ -4540,7 +4569,7 @@ Klicks reparieren|R|Klickmaske prüfen und Eingriffe bestätigen|Reparierte Fram
 Defekte reparieren|R|Übersteuerung oder Aussetzer markieren und Vorschau prüfen|Ersetzte Intervalle und Vertrauensstatus|Unzureichenden Kontext melden|Defekt:Clipping/Aussetzer;Kontext (ms):20,1,500
 Luftstöße reduzieren|R|Wind- oder Plosivbereich markieren|Lokale Dämpfung und Reststörung|Unbeteiligte Bereiche unverändert lassen|Störung:Wind/Plosiv;Dämpfung (dB):6,0,24
 Band ergänzen|S|Zielband und Rekonstruktionsprofil wählen|Gemessene und geschätzte Anteile getrennt|Bei fehlender Evidenz Ergänzung auslassen|Ziel:Bandbreite/Quantisierungsrauschen;Obergrenze (Hz):16000,100,23000
-Verzerrung messen|A|Prüftöne, Messband und Stützstellen wählen|THD, THD+N und IMD mit Bezugspegel|Kollidierende Linien als unbestimmt führen|Prüfung:THD/THD+N/IMD/Gleichanteil/Peak/Clippingquote/Quantisierung/Rauschboden;Band (Hz):20000,1000,23000
+Verzerrung messen|A|Prüftöne, Messband und Stützstellen wählen|THD, THD+N, IMD, Gleichanteil, Peak, Clippingquote, Quantisierung und Rauschboden|Kollidierende Linien als unbestimmt führen|Prüfung:THD/THD+N/IMD/Gleichanteil/Peak/Clippingquote/Quantisierung/Rauschboden;Band (Hz):20000,1000,23000
 Ratenübergang prüfen|I|Zweig in der Ratenansicht öffnen|Ein- und Ausgangsrate mit Frameabbildung|Unzulässiges Verhältnis am Übergang melden|Zweig:Eingang/Filter/Ausgang;Achse:Frames/Sekunden
 Kanäle synchronisieren|I|Kanalgruppe und Latenzansicht öffnen|Ausgleich je Kanal und Restversatz|Fehlende Zeitreferenz ausweisen|Gruppe:Stereo/Mehrkanal;Maß:Frames/Millisekunden
 Steuerweg glätten|P|Sidechain und Glättungsdauer zuordnen|Steuerpfad und wirksame Rampe|Unzulässige Schleife vor Freigabe melden|Steuerung:Audio/Parameter;Rampe (ms):10,0,500
@@ -4551,80 +4580,166 @@ Auslastung überwachen|L|Zeitfenster und Ressourcenansicht wählen|Fristverletzu
 Messsignal vorbereiten|M|Referenz, Signalprofil und Prüfling auswählen|Anregung, Soll-Ist-Abweichung und Messurteil|Fehlende Sollreferenz vor Messbeginn melden|Anregung:Sinus/Mehrton/Impuls/Sweep/MLS/Rauschen;Pegel (dBFS):-18,-60,-3;Seed:17,0,99999
 Sitzung öffnen|W|Sitzung öffnen, Datei konfigurieren, starten und exportieren|Fortschritt, Zeitspuren und Download|Verbrauchten Startcode ablehnen und Neustart erklären|Sitzung:Neuer Tab/Neu laden/Erneut verbinden;Dateimodule:Pegel/Pegel und Chorus
 `;
+// Felder, die nur bei bestimmten Einstellungen gelten: „Feld=Werte“, mehrere Bedingungen mit Semikolon.
+const fieldRules={
+  "Oszillator einstellen":{'Pulsbreite (%)':'Welle=Puls','Führungsoszillator (Hz)':'Sync=Hard Sync','Rauschpegel (dBFS)':'Rauschen=Weiß,Rosa,Braun',
+    'Rauschen bis (Hz)':'Rauschen=Weiß,Rosa,Braun','Seed':'Rauschen=Weiß,Rosa,Braun'},
+  "Modulation":{'AM-Tiefe (%)':'Modulation=AM','FM-Hub (Hz)':'Modulation=FM','PM-Index (rad)':'Modulation=PM',
+    'Operator':'Weitere Operatoren=Mit','Operatorziel':'Weitere Operatoren=Mit','Operatorfrequenz (Hz)':'Weitere Operatoren=Mit',
+    'Operatortiefe (%)':'Weitere Operatoren=Mit'},
+  "Sample und Körner":{'Korndauer (ms)':'Modus=Granular','Körner je Sekunde':'Modus=Granular','Sampleposition (%)':'Modus=Granular',
+    'Kornfenster':'Modus=Granular','Zufallsvariation (%)':'Modus=Granular','Seed':'Modus=Granular','Start (ms)':'Modus=Sample','Ende (ms)':'Modus=Sample',
+    'Schleife':'Modus=Sample','Schleifenbeginn (ms)':'Modus=Sample;Schleife=Ein','Schleifenende (ms)':'Modus=Sample;Schleife=Ein'},
+  "Modulation erzeugen":{'LFO-Form':'Generator=LFO','LFO-Phase (Grad)':'Generator=LFO','LFO-Rate (Hz)':'Generator=LFO,Sample and Hold;Zeitbezug=Hertz',
+    'Seed':'Generator=Sample and Hold','Stufe':'Generator=Freie Hüllkurve,Schrittfolge','Stufendauer (ms)':'Generator=Freie Hüllkurve,Schrittfolge',
+    'Stufenwert (%)':'Generator=Freie Hüllkurve,Schrittfolge','Zeitbezug':'Generator=LFO,Sample and Hold',
+    'Tempo (BPM)':'Generator=LFO,Sample and Hold;Zeitbezug=Tempo','Notenwert':'Generator=LFO,Sample and Hold;Zeitbezug=Tempo',
+    'Retrigger':'Generator=Freie Hüllkurve,ADSR bis 10 s','Wiederholung':'Generator=Freie Hüllkurve,Schrittfolge',
+    'Attack lang (ms)':'Generator=ADSR bis 10 s','Decay lang (ms)':'Generator=ADSR bis 10 s','Sustain lang (%)':'Generator=ADSR bis 10 s',
+    'Release lang (ms)':'Generator=ADSR bis 10 s'},
+  "Automation":{'MIDI-Kanal':'Ereignis=Pitch Bend,Note-on,Note-off,CC 1 Modulation,CC 64 Sustain,CC 74,Channel Pressure,All Notes Off,All Sound Off',
+    'Note':'Ereignis=Note-on,Note-off','Velocity':'Ereignis=Note-on,Note-off',
+    'Controllerwert':'Ereignis=CC 1 Modulation,CC 64 Sustain,CC 74,Channel Pressure','Pitch-Bend-Wert':'Ereignis=Pitch Bend',
+    'Automationsziel':'Ereignis=Parameterautomation','Zielwert (%)':'Ereignis=Parameterautomation','Verlauf':'Ereignis=Parameterautomation'},
+  "Bauteiltoleranzen":{'Drift (Cent)':'Drift aktiv=Ein','Verstimmung (Cent)':'Verstimmung aktiv=Ein','Toleranz (%)':'Toleranz aktiv=Ein',
+    'Rauschanteil (dBFS)':'Rauschanteil aktiv=Ein','Sättigung (%)':'Sättigung aktiv=Ein'},
+  "Kompression":{'Kniebreite (dB)':'Knie=Weich'}
+};
+function shownFields(task,values){
+  const {fields}=task.flow,rules=fieldRules[task.name]??{};
+  return fields.map(f=>(rules[f.label]?.split(';')??[]).every(rule=>{
+    const [label,list]=rule.split('=');
+    return list.split(',').includes(values[fields.findIndex(x=>x.label===label)]);
+  }));
+}
+function fieldProblem(field,value){
+  if(field.options)return field.options.includes(value)?'':'Bitte eine verfügbare Einstellung wählen.';
+  if(!Number.isFinite(value)||value<field.min||value>field.max)
+    return field.label+' muss zwischen '+numberText(field.min)+' und '+numberText(field.max)+' liegen.';
+  return !field.decimal&&!Number.isInteger(value)?field.label+' erfordert eine ganze Zahl.':'';
+}
 // Klangbausteine ohne lokale Rechnung. Felder und Grenzen stammen aus der Werkstattaufgabe.
 // skip lässt Felder aus, die der Synthesizer oder Kompressor bereits führt. entry nennt das Feld, das den Eintrag wählt,
-// per die Felder je Eintrag, fresh deren Vorgabe.
+// per die Felder je Eintrag, fresh deren Vorgabe, linked die gemeinsam geprüften Felder.
 const soundExtras=[
   {task:"Oszillator einstellen",title:'Phase, Verstimmung und Rauschen',skip:3},
-  {task:"Modulation",title:'AM, FM, PM und Ringmodulation',skip:0,note:v=>v[0]==='FM'?
+  {task:"Modulation",title:'AM, FM, PM und Ringmodulation',skip:0,entry:'Operator',per:['Operatorziel','Operatorfrequenz (Hz)','Operatortiefe (%)'],note:v=>v[0]==='FM'?
     ['Modulationsindex',numberText(v[4]/v[2])]:['Frequenzverhältnis Modulator zu Träger',numberText(v[2]/v[1])]},
   {task:"Teiltöne formen",title:'Frequenz und Phase je Teilton',skip:2,entry:'Teilton',per:['Frequenzfaktor','Phase (Grad)'],
     fresh:n=>[n,0]},
-  {task:"Sample und Körner",title:'Sample und Körner',skip:0,note:v=>['Mittlere Überlappung',numberText(v[1]*v[2]/1000)+' Körner gleichzeitig']},
-  {task:"Modulation erzeugen",title:'LFO, freie Hüllkurve und Schrittfolge',skip:4,entry:'Stufe',per:['Stufendauer (ms)','Stufenwert (%)']},
+  {task:"Sample und Körner",title:'Sample und Körner',skip:0,
+    linked:['Start (ms)','Ende (ms)','Schleife','Schleifenbeginn (ms)','Schleifenende (ms)','Sample'],
+    note:v=>v[0]==='Granular'?['Mittlere Überlappung',numberText(v[1]*v[2]/1000)+' Körner gleichzeitig']:null},
+  {task:"Modulation erzeugen",title:'LFO, Hüllkurven und Schrittfolge',skip:4,entry:'Stufe',per:['Stufendauer (ms)','Stufenwert (%)']},
   {task:"Modulationsmatrix",title:'Modulationsmatrix',skip:0,entry:'Verbindung',
     per:['Quelle','Ziel','Tiefe (%)','Polarität','Skalierung','Versatz (%)']},
-  {task:"Automation",title:'MIDI-Ereignisse',skip:0},
+  {task:"Automation",title:'MIDI-Ereignisse und Automation',skip:0,entry:'Eintrag',per:['MIDI-Kanal','Ereignis','Frame','Note','Velocity',
+    'Controllerwert','Pitch-Bend-Wert','Automationsziel','Zielwert (%)','Verlauf']},
   {task:"Bauteiltoleranzen",title:'Analoge Abweichungen',skip:0},
   {task:"Kompression",title:'Detektor, Hold und Knie',skip:4,host:'fields-comp'}
 ];
 const extraOf=name=>soundExtras.find(e=>e.task===name);
-function extraProblem(e,fail){
-  for(const input of e.inputs)if(input){input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
-  e.error.textContent=fail?fail[1]:'';
-  const input=fail&&e.inputs[fail[0]];
-  if(input){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',e.error.id)}
-}
-// Eingaben je Eintrag gelten erst nach „übernehmen“, alle anderen gültigen Eingaben sofort.
+const numberOf=(f,input)=>f.options?input.value:input.value===''?NaN:Number(input.value);
+// Jedes gültige Feld gilt sofort, ein ungültiges behält seinen letzten Wert. Gemeinsam geprüfte Felder gelten zusammen.
+// Einträge gelten erst nach „übernehmen“.
 function readExtra(e){
-  const {fields}=byTask.get(e.task).flow;
-  e.draft=fields.map((f,i)=>!e.inputs[i]?f.initial:f.options?e.inputs[i].value:e.inputs[i].value===''?NaN:Number(e.inputs[i].value));
-  const fail=flowProblem(byTask.get(e.task),e.draft);
-  extraProblem(e,fail);
-  if(!fail)e.values=e.draft.slice();
+  const task=byTask.get(e.task),{fields}=task.flow,faults=new Map();
+  const next=fields.map((f,i)=>e.inputs[i]?numberOf(f,e.inputs[i]):f.initial),seen=shownFields(task,next);
+  fields.forEach((f,i)=>{
+    const input=e.inputs[i],text=input&&fieldProblem(f,next[i]);
+    if(!input)return;
+    input.parentElement.hidden=!seen[i];
+    if(!text)return;
+    next[i]=e.values[i];
+    if(seen[i])faults.set(i,text+(i===e.at||e.perAt.includes(i)?'':' Es gilt weiter '+numberText(next[i])+'.'));
+    else input.value=next[i];
+  });
+  const rule=task.flow.check?.(next);
+  if(rule){
+    const linked=(e.linked??[]).map(label=>fields.findIndex(f=>f.label===label));
+    for(const i of linked)next[i]=e.values[i];
+    // Ist auch der vorherige Stand unzulässig, gilt die Vorgabe.
+    const lost=task.flow.check(next);
+    if(lost)for(const i of linked)next[i]=fields[i].initial;
+    if(!faults.has(rule[0]))faults.set(rule[0],rule[1]+(lost?' Es gilt die Vorgabe.':' Es gilt weiter der vorherige Stand.'));
+  }
+  e.values=next;e.seen=seen;e.faults=faults;
+  e.inputs.forEach((input,i)=>{
+    input.toggleAttribute('aria-invalid',false);input.removeAttribute('aria-describedby');
+    if(faults.has(i)){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',e.error.id)}
+  });
+  // Ohne gültige Nummer gehört eine Eingabe zu keinem Eintrag.
+  for(const i of e.perAt)e.inputs[i].disabled=faults.has(e.at);
+  e.error.textContent=[...faults.values()].join(' ');
   drawExtra(e);
-  return !fail;
+}
+const storedRow=(e,n)=>e.entries.get(n)??e.fresh?.(n)??e.perAt.map(i=>byTask.get(e.task).flow.fields[i].initial);
+// Offene Eingaben eines Eintrags bleiben beim Wechsel der Nummer erhalten.
+function keepDraft(e){
+  const row=e.perAt.map(i=>e.inputs[i].value);
+  if(row.some((v,k)=>v!==String(storedRow(e,e.current)[k])))e.pending.set(e.current,row);
+  else e.pending.delete(e.current);
 }
 function drawExtra(e){
   const {fields}=byTask.get(e.task).flow;
-  const text=i=>fields[i].label+' '+(fields[i].options?e.values[i]:numberText(e.values[i]));
-  const own=fields.map((f,i)=>i).filter(i=>e.inputs[i]&&i!==e.at&&!e.perAt.includes(i)&&e.values[i]!==fields[i].initial);
-  const count=e.entries.size;
+  const named=(i,v)=>fields[i].label+' '+(fields[i].options?v:numberText(v));
+  const own=fields.map((f,i)=>i).filter(i=>e.inputs[i]&&e.seen[i]&&i!==e.at&&!e.perAt.includes(i)&&e.values[i]!==fields[i].initial);
+  const hide=!!e.entry&&!e.seen[e.at],count=hide?0:e.entries.size,open=hide?[]:[...e.pending.keys()].sort((a,b)=>a-b);
   e.mark.textContent=[own.length?own.length+(own.length===1?' Wert geändert':' Werte geändert'):'',
-    count?count+' von '+fields[e.at].max+' belegt':''].filter(Boolean).join(' · ');
-  e.info.textContent=[own.length?'Geändert · '+own.map(text).join(' · '):'',e.note?e.note(e.values).join(' '):''].filter(Boolean).join(' · ');
+    count?count+' von '+(fields[e.at].max-fields[e.at].min+1)+' belegt':'',open.length?open.length+' offen':''].filter(Boolean).join(' · ');
+  e.info.textContent=[own.length?'Geändert · '+own.map(i=>named(i,e.values[i])).join(' · '):'',(e.note?.(e.values)??[]).join(' ')].filter(Boolean).join(' · ');
   if(!e.entry)return;
   const n=e.inputs[e.at].value;
   e.set.textContent=e.entry+' '+n+(e.entries.has(Number(n))?' ändern':' übernehmen');
   e.drop.disabled=!e.entries.has(Number(n));
+  e.set.hidden=e.drop.hidden=e.list.hidden=hide;
+  e.state.textContent=open.length?'Noch nicht übernommen · '+open.map(k=>e.entry+' '+k).join(', '):'';
   e.list.replaceChildren(...[...e.entries].sort((a,b)=>a[0]-b[0]).map(([key,row])=>{
-    const item=document.createElement('li'),button=document.createElement('button');
+    const item=document.createElement('li'),button=document.createElement('button'),all=e.values.slice();
+    e.perAt.forEach((i,k)=>{all[i]=row[k]});
+    const seen=shownFields(byTask.get(e.task),all);
     button.type='button';
-    button.textContent=e.entry+' '+key+' · '+row.map((v,k)=>{
-      const f=fields[e.perAt[k]];
-      return f.options?v:f.label+' '+numberText(v);
-    }).join(' · ');
+    button.textContent=e.entry+' '+key+' · '+e.perAt.filter(i=>seen[i]||hide).map(i=>fields[i].options?all[i]:named(i,all[i])).join(' · ');
     button.onclick=()=>{e.inputs[e.at].value=key;loadEntry(e);e.inputs[e.at].focus()};
     item.append(button);return item;
   }));
 }
 function loadEntry(e){
-  const n=Number(e.inputs[e.at].value),{fields}=byTask.get(e.task).flow;
-  if(Number.isInteger(n)&&n>=fields[e.at].min&&n<=fields[e.at].max){
-    const row=e.entries.get(n)??e.fresh?.(n)??e.perAt.map(i=>fields[i].initial);
+  const n=Number(e.inputs[e.at].value);
+  if(!fieldProblem(byTask.get(e.task).flow.fields[e.at],n)&&e.inputs[e.at].value!==''){
+    e.current=n;
+    const row=e.pending.get(n)??storedRow(e,n);
     e.perAt.forEach((i,k)=>{e.inputs[i].value=row[k]});
   }
   readExtra(e);
 }
+function storeEntry(e,n,row){
+  e.entries.set(n,row);e.pending.delete(n);
+  e.inputs[e.at].value=n;loadEntry(e);
+}
 function resetExtra(e){
   byTask.get(e.task).flow.fields.forEach((f,i)=>{if(e.inputs[i])e.inputs[i].value=f.initial});
-  e.entries.clear();readExtra(e);
+  e.entries.clear();e.pending.clear();e.sent=null;
+  if(e.entry)loadEntry(e);else readExtra(e);
 }
 const resetExtras=host=>soundExtras.filter(e=>e.host===host).forEach(resetExtra);
+// Felder, die eine Übernahme setzt. Neben eigenen Werten des Synthesizers oder Kompressors gehen nur
+// Abweichungen von der Vorgabe und Änderungen seit der letzten Übernahme mit.
+function extraChanges(name,values){
+  const e=extraOf(name),task=byTask.get(name),{fields}=task.flow,seen=shownFields(task,values);
+  const differs=i=>seen[i]&&(!e.skip||values[i]!==(e.sent??fields.map(f=>f.initial))[i]||values[i]!==fields[i].initial),group=e.entry?[e.at,...e.perAt]:[];
+  const row=group.some(differs);
+  return fields.map((f,i)=>i).filter(i=>i>=e.skip&&seen[i]&&(group.includes(i)?row:differs(i)));
+}
 function fillExtra(name,values){
-  const e=extraOf(name);
-  values.forEach((v,i)=>{if(e.inputs[i])e.inputs[i].value=v});
-  if(readExtra(e)&&e.entry){e.entries.set(values[e.at],e.perAt.map(i=>values[i]));drawExtra(e)}
+  const e=extraOf(name),list=extraChanges(name,values);
+  // Verborgene Felder behalten den Stand ihrer letzten Übernahme.
+  const task=byTask.get(name),seen=shownFields(task,values);
+  e.sent=values.map((v,i)=>seen[i]?v:e.sent?.[i]??task.flow.fields[i].initial);
+  if(!list.length)return;
+  for(const i of list)if(i!==e.at&&!e.perAt.includes(i))e.inputs[i].value=values[i];
+  if(list.includes(e.at))storeEntry(e,values[e.at],e.perAt.map(i=>values[i]));
+  else readExtra(e);
   e.box.open=true;
 }
 function openExtra(name){
@@ -4635,7 +4750,7 @@ function openExtra(name){
 function buildExtras(){
   soundExtras.forEach((e,at)=>{
     const {fields}=byTask.get(e.task).flow,index=label=>fields.findIndex(f=>f.label===label);
-    e.at=e.entry?index(e.entry):-1;e.perAt=(e.per??[]).map(index);e.entries=new Map();e.inputs=[];
+    e.at=e.entry?index(e.entry):-1;e.perAt=(e.per??[]).map(index);e.entries=new Map();e.pending=new Map();e.inputs=[];e.values=fields.map(f=>f.initial);
     const box=e.box=document.createElement('details');box.className='extra';
     const id='extra'+at;
     box.innerHTML='<summary>'+e.title+(e.host?' <span class="tag">Bedienprobe</span>':'')+' <small></small></summary>'+
@@ -4655,7 +4770,11 @@ function buildExtras(){
         const bounds=document.createElement('small');bounds.textContent=numberText(f.min)+' bis '+numberText(f.max);name.append(' ',bounds);
       }
       input.value=f.initial;
-      input[f.options?'onchange':'oninput']=()=>i===e.at?loadEntry(e):readExtra(e);
+      input[f.options?'onchange':'oninput']=()=>{
+        if(i===e.at)return loadEntry(e);
+        if(e.perAt.includes(i))keepDraft(e);
+        readExtra(e);
+      };
       label.append(name,input);
       grid.append(label);
     });
@@ -4665,14 +4784,21 @@ function buildExtras(){
     const act=(text,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;row.append(b);return b};
     if(e.entry){
       e.set=act('',()=>{
-        if(!readExtra(e))return e.box.querySelector('[aria-invalid]')?.focus();
-        e.entries.set(e.values[e.at],e.perAt.map(i=>e.values[i]));drawExtra(e);
+        const wrong=[e.at,...e.perAt].find(i=>e.faults.has(i));
+        if(wrong!==undefined)return e.inputs[wrong].focus();
+        storeEntry(e,e.values[e.at],e.perAt.map(i=>e.values[i]));
       });
-      e.drop=act('Entfernen',()=>{e.entries.delete(Number(e.inputs[e.at].value));loadEntry(e);e.set.focus()});
+      e.drop=act('Entfernen',()=>{
+        const n=Number(e.inputs[e.at].value);
+        e.entries.delete(n);e.pending.delete(n);loadEntry(e);e.set.focus();
+      });
     }
     act('Zurücksetzen',()=>resetExtra(e));
     box.append(row);
-    if(e.entry){e.list=document.createElement('ul');e.list.className='extraList';box.append(e.list)}
+    if(e.entry){
+      e.state=document.createElement('p');e.state.className='notice';e.state.setAttribute('role','status');box.append(e.state);
+      e.list=document.createElement('ul');e.list.className='extraList';box.append(e.list);
+    }
     e.info=document.createElement('small');box.append(e.info);
     if(e.host)box.insertAdjacentHTML('beforeend','<h4>Pegelabsenkung</h4><svg viewBox="0 0 640 98" role="img" '+
       'aria-label="Beispielkurve der Pegelabsenkung über zwei Sekunden, höchstens 6 dB"><path d="M2 8H638" stroke="#d4dfe3"/>'+
@@ -4756,7 +4882,7 @@ function renderRecord(){
     case "Steuerweg glätten":show('Rampenlänge bei 48 kHz',numberText(second*48)+' Frames');break;
     case "Patch wechseln":show('Zielzeit bei 48 kHz',numberText(second/48)+' ms');break;
     case "Modulation":
-    case "Sample und Körner":show(...soundExtras.find(e=>e.task===currentTask.name).note(values));break;
+    case "Sample und Körner":show(...extraOf(currentTask.name).note(values)??['Prüfstatus','Fachwert ausstehend · Erwartete Ansicht oben']);break;
     default:show('Prüfstatus','Fachwert ausstehend · Erwartete Ansicht oben');
   }
 }
@@ -4861,7 +4987,7 @@ filterfahrt|Filterfahrt|Filterverlauf|filterblind|0-1500 + Grenze steigt: Von 80
       const [,label,unit='']=f.label.match(/^(.+?)(?: \((.+)\))?$/),key=id+'_'+(i+1);
       return f.options?[key,f.label,f.options,f.initial]:[key,label,unit,f.min,f.max,f.initial,f.decimal?.1:1];
     });
-    const mod={id,group,name,fields,task:taskName,terms:taskName+' '+searchTerms[taskName],needs:needs?needs.split(','):[],
+    const mod={id,group,name,fields,task:taskName,terms:[taskName,searchTerms[taskName],task.flow.expected,...task.flow.fields.flatMap(f=>f.options??[])].join(' '),needs:needs?needs.split(','):[],
       findings:prepared,check:values=>task.flow.check?.(values),
       info:'Liefert: '+task.flow.expected+'. Die Beispielbefunde ändern sich mit den Werten nicht.'};
     blocks.push(mod);modules.push(mod);exampleModules.push(id);
@@ -4883,7 +5009,8 @@ function configureChecks(){
   requireOrder("Tempo messen");
   requireOrder("Samplezonen",true);
   guard("Modulation erzeugen",v=>v[0]+v[1]+v[3]>2000?[3,'Attack, Decay und Release dürfen zusammen höchstens 2000 ms dauern.']:null);
-  guard("Sample und Körner",v=>v[5]<=v[4]?[5,'Das Ende muss nach dem Start liegen.']:
+  guard("Sample und Körner",v=>v[13]!=='Beispielton'&&!localInput?[13,'Zuerst unter „Eigene Audiodatei“ eine Datei laden.']:
+    v[0]==='Granular'?null:v[5]<=v[4]?[5,'Das Ende muss nach dem Start liegen.']:
     v[6]==='Ein'&&v[8]<=v[7]?[8,'Das Schleifenende muss nach dem Schleifenbeginn liegen.']:
     v[6]==='Ein'&&(v[7]<v[4]||v[8]>v[5])?[v[7]<v[4]?7:8,'Die Schleife muss zwischen Start und Ende liegen.']:null);
   guard("Pegel und Spektrum",v=>Number(v[2])>Number(v[1])?[2,'Die Schrittweite darf die Fensterlänge nicht überschreiten.']:null);
@@ -4892,20 +5019,14 @@ function configureChecks(){
   guard("Zustand fortsetzen",v=>v[1]==='Abweichend'?[1,'Abweichendes Profil. Die vorherige Bindung bleibt aktiv.']:null);
 }
 function flowDescription(task,values){
-  return task.flow.fields.map((field,i)=>field.label+' · '+values[i]).join('   /   ');
+  const seen=shownFields(task,values);
+  return task.flow.fields.map((field,i)=>field.label+' · '+values[i]).filter((text,i)=>seen[i]).join('   /   ');
 }
-function flowProblem(task,values=task.flow.values){
-  const {fields}=task.flow;
+function flowProblem(task){
+  const {fields,values}=task.flow,seen=shownFields(task,values);
   for(let i=0;i<fields.length;i++){
-    const field=fields[i],value=values[i];
-    if(field.options){
-      if(!field.options.includes(value))return [i,'Bitte eine verfügbare Einstellung wählen.'];
-    }else{
-      if(!Number.isFinite(value)||value<field.min||value>field.max){
-        return [i,field.label+' muss zwischen '+numberText(field.min)+' und '+numberText(field.max)+' liegen.'];
-      }
-      if(!field.decimal&&!Number.isInteger(value))return [i,field.label+' erfordert eine ganze Zahl.'];
-    }
+    const text=seen[i]&&fieldProblem(fields[i],values[i]);
+    if(text)return [i,text];
   }
   if(task.flow.check){
     const error=task.flow.check(values);
@@ -4994,6 +5115,22 @@ function editFlow(){
   }
   displayPhase();
 }
+// Verborgene Felder behalten einen gültigen Wert.
+function showFields(){
+  const f=currentTask.flow,seen=shownFields(currentTask,f.values);
+  f.fields.forEach((field,i)=>{
+    const input=byId('draftField'+i);
+    input.parentElement.hidden=!seen[i];
+    if(!seen[i]&&fieldProblem(field,f.values[i])){f.values[i]=field.initial;input.value=field.initial}
+  });
+}
+// Der Frequenzfaktor folgt der Nummer des Teiltons, solange er deren Vorgabe entspricht.
+function followPartial(index){
+  const f=currentTask.flow,n=f.values[2];
+  if(currentTask.name!=="Teiltöne formen"||index!==2||fieldProblem(f.fields[2],n))return;
+  if(f.values[3]===f.tied){f.values[3]=n;byId('draftField3').value=n}
+  f.tied=n;
+}
 function renderFields(){
   const task=currentTask,f=task.flow;
   const host=byId('flowFields');
@@ -5021,10 +5158,12 @@ function renderFields(){
     input.value=f.values[index]??'';
     input[field.options?'onchange':'oninput']=()=>{
       f.values[index]=field.options?input.value:input.value===''?null:Number(input.value);
-      editFlow();
+      followPartial(index);showFields();editFlow();
     };
     label.appendChild(input);host.appendChild(label);
   });
+  f.tied=f.values[2];
+  showFields();
   displayPhase();
 }
 function validateFlow(){
@@ -5122,6 +5261,13 @@ function readyTool(){
   const action=byId('applyFlow');
   action.disabled=false;
   let hint='Nur die genannten Einstellungen werden nach Klick in das lokale Werkzeug übertragen. Der nächste Start erfolgt dort.';
+  if(f.phase==='done'&&tool?.mixed){
+    const list=extraChanges(currentTask.name,f.confirmed);
+    if(list.length)hint='Dazu gehen diese Werte in die Klangbausteine: '+list.map(i=>f.fields[i].label+' '+f.confirmed[i]).join(', ')+'. '+hint;
+    const e=extraOf(currentTask.name),own=f.fields.map((field,i)=>i).filter(i=>e.inputs[i]&&e.seen[i]&&i!==e.at&&!e.perAt.includes(i)&&
+      !list.includes(i)&&e.values[i]!==f.confirmed[i]);
+    if(own.length)hint+=' Im Klangbaustein bleiben: '+own.map(i=>f.fields[i].label+' '+e.values[i]).join(', ')+'.';
+  }
   if(f.phase==='done'&&tool){
     const rules=taskBindingProblem(currentTask);
     if(rules||running()||!linked){action.disabled=true;hint=rules||'Auftrag '+job.id+' läuft. Die Übernahme ist nach dem Abschluss möglich.'}
@@ -5227,10 +5373,10 @@ function bindLocalActions(){
   }
   // Werte ohne lokale Rechnung gehen in die Klangbausteine.
   const withExtra=(name,transfer)=>values=>{transfer(values);fillExtra(name,values)};
-  bindTool("Oszillator einstellen",'Klangwerte in den Synthesizer übernehmen',withExtra("Oszillator einstellen",
+  bindTool("Oszillator einstellen",'Welle und Frequenz übernehmen',withExtra("Oszillator einstellen",
     values=>changeOsc(['engine','freq','wave','pulse'])(['Oszillator',...values])));
   bindTool("Digitale Quelle",'Synthese und Pegel übernehmen',changeOsc(['engine','gain']));
-  bindTool("Teiltöne formen",'Synthese, Grundton und Teilton übernehmen',withExtra("Teiltöne formen",changeOsc(['engine','freq'])));
+  bindTool("Teiltöne formen",'Synthese und Grundton übernehmen',withExtra("Teiltöne formen",changeOsc(['engine','freq'])));
   bindTool("Modulation erzeugen",'ADSR in den Synthesizer übernehmen',withExtra("Modulation erzeugen",changeOsc(['attack','decay','sustain','release'])));
   for(const name of ["Modulation","Sample und Körner","Modulationsmatrix","Automation","Bauteiltoleranzen"]){
     bindTool(name,'Werte in den Klangbaustein übernehmen',values=>{openExtra(name);fillExtra(name,values)});
@@ -5238,6 +5384,7 @@ function bindLocalActions(){
   }
   bindTool("Resonator",'Filterwerte übernehmen',editBlock('filterBank',['mode','cutoff','q']));
   bindTool("Kompression",'Kompressorwerte übernehmen',withExtra("Kompression",editBlock('comp',['threshold','ratio','atk','rel'])));
+  for(const e of soundExtras)if(e.skip)byTask.get(e.task).flow.tool.mixed=true;
   bindTool("Pegel und Spektrum",'Fenster und Hop für Mono übernehmen',values=>{
     editBlock('levels',['size','hop'])(values.slice(1));
   });
@@ -6811,6 +6958,8 @@ const startStop=(name,state)=>'Start gesperrt · '+name+(state==='unreadable'?' 
 // Liest die Aufnahme in einem Zug und bindet Prüfsumme und Samples an denselben Inhalt.
 async function readRecording(entry,work){
   const file=projectFiles.get(entry.id)?.file;
+  if(file)refusePacked(new Uint8Array(await file.slice(0,12).arrayBuffer().catch(()=>new ArrayBuffer(0))));
+  work.check();
   if(file&&file.size>6500000)throw Error(entry.name+' ist für die Bedienprobe zu groß. Möglich sind 6,5 MB.');
   let data=null;
   try{data=await file.arrayBuffer()}catch{}
@@ -7029,7 +7178,7 @@ function initDrop(){
     }
     if(!byId('project').hidden&&project)
       return addRecordings(files.filter(audio).map(file=>({file,path:null})),files.filter(f=>!audio(f)).map(f=>f.name));
-    const first=files.find(audio)??files[0];
+    const first=files.find(f=>/\.(wav|raw|pcm)$/i.test(f.name))??files.find(audio)??files[0];
     showPage('setup');sourceType('file');byId('wav').value='';
     loadWav(first,{keep:true,note:others(files.filter(f=>f!==first))});
   });

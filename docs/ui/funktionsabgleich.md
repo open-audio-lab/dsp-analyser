@@ -5,8 +5,9 @@ ihren Eingaben und der Verarbeitung im Browser.
 
 ## Bedienprobe und lokale Verarbeitung
 
-Die Werkstatt enthält 156 Aufgaben mit 396 Feldern in 15 Bereichen. Die Auswahl der Aufgabe öffnet deren Eingabefelder
-mit Einheiten und den im Prototyp verwendeten Grenzen. Mit der Suche lassen sich Aufgaben über ihre
+Die Werkstatt enthält 156 Aufgaben mit 422 Feldern in 15 Bereichen. Die Auswahl der Aufgabe öffnet deren Eingabefelder
+mit Einheiten und den im Prototyp verwendeten Grenzen. Felder, die nur bei einer
+bestimmten Einstellung gelten, erscheinen erst mit dieser Einstellung. Mit der Suche lassen sich Aufgaben über ihre
 fachlichen Namen oder Parameter finden. Die Tabelle nennt den Bedienweg und die bearbeitbaren Felder.
 Die Spalte „Verarbeitung“ sagt, ob der Prototyp dafür rechnet oder vorbereitete Daten zeigt.
 
@@ -59,6 +60,7 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 - `loopAdvance` führt die Hypothesenschleife mit festen Fehlerwerten, `abCompare` berechnet Differenz und Fehlermaße.
 - `oscillator`, `makeFilter` und `compareSources` zeigen die tatsächlich erzeugten Signalvarianten.
 - `soundExtras` führt die Klangbausteine ohne Rechnung, `readExtra` prüft ihre Werte.
+- `fieldRules` nennt die Felder, die nur bei bestimmten Einstellungen gelten.
 - `keyDown` und `keyUp` verwalten Ereignisse getrennt vom Audioprozessor.
 - `inspectSignal` und `spectrum` unterscheiden das Signal am Cursor vom Impuls des einzelnen Filters.
 
@@ -148,18 +150,18 @@ Die angezeigten Werte dienen der Bedienprobe. Sie belegen weder Messgenauigkeit 
 |---|---|---|---|
 | Virtuell-analoge Synthese | Klangerzeugung → Analoges Modell · Quelle, Grenze (Hz) | Lokale Rechnung | Wellenform, Tiefpass und ADSR lassen sich verbinden. |
 | Digitale Synthese | Klangerzeugung → Digitale Quelle · Verfahren, Pegel (dBFS) | Lokale Rechnung | Additiv und Subtraktiv sind wählbar. |
-| Modulare Oszillatoren | Klangerzeugung → Oszillator einstellen · Frequenz (Hz), Welle, Pulsbreite (%), Phase (Grad), Verstimmung (Cent), Phase-Reset, Sync, Rauschen, Rauschpegel (dBFS), Seed | Lokale Rechnung | Frequenz, Pegel, Wellenform und Pulsbreite rechnet der Browser. Phase, Verstimmung, Phase-Reset, Sync und Rauschen sind als Klangbaustein bedienbar, ohne Rechnung. |
-| AM, FM, PM und Ringmodulation | Klangerzeugung → Modulation · Modulation, Träger (Hz), Modulator (Hz), AM-Tiefe (%), FM-Hub (Hz), PM-Index (rad), Modulatorphase (Grad) | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Berechnet: Frequenzverhältnis, bei FM der Modulationsindex. |
+| Modulare Oszillatoren | Klangerzeugung → Oszillator einstellen · Frequenz (Hz), Welle, Pulsbreite (%), Phase (Grad), Verstimmung (Cent), Phase-Reset, Sync, Rauschen, Rauschpegel (dBFS), Seed, Stimmungsverhältnis, Führungsoszillator (Hz), Rauschen bis (Hz) | Lokale Rechnung | Frequenz, Pegel, Wellenform und Pulsbreite rechnet der Browser. Phase, Verstimmung, Stimmungsverhältnis, Phase-Reset, Sync und bandbegrenztes Rauschen sind als Klangbaustein bedienbar, ohne Rechnung. |
+| AM, FM, PM und Ringmodulation | Klangerzeugung → Modulation · Modulation, Träger (Hz), Modulator (Hz), AM-Tiefe (%), FM-Hub (Hz), PM-Index (rad), Modulatorphase (Grad), Weitere Operatoren, Operator, Operatorziel, Operatorfrequenz (Hz), Operatortiefe (%) | Bedienprobe | Klangbaustein im Synthesizer mit bis zu sieben weiteren Operatoren, ohne Rechnung. Berechnet: Frequenzverhältnis, bei FM der Modulationsindex. |
 | Additive und subtraktive Synthese | Klangerzeugung → Teiltöne formen · Synthese, Grundton (Hz), Teilton, Frequenzfaktor, Phase (Grad) | Lokale Rechnung | 32 harmonische Pegel und ein Tiefpass sind einstellbar. Frequenzfaktor und Phase je Teilton sind als Klangbaustein bedienbar, ohne Rechnung. |
 | Wavetable-Synthese | Klangerzeugung → Wavetable · Tabelle, Position (%), Interpolation | Bedienprobe | Vorbereitete Antwort |
-| Sample-basierte und granulare Synthese | Klangerzeugung → Sample und Körner · Modus, Korndauer (ms), Körner je Sekunde, Transponieren (Halbtöne), Start (ms), Ende (ms), Schleife, Schleifenbeginn (ms), Schleifenende (ms), Sampleposition (%), Kornfenster, Zufallsvariation (%), Seed | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Berechnet: mittlere Überlappung. |
+| Sample-basierte und granulare Synthese | Klangerzeugung → Sample und Körner · Modus, Korndauer (ms), Körner je Sekunde, Transponieren (Halbtöne), Start (ms), Ende (ms), Schleife, Schleifenbeginn (ms), Schleifenende (ms), Sampleposition (%), Kornfenster, Zufallsvariation (%), Seed, Sample, Amplitudenhüllkurve | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Zur Wahl stehen Beispielton und geladene Audiodatei. Berechnet: mittlere Überlappung der Körner. |
 | Physical Modeling, Waveguide- und Modalsynthese | Klangerzeugung → Resonanzkörper · Modell, Dämpfung (%) | Bedienprobe | Vorbereitete Antwort |
 | Modulare Filter und Resonatoren | Klangerzeugung → Resonator · Filter, Grenze (Hz), Güte | Lokale Rechnung | Filtermodus und Güte sind wählbar. |
-| Hüllkurven und Modulationsgeneratoren | Klangerzeugung → Modulation erzeugen · Attack (ms), Decay (ms), Sustain (%), Release (ms), Generator, LFO-Form, LFO-Rate (Hz), Seed, Stufe, Stufendauer (ms), Stufenwert (%) | Lokale Rechnung | Die ADSR-Hüllkurve ist einstellbar. LFO, freie Hüllkurve, Schrittfolge und Sample and Hold sind als Klangbaustein bedienbar, ohne Rechnung. |
+| Hüllkurven und Modulationsgeneratoren | Klangerzeugung → Modulation erzeugen · Attack (ms), Decay (ms), Sustain (%), Release (ms), Generator, LFO-Form, LFO-Rate (Hz), Seed, Stufe, Stufendauer (ms), Stufenwert (%), LFO-Phase (Grad), Zeitbezug, Tempo (BPM), Notenwert, Auslösung, Retrigger, Wiederholung, Attack lang (ms), Decay lang (ms), Sustain lang (%), Release lang (ms) | Lokale Rechnung | Die ADSR-Hüllkurve rechnet der Browser mit höchstens 500 ms für Attack und Decay und 900 ms für Release. LFO, freie Hüllkurve, Schrittfolge, Sample and Hold und ADSR-Zeiten bis 10 s sind als Klangbaustein bedienbar, ohne Rechnung. |
 | Modulationsmatrix | Klangerzeugung → Modulationsmatrix · Quelle, Ziel, Tiefe (%), Verbindung, Polarität, Skalierung, Versatz (%) | Bedienprobe | Klangbaustein im Synthesizer mit bis zu 32 Verbindungen, ohne Rechnung. |
 | Frei konfigurierbares Signalrouting | Klangerzeugung → Signalfluss · Von, Nach, Rückführung | Bedienprobe | Hinweis, dass der Browser die freie Bearbeitung nicht anbietet, mit benötigter Betriebsart und Zugang. Der Ablauf zeigt eine vorbereitete Antwort. |
 | Polyphone Stimmenverwaltung | Klangerzeugung → Stimmen zuteilen · Modus, Überlauf | Lokale Rechnung | Die Ansicht „Stimmen“ simuliert 16 Plätze, FIFO, Sustain und Überlauf ohne Ton. |
-| MIDI-Steuerung und Parameterautomation | Klangerzeugung → Automation · MIDI-Kanal, Ereignis, Frame, Note, Velocity, Controllerwert, Pitch-Bend-Wert | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. |
+| MIDI-Steuerung und Parameterautomation | Klangerzeugung → Automation · MIDI-Kanal, Ereignis, Frame, Note, Velocity, Controllerwert, Pitch-Bend-Wert, Eintrag, Stimmung A4 (Hz), Automationsziel, Zielwert (%), Verlauf | Bedienprobe | Klangbaustein im Synthesizer mit bis zu 32 Einträgen, ohne Rechnung. |
 | Modellierung analoger Nichtidealitäten | Klangerzeugung → Bauteiltoleranzen · Seed, Drift (Cent), Drift aktiv, Verstimmung aktiv, Verstimmung (Cent), Toleranz aktiv, Toleranz (%), Rauschanteil aktiv, Rauschanteil (dBFS), Sättigung aktiv, Sättigung (%), Nichtlineares Filter, Selbstoszillation | Bedienprobe | Klangbaustein im Synthesizer, ohne Rechnung. Jede Abweichung ist einzeln schaltbar. |
 | Oversampling und Anti-Aliasing | Klangerzeugung → Aliasing prüfen · Faktor, Quelle | Lokale Rechnung | Additiv überspringt Teiltöne ab der Nyquistfrequenz. |
 | Synthesizer-Presets und Patch-Import/-Export | Klangerzeugung → Patch übertragen · Aktion, Version | Bedienprobe | Vorbereitete Antwort |

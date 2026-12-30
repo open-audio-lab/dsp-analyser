@@ -34,7 +34,9 @@ einem Auftrag erreichbar.
   die betroffene Stelle.
 - **Weitere Klangbausteine** unter dem Synthesizer zeigen die Bedienung von Phase und Rauschen, Modulation,
   Teiltonfrequenzen, Sample und Körnern, LFO und freier Hüllkurve, Modulationsmatrix, MIDI-Ereignissen und
-  analogen Abweichungen. Teiltöne, Stufen und Verbindungen wählt eine Nummer, „übernehmen“ legt den Eintrag an.
+  analogen Abweichungen. Teiltöne, Operatoren, Stufen, Verbindungen und Ereignisse wählt eine Nummer,
+  „übernehmen“ legt den Eintrag an. Offene Eingaben bleiben beim Wechsel der Nummer erhalten. Felder erscheinen
+  nur, wenn sie zur gewählten Einstellung gehören.
   Der Kompressor hat einen eigenen Baustein für Detektor, Hold und Knie. Der Browser rechnet mit diesen Werten
   nicht. Vorschau, Auftrag und Projekt enthalten sie nicht, beim Neuladen gehen sie verloren.
 - **Module** teilen sich in „Signalweg“ und „Analyse“. Filter, Kompressor und Delay bearbeiten das Signal.
@@ -94,7 +96,8 @@ einem Auftrag erreichbar.
    „Fortsetzen“ führt in denselben Schritt zurück. Eingabeentwürfe und die letzte Bestätigung
    bleiben beim Aufgabenwechsel verfügbar.
 3. „ADSR in den Synthesizer übernehmen“ öffnet den lokalen Entwurf. Die Hüllkurve zeigt die geänderte
-   Attack-Zeit. Den Auftrag dort ausdrücklich starten. Erst dieser Schritt verarbeitet das Signal.
+   Attack-Zeit. Geänderte Werte der Klangbausteine gehen mit, der Hinweis neben der Schaltfläche nennt sie. Den
+   Auftrag dort ausdrücklich starten. Erst dieser Schritt verarbeitet das Signal.
 4. Über „Werkstatt“ zum bestätigten Entwurf zurückkehren. „Bearbeiten“ wählen, einen Wert ändern, „Eingaben
    prüfen“ und danach „Gegenprobe“ wählen. Die Beispielantwort zeigt die vorgesehene Reaktion. „Letzten
    gültigen Stand öffnen“ stellt die bestätigten Werte wieder her.
@@ -103,7 +106,7 @@ einem Auftrag erreichbar.
 
 ### Berechnung und Bedienprobe unterscheiden
 
-Die 156 Aufgaben in 15 Bereichen bieten 396 Eingabefelder und 13 Ablaufarten. Die angezeigte Gegenprobe
+Die 156 Aufgaben in 15 Bereichen bieten 422 Eingabefelder und 13 Ablaufarten. Die angezeigte Gegenprobe
 erklärt den fachlichen Grenzfall. Ein lokaler Feldfehler blockiert die Freigabe und erhält den Entwurf. Bei
 „Transformation“ beispielsweise die Länge 1024 Frames und als Hop 2048 Frames setzen. Die Prüfung markiert
 den Hop. Nach Korrektur auf 256 Frames lassen sich Fenster und Länge an die FFT übergeben.
