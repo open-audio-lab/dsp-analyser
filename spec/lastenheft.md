@@ -1,9 +1,9 @@
 # Lastenheft — Modularer DSP-Analyser
 
-**Version:** 0.4.0<br>
+**Version:** 0.5.0<br>
 **Status:** Draft  
 **Autor:** Dietmar Burkard (Auftraggeber, Entwurf mit ChatGPT)  
-**Datum:** 2026-12-29
+**Datum:** 2026-12-30
 
 ---
 
@@ -3625,8 +3625,9 @@ und Lesbarkeit zu prüfen.
 
 ### LH-QA-11 — Verbindliche Referenzbedingungen
 
-- **Anforderung:** Referenzsystem: Linux amd64, vier x86-64-vCPUs, 8 GiB RAM, CPU-only, Docker mit 4 CPU und 8 GiB
-  Speicherlimit. CPU-Modell, Betriebssystem, Image-Digest und Build-Version werden im Messbericht festgehalten.
+- **Anforderung:** Referenzsystem: Linux amd64, vier x86-64-vCPUs, 8 GiB RAM, CPU-only. Das Betriebssystem
+  begrenzt den Messlauf einschließlich aller Kindprozesse auf 4 CPU und 8 GiB Speicher. CPU-Modell, Betriebssystem,
+  wirksame Grenzen, Prüfprotokoll der Umgebung nach LH-RB-02 und Build-Version werden im Messbericht festgehalten.
   Standardanalyse: 48 kHz, Mono und Stereo getrennt, Float32, Blockgröße 1024. Die Referenzkorpora einschließlich der
   Hypothesentests werden vor Optimierung eingefroren und mit Manifest, Prüfsummen, Lizenz, Sollwerten und Generator-Seed
   versioniert. Entwicklungs- und Abnahmedaten dürfen keine gemeinsamen Ausgangsaufnahmen enthalten.
@@ -4429,9 +4430,10 @@ dürfen nicht in Logs erscheinen.
 ### LH-RB-02 — Zielplattform und Build
 
 - **Art:** technisch
-- **Vorgabe:** Linux amd64 ist Muss; Linux arm64 ist Soll. Build und Tests sind in einer versionierten Docker-Umgebung
-  ausführbar.
-- **Nachweis:** Erfolgreicher Container-Build und automatisierter Testlauf.
+- **Vorgabe:** Linux amd64 ist Muss; Linux arm64 ist Soll. Build und Tests laufen in einer festgelegten und
+  belegbaren Umgebung. Die Versionen der Build- und Testwerkzeuge sind im Repository gepinnt. Eine Prüfung vergleicht
+  sie vor Build und Tests mit der vorhandenen Umgebung und lehnt Abweichungen ab. Docker ist keine Voraussetzung.
+- **Nachweis:** Prüfprotokoll mit Werkzeug, Soll und Ist, danach erfolgreicher Build und automatisierter Testlauf.
 
 ### LH-RB-03 — Lokale Verarbeitung
 
@@ -4447,8 +4449,9 @@ dürfen nicht in Logs erscheinen.
 - **Art:** technisch
 - **Vorgabe:** Core ist ohne CGO und ohne Python-Laufzeit baubar und enthält den klassischen DSP-Kern mit
   PCM-Schnittstelle. Full ergänzt alle verpflichtenden Formate sowie die gelieferten optionalen Codec-, Hardware- und
-  Modelladapter. Beide Varianten sind reproduzierbar per Docker baubar. Native Abhängigkeiten sind dokumentiert und
-  versioniert; die Muss-Anforderungen gelten für Full, sofern nicht ausdrücklich Core zugeordnet. Core muss zusätzlich
+  Modelladapter. Beide Varianten sind in der geprüften Umgebung nach LH-RB-02 reproduzierbar baubar. Native
+  Abhängigkeiten sind dokumentiert und versioniert; die Muss-Anforderungen gelten für Full, sofern nicht
+  ausdrücklich Core zugeordnet. Core muss zusätzlich
   LH-FA-32–38 und LH-FA-42–43 für die verpflichtenden klassischen Referenzmodelle auf PCM und LH-FA-39–41 für die
   synthetischen klassischen Referenzfälle ohne native Laufzeit erfüllen. Core muss auch LH-FA-44–55 und LH-FA-56–77
   für die verbindlichen klassischen Referenzmodelle, PCM und zeitgestempelte MIDI-Ereignisse ohne native Laufzeit
@@ -4460,7 +4463,7 @@ dürfen nicht in Logs erscheinen.
   zusätzlich Live-MIDI-Geräteanbindung sowie die verpflichtende Dateiformat-/Audioadapterintegration bereit; physische
   Klangerzeuger sind nicht erforderlich. Die lokale Web-GUI nach LH-FA-156 gehört ab der ersten Auslieferung
   zum Full-Build.
-- **Nachweis:** Separate Docker-Builds und automatisierte Tests für Core und Full; Format- und Adaptertests für Full.
+- **Nachweis:** Separate Builds und automatisierte Tests für Core und Full; Format- und Adaptertests für Full.
 
 ---
 
@@ -4549,3 +4552,4 @@ dürfen nicht in Logs erscheinen.
 | 0.2.0 | 2026-12-27 | Lokale Web-GUI ab erster Full-Auslieferung und Vergleich mit der CLI | LH-FA-156, LH-QA-75 |
 | 0.3.0 | 2026-12-27 | Erweiterte Werkstatt im Browser, Fallzahlen der Audiorestaurierung | LH-FA-157, LH-QA-71, LH-QA-76 |
 | 0.4.0 | 2026-12-29 | Lokale Projektdatei für Aufnahmen, Profile und Ergebnisse | LH-FA-158, LH-QA-77 |
+| 0.5.0 | 2026-12-30 | Build, Tests und Referenzmessungen in geprüfter Umgebung mit gepinnten Werkzeugen, Docker ist keine Voraussetzung | LH-QA-11, LH-RB-02, LH-RB-04 |
