@@ -9753,7 +9753,7 @@ Go-Bibliothek und CLI laufen lokal ohne Netzwerk. Core verarbeitet PCM und zeitg
 ohne CGO oder Python gemäß LH-RB-01 und LH-RB-04. Full umfasst den Core und die verpflichtenden Formate, ALSA-Aufnahme,
 SMF und Live-MIDI sowie die gelieferten Erweiterungen. Linux amd64 ist die verbindliche Zielplattform,
 Linux arm64 hat Soll-Priorität. Beide Varianten haben getrennte reproduzierbare Builds in der
-geprüften Umgebung nach LH-RB-02.
+geprüften Umgebung nach LH-RB-02. Für Full vergleicht die Prüfung auch die nativen Bibliotheken mit ihren Pins.
 
 Für Dateiimport und Audioexport gelten die Profile aus LH-FA-26 und LH-FA-31. RAW benötigt explizite Metadaten.
 Integerexport meldet Übersteuerung und Konvertierung. Der Float32-Pfad bewahrt endliche Samples bitgenau
@@ -9868,7 +9868,7 @@ Für jedes gelieferte Modul gelten darüber hinaus die auftragsweiten Prüfungen
 ### SPEC-029 — Prüfablauf und Vergleichbarkeit
 
 Die Referenzumgebung gemäß LH-QA-11 protokolliert CPU-Modell, Betriebssystem, wirksame Grenzen, Build und
-das Prüfprotokoll der Umgebung mit Werkzeug, Soll und Ist. Der Messlauf startet in einer eigenen Kontrollgruppe
+das Prüfprotokoll der Umgebung nach LH-RB-02. Der Messlauf startet in einer eigenen Kontrollgruppe
 (cgroup v2) mit 4 CPU und 8 GiB Speicher ohne Auslagerung. Der Bericht übernimmt die Grenzen aus der
 Kontrollgruppe. Fehlt eine Grenze oder weicht sie ab, ist die Messung ungültig.
 Für Zeitvergleiche dient der Median dreier Läufe auf vier x86-64-vCPUs mit 8 GiB im CPU-Profil.

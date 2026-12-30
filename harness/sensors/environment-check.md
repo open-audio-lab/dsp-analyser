@@ -29,8 +29,9 @@ Den Digest prüft `make dcheck-fetch` beim Holen.
 2. **Werkzeuge außerhalb des Inventars.** Das Inventar ist handgepflegt. Die
    Skripte nutzen weitere Werkzeuge, etwa awk und grep, die es nicht nennt.
 3. **Version von d-check.** Eine ausgetauschte Datei am Ablageort fällt nicht auf.
-4. **Go-Toolchain.** Das Inventar führt kein Go. Der Pin kommt mit dem ersten
-   Produktcode.
+4. **Go-Toolchain und native Bibliotheken.** Das Inventar führt beides nicht. Der
+   Go-Pin kommt mit dem ersten Produktcode, der Pin einer Bibliothek mit dem
+   Adapter, der sie verwendet.
 5. **Zusätzlich Vorhandenes.** Weitere Werkzeuge am Host bleiben unbemerkt.
 
 ## Ausgabe und Ausgänge

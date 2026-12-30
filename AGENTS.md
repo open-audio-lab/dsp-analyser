@@ -87,7 +87,8 @@ d-check selbst prüft er nur auf Anwesenheit, den Digest prüft
 
 **Produktcode.** Das Inventar führt kein Go, und ein Target für Build oder Tests
 besteht nicht. Der erste Produktcode bringt den Go-Pin (Prüfform `exakt`) und
-die Targets mit. Go läuft nur über `make`, direkte Aufrufe sperrt der
+die Targets mit. Eine native Bibliothek bringt ihren Pin mit dem Adapter mit,
+der sie verwendet. Go läuft nur über `make`, direkte Aufrufe sperrt der
 Command-Guard.
 
 **Falsch:** `go install …` oder ein Paketmanager am Host

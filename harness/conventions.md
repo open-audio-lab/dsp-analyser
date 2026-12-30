@@ -76,9 +76,8 @@ selbst, die genau einen Tag nennt. Der Audit ist im mitgelieferten Regelwerk
 ausgeschrieben.
 
 **Ein Sensor dafür kommt nicht mit, und das ist eine Aussage.** Er bräuchte einen
-Netz-Abruf der Release-Liste und damit eine Host-Abhängigkeit über `bash`, `git` und
-`docker` hinaus. Ein Repo, das nur diese drei voraussetzt, bekommt ihn nicht; was hier
-läuft, ist `make baseline-verify`, und das ist die Integritäts-Hälfte.
+Netz-Abruf der Release-Liste, die Gates laufen ohne Netz. Was hier läuft, ist
+`make baseline-verify`, und das ist die Integritäts-Hälfte.
 
 ### Welche Regelblöcke des Baums hier einen Träger haben
 
@@ -123,7 +122,7 @@ liegt — wer den Baum tauscht, prüft sie von Hand gegen das Kommando oben.
 | `modul-00-einfuehrung.md` | liegt bei, nicht verdrahtet | Einführung ohne eigene Mechanik — der Text ist sein eigener Träger und hängt an keinem Trigger. |
 | `modul-01-entwicklungszyklus.md` | Träger kommt mit | Die Ziel-Form des Moduls ist der Source-Precedence-Block, und er liegt ausgefüllt in `harness/README.md`. |
 | `modul-02-harness-bootstrap.md` §Gate-Fragment und vendored Baseline | Träger kommt mit | `tools/harness/baseline-verify.sh` mit dem Fragment `harness/mk/baseline.mk` hängt `baseline-verify` an die Gate-Kette; das Doku-Gate-Fragment liegt daneben. |
-| `modul-02-harness-bootstrap.md` §Freshness-Audit der vendored Baseline | kommt nicht mit | Kein Sensor prüft, ob upstream ein neuerer Stand erschienen ist — er bräuchte Netzzugriff über `bash`, `git` und `docker` hinaus. Dauerhaft, solange diese drei die einzigen Host-Abhängigkeiten sind; der Audit ist die Handlung, die der Abschnitt darüber beschreibt. |
+| `modul-02-harness-bootstrap.md` §Freshness-Audit der vendored Baseline | kommt nicht mit | Kein Sensor prüft, ob upstream ein neuerer Stand erschienen ist — er bräuchte Netzzugriff. Dauerhaft, solange die Gates ohne Netz laufen; der Audit ist die Handlung, die der Abschnitt darüber beschreibt. |
 | `modul-03-spec.md` | Träger kommt mit | `spec/lastenheft.md`, `spec/specification.md` und `spec/architecture.md` liegen als ausgefüllte Dateien; die Klasse `spec-straten` des Doku-Gates hält ihre Richtung. |
 | `modul-04-adrs.md` | Träger kommt mit | `docs/plan/adr/` ist angelegt, die ADR-Vorlage liegt im mitgelieferten Vorlagen-Baum, und `.d-check.yml` verlangt für jede ADR-Kennung einen auflösenden Link. |
 | `modul-05-planning-harness.md` | Träger kommt mit | Die vier Lifecycle-Verzeichnisse unter `docs/plan/planning/` sind angelegt; `make slice-mv` bewegt einen Slice und zieht seine Verweise nach. |
