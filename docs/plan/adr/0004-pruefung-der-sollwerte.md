@@ -35,8 +35,9 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
 - `tools/harness/pin-sources.txt` nennt je Werkzeug die Datei und den Ausdruck, der den Pin liest.
 - Das Gate liest den Pin an seiner Stelle und vergleicht ihn als ganze Zeichenkette mit dem Soll im Inventar
   und mit der Version des installierten Werkzeugs.
-- Das Gate fragt Werkzeuge mit `GOTOOLCHAIN=local` ab. Go meldet damit die installierte Fassung und wechselt
-  nicht auf die in `go.mod` genannte.
+- `repo.mk` setzt `GOTOOLCHAIN=local` für alle Targets, das Skript setzt es zusätzlich für den Einzellauf. Go
+  meldet und verwendet damit die installierte Fassung und wechselt nicht auf die in `go.mod` genannte. Das gilt
+  auch für `make environment-check`, dessen Skript die Variable nicht selbst setzt.
 - Ein abgeleitetes Soll ohne Zeile in der Liste und eine Zeile ohne lesbaren Pin sind Befunde.
 - Das Gate gibt bei jedem Lauf je Werkzeug des Inventars Soll und Ist aus. Ohne Pin-Stelle verweist die Zeile
   auf das Urteil von `make environment-check`.
@@ -61,10 +62,10 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
   fällt nicht auf. Die Prüfsumme von d-check prüft `make dcheck-fetch` beim Holen.
 - Negativ: `make environment-check` liest eine Vorabversion wie 1.28rc1 als 1.28 und meldet sie als Abweichung.
   Gepinnt werden deshalb nur veröffentlichte Versionen.
-- Folgepflicht: Der erste Produktcode trägt Go mit der Pin-Stelle `go.mod` in die Liste ein. Seine Targets für
-  Build und Tests setzen ebenfalls `GOTOOLCHAIN=local`, sonst baut Go mit einer nachgeladenen Fassung. Die
-  Umschaltung von Go ist dabei an einer echten Installation zu erproben. Eine native
-  Bibliothek kommt mit dem Adapter hinzu, der sie verwendet, und braucht eine eigene Versionsabfrage.
+- Folgepflicht: Der erste Produktcode trägt Go mit der Pin-Stelle `go.mod` in die Liste ein. Dass Go
+  dabei nicht umschaltet, ist an einer echten Installation zu erproben.
+- Folgepflicht: Eine native Bibliothek kommt mit dem Adapter hinzu, der sie verwendet, und braucht eine eigene
+  Versionsabfrage.
 
 ## Fitness Function (falls maschinell prüfbar)
 
@@ -89,6 +90,7 @@ liefen als echte Fassungen in einem Container. Eine Go-Installation war nicht be
 | Ausdruck trifft zwei Zeilen | 1 |
 | Zeile in der Liste ohne Werkzeug im Inventar | 1 |
 | Werkzeug wechselt ohne `GOTOOLCHAIN=local` auf den Pin | 1 |
+| Dasselbe Werkzeug in `make environment-check` | 1 |
 | Optionales Werkzeug fehlt | 0 |
 | Optionales Werkzeug mit unlesbarer Version | 1 |
 | Optionales Werkzeug mit falscher Version | 1 |

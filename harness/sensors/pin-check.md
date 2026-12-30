@@ -34,6 +34,9 @@ Pin-Stelle im Inventar: [`MR-002`](../conventions.md#mr-002).
    sieht das Gate nicht. Der Pin von d-check wird deshalb in `d-check.mk` geändert.
 6. **Versionsform.** Gelesen wird die erste Zahl mit mindestens einem Punkt. Eine
    Version ohne Punkt ist unlesbar und damit bei einer Pin-Stelle ein Befund.
+7. **Mindestversion mit Pin-Stelle.** Der Vergleich mit dem Pin ist immer genau.
+   Eine neuere Installation ist dann ein Befund, auch bei der Prüfform
+   `Mindestversion`.
 
 ## Ausgabe und Ausgänge
 

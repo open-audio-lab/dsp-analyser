@@ -56,25 +56,51 @@ Tests für die Prinzipien, die ein Linter nicht erfasst**.
 | `maintidx` | 20 |
 | `dupl` | 150 |
 
+**Regeln von `revive`.** `blank-imports`, `context-as-argument`, `context-keys-type`, `dot-imports`, `empty-block`,
+`error-naming`, `error-return`, `error-strings`, `errorf`, `exported`, `if-return`, `increment-decrement`,
+`indent-error-flow`, `package-comments`, `range`, `receiver-naming`, `redefines-builtin-id`, `superfluous-else`,
+`time-naming`, `unexported-return`, `unreachable-code`, `unused-parameter`, `var-declaration`, `var-naming` und
+`unused-receiver`. Diese Liste führen vier der sechs Projekte, die übrigen zwei legen keine fest.
+
+**Verbote von `forbidigo`.** `fmt.Print`, `fmt.Printf`, `fmt.Println`, `print`, `println`, `os.Stdout` und
+`os.Stderr`. `panic` ist nicht verboten. Dass ungültige Eingaben das Programm nicht abbrechen, prüfen die Tests zu
+[`LH-QA-07`](../../../spec/lastenheft.md#lh-qa-07--robustheit-und-speicherbedarf).
+
 **Zuordnung zu SOLID.**
 
 | Prinzip | Prüfung |
 |---|---|
 | S, eine Verantwortung | Größe und Komplexität über `funlen`, `cyclop`, `gocyclo`, `gocognit`, `nestif`, `maintidx`. Je Komponente ein Paket nach [ADR-0001](0001-schichten-und-go-pakete.md). |
 | O, erweiterbar ohne Umbau | Ein unabhängiges Testmodul wird über die Registrierung eingebunden, ohne bestehende Detektoren zu ändern. Eine Fallunterscheidung nach Modulkennungen in der Ausführung ist ein Befund im Review. |
-| L, austauschbare Implementierungen | Alle Adapter eines Driven Ports bestehen denselben Vertragstest. Er liegt als gemeinsame Testfunktion vor, die jeder Adapter mit seiner Implementierung aufruft. |
+| L, austauschbare Implementierungen | Alle Adapter eines Driven Ports bestehen denselben Vertragstest. Alle Analysemodule bestehen den Vertragstest zu den Operationen aus SPEC-033. |
 | I, kleine Schnittstellen | `interfacebloat` und `iface`. Ob ein Aufrufer alle Methoden braucht, prüft das Review. |
 | D, Abhängigkeit nach innen | Importkanten nach [ADR-0001](0001-schichten-und-go-pakete.md), dazu `ireturn`, `gochecknoglobals` und `gochecknoinits`. |
 
+**Vertragstests.** Ein Vertragstest ist eine exportierte Testfunktion in einem eigenen Paket. Jede Implementierung
+ruft sie aus ihrer Testdatei mit einem Konstruktor auf.
+
+- Für einen Driven Port liegt das Paket unter `src/hexagon/ports/driven`. Es braucht nur den Port und das Modell
+  und bleibt damit in den erlaubten Kanten.
+- Der Modulvertrag aus SPEC-033 liegt in `src/hexagon/model`, weil Planung, Auftragssteuerung und Module ihn
+  brauchen und die Ports dem Zugang von außen dienen. Sein Vertragstest liegt in einem Paket darunter. Er prüft
+  Teilverbrauch, null Fortschritt mit Grund, getrennte Historie nach einer Lücke, Abschluss, Abbruch und
+  Zurücksetzen.
+- Nur Testdateien importieren diese Pakete, das prüft das Review.
+
 **Ausnahmen.** Sie stehen nur im Profil, möglichst auf eine Datei oder einen Linter begrenzt, und beginnen mit
 einem Kommentar `# Why:`. Testdateien sind von Komplexität, Funktionslänge, `noctx`, `unparam` sowie
-ungenutzten Parametern und Empfängern ausgenommen. `ireturn` erlaubt die Schnittstellen der Portpakete. Auf
-Standardausgabe und Standardfehler greift nur `src/bootstrap` direkt zu. Eine höhere Schwelle für alle
+ungenutzten Parametern und Empfängern ausgenommen. Dieselbe Ausnahme gilt für die Pakete der Vertragstests, deren
+Code nicht in Testdateien liegt. `ireturn` erlaubt die Schnittstellen der Portpakete und den Modulvertrag, damit
+eine Zustandsfabrik ihn zurückgeben darf. Auf Standardausgabe und Standardfehler greift nur `src/bootstrap`
+direkt zu. Eine höhere Schwelle für alle
 Dateien braucht eine Folge-ADR.
 
 **Ausführung.** golangci-lint läuft am Host. Seine Version ist gepinnt, mit der Prüfform `exakt` im
 Umgebungsinventar und einer Zeile in der Liste der Pin-Stellen nach
-[ADR-0004](0004-pruefung-der-sollwerte.md).
+[ADR-0004](0004-pruefung-der-sollwerte.md). Version und Prüfsumme je Architektur stehen in einer eigenen Datei neben
+`d-check.mk`. Ein eigenes Target lädt das Archiv der Veröffentlichung, prüft es gegen die Prüfsumme und legt das
+Programm unter `.harness/state/bin` ab. `repo.mk` stellt diese Ablage für alle Targets an den Anfang von `PATH`.
+Docker, ein Paketmanager und eine Installation über Go sind dafür nicht nötig.
 
 ## Verglichene Alternativen
 
@@ -97,8 +123,10 @@ Umgebungsinventar und einer Zeile in der Liste der Pin-Stellen nach
   Vorrang vor der kürzeren Liste.
 - Negativ: golangci-lint muss mit einer Go-Version gebaut sein, die mindestens der in `go.mod` entspricht. Beide
   Pins werden deshalb zusammen gehoben.
-- Folgepflicht: Der erste Produktcode bringt Profil, Pin, Target und die Festlegung in der Spezifikation mit.
-  Die Vertragstests kommen mit dem ersten Adapter eines Ports.
+- Folgepflicht: Der erste Produktcode bringt Profil, Pin, Bezug, Targets, die Suche nach `//nolint` und die
+  Festlegung in der Spezifikation mit.
+- Folgepflicht: Der Vertragstest eines Ports kommt mit dessen erstem Adapter, der des Modulvertrags mit dem ersten
+  Analysemodul.
 
 ## Fitness Function (falls maschinell prüfbar)
 
@@ -106,13 +134,15 @@ Umgebungsinventar und einer Zeile in der Liste der Pin-Stellen nach
 |---|---|---|
 | golangci-lint | Der Go-Code hat keinen Befund nach dem Profil. | besteht nicht, entsteht mit dem ersten Produktcode |
 | golangci-lint | Das Profil entspricht dem Schema der gepinnten Version. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Textsuche | Keine Go-Datei enthält eine Direktive `//nolint`, auch keine begründete. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Go-Test | Jeder Adapter eines Driven Ports besteht dessen Vertragstest. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Go-Test | Jedes Analysemodul besteht den Vertragstest zu SPEC-033. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Go-Test | Ein unabhängiges Testmodul läuft nach seiner Registrierung, bestehende Detektoren bleiben unverändert. | besteht nicht, entsteht mit dem ersten Produktcode |
 
 Gegenversuche sind eine Funktion über der Komplexitätsschwelle, eine Schnittstelle mit elf Methoden, eine
-Direktive `//nolint` ohne Begründung und ein Adapter, der den Vertrag verletzt: Jeder wird mit seiner Regel
-gemeldet. Eine begründete Direktive meldet `nolintlint` nicht. Das Verbot braucht dafür eine eigene Suche nach
-der Direktive.
+Direktive `//nolint` mit und ohne Begründung, ein Adapter, der den Portvertrag verletzt, und ein Modul, das nach
+einer Lücke die alte Historie weiterführt: Jeder wird mit seiner Regel gemeldet. Die begründete Direktive meldet
+nur die Textsuche, `nolintlint` lässt sie zu.
 
 ## Re-Evaluierungs-Trigger
 

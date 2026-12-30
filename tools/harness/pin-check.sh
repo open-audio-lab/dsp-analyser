@@ -106,8 +106,9 @@ ist_lesen() {
     fi
 }
 
-# zeilenform <zeile> <werkzeug> <pruefform> <pflichtgrad> <soll> — dieselben
-# geschlossenen Mengen wie environment-check.
+# zeilenform <zeile> <werkzeug> <pruefform> <pflichtgrad> <soll> — Pruefformen,
+# Pflichtgrade und Soll-Quellen wie environment-check. Darueber hinaus beginnt ein
+# Wert-Soll mit einer Ziffer, und jedes Werkzeug steht genau einmal im Inventar.
 zeilenform() {
     [ -n "$2" ] || fehlform "Inventar-Zeile ohne Werkzeug: $1"
     [ -z "${IM_INVENTAR[$2]+x}" ] || fehlform "Werkzeug '$2' doppelt im Inventar"
