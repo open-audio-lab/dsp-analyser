@@ -37,11 +37,11 @@ erlaubter Importkanten**.
 
 - `go.mod` liegt im Wurzelverzeichnis. Die Paketpfade folgen den Bereichen aus Architektur §2.
 - Öffentliche API sind die Bibliotheksfassade unter `src/adapters/driving`, die von ihr verwendeten Typen
-  aus `src/hexagon/model` und die Konstruktoren unter `src/bootstrap`. Dazu gehören auch der Modulvertrag nach
-  [`SPEC-033`](../../../spec/specification.md#spec-033--blockübergaben-und-modulbindung), die Typen, die er
-  verwendet, und das Paket seines Vertragstests. Ein Modul außerhalb dieses Repos kann den Vertrag damit
-  erfüllen und nachweisen, die Konstruktoren nehmen es zur Registrierung an. Alle übrigen Pakete tragen im
+  aus `src/hexagon/model` und die Konstruktoren unter `src/bootstrap`. Alle übrigen Pakete tragen im
   Paketkommentar den Hinweis, dass sie nicht zur API gehören.
+- Neue Analysemodule entstehen in diesem Repo. Der Modulvertrag nach
+  [`SPEC-033`](../../../spec/specification.md#spec-033--blockübergaben-und-modulbindung) und sein Vertragstest
+  sind dokumentiert, gehören aber nicht zur öffentlichen API.
 - Konstruktoren liegen in importierbaren Paketen. Startprogramme (`package main`) liegen in eigenen
   Unterverzeichnissen von `src/bootstrap` und gehören damit zur selben Schicht. Sie enthalten keine
   Fachlogik und rufen nur Konstruktor und Driving Adapter auf.
@@ -51,10 +51,16 @@ erlaubter Importkanten**.
 - `a-check` läuft am Host ohne Docker. Ein eigenes Skript holt das Binary nach dem Muster von
   `tools/harness/dcheck-fetch.sh` aus dem Image und prüft jede Schicht gegen den gepinnten Digest. Version und
   Digest stehen in einer eigenen Datei neben `d-check.mk`.
-- Ein Go-Test liest die Importe aller Go-Dateien des Repos mit `go/parser` und lässt nur die Form zu, die
-  `a-check` sicher erkennt: je Import eine eigene Zeile, der Pfad in doppelten Anführungszeichen ohne
-  maskierte Zeichen, ein Alias nur aus ASCII-Buchstaben, Ziffern und Unterstrich oder als Punkt. Jede andere Form
-  ist ein Befund. Der Test liegt in einer Testdatei unter `src/bootstrap`.
+- Ein Go-Test findet die Importe aller Go-Dateien des Repos mit `go/parser` und vergleicht ihre Quellzeilen mit
+  der Form, die `a-check` sicher erkennt. Er liegt in einer Testdatei unter `src/bootstrap`. Zulässig sind nur diese
+  ganzen Zeilen, jede Abweichung ist ein Befund:
+  - einzeln `import "pfad"` oder `import alias "pfad"`, ohne Einrückung
+  - als Gruppe die Zeile `import (`, je Import eine Zeile `"pfad"` oder `alias "pfad"` und die Zeile `)`. Nur die
+    Importzeilen dürfen eingerückt sein. Dazwischen sind Leerzeilen und Zeilen mit `//`-Kommentar erlaubt.
+  - Zwischen den Teilen steht genau ein Leerzeichen. Am Zeilenende darf ein `//`-Kommentar folgen.
+  - Der Pfad enthält keinen Rückstrich. Der Alias besteht aus ASCII-Buchstaben, Ziffern und Unterstrich oder ist
+    ein Punkt.
+  - Die Paketzeile enthält nur `package`, den Namen und höchstens einen `//`-Kommentar.
 
 ## Verglichene Alternativen
 
@@ -84,7 +90,8 @@ Option C bleibt der Ersatz, falls `a-check` die Bedingungen des Re-Evaluierungs-
 - Positiv: Eine neue Komponente braucht ein Paket und einen Eintrag in der Kantenliste.
 - Negativ: Die Grenze der öffentlichen API ist eine Zusage im Kommentar, kein Compilerfehler.
 - Negativ: `a-check` liest Importe mit Textheuristiken. Einen Import in Backticks, eine Importgruppe in
-  einer Zeile, zwei Anweisungen in einer Zeile und einen Alias mit Umlaut übersieht es. Der Go-Test zur Importform
+  einer Zeile, zwei Anweisungen in einer Zeile, einen Alias mit Umlaut und fehlenden Leerraum vor dem Pfad
+  übersieht es. Der Go-Test zur Importform
   weist diese Schreibweisen ab. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
 - Negativ: `a-check` v0.26.0 gibt keine Version aus. Der Abgleich nach [ADR-0004](0004-pruefung-der-sollwerte.md)
   vergleicht Versionen und braucht dafür eine Ergänzung: die Prüfsumme des Binarys oder eine Version, die
@@ -119,6 +126,12 @@ Regeln bildeten Architektur §2 mit neun Diensten ab, geprüft wurden Beispielb�
 | Verbotener Import in einer einzeiligen Gruppe | **nicht gemeldet** |
 | Verbotener Import hinter der Paketzeile in derselben Zeile | **nicht gemeldet** |
 | Verbotener Import mit Alias `größe` | **nicht gemeldet** |
+| Verbotener Import ohne Leerraum vor dem Pfad | **nicht gemeldet** |
+
+Ein weiterer Lauf vom selben Tag kombinierte Anführungszeichen, Alias, Leerraum, Kommentare, Zeilenumbrüche und
+Gruppenformen eines verbotenen Imports zu 23.484 Schreibweisen, darunter auch ungültiges Go. 301 davon sind nach der
+oben festgelegten Form zulässig, und `a-check` meldete jede davon. Die Form war dabei als regulärer Ausdruck
+nachgebildet, der Go-Test besteht noch nicht.
 
 ## Re-Evaluierungs-Trigger
 
