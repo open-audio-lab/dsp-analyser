@@ -1,0 +1,88 @@
+# ADR-0001: Schichten als Go-Pakete in einem Modul
+
+**Status:** Proposed
+
+**Datum:** 2026-12-30
+
+**Autor:** Dietmar Burkard (Entwurf mit Claude)
+
+**Bezug:** [`LH-RB-01`](../../../spec/lastenheft.md#lh-rb-01--programmiersprache),
+[`LH-FA-08`](../../../spec/lastenheft.md#lh-fa-08--ergebnisse-bereitstellen),
+[`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit)
+
+**Schärft:** [Architektur §2, Hexagonale Architektur](../../../spec/architecture.md#hexagonale-architektur),
+[`SPEC-022`](../../../spec/specification.md#spec-022--bibliothek-und-cli)
+
+**Regeln:** Baseline-Regelwerk `modul-04-adrs.md` §Ziel-Form: ADR (MADR).
+
+---
+
+## Kontext
+
+Die Architektur legt Bereiche unter `src/` und ihre zulässigen direkten Abhängigkeiten fest. Offen ist, wie
+diese Bereiche auf Go-Module und Go-Pakete abgebildet werden, welche Pakete Anwendungen importieren dürfen
+und welches Werkzeug die Abhängigkeitsregeln prüft.
+
+Zwei Eigenschaften von Go prägen die Wahl. Der Compiler verbietet Importzyklen, kennt aber keine Schichten.
+Ein Verzeichnis `internal` sperrt Importe von außerhalb des übergeordneten Verzeichnisbaums, unterscheidet
+innerhalb dieses Baums jedoch nicht zwischen den Schichten.
+
+Die Bibliotheksfassade ist ein Driving Adapter und darf nur Driving Ports und Modell importieren. Einen
+betriebsbereiten Analyser kann deshalb nur `src/bootstrap` liefern.
+
+## Entscheidung
+
+Wir wählen **ein Go-Modul mit den Verzeichnissen der Architektur als Paketbaum und einer geprüften Liste
+erlaubter Importkanten**.
+
+- `go.mod` liegt im Wurzelverzeichnis. Die Paketpfade folgen den Bereichen aus Architektur §2.
+- Öffentliche API sind die Bibliotheksfassade unter `src/adapters/driving`, die von ihr verwendeten Typen
+  aus `src/hexagon/model` und die Konstruktoren unter `src/bootstrap`. Alle übrigen Pakete tragen im
+  Paketkommentar den Hinweis, dass sie nicht zur API gehören.
+- Die Kanten zwischen den Schichten prüft `a-check` gegen eine Konfiguration, die die Tabelle aus
+  Architektur §2 abbildet. Jede Komponente aus ARC-003 bis ARC-011 erhält unter `src/hexagon/services` ein
+  eigenes Paket, damit auch die Kanten zwischen den Diensten prüfbar sind.
+
+## Verglichene Alternativen
+
+| Option | Pro | Contra |
+|---|---|---|
+| A — Keine Festlegung, Schnitt entsteht mit dem Code | kein Aufwand vorab | Schichtverstöße fallen erst im Review auf, spätere Umzüge ändern Importpfade der Anwender |
+| B — Ein Go-Modul je Schicht | Abhängigkeiten stehen in jeder `go.mod` | mehrere Versionen in einem Repo, Änderungen über Schichten hinweg brauchen abgestimmte Stände |
+| C — Kern unter `internal`, Fassade außerhalb | der Compiler sperrt fremde Importe | weicht von den Pfaden der Architektur ab, prüft die Schichten untereinander nicht |
+| **D — Ein Modul, Pfade der Architektur, geprüfte Kanten** | Architektur und Code tragen dieselben Pfade, jede Kante ist prüfbar | nicht öffentliche Pakete sind technisch importierbar, ein weiteres Werkzeug ist zu pinnen |
+
+## Konsequenzen
+
+- Positiv: Ein Verstoß gegen die Schichtung wird als Import mit Datei und Zeile sichtbar.
+- Positiv: Eine neue Komponente braucht ein Paket und einen Eintrag in der Kantenliste.
+- Negativ: Die Grenze der öffentlichen API ist eine Zusage im Kommentar, kein Compilerfehler.
+- Negativ: `a-check` liest Importe mit Textheuristiken. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
+- Folgepflicht: Der erste Produktcode bringt `a-check` mit Pin, Konfiguration und Make-Target mit. Vorher ist
+  zu klären, ob sich das Werkzeug wie d-check ohne Docker beziehen lässt, denn
+  [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build) setzt kein Docker voraus.
+
+## Fitness Function (falls maschinell prüfbar)
+
+| Tooling | Regel | Make-Target |
+|---|---|---|
+| `a-check` | Jeder projektinterne Import entspricht einer zulässigen Kante aus Architektur §2. Jedes Paket unter `src/` gehört zu genau einer Schicht. | besteht nicht, entsteht mit dem ersten Produktcode |
+
+Der Nachweis umfasst beide Richtungen: Ein Import aus `src/adapters` in `src/hexagon/model` wird mit dieser
+Regel als Ursache gemeldet, der unveränderte Bestand bleibt ohne Befund.
+
+## Re-Evaluierungs-Trigger
+
+- `a-check` lässt sich nicht ohne Docker beziehen oder erkennt eine verbotene Kante im Gegenversuch nicht.
+- Eine Anwendung importiert ein Paket außerhalb der öffentlichen API.
+
+## Geschichte
+
+| Datum | Ereignis | Verweis |
+|---|---|---|
+| 2026-12-30 | Proposed | — |
+
+Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
+Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit
+`Supersedes` (Baseline-Regelwerk `modul-04-adrs.md`
+§Hard Rule für Accepted-ADRs).

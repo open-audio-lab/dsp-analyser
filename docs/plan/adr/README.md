@@ -1,0 +1,21 @@
+# ADR-Index — Modularer DSP-Analyser
+
+Quelle der Wahrheit sind die ADR-Dateien. Dieser Index ist eine abgeleitete Übersicht.
+
+| ID | Titel | Status | Bezug |
+|---|---|---|---|
+| [0001](0001-schichten-und-go-pakete.md) | Schichten als Go-Pakete in einem Modul | Proposed | `LH-RB-01`, `LH-FA-08`, `LH-QA-06` |
+| [0002](0002-trennung-von-core-und-full.md) | Trennung von Core und Full über zwei Verdrahtungen | Proposed | `LH-RB-04`, `LH-RB-01` |
+| [0003](0003-wiederholbare-berechnung.md) | Wiederholbare Berechnung bei paralleler Ausführung | Proposed | `LH-QA-05`, `LH-QA-30`, `LH-RB-02` |
+
+## Konventionen
+
+- ADRs sind nach `Accepted` **immutable** (siehe Baseline-Regelwerk `modul-04-adrs.md`).
+- Schärfungen entstehen als neue ADR mit `Supersedes` und der Kennung der Vorgängerin.
+- Bei `Accepted`: diesen Index aktualisieren (Status, Datum).
+- Jede ADR deklariert im `**Schärft:**`-Feld *aufwärts*, welche Spec-Stelle
+  sie verbindlich macht (Baseline-Regelwerk `grundlagen-referenz-richtung.md` §Referenz-Richtung (SDP)) —
+  als Kennung (`SPEC-*`, `ARC-*`, `LH-FA-*.<Buchstabe>`), ersatzweise als
+  Abschnitt, wo die Sektion keine Kennungen vergibt.
+  Prozess-ADRs ohne Spec-Stratum tragen `—`; die ADR eines Gates, dessen
+  Werkzeug festlegt, was es prüft, schärft dessen Spec-Stelle.
