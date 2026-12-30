@@ -41,30 +41,36 @@ einem Auftrag erreichbar.
   die Anzeige an, „Erneut verbinden“ holt den Stand nach. Übertragung und Verbindung sind nachgestellt. Nach dem
   Neuladen im selben Tab läuft der Auftrag unter derselben Kennung weiter, auch das letzte Ergebnis bleibt
   erhalten. Der Browser sichert dafür Profil, Stand und eigene Samples im Sitzungsspeicher des Tabs. Den bereits
-  verarbeiteten Teil rechnet er beim Fortsetzen erneut.
+  verarbeiteten Teil rechnet er beim Fortsetzen erneut. Während des Laufs sind die anderen Ansichten bedienbar,
+  die Navigation zeigt den Fortschritt. Endet der Auftrag dort, führt eine Meldung zum Ergebnis. Ein neuer Start
+  ist erst nach dem Abschluss möglich.
 - **Ergebnisse** vergleicht Eingang und Ausgang und exportiert JSON, JSONL, CSV oder den Ausgang als WAV.
-  Wellenform, Pegel, Spektrum, Töne, Befunde und Chorus teilen eine Zeitachse. Befunde lassen sich nach Status
-  und Modul filtern. Bei Stereo lässt sich für Wellenform, Pegel, Spektrum und Töne je Spur die Mono-Mischung,
-  der linke oder der rechte Kanal anzeigen. Wiedergabe und Export verwenden die Mono-Mischung.
-  „Stereo-Beispiel laden“ unter „Eigene WAV-Datei“ liefert eine passende Aufnahme. Jede Spur lässt sich
-  ausblenden. Ein Klick in die Spektrumspur wählt Zeit und Frequenz, ohne Wahl gilt das Maximum im Fenster.
-  „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und Status. Der Export enthält Pegel und Spektrum je
-  Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. Die Messwerte am
-  Cursor stehen direkt unter der Zeitachse. „Maus und Tastatur auf der Zeitachse“ erklärt die Bedienung.
+  Wellenform, Pegel, Spektrum, Töne, Befunde und Chorus teilen eine Zeitachse. Befunde stehen direkt über der
+  Zeitachse und lassen sich nach Status und Modul filtern. „Befund anhören“ spielt den gewählten Befund als
+  Schleife. Die Wiedergabeleiste bleibt im Zeitverlauf beim Scrollen sichtbar. Bei Stereo lässt sich für
+  Wellenform, Pegel, Spektrum und Töne je Spur die Mono-Mischung, der linke oder der rechte Kanal anzeigen.
+  Wiedergabe und Export verwenden die Mono-Mischung. „Stereo-Beispiel laden“ unter „Eigene WAV-Datei“ liefert
+  eine passende Aufnahme. Jede Spur lässt sich ausblenden. Ein Klick in die Spektrumspur wählt Zeit und
+  Frequenz, ohne Wahl gilt das Maximum im Fenster. „Als Tabelle“ zeigt dieselben Werte mit Zeit, Einheit und
+  Status. „Exportieren“ öffnet die Wahl von Format und Umfang, Escape schließt sie. Der Export enthält Pegel
+  und Spektrum je Fenster sowie die Töne, wahlweise nur für die Auswahl. Beispieldaten fehlen im Export. Die
+  Messwerte am Cursor stehen direkt unter der Zeitachse. „Maus und Tastatur auf der Zeitachse“ erklärt die
+  Bedienung.
 - **Projekt** ordnet Aufnahmen, Profile und übernommene Läufe in einer Datei, siehe
   [Projektdatei](#projektdatei).
 - **FFT & IR** zeigt am Ergebniscursor das Spektrum. „Filter-IR“ verwendet den Filter aus „Einrichten“.
   „Raumantwort“ prüft bis zu acht Impulsantworten auf Format und Rate. Die gezeigten Nachhallzeiten sind
   Beispielwerte.
-- **Hypothesen** enthält drei Abschnitte. Die Hypothesenschleife zeigt Schritt für Schritt, wie ein Modell
-  vorgeschlagen, bewertet und angenommen oder verworfen wird. Jede der zehn
-  Effektfamilien lässt sich freigeben, vorgeben oder ausschließen. Die Fehlerwerte der Schleife sind
-  Beispieldaten. Der
-  Quellenvergleich spielt zwei Spuren und ihre Differenz und berechnet Fehlermaße, bei Stereo auch je Kanal.
-  Weitere Auswertungen wie Klangbild oder Filtermessung zeigen Beispielwerte. Er verlangt gleiche Rate, Länge
-  und Kanalzahl. Der Variantenvergleich vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen
-  Varianten. Bei anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
-- **Sitzung beenden** in der Kopfzeile verwirft Auftrag und Ergebnis. Danach verlangt die Seite den neuen Startcode.
+- **Hypothesen** enthält drei Register, die Pfeiltasten wechseln zwischen ihnen. Die Hypothesenschleife zeigt
+  Schritt für Schritt, wie ein Modell vorgeschlagen, bewertet und angenommen oder verworfen wird. Jede der
+  zehn Effektfamilien lässt sich freigeben, vorgeben oder ausschließen. Die Fehlerwerte der Schleife sind
+  Beispieldaten. Der Quellenvergleich spielt zwei Spuren und ihre Differenz und berechnet Fehlermaße, bei
+  Stereo auch je Kanal. Weitere Auswertungen wie Klangbild oder Filtermessung zeigen Beispielwerte. Er
+  verlangt gleiche Rate, Länge und Kanalzahl. Fehlt eine Spur, steht der Grund neben „Spuren vergleichen“. Der
+  Variantenvergleich vergleicht nach einem Syntheseauftrag dessen Quelle mit den zugelassenen Varianten. Bei
+  anderen Aufträgen dient ein gefilterter Sägezahn als Beispiel.
+- **Sitzung beenden** in der Kopfzeile verwirft Auftrag und Ergebnis. Danach verlangt die Seite den neuen
+  Startcode.
 - **Stimmen** simuliert die Ereigniszuordnung. „16 Noten laden“ und danach „Note-on“ prüft den Überlauf. Für
   den FIFO-Test zweimal dieselbe Note starten und einmal freigeben. Die ältere Stimme geht in Release.
 - **Werkstatt** führt durch die einzelnen Aufgaben. Die Fachfelder behalten beim Aufgabenwechsel ihren
@@ -125,9 +131,11 @@ In „Einrichten“ auf „Chorus-Beispiel öffnen“ klicken.
    oder die Eingabe von Start- und Endframe ändert den Bereich.
 2. **Vergleichen.** „Beispiel zurücksetzen“ bringt den Cursor zu 0,500 s. Die Simulation liegt 4 ms
    unter der Messung. „Messwerte übernehmen“ gleicht die Kurven im gültigen Bereich an.
-   Die Regler steuern die Anzeige. Das Testsignal bleibt unverändert.
-3. **Befund prüfen.** Unter der Zeitachse die Messlücke wählen. Der Cursor springt zu 1,500 s. Die Aufnahme
-   ist dort hörbar. Der Messwert fehlt. Der nächste Befund erklärt das unbestimmte Urteil ab 1,700 s.
+   Eine kleine Kurve über den Reglern zeigt Messung und Simulation im gewählten Ausschnitt. Die Regler steuern
+   die Anzeige. Das Testsignal bleibt unverändert.
+3. **Befund prüfen.** Über der Zeitachse die Messlücke wählen, „Befund anhören“ wiederholt sie. Der Cursor
+   springt zu 1,500 s. Die Aufnahme ist dort hörbar. Der Messwert fehlt. Der nächste Befund erklärt das
+   unbestimmte Urteil ab 1,700 s.
 
 Bei aktiver Schleife wiederholt der Player den Bereich vom Startframe bis direkt vor das gewählte Ende.
 
@@ -218,7 +226,7 @@ abbrechen oder die Seite neu laden und die Verarbeitung unter derselben Kennung 
 Pegel, Spektrum, Töne, Effekte und Chorus teilen eine Zeitachse. Die Töne folgen dem gleitenden Testsignal,
 unsichere sind gestrichelt. Das Beispiel zeigt Frame 24 000 bei 0,500 Sekunden. Die gemessene Verzögerung beträgt
 20 ms. Die Simulation liegt mit 16 ms um 4 ms darunter. Bei 1,500 Sekunden endet die gültige Messspur. Die
-gestrichelte Modellkurve setzt sich bis zum Ende fort.
+gestrichelte Modellkurve setzt sich bis zum Ende fort. Über der Zeitachse stehen die Befunde.
 
 ![Ergebnisse mit Pegel, Spektrum, Tonhöhen, Effekten und Chorus-Spur](ergebnisse.svg)
 

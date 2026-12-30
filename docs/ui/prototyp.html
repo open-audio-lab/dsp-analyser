@@ -30,7 +30,7 @@ button,select,input{font:inherit;color:inherit;max-width:100%}
 button,select,input[type=number]{background:white;border:1px solid #9db4bf;border-radius:7px;padding:8px 13px;min-height:40px}
 button,select{cursor:pointer;font-size:15px;font-weight:600}
 button:hover:enabled,select:hover{background:#edf5f5;border-color:var(--accent)}
-button:disabled{opacity:.55;cursor:default}
+button:disabled,button[aria-disabled=true]{opacity:.55;cursor:default}
 button[aria-pressed=true],button.selected{background:var(--pale);color:var(--accent);border-color:var(--accent)}
 button.primary,button.primary:enabled:hover{background:var(--accent);color:white;border-color:var(--accent)}
 button.primary{min-width:145px}
@@ -42,7 +42,7 @@ section,aside{background:white;border:1px solid var(--edge);border-radius:13px;m
 .row{flex-wrap:wrap}
 .status{background:var(--pale);color:var(--accent);font-weight:650;font-size:14px;padding:6px 11px;border-radius:6px}
 .actions,.legend,.options{gap:7px}
-.transport{margin:19px 0 12px}
+.transport{margin:12px 0;padding:8px 0;position:sticky;top:0;z-index:2;background:white}
 .time{font-size:22px;letter-spacing:.3px;font-weight:650}
 #plot{width:100%;display:block;touch-action:pan-y pinch-zoom;cursor:crosshair;user-select:none;overflow:visible}
 #plot text{fill:var(--sub);font:13px system-ui,sans-serif}
@@ -96,7 +96,7 @@ kbd{font:inherit;font-weight:600}
  .stats{padding:9px}
  .stats input{width:75px}
  .control{margin:4px 0}
- .legend{align-items:flex-start;flex-direction:column}
+ .legend{gap:2px 14px;justify-content:flex-start}
  .between{gap:9px}
  button,select{font-size:14px;padding:8px 10px}
  #plot text{font-size:12px}
@@ -144,7 +144,7 @@ progress{width:100%;height:20px;accent-color:var(--accent);margin-bottom:10px}
 #resultChain div{padding:8px;background:var(--bg);border-radius:8px}
 #resultChain small{display:block}
 #setup,#run,#results{margin-bottom:20px}
-@media(min-width:1100px){.sticky{position:sticky;top:15px}}
+@media(min-width:1100px){.sticky{position:sticky;top:calc(15px + var(--notice,0px))}}
 @media(max-width:720px){
   .editor,#oscParams{grid-template-columns:1fr}
   .editor>div:first-child{border:0;padding-right:0}
@@ -169,6 +169,7 @@ progress{width:100%;height:20px;accent-color:var(--accent);margin-bottom:10px}
 #setup,#run,#results{overflow-wrap:anywhere}
 #mainAction{border-top:1px solid var(--edge);margin-top:15px}
 #validation{font-size:14px}
+#validation.busy{color:var(--sub)}
 #clipping{color:#9e342b}
 #plan small{overflow-wrap:anywhere}
 #plan strong{font-size:15px}
@@ -247,8 +248,15 @@ header .session button:hover:enabled{background:#29475a}
 #loopTable th,#loopTable td{padding:8px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
 #loopTable tr.best{background:var(--pale)}
 #hyp input[type=number]{width:92px}
-#hyp section+section{margin-top:18px}
-@media(min-width:721px){#modPane{position:sticky;top:15px;align-self:start}}
+#hypTabs{display:flex;gap:6px;margin-bottom:-1px}
+#hypTabs button{border-color:var(--edge);border-radius:9px 9px 0 0;background:transparent;color:var(--sub)}
+#hypTabs button[aria-selected=true]{position:relative;background:white;color:var(--accent);border-bottom-color:white;box-shadow:inset 0 3px var(--accent)}
+#hyp [role=tabpanel]{border-top-left-radius:0}
+@media(max-width:719px){
+ #hypTabs button{flex:1 1 0;min-width:0;padding:8px 4px;font-size:13px;hyphens:manual}
+ #loopFamilies{grid-template-columns:minmax(0,1fr);gap:5px}
+}
+@media(min-width:721px){#modPane{position:sticky;top:calc(15px + var(--notice,0px));align-self:start}}
 #setup .editor #modFields .fields{display:grid;grid-template-columns:1fr}
 #setup .editor #modFields .fields[hidden]{display:none}
 #results .layout.solo{grid-template-columns:minmax(0,1fr)}
@@ -374,7 +382,35 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #specLegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--sub)}
 #specLegend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 #specLegend i{width:16px;height:12px;border:1px solid var(--edge)}
-#exportHint{display:block;margin-top:4px}
+#cutHint,#exportHint,#exportDone{display:block;margin-top:4px}
+#exportMenu{margin:0 0 16px}
+#exportMenu .row{margin:12px 0 8px;align-items:end}
+#exportMenu label{display:grid;gap:5px;font-size:14px}
+#exportOpen::after{content:" ▾";content:" ▾" / ""}
+#exportOpen[aria-expanded=true]::after{content:" ▴";content:" ▴" / ""}
+#eventSection{margin:14px 0;padding-top:12px;border-top:1px solid var(--edge)}
+#eventSection .list{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;margin:10px 0;max-height:205px;overflow:auto;padding:4px;position:relative}
+#eventSection .finding{padding:8px 11px;gap:1px}
+#eventSection .finding strong{font-size:15px}
+#description{flex:1 1 260px}
+@media(max-width:719px){
+ #eventSection .list{grid-template-columns:minmax(0,1fr);gap:5px}
+ #eventSection .finding{grid-template-columns:auto minmax(0,1fr);column-gap:12px;padding:6px 10px}
+ #eventSection .finding .kicker{grid-row:span 2}
+ .transport{flex-wrap:nowrap}
+ .transport button{white-space:nowrap}
+ .transport button.primary{min-width:112px}
+ .time{font-size:18px;white-space:nowrap}
+}
+@media(max-width:359px){
+ .transport{gap:6px}
+ .transport button,.transport button.primary{min-width:0;padding:8px 7px;font-size:13px}
+ .time{font-size:16px}
+}
+#results .layout :is(#eventSection,button,input,select,summary,#plot,.tablebox){scroll-margin-top:76px}
+.stats #volume{width:110px;padding:0}
+#trialView{display:block;width:100%;height:96px;margin-top:10px;background:#f5f9fa;border-radius:6px}
+#jobNotice{position:sticky;top:0;z-index:4;margin-top:14px;padding:10px 14px;background:var(--pale);border:1px solid var(--accent);border-radius:8px}
 #values,#specValue,#toneValue{margin-top:4px}
 #tableView{margin-top:14px;border-top:1px solid var(--edge);padding-top:12px}
 .tablebox{overflow-x:auto;max-height:420px;overflow-y:auto;margin-top:8px;border:1px solid var(--edge)}
@@ -391,7 +427,7 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #projectNotes,.projectRow small{white-space:pre-line}
 #project{margin-bottom:20px;overflow-wrap:anywhere}
 #project fieldset{border:0;margin:0;padding:0}
-#projectMessage{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg)}
+#projectMessage{position:sticky;top:var(--notice,0px);z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg)}
 #projectMessage:has(span:not(:empty)){padding:10px 0}
 #projectAlert,#projectConfirm p{color:#962a26}
 #projectBody button,#projectBody input,#projectBody select{scroll-margin:90px 0 20px}
@@ -404,7 +440,9 @@ kbd{border:1px solid var(--edge);border-radius:4px;padding:1px 5px;background:#f
 #project .row{align-items:end}
 #project input[type=text],#project textarea{font:inherit;border:1px solid #9db4bf;border-radius:7px;padding:8px 12px;min-height:42px}
 #project select{text-overflow:ellipsis}
-#adoptHint,#projectOrigin{display:block;margin-top:4px}
+#projectOrigin{display:block;margin-top:4px}
+#adoptHint{display:block;margin:-12px 0 16px}
+#adoptHint:empty{display:none}
 #trackBar{margin:12px 0}
 .trackView{min-height:32px;padding:3px 8px;font-size:13px}
 #trackBar .options{flex-wrap:wrap}
@@ -463,6 +501,7 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
   <button id="navProject">Projekt</button>
   </div>
 </nav>
+<div id="jobNotice" class="between" hidden><span id="jobNoticeText" role="status"></span><div class="actions"><button id="jobNoticeOpen"></button><button id="jobNoticeClose">Ausblenden</button></div></div>
 <div class="between"><button id="returnDraft" hidden>← Zum Entwurf zurück</button>
 <small id="draftOrigin" role="status"></small></div>
 <div id="setup">
@@ -590,19 +629,28 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
 <div id="results" hidden>
 
 <div class="between heading">
-  <div><h1 tabindex="-1">Ergebnisse untersuchen</h1><p id="resultFile"></p><small id="exportHint" role="status"></small><small id="adoptHint" role="status"></small></div>
+  <div><h1 tabindex="-1">Ergebnisse untersuchen</h1><p id="resultFile"></p><small id="cutHint" role="status"></small></div>
   <div class="actions">
     <span class="status" id="resultID"></span>
     <button id="newJob">Neue Analyse</button>
-    <select id="fileType" aria-label="Exportformat">
-      <option value="json">JSON</option><option value="jsonl">JSONL</option>
-      <option value="csv">CSV</option><option value="wav">WAV · Ausgang</option>
-    </select>
-    <select id="exportScope" aria-label="Umfang des Exports"><option value="all">Gesamte Aufnahme</option><option value="part">Auswahl</option></select>
-    <button id="download" class="primary">Exportieren ↓</button>
     <button id="adopt">Ins Projekt übernehmen</button>
+    <button id="exportOpen" class="primary" aria-expanded="false" aria-controls="exportMenu">Exportieren</button>
   </div>
 </div>
+<small id="adoptHint" role="status"></small>
+<section id="exportMenu" aria-labelledby="exportTitle" hidden>
+  <h2 id="exportTitle"></h2>
+  <div class="row">
+    <label>Format <select id="fileType">
+      <option value="json">JSON</option><option value="jsonl">JSONL</option>
+      <option value="csv">CSV</option><option value="wav">WAV · Ausgang</option>
+    </select></label>
+    <label>Umfang <select id="exportScope"><option value="all">Gesamte Aufnahme</option><option value="part">Auswahl</option></select></label>
+    <button id="download" class="primary">Herunterladen ↓</button>
+    <button id="exportClose">Schließen</button>
+  </div>
+  <small id="exportHint" role="status"></small><small id="exportDone" role="status"></small>
+</section>
 <section id="resultProfile">
   <div class="between"><h2 id="scope"></h2><button id="reset">Beispiel zurücksetzen</button>
     <div class="row" id="inputAB"><span>Anhören und anzeigen</span>
@@ -632,14 +680,14 @@ DSP-Analyser</span><span class="session"><small id="sessionState">Lokaler Protot
 <button id="play" class="primary">▶ Abspielen</button>
 <button id="loop" aria-pressed="false">Schleife aus</button>
 <output class="time" id="position" aria-live="off">0,500 s</output>
-<label class="small">Frame <input type="number" id="frame" aria-label="Cursor in Frames" min="0" max="95999" value="24000"></label>
-<label class="small" for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" value="25">
 </div>
 <div class="stats">
+<label>Cursor-Frame <input type="number" id="frame" aria-label="Cursor in Frames" min="0" max="95999" value="24000"></label>
 <label>Von Frame <input type="number" id="start" min="0" max="95999" value="12000"></label>
 <label>Bis Frame <input type="number" id="end" min="1" max="96000" value="36000"></label>
 <span id="duration" class="small"></span>
 <button id="clear">Auswahl löschen</button>
+<label for="volume">Lautstärke <input id="volume" type="range" min="0" max="100" value="25"></label>
 </div>
 <details class="keys"><summary>Maus und Tastatur auf der Zeitachse</summary>
 <p id="help">Klicken setzt den Cursor. Ziehen markiert einen Bereich. „Bis“ ist der erste ausgeschlossene Frame.
@@ -669,38 +717,8 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <thead><tr><th scope="col">Zeit</th><th scope="col">Spur und Größe</th><th scope="col">Wert</th><th scope="col">Einheit</th><th scope="col">Status</th></tr></thead>
 <tbody id="tableBody"></tbody></table></div>
 </div>
-<p id="alert" role="alert"></p>
-<svg id="plot" tabindex="0" role="slider" aria-label="Cursor in Frames" aria-describedby="help"
- aria-valuemin="0" aria-valuemax="95999" aria-valuenow="24000" xmlns="http://www.w3.org/2000/svg"></svg>
-<div id="readout"><div id="values"></div>
-<p id="atCursor" class="small"></p>
-<p id="specValue" class="small"></p><p id="toneValue" class="small"></p></div>
-<div id="specControls" class="between">
-<div class="row"><label class="small">Spektrum bis <select id="specMax"><option value="2000">2 kHz</option><option value="4000" selected>4 kHz</option><option value="12000">12 kHz</option><option value="24000">24 kHz</option></select></label>
-<label class="small">Frequenz in Hz <input type="number" id="specHz" min="0" max="24000" step="any" placeholder="Maximum"></label></div>
-<div id="specLegend" aria-label="Pegelskala des Spektrums in dBFS"></div>
-</div>
-<div class="legend" id="modelLegend">
-<span><i></i><b aria-hidden="true">●</b> <output id="observed"></output></span>
-<span class="model"><i class="dashed"></i><b aria-hidden="true">■</b> <output id="simulated"></output></span>
-<strong class="model" id="delta"></strong>
-</div>
-</section>
-<aside id="chorusControls" aria-label="Vergleichsparameter">
-<h2>Chorus vergleichen</h2>
-<div class="measure">
-<strong id="evidence">Chorus erkannt</strong>
-<p id="confidence"></p>
-<p id="estimate"></p>
-</div>
-<h3 class="model">Simulation</h3>
-<div id="controls" class="controls"></div>
-<button class="secondary" id="copy">Messwerte übernehmen</button>
-<p class="notice" id="modelHint">Die Regler verändern nur die gestrichelte Kurve. Du hörst die unveränderte Aufnahme.</p>
-</aside>
-</div>
-<section id="eventSection" class="findings">
-<div class="between"><h2>Befunde prüfen</h2>
+<div id="eventSection" role="group" aria-labelledby="eventTitle">
+<div class="between"><h3 id="eventTitle">Befunde prüfen</h3>
 <div class="actions">
 <label for="filter" class="small">Filter</label>
 <select id="filter">
@@ -713,8 +731,40 @@ Ein Klick in die Spektrumspur wählt zusätzlich die Frequenz.</p>
 <button id="next" title="Nächster Befund" aria-label="Nächster Befund">→</button>
 </div></div>
 <div class="list" id="list"></div>
-<p id="description" aria-live="polite"></p>
+<div class="between"><p id="description" aria-live="polite"></p><button id="listen">Befund anhören</button></div>
+</div>
+<p id="alert" role="alert"></p>
+<svg id="plot" tabindex="0" role="slider" aria-label="Cursor in Frames" aria-describedby="help"
+ aria-valuemin="0" aria-valuemax="95999" aria-valuenow="24000" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="readout"><div id="values"></div>
+<p id="atCursor" class="small"></p>
+<p id="specValue" class="small"></p><p id="toneValue" class="small"></p><p id="chorusValue" class="small"></p></div>
+<div id="specControls" class="between">
+<div class="row"><label class="small">Spektrum bis <select id="specMax"><option value="2000">2 kHz</option><option value="4000" selected>4 kHz</option><option value="12000">12 kHz</option><option value="24000">24 kHz</option></select></label>
+<label class="small">Frequenz in Hz <input type="number" id="specHz" min="0" max="24000" step="any" placeholder="Maximum"></label></div>
+<div id="specLegend" aria-label="Pegelskala des Spektrums in dBFS"></div>
+</div>
 </section>
+<aside id="chorusControls" aria-label="Vergleichsparameter">
+<h2>Chorus vergleichen</h2>
+<div class="measure">
+<strong id="evidence">Chorus erkannt</strong>
+<p id="confidence"></p>
+<p id="estimate"></p>
+</div>
+<h3 class="model">Simulation</h3>
+<div class="legend" id="modelLegend">
+<span><i></i><b aria-hidden="true">●</b> <output id="observed"></output></span>
+<span class="model"><i class="dashed"></i><b aria-hidden="true">■</b> <output id="simulated"></output></span>
+<strong class="model" id="delta"></strong>
+</div>
+<svg id="trialView" role="img" aria-label="Gemessene und simulierte Verzögerung im gezeigten Ausschnitt"></svg>
+<div id="controls" class="controls"></div>
+<p id="trialError" class="error" role="alert"></p>
+<button class="secondary" id="copy">Messwerte übernehmen</button>
+<p class="notice" id="modelHint">Die Regler verändern nur die gestrichelte Kurve. Du hörst die unveränderte Aufnahme.</p>
+</aside>
+</div>
 </div>
 <div id="lab" hidden>
 <div class="heading"><h1 tabindex="-1">FFT und Impulsantwort</h1>
@@ -755,7 +805,12 @@ Rechteckfenster. Eingang und Ausgang beginnen am Cursor des Ergebnisses. Ohne Au
 <div id="hyp" hidden>
 <div class="heading"><h1 tabindex="-1">Hypothesen prüfen</h1>
 <p>Ein Modell der Aufnahme schrittweise verbessern oder Quellen direkt vergleichen.</p></div>
-<section aria-labelledby="loopTitle">
+<div id="hypTabs" role="tablist" aria-label="Werkzeuge für Hypothesen">
+<button role="tab" id="hypTabLoop" aria-controls="hypPanelLoop">Hypothesen&shy;schleife</button>
+<button role="tab" id="hypTabPair" aria-controls="hypPanelPair">Quellen&shy;vergleich</button>
+<button role="tab" id="hypTabRank" aria-controls="hypPanelRank">Varianten&shy;vergleich</button>
+</div>
+<section id="hypPanelLoop" role="tabpanel" aria-labelledby="hypTabLoop" tabindex="-1">
 <div class="between"><h2 id="loopTitle">Hypothesenschleife</h2><span class="status">Beispiel · vorbereitete Fehlerwerte</span></div>
 <p>Jeder Schritt bildet aus dem Rest eine Hypothese, rendert das ganze Modell und bewertet den neuen Rest.
 Nur eine Verbesserung ersetzt den aktiven Stand.</p>
@@ -781,7 +836,7 @@ Nur eine Verbesserung ersetzt den aktiven Stand.</p>
 <div id="loopPlot"></div>
 <div id="loopTable" tabindex="0" role="region" aria-label="Protokoll der Hypothesen"></div>
 </section>
-<section aria-labelledby="abTitle">
+<section id="hypPanelPair" role="tabpanel" aria-labelledby="hypTabPair" tabindex="-1" hidden>
 <h2 id="abTitle">Quellenvergleich</h2>
 <p>Zwei Spuren gleicher Rate, Länge und Kanalzahl vergleichen. Die Differenz ist A minus B je Frame.
 Beide Spuren bleiben im Browser, das Ergebnis des Auftrags ändert sich nicht.</p>
@@ -790,7 +845,7 @@ Beide Spuren bleiben im Browser, das Ergebnis des Auftrags ändert sich nicht.</
 <div><label><strong>Spur B</strong> <select id="abB"><option value="file">Lokale WAV-Datei</option><option value="sound">Klangvorschau</option><option value="model" hidden>Gewähltes Modell</option></select></label>
 <input type="file" id="abFile" accept=".wav,audio/wav" aria-label="Datei für Spur B"><small id="abInfoB"></small></div>
 </div>
-<div class="actions"><button id="abCompare" class="primary">Spuren vergleichen</button><button id="abExample">Beispielpaar laden</button></div>
+<div class="actions"><button id="abCompare" class="primary" aria-describedby="abReason">Spuren vergleichen</button><button id="abExample">Beispielpaar laden</button><small id="abReason"></small></div>
 <p id="abError" class="error" role="alert"></p>
 <div id="abResult" hidden>
 <div class="actions" role="group" aria-label="Gezeigte Spur"><button data-track="a">A</button><button data-track="b">B</button><button data-track="d">Differenz</button>
@@ -802,7 +857,7 @@ Beide Spuren bleiben im Browser, das Ergebnis des Auftrags ändert sich nicht.</
 <div id="abFacts" class="facts"></div>
 </div>
 </section>
-<section>
+<section id="hypPanelRank" role="tabpanel" aria-labelledby="hypTabRank" tabindex="-1" hidden>
 <h2>Variantenvergleich</h2>
 <p id="hypTarget"></p>
 <p>Verglichen werden die Quellen vor der Effektkette. Grundfrequenz, Pegel und ADSR sind vorgegeben.
@@ -1137,26 +1192,28 @@ for(let n=0;n<count;n++){
   pcm[n]=0.28*fade*(tone(n)+0.4*(index<0?0:tone(index)));
 }
 function message(v){byId('alert').textContent=v}
+const trialErrors=new Map();
+function showTrialErrors(){byId('trialError').textContent=[...trialErrors.values()].join(' ')}
 function controls(){
   profiles.forEach(([key,name,unit,min,max,initial],i)=>{
     const row=document.createElement('div');
     row.className='control';
     row.innerHTML='<div class="between"><label for="'+key+'">'+name+' · '+unit+'</label>'+
-      '<input type="number" id="'+key+'" min="'+min+'" max="'+max+'" step="0.1" value="'+initial+'"></div>'+
+      '<input type="number" id="'+key+'" min="'+min+'" max="'+max+'" step="0.1" value="'+initial+'" aria-describedby="trialError"></div>'+
       '<input type="range" id="'+key+'Range" aria-label="'+name+' in '+unit+'" min="'+min+'" max="'+max+'" step="0.1" value="'+initial+'">';
     byId('controls').append(row);
     const number=byId(key), slider=byId(key+'Range');
     function change(input){
       if(!input.value || !input.validity.valid){
         number.setAttribute('aria-invalid','true');
-        message(name+': '+format(min,1)+' bis '+max+' '+unit+' in Schritten von 0,1.');
+        trialErrors.set(key,name+': '+format(min,1)+' bis '+max+' '+unit+' in Schritten von 0,1.');showTrialErrors();
         return;
       }
       number.removeAttribute('aria-invalid');
       trial[i]=input.valueAsNumber;
       if(input===slider)number.value=slider.value;
       else slider.value=number.value;
-      message('');draw();
+      trialErrors.delete(key);showTrialErrors();draw();
     }
     number.oninput=()=>change(number);
     slider.oninput=()=>change(slider);
@@ -1169,7 +1226,7 @@ function parameters(measured){
     byId(key).value=byId(key+'Range').value=v;
     byId(key).removeAttribute('aria-invalid');
   });
-  message('');draw();
+  message('');trialErrors.clear();showTrialErrors();draw();
 }
 function setButtons(){
   byId('play').textContent=source?'Ⅱ Pause':starting?'Startet …':'▶ Abspielen';
@@ -1275,6 +1332,14 @@ function updateCursor(){
   byId('observed').textContent=ok?'Messung '+format(measured,2)+' ms':'Keine Messung';
   byId('simulated').textContent='Simulation '+format(model,2)+' ms';
   byId('delta').textContent=ok?'Differenz '+format(Math.abs(diff)<1e-8?0:diff,2)+' ms':'Differenz offen';
+  byId('chorusValue').hidden=byId('chorusControls').hidden;
+  byId('chorusValue').textContent='Chorus · '+['observed','simulated','delta'].map(id=>byId(id).textContent).join(' · ');
+  for(const [id,value] of [['trialMeasured',ok?measured:null],['trialModel',model]]){
+    const mark=byId(id);
+    if(!mark)continue;
+    mark.style.display=value===null?'none':'';
+    if(value!==null)mark.setAttribute('transform','translate('+trialX(cursor).toFixed(2)+' '+trialY(value).toFixed(2)+')');
+  }
   byId('copy').disabled=!ok;
   byId('evidence').textContent=e.label;
   byId('confidence').textContent=ok?'Konfidenz 0,92 · 0,000 bis 1,500 s':e.detail;
@@ -1282,17 +1347,39 @@ function updateCursor(){
   byId('values').textContent='Ausschnitt '+seconds(left)+' – '+seconds(right)+' · Frame '+cursor+' · '+e.label;
   updateLevels();updateTracks();
   if(shownFindings.length&&!(shownFindings[active]&&holds(shownFindings[active],cursor))){
-    active=shownFindings.findIndex(f=>holds(f,cursor));highlight();
+    const next=findingHere();
+    if(next!==active){active=next;highlight()}
   }
 }
+// Gefilterter Befund am Cursor, sonst -1.
+const findingHere=()=>visible().find(i=>holds(shownFindings[i],cursor))??-1;
 function highlight(){
   const e=shownFindings[active];
-  byId('description').textContent=e?e.name+' · '+e.label+' · '+e.detail:'';
-  for(const btn of byId('list').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(+btn.dataset.idx===active));
+  byId('description').textContent=e?e.name+' · '+e.label+' · '+e.detail:'Am Cursor liegt kein Befund dieser Auswahl.';
+  // Ohne Befund gesperrt, aber fokussierbar: Die Sperre wechselt während der Wiedergabe.
+  byId('listen').setAttribute('aria-disabled',String(!e));
+  const list=byId('list');
+  for(const btn of list.querySelectorAll('button')){
+    const on=+btn.dataset.idx===active;
+    btn.setAttribute('aria-pressed',String(on));
+    // Nur die Liste scrollt, die Seite bleibt stehen.
+    if(on&&btn.offsetTop<list.scrollTop)list.scrollTop=btn.offsetTop-4;
+    else if(on&&btn.offsetTop+btn.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=btn.offsetTop+btn.offsetHeight-list.clientHeight+4;
+  }
 }
 function visit(i){
   pause();repeat=false;active=i;selection=[shownFindings[i].from,shownFindings[i].to];seek(selection[0]);
   highlight();
+}
+// Nach der Wahl eines Befunds ist der Anfang der Zeitachse im Fenster.
+function showPlot(){
+  const over=plot.getBoundingClientRect().top-(innerHeight-180);
+  if(over>0)scrollBy(0,over);
+}
+// Spielt den gewählten Befund als Schleife ab seinem Beginn.
+function listen(){
+  if(!shownFindings[active])return;
+  visit(active);repeat=true;play();showPlot();
 }
 function visible(){
   const state=byId('filter').value,module=byId('moduleFilter').value;
@@ -1306,18 +1393,41 @@ function jump(step){
   visit(i);
 }
 function cards(){
+  if(!visible().includes(active))active=findingHere();
   byId('list').replaceChildren();
   for(const i of visible()){
     const item=shownFindings[i];
     const button=document.createElement('button');
     button.className='finding';button.dataset.idx=i;
     button.innerHTML='<span class="kicker">'+seconds(item.from)+' – '+seconds(item.to)+'</span>'+
-      '<strong>'+item.label+'</strong><small>'+item.name+' · Bereich auswählen →</small>';
-    button.onclick=()=>visit(i);byId('list').append(button);
+      '<strong>'+item.label+'</strong><small>'+item.name+'</small>';
+    button.onclick=()=>{visit(i);showPlot()};byId('list').append(button);
   }
   byId('prev').disabled=byId('next').disabled=!byId('list').children.length;
   if(!byId('list').children.length)byId('list').textContent='Keine Befunde für diese Auswahl.';
   highlight();
+}
+// Kleine Kurve neben den Reglern, mit demselben Ausschnitt wie die Zeitachse.
+let trialWidth=1;
+const trialX=n=>(n-left)*trialWidth/(right-left),trialY=ms=>90-(ms-5)*2.8;
+function delayPath(sim,span,x,y){
+  const end=sim?right:Math.min(validEnd,right);
+  if(end<=left)return '';
+  const parts=Math.min(span,end-left);
+  let d='';
+  for(let j=0;j<=parts;j++){
+    const n=left+Math.min(end-left-1,Math.floor(j*(end-left)/parts));
+    d+=(j?'L':'M')+x(n).toFixed(2)+' '+y(sim?delay(n,...trial):delay(n,2,3,20)).toFixed(2);
+  }
+  return d;
+}
+function drawTrial(){
+  const view=byId('trialView');
+  trialWidth=Math.max(1,Math.round(view.getBoundingClientRect().width));
+  view.setAttribute('viewBox','0 0 '+trialWidth+' 96');
+  view.innerHTML='<path d="'+delayPath(false,trialWidth,trialX,trialY)+'" fill="none" stroke="#006c64" stroke-width="2.4"/>'+
+    '<path d="'+delayPath(true,trialWidth,trialX,trialY)+'" fill="none" stroke="#6541a2" stroke-width="2.4" stroke-dasharray="7 5"/>'+
+    '<circle id="trialMeasured" r="5" fill="#006c64" stroke="#fff"/><rect id="trialModel" x="-5" y="-5" width="10" height="10" fill="#6541a2" stroke="#fff"/>';
 }
 let width=0;
 function plotX(n){return (n-left)*width/(right-left)}
@@ -1770,16 +1880,8 @@ function draw(){
     body+=label(8,y+17,width<420?'Chorus · ms · Beispiel':'Chorus · Verzögerung in ms · Beispiel','label');
     for(const ms of [10,20,30])body+=path('M0 '+at(ms)+'H'+width,'#c9dade',1)+label(4,at(ms)+14,ms);
     for(const sim of [false,true]){
-      const end=sim?right:Math.min(validEnd,right);
-      if(end<=left)continue;
-      const parts=Math.min(width,end-left);
-      let d='';
-      for(let j=0;j<=parts;j++){
-        const n=left+Math.min(end-left-1,Math.floor(j*(end-left)/parts));
-        const ms=sim?delay(n,...trial):delay(n,2,3,20);
-        d+=(j?'L':'M')+plotX(n).toFixed(2)+' '+at(ms).toFixed(2);
-      }
-      body+=path(d,sim?'#6541a2':'#006c64',2.6,sim?'7 5':'');
+      const d=delayPath(sim,width,plotX,at);
+      if(d)body+=path(d,sim?'#6541a2':'#006c64',2.6,sim?'7 5':'');
     }
     y+=146;
   }
@@ -1804,6 +1906,7 @@ function draw(){
     '<circle id="measureMark" r="5" fill="#006c64" stroke="#fff" stroke-width="1.5"/>'+
     '<rect id="modelMark" width="10" height="10" fill="#6541a2" stroke="#fff" stroke-width="1.5"/>';
   plot.innerHTML=svg;
+  if(showModel)drawTrial();
   updateExport();
   byId('duration').textContent=selection?seconds(selection[1]-selection[0])+' markiert':'Keine Auswahl';
   if(selection){byId('start').value=selection[0];byId('end').value=selection[1]}
@@ -1999,7 +2102,8 @@ byId('loop').onclick=()=>{pause();repeat=!repeat;setButtons()};
 byId('clear').onclick=()=>{pause();repeat=false;selection=null;draw()};
 byId('plus').onclick=()=>zoom(.5);byId('minus').onclick=()=>zoom(2);byId('all').onclick=()=>zoom(count);
 byId('back').onclick=()=>pan(-1);byId('forward').onclick=()=>pan(1);
-byId('next').onclick=()=>jump(1);byId('prev').onclick=()=>jump(-1);byId('filter').onchange=byId('moduleFilter').onchange=cards;
+byId('listen').onclick=listen;
+byId('next').onclick=()=>{jump(1);showPlot()};byId('prev').onclick=()=>{jump(-1);showPlot()};byId('filter').onchange=byId('moduleFilter').onchange=cards;
 for(const id of trackBoxes)byId(id).onchange=draw;
 byId('specMax').onchange=draw;
 byId('specHz').oninput=e=>{
@@ -2088,6 +2192,37 @@ function hiddenNeeds(ids){
   return found;
 }
 const formFields=new Map();
+const currentPage=()=>panelNames.find(id=>!byId(id).hidden);
+function navState(){
+  byId('navRun').disabled=!job;
+  byId('navResult').disabled=!result;
+  byId('navRun').title=job?'':'Verfügbar nach dem ersten Start';
+  byId('navResult').title=result?'':running()?'Verfügbar nach Abschluss des laufenden Auftrags':'Verfügbar nach einer abgeschlossenen Analyse';
+  if(!linked)byId('navRun').textContent='2 · Analyse · getrennt';
+  else if(!running())byId('navRun').textContent='2 · Analyse';
+}
+function notify(text,label,action){
+  byId('jobNoticeText').textContent=text;
+  byId('jobNoticeOpen').textContent=label;byId('jobNoticeOpen').onclick=action;
+  byId('jobNotice').hidden=false;
+}
+// Ein Auftrag endet, während eine andere Ansicht offen ist: Die Ansicht bleibt, die Meldung führt zum Stand.
+function tellJobEnd(){
+  navState();
+  const id=currentPage();
+  if(id==='run'||id==='results')return;
+  notify('Auftrag '+job.id+' · '+job.label,complete()?'Ergebnisse öffnen':'Auftrag ansehen',()=>showPage(complete()?'results':'run'));
+  byId('returnResult').hidden=byId('replaceInfo').hidden=!result;
+  if(result)byId('replaceInfo').textContent='Der Start ersetzt das Ergebnis von Auftrag '+result.id+'.';
+  if(id==='studio'){drawRunLog();readyTool();showShortcuts(currentTask)}
+  if(id==='lab'&&!probe)inspectSignal();
+  if(id==='hyp'&&!abPair)abChanged();
+  if(id==='hyp'&&hypPart==='Rank'){
+    const rows=()=>[...byId('ranking').querySelectorAll('button')],at=rows().indexOf(document.activeElement);
+    compareSources();
+    if(at>=0)(rows()[at]??byId('compare')).focus({preventScroll:true});
+  }
+}
 function showPage(id){
   const step=panelNames.indexOf(id);
   for(let i=0;i<panelNames.length;i++){
@@ -2096,21 +2231,18 @@ function showPage(id){
     if(i===step)nav.setAttribute('aria-current','page');
     else nav.removeAttribute('aria-current');
   }
-  byId('navLab').disabled=byId('navHyp').disabled=running();
-  byId('navVoices').disabled=byId('navStudio').disabled=byId('navChecks').disabled=byId('navProject').disabled=running();
+  navState();
+  if(id==='run'||id==='results')byId('jobNotice').hidden=true;
+  else if(!linked)notify('Verbindung unterbrochen · Stand von Auftrag '+job.id+' ist veraltet','Erneut verbinden',()=>setLink(true));
   if(id==='studio'){handoverTask=null;refreshMeasurements();drawRunLog();listTasks()}
   stopProbe();
   if(id==='lab'){inspectSignal();drawRoom()}
-  if(id==='hyp'){drawLoop();compareSources();abChanged()}
+  if(id==='hyp'){abChanged();showHyp(hypPart)}
   if(id==='project')renderProject();
-  byId('navSetup').disabled=running();
-  byId('navRun').disabled=!job;
-  byId('navResult').disabled=!result;
-  byId('navRun').title=job?'':'Verfügbar nach dem ersten Start';
-  byId('navResult').title=result?'':'Verfügbar nach einer abgeschlossenen Analyse';
+  if(id==='setup')preview();
   byId('returnResult').hidden=byId('replaceInfo').hidden=!result;
   if(result)byId('replaceInfo').textContent='Der Start ersetzt das Ergebnis von Auftrag '+result.id+'.';
-  byId('returnDraft').hidden=id==='studio'||running()||!handoverTask;
+  byId('returnDraft').hidden=id==='studio'||!handoverTask;
   byId('draftOrigin').textContent=byId('returnDraft').hidden?'':'Aus der Werkstatt · '+handoverTask.name+
     ' · Stand '+handoverTask.flow.revision;
   const title=byId(id).querySelector('h1');
@@ -2122,10 +2254,10 @@ function showPage(id){
 }
 function route(){
   const target=routes.indexOf(location.hash.slice(1));
-  if(running())return showPage('run');
+  if(target===0)return showPage('setup');
   if(target>=3)return showPage(panelNames[target]);
   if(target===2&&result)return showPage('results');
-  if(target===1&&job)return showPage('run');
+  if(target===1&&job||running())return showPage('run');
   showPage('setup');
 }
 function field(def){
@@ -2294,15 +2426,19 @@ function describe(target,profile){
 }
 function preview(){
   const input=inputSource();
-  const data=profile();
-  byId('mediaName').textContent=input?input.name:'Keine gültige Datei';
-  byId('mediaInfo').textContent=input?seconds(input.length)+' · 48 kHz · '+numberText(input.length)+' Frames':'Mono oder Stereo · 48 kHz';
-  byId('launch').disabled=!!data.error||running();
+  const data=profile(),busy=!linked?'Verbindung unterbrochen. Vor einem neuen Start erneut verbinden.':running()?'Auftrag '+job.id+' läuft. Ein neuer Start ist nach dem Abschluss möglich.':'';
+  byId('mediaName').textContent=input?input.name:inputNote?'Keine gültige Datei':'Keine Datei gewählt';
+  byId('mediaInfo').textContent=input?[kind==='demo'?'Testsignal':kind==='synth'?'Simulation':(input.origin?.raw?'RAW':'WAV')+' · PCM 16 Bit',
+    input.channels===2?'Stereo':'Mono','48 kHz',seconds(input.length),numberText(input.length)+' Frames'].join(' · '):inputNote?'Möglich sind Mono oder Stereo mit 48 kHz':'Noch ungeprüft';
+  byId('launch').disabled=!!data.error||!!busy;
+  byId('demoResults').disabled=!!busy;
+  byId('demoResults').title=busy;
   // Die Herkunft gilt, solange Projekt, Eingabe und Einstellungen dem geladenen Stand entsprechen.
   if(loadedProfile&&(project?.project_id!==loadedProfile.project||kind==='file'&&localInput!==loadedProfile.input||
     sortedText(configOf(data))!==loadedProfile.config))loadedProfile=null;
   byId('projectOrigin').hidden=!loadedProfile;
-  byId('validation').textContent=data.error||(kind==='file'?inputNote:'');
+  byId('validation').textContent=data.error||(kind==='file'?inputNote:'')||busy;
+  byId('validation').classList.toggle('busy',!data.error&&!!busy);
   for(const [id,input] of formFields){
     if(id===data.faulty){input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby','validation')}
     else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
@@ -2326,9 +2462,9 @@ function preview(){
     'Beispielbefunde gibt es nur für die unveränderte Beispieldatei ohne Signalweg. '+
       (examples===1?'Ein gewähltes Modul bleibt':examples+' gewählte Module bleiben')+' ohne Ergebnis.';
   describe('plan',data);
-  byId('quickInfo').textContent=data.error||kind==='file'&&inputNote||(input?input.name+' · ':'')+enabled.size+(enabled.size===1?' Modul':' Module');
+  byId('quickInfo').textContent=data.error||kind==='file'&&inputNote||busy||(input?input.name+' · ':'')+enabled.size+(enabled.size===1?' Modul':' Module');
   byId('quickLaunch').textContent=data.faulty?'Zum Eingabefeld':'Analyse starten →';
-  byId('quickLaunch').disabled=!!data.error&&!data.faulty||running();
+  byId('quickLaunch').disabled=!!data.error&&!data.faulty||!data.error&&!!busy;
   byId('quickLaunch').onclick=()=>byId(data.faulty?'fixField':'launch').click();
   responsePreview();
   refreshSound(data);
@@ -2605,7 +2741,9 @@ function abChanged(){
     const t=abSource(slot);
     byId(info).textContent=t?t.name+' · '+numberText(t.rate)+' Hz · '+numberText(t.length)+' Frames · '+(t.channels===1?'Mono':t.channels+' Kanäle')+' · '+t.origin:missing[byId(id).value];
   }
-  byId('abCompare').disabled=!abSource('a')||!abSource('b');
+  const open=[['a','Spur A'],['b','Spur B']].filter(([slot])=>!abSource(slot)).map(([,name])=>name);
+  byId('abCompare').disabled=!!open.length;
+  byId('abReason').textContent=open.length?'Zum Vergleichen fehlt '+open.join(' und ')+'.':'';
 }
 function abCompare(){
   const a=abSource('a'),b=abSource('b'),odd=[];
@@ -2651,8 +2789,31 @@ function abValues(){
   byId('abFacts').innerHTML=list.map(([n,v])=>'<div><small>'+n+'</small><strong>'+v+'</strong></div>').join('');
 }
 function openPair(mode){
-  showPage('hyp');byId('abMode').value=mode;byId('abExample').click();byId('abTitle').scrollIntoView({block:'start'});
+  openHyp('Pair');byId('abMode').value=mode;byId('abExample').click();
 }
+// Unterregister der Seite „Hypothesen“. Gezeichnet wird nur das sichtbare, weil Diagramme ihre Breite messen.
+let hypPart='Loop';
+const hypTabs=[...byId('hypTabs').children];
+function showHyp(part){
+  if(part!=='Pair'&&probe?.pair)stopProbe();
+  hypPart=part;
+  for(const tab of hypTabs){
+    const on=tab.id==='hypTab'+part;
+    tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;
+    byId(tab.getAttribute('aria-controls')).hidden=!on;
+  }
+  if(part==='Loop')drawLoop();
+  if(part==='Pair')abShow();
+  if(part==='Rank')compareSources();
+}
+function openHyp(part){hypPart=part;showPage('hyp')}
+for(const tab of hypTabs)tab.onclick=()=>showHyp(tab.id.slice(6));
+byId('hypTabs').onkeydown=event=>{
+  const at=hypTabs.indexOf(event.target),n=hypTabs.length;
+  const next={ArrowLeft:(at+n-1)%n,ArrowRight:(at+1)%n,Home:0,End:n-1}[event.key];
+  if(at<0||next===undefined||event.ctrlKey||event.altKey||event.metaKey)return;
+  event.preventDefault();hypTabs[next].click();hypTabs[next].focus();
+};
 byId('abMode').innerHTML=Object.entries(abModes).map(([id,[name]])=>'<option value="'+id+'">'+name+'</option>').join('');
 byId('abMode').onchange=abValues;
 byId('abExample').onclick=()=>{
@@ -2762,14 +2923,17 @@ function openGate(){
 }
 byId('endSession').onclick=()=>{
   pause();stopProbe();showGate('leave');
-  byId('gateLoss').textContent=running()?'Auftrag '+job.id+' läuft noch. Er wird abgebrochen und geht verloren.':
-    result?'Das Ergebnis von Auftrag '+result.id+' ist danach nicht mehr verfügbar. Heruntergeladene Dateien bleiben erhalten.':'Es ist kein Ergebnis vorhanden.';
+  showLoss();
   byId('gateStay').focus();
 };
+function showLoss(){
+  byId('gateLoss').textContent=!linked&&job?'Die Verbindung ist unterbrochen. Auftrag '+job.id+' läuft noch oder ist bereits fertig. Sein Ergebnis geht verloren. Zum Sichern vorher erneut verbinden.':running()?'Auftrag '+job.id+' läuft noch. Er wird abgebrochen und geht verloren.':
+    result?'Das Ergebnis von Auftrag '+result.id+' ist danach nicht mehr verfügbar. Heruntergeladene Dateien bleiben erhalten.':'Es ist kein Ergebnis vorhanden.';
+}
 byId('gateStay').onclick=()=>{openGate();byId('endSession').focus()};
 byId('gateEnd').onclick=()=>{
   clearTimeout(timer);loopPause();
-  job=result=null;setLink(true);dropJob();
+  job=result=null;setLink(true);dropJob();byId('jobNotice').hidden=true;
   startCode=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('').replace(/(.{8})(?=.)/g,'$1-');
   byId('gateTerminal').textContent='$ dsp-analyser web\nhttp://127.0.0.1:49152/\nStartcode: '+startCode;
   byId('gateCode').value='';byId('gateError').textContent='';byId('sessionState').textContent='Lokaler Prototyp · keine Sitzung';
@@ -2888,7 +3052,7 @@ function drawRunLog(){
   const host=byId('runEvents');
   host.replaceChildren();
   byId('runSummary').textContent=job?'Auftrag '+job.id+' · '+job.input.name:'Noch kein lokaler Lauf';
-  for(const event of job?.events||[]){
+  for(const event of (linked?job?.events:job?.events?.slice(0,seenEvents))||[]){
     const row=document.createElement('p');
     row.textContent=numberText(event.frames)+' Frames · '+event.name;
     host.appendChild(row);
@@ -2974,21 +3138,27 @@ function restoreJob(){
 // Kennung je Lauf. Sie bleibt beim Neuladen gleich und unterscheidet Läufe verschiedener Sitzungen.
 const runName=id=>'prototyp-'+Date.now().toString(36)+'-'+id;
 // Bei getrennter Verbindung läuft der Auftrag weiter. Die Ansicht holt den Stand beim Verbinden nach.
-let linked=true,heldViews=[],latestView=()=>{};
+let seenEvents=0,linked=true,heldViews=[],latestView=()=>{};
 function whenLinked(view){if(linked)view();else heldViews.push(view)}
 function setLink(on){
   linked=on;
+  if(!on)seenEvents=job.events.length;
   byId('relink').hidden=on;byId('unlink').hidden=!on||!running();
   byId('stop').disabled=!on;
   if(!on&&running()&&!job.stopping){byId('stopBox').hidden=true;byId('stop').hidden=false}
   if(!on)byId('phase').textContent='Verbindung unterbrochen · angezeigter Stand ist veraltet';
   const views=heldViews;heldViews=[];
-  if(on&&job){latestView();for(const view of views)view()}
+  if(on&&job){
+    latestView();for(const view of views)view();
+    preview();
+    if(running()&&!byId('jobNotice').hidden){byId('jobNotice').hidden=true;byId('navRun').focus({preventScroll:true})}
+  }
+  navState();
 }
 byId('unlink').onclick=()=>{setLink(false);byId('relink').focus()};
 byId('relink').onclick=()=>setLink(true);
 function startJob(){
-  if(running())return;
+  if(running()||!linked)return;
   const cfg=profile(),input=inputSource();
   if(cfg.error||!input){preview();return}
   pause();
@@ -3028,6 +3198,7 @@ function runJob(){
     byId('unlink').hidden=phase===4;
     const percent=Math.round(sent??job.done/input.length*100);
     byId('pct').textContent=percent+' %';
+    byId('navRun').textContent='2 · Analyse'+(phase===2?' · '+percent+' %':phase<4?' · läuft':'');
     byId('progress').value=percent;
     byId('frameInfo').textContent=sent===undefined?numberText(job.done)+' von '+numberText(input.length)+' Frames · '+seconds(job.done):
       numberText(Math.round(bytes*sent/100))+' von '+numberText(bytes)+' Byte gesendet';
@@ -3063,9 +3234,11 @@ function runJob(){
         if(!running()||job.id!==id)return;
         try{
           if(detector&&!detector.step(50)){timer=setTimeout(confirm,0);return}
-          result={...calc.finish(),tones:detector?detector.finish():null,name:input.name,id,run:job.run,mixed:input.channels===2,cfg,origin:input.origin,file:input.file};
+          const finished={...calc.finish(),tones:detector?detector.finish():null,name:input.name,id,run:job.run,mixed:input.channels===2,cfg,origin:input.origin,file:input.file};
+          // Bei getrennter Verbindung gelten Ergebnis, Ansicht und Export erst nach dem Verbinden, dann gemeinsam.
+          whenLinked(()=>{result=finished});
           job.state='done';progress(4);endJob('Abgeschlossen');
-          whenLinked(renderResult);
+          whenLinked(()=>{renderResult(currentPage()==='run');tellJobEnd()});
         }catch(e){endJob('Berechnung fehlgeschlagen: '+e.message)}
       },600);
     }catch(e){endJob('Berechnung fehlgeschlagen: '+e.message)}
@@ -3106,7 +3279,8 @@ function showEnd(label){
   if(!complete())for(const li of Array.from(byId('steps').children)){
     if(li.className==='now'){li.className='';li.firstChild.textContent='Gestoppt'}
   }
-  preview();showPage('run');
+  preview();showLoss();
+  if(currentPage()==='run')showPage('run');else tellJobEnd();
 }
 function renderResult(open=true){
   const cfg=result.cfg,vals=cfg.values;
@@ -3123,7 +3297,7 @@ function renderResult(open=true){
   byId('download').disabled=byId('adopt').disabled=!complete();
   trackViews={};sideCache={};
   byId('channelHint').hidden=!stereo();
-  count=result.output.length;pcm=result.output;byId('exportScope').value='all';byId('adoptHint').textContent='';
+  count=result.output.length;pcm=result.output;byId('exportScope').value='all';byId('adoptHint').textContent='';closeExport(false);
   byId('resultFile').textContent=result.name+' · 48 kHz · '+(stereo()?'Stereo':result.mixed?'Mono-Mischung':'Mono')+' · '+seconds(count)+' · '+numberText(count)+' Frames';
   byId('resultID').textContent='Auftrag '+result.id+(complete()?' · Abgeschlossen':' · Abgebrochen · Unvollständig bei '+seconds(count));
   for(const id of ['frame','start','end'])byId(id).max=id==='end'?count:count-1;
@@ -3214,9 +3388,20 @@ function exportWindows(){
   return result.windows.map((w,i)=>[w,i]).filter(([w])=>w.from<to&&w.to>from);
 }
 const spectrumValues=()=>exportWindows().length*(fftLength(result.cfg.values.size)/2+1);
+function openExport(){
+  byId('exportMenu').hidden=false;byId('exportOpen').setAttribute('aria-expanded','true');
+  byId('exportDone').textContent='';updateExport();byId('fileType').focus();
+}
+function closeExport(focus=true){
+  byId('exportMenu').hidden=true;byId('exportOpen').setAttribute('aria-expanded','false');
+  if(focus)byId('exportOpen').focus();
+}
 function updateExport(){
   if(!result)return;
-  if(!complete()){setText('exportHint','Teilstand · Export und Projekt brauchen einen abgeschlossenen Auftrag');return}
+  setText('cutHint',complete()?'':'Teilstand · Export und Projekt brauchen einen abgeschlossenen Auftrag');
+  byId('exportOpen').disabled=!complete();
+  if(!complete()){closeExport(false);return}
+  setText('exportTitle','Export · Auftrag '+result.id+' · '+result.name);
   byId('exportScope').options[1].disabled=!selection;
   if(!selection)byId('exportScope').value='all';
   const parts=[],vals=result.cfg.values,[from,to]=exportRange();
@@ -3228,7 +3413,7 @@ function updateExport(){
     if(vals.size&&spectrumValues()>spectrumLimit)parts.push('unvollständig, Spektrum zu groß, bitte Auswahl exportieren oder Schrittweite erhöhen');
     if(examplesIn(result.cfg).length)parts.push(showsExamples(result.cfg)?'ohne Beispieldaten':'ohne nicht berechnete Module');
   }
-  setText('exportHint','Export · Auftrag '+result.id+' · '+(to-from===count?'':seconds(from)+' bis '+seconds(to)+' · ')+parts.join(' · '));
+  setText('exportHint','Inhalt · '+(to-from===count?'':seconds(from)+' bis '+seconds(to)+' · ')+parts.join(' · '));
 }
 // Alle Werte stammen vom Ausgang des Signalwegs, unabhängig von der angezeigten Spur.
 function exportItems(){
@@ -3291,8 +3476,9 @@ function exportResult(){
     else if(ext==='jsonl')payload=items.map(x=>JSON.stringify(x)+'\n');
     else payload=[csvHeader(),...items.map(csvRecord)];
   }
-  downloadParts('dsp-probe-'+result.id+(exportRange()[1]-exportRange()[0]===count?'':'-'+exportRange().join('-'))+'.'+ext,
-    ext==='wav'?[payload]:payload,ext==='wav'?'audio/wav':'application/octet-stream');
+  const name='dsp-probe-'+result.id+(exportRange()[1]-exportRange()[0]===count?'':'-'+exportRange().join('-'))+'.'+ext;
+  downloadParts(name,ext==='wav'?[payload]:payload,ext==='wav'?'audio/wav':'application/octet-stream');
+  byId('exportDone').textContent='Download gestartet · '+name;
 }
 byId('navSetup').onclick=byId('editJob').onclick=()=>showPage('setup');
 byId('newJob').onclick=()=>{
@@ -3314,10 +3500,12 @@ byId('confirmStop').onclick=()=>{
   const id=job.id;
   job.stopping=true;byId('stopBox').hidden=byId('stop').hidden=true;
   observeJob('Abbruch angefordert');keepJob();latestView();
-  setTimeout(()=>{if(running()&&job.id===id){job.state='cancelled';result=partialResult();endJob('Abgebrochen · unvollständig');if(result)whenLinked(()=>renderResult(false))}},700);
+  setTimeout(()=>{if(running()&&job.id===id){job.state='cancelled';const part=partialResult();whenLinked(()=>{result=part});endJob('Abgebrochen · unvollständig');if(part)whenLinked(()=>renderResult(false))}},700);
 };
 byId('download').onclick=exportResult;
-byId('fileType').onchange=byId('exportScope').onchange=updateExport;
+byId('fileType').onchange=byId('exportScope').onchange=()=>{byId('exportDone').textContent='';updateExport()};
+byId('exportOpen').onclick=()=>byId('exportMenu').hidden?openExport():closeExport();
+byId('exportClose').onclick=()=>closeExport();
 byId('dry').onclick=()=>setSignal(true);
 byId('processed').onclick=()=>setSignal(false);
 byId('wav').onchange=e=>loadWav(e.target.files[0]);
@@ -3325,7 +3513,7 @@ byId('defaults').onclick=()=>resetModule(blocks.find(m=>m.id===editor));
 byId('synthDefault').onclick=()=>{resetModule(blocks[0]);harmonics(1)};
 for(const btn of byId('sources').querySelectorAll('button'))btn.onclick=()=>sourceType(btn.dataset.source);
 byId('demoResults').onclick=()=>{
-  if(running())return;
+  if(running()||!linked)return;
   const id=++serial;
   const cfg={kind:'demo',modules:['levels','tones','chorus'],summary:[['Pegel und Spektrum','1 024 / 256 Frames'],['Tonerkennung','Stimmenlimit 4 Töne'],['Chorus erkennen','Beispielbefunde']],
     values:{size:1024,hop:256,poly:4,speed:1.5,amount:4,delayMs:20}};
@@ -3340,7 +3528,11 @@ byId('demoResults').onclick=()=>{
   keepSource();keepJob();endJob('Abgeschlossen');renderResult();
 };
 window.addEventListener('hashchange',()=>{if(!panelNames.some((id,i)=>!byId(id).hidden&&location.hash==='#'+routes[i]))route()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!byId('stopBox').hidden)byId('continue').click()});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!byId('stopBox').hidden&&!byId('run').hidden)byId('continue').click();
+  if(!byId('exportMenu').hidden&&!byId('results').hidden)closeExport();
+});
 byId('backSynth').onclick=()=>{showPage('setup');sourceType('synth')};
 let voices=[],eventID=0,voiceID=0;
 const capacity=()=>byId('voiceMode').value==='poly'?16:1;
@@ -3558,7 +3750,8 @@ function compareSources(){
     abModel={a:{name:byId('hypTarget').textContent,pcm:reference},
       b:{name:model.engine+(model.synthCut?' · Tiefpass '+numberText(model.synthCut)+' Hz':''),pcm:Float32Array.from({length:reference.length},(_,i)=>generate(i))}};
     for(const [id,name] of [['abA','Referenz des Variantenvergleichs'],['abB','Gewähltes Modell']]){const o=byId(id).querySelector('[value=model]');o.hidden=false;o.textContent=name;byId(id).value='model'}
-    abChanged();abCompare();byId('abTitle').scrollIntoView({block:'start'});
+    showHyp('Pair');abChanged();abCompare();
+    byId('hypTabs').scrollIntoView({block:'start'});byId('hypPanelPair').focus({preventScroll:true});
     if(!byId('abResult').hidden)byId('abResult').querySelector('[data-track=d]').click();
   };
 }
@@ -3737,12 +3930,12 @@ function loopHandover(){
 function openLoop(values){
   loopPause();loop=null;
   for(const [id,value] of Object.entries(values))byId(id).value=value;
-  showPage('hyp');byId('loopStep').focus();
+  openHyp('Loop');byId('loopStep').focus();
 }
 byId('loopStep').onclick=loopAdvance;
 byId('loopRun').onclick=()=>{
   if(loopTimer){loopPause();return drawLoop()}
-  loopTimer=setInterval(()=>{if(byId('hyp').hidden){loopPause();drawLoop()}else loopAdvance()},900);
+  loopTimer=setInterval(()=>{if(byId('hyp').hidden||hypPart!=='Loop'){loopPause();drawLoop()}else loopAdvance()},900);
   loopAdvance();
 };
 byId('loopStop').onclick=()=>{loopFinish('Abgebrochen',true);drawLoop()};
@@ -4766,7 +4959,7 @@ function readyTool(){
   let hint='Nur die genannten Einstellungen werden nach Klick in das lokale Werkzeug übertragen. Der nächste Start erfolgt dort.';
   if(f.phase==='done'&&tool){
     const rules=taskBindingProblem(currentTask);
-    if(rules){action.disabled=true;hint=rules}
+    if(rules||running()||!linked){action.disabled=true;hint=rules||'Auftrag '+job.id+' läuft. Die Übernahme ist nach dem Abschluss möglich.'}
   }
   byId('applyHint').textContent=hint;
   byId('applyFlow').textContent=tool?.caption||'';
@@ -4774,7 +4967,7 @@ function readyTool(){
 }
 function bindLocalActions(){
   byId('returnDraft').onclick=()=>{
-    if(!handoverTask||running())return;
+    if(!handoverTask)return;
     currentTask=handoverTask;
     byId('area').value=currentTask.group;byId('taskSearch').value='';
     handoverTask=null;showPage('studio');byId('taskTitle').focus();
@@ -4797,7 +4990,7 @@ function bindLocalActions(){
     editBlock('filterBank',['cutoff','mode'])(values.slice(1));
   });
   bindTool("Audio ausgeben",'WAV als Ausgabeformat wählen',()=>{
-    showPage('results');byId('fileType').value='wav';updateExport();
+    showPage('results');byId('fileType').value='wav';openExport();
   });
   bindTool("Chorus schätzen",'Grundverzögerung am Chorus-Beispiel ändern',values=>{
     showPage('results');
@@ -4826,7 +5019,7 @@ function bindLocalActions(){
     selectModule(blocks.find(m=>enabled.has(m.id)));preview();
   });
   bindTool("Befunde ausgeben",'Gesamtbericht im Ergebnis auswählen',values=>{
-    showPage('results');byId('fileType').value=values[1].toLowerCase();updateExport();byId('fileType').focus();
+    showPage('results');byId('fileType').value=values[1].toLowerCase();openExport();
   });
   bindTool("Effekt rekonstruieren",'Effektparameter zum Ausprobieren öffnen',values=>{
     if(values[0]==='Chorus'){byId('demoResults').click();return}
@@ -4895,15 +5088,15 @@ function bindLocalActions(){
       byId('single').checked=values[0]==='Alle';
       byId('add').checked=values[0]!=='Subtraktiv';
       byId('sub').checked=values[0]!=='Additiv';
-      byId('budget').value=values[1];showPage('hyp');
+      byId('budget').value=values[1];openHyp('Rank');
     });
   }
   bindTool("Kandidaten bilden",'Budget für den Variantenvergleich übernehmen',values=>{
-    byId('budget').value=values[1];showPage('hyp');
+    byId('budget').value=values[1];openHyp('Rank');
   });
   bindTool("Bericht erstellen",'Berichtsformat im Ergebnis wählen',values=>{
     if(!result)return;
-    showPage('results');byId('fileType').value=values[0].toLowerCase();updateExport();byId('fileType').focus();
+    showPage('results');byId('fileType').value=values[0].toLowerCase();openExport();
   });
   bindTool("Rest erneut analysieren",'Schrittzahl in die Hypothesenschleife übernehmen',v=>openLoop({loopBudget:v[1]}));
   bindTool("Suche beenden",'Budget und Toleranz in die Hypothesenschleife übernehmen',v=>openLoop({loopBudget:v[0],loopGain:Number((v[1]*100).toPrecision(6))}));
@@ -5843,13 +6036,13 @@ registerTask("Zeitachsen koppeln","Chorus","Beispielergebnisse öffnen",()=>byId
 registerTask("Befunde ausgeben","Export JSON CSV WAV","Ergebnis exportieren",()=>showPage('results'));
 registerTask("Bericht erstellen","Export JSON CSV WAV","Ergebnis exportieren",()=>showPage('results'));
 registerTask("Audio ausgeben","Export JSON CSV WAV","Ergebnis exportieren",()=>showPage('results'));
-registerTask("Annahmen festlegen","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
-registerTask("Kandidaten bilden","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
-registerTask("Modelle vergleichen","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
-registerTask("Suchraum begrenzen","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
-registerTask("Syntheseart erkennen","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
-registerTask("Patch schätzen","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
-registerTask("Patchvarianten","Hypothese","Quellen vergleichen",()=>showPage('hyp'));
+registerTask("Annahmen festlegen","Hypothese","Hypothesenschleife öffnen",()=>openHyp('Loop'));
+registerTask("Kandidaten bilden","Hypothese","Varianten vergleichen",()=>openHyp('Rank'));
+registerTask("Modelle vergleichen","Hypothese","Varianten vergleichen",()=>openHyp('Rank'));
+registerTask("Suchraum begrenzen","Hypothese","Varianten vergleichen",()=>openHyp('Rank'));
+registerTask("Syntheseart erkennen","Hypothese","Varianten vergleichen",()=>openHyp('Rank'));
+registerTask("Patch schätzen","Hypothese","Varianten vergleichen",()=>openHyp('Rank'));
+registerTask("Patchvarianten","Hypothese","Varianten vergleichen",()=>openHyp('Rank'));
 registerTask("Analoges Modell","ADSR Synthesizer Synthese Hüllkurve","Synthesizer öffnen",editSynth);
 registerTask("Digitale Quelle","ADSR Synthesizer Synthese Hüllkurve","Synthesizer öffnen",editSynth);
 registerTask("Oszillator einstellen","ADSR Synthesizer Synthese Hüllkurve","Synthesizer öffnen",editSynth);
@@ -5876,6 +6069,19 @@ function taskButton(parent,label,action){
   parent.appendChild(button);
   return button;
 }
+function showShortcuts(task){
+  const shortcuts=byId('shortcuts'),focused=[...shortcuts.children].indexOf(document.activeElement);
+  shortcuts.replaceChildren();
+  for(const action of task.actions||[]){
+    const button=taskButton(shortcuts,action.label,action.open);
+    if((running()||!linked)&&['Ergebnis exportieren','Beispielergebnisse öffnen'].includes(action.label)){
+      button.textContent='Laufenden Auftrag '+job.id+' ansehen';button.onclick=()=>showPage('run');
+    }else if(action.label==='Ergebnis exportieren'&&!complete()){
+      button.textContent='Erst einen Auftrag einrichten';button.onclick=()=>showPage('setup');
+    }
+  }
+  if(focused>=0)shortcuts.children[focused]?.focus();
+}
 function showTask(task){
   currentTask=task;
   for(const button of byId('choices').querySelectorAll('button'))button.tabIndex=button.value===task.name?0:-1;
@@ -5896,14 +6102,7 @@ function showTask(task){
   for(const button of byId('choices').querySelectorAll('button')){
     button.setAttribute('aria-pressed',String(button.value===task.name));
   }
-  const shortcuts=byId('shortcuts');
-  shortcuts.replaceChildren();
-  for(const action of task.actions||[]){
-    const button=taskButton(shortcuts,action.label,action.open);
-    if(action.label==='Ergebnis exportieren'&&!complete()){
-      button.textContent='Erst einen Auftrag einrichten';button.onclick=()=>showPage('setup');
-    }
-  }
+  showShortcuts(task);
   const variants=byId('variants');
   variants.replaceChildren();
   function select(index){
@@ -6445,7 +6644,6 @@ const prepareRun=(recording,chosen,run)=>withProject('Lauf wird vorbereitet',asy
     if(recording.raw_format)throw Error('Die Bedienprobe liest keine RAW-Dateien.');
     if(stateOf(recording)!=='unchanged')throw Error('Start gesperrt · '+stateLine(recording));
     const input=await readRecording(recording,work);
-    if(running())throw Error('Es läuft bereits ein Auftrag.');
     input.origin.profile=chosen.id;
     readID++;localInput=input;inputNote='';byId('wav').value='';
   }
@@ -6476,13 +6674,13 @@ async function launchJob(){
 function adoptRun(){
   if(!complete())return;
   const note=text=>byId('adoptHint').textContent=text;
+  if(result.cfg.kind!=='file'||!result.origin)return note('Übernehmen lässt sich nur ein Lauf mit eigener WAV-Datei.');
+  if(result.origin.raw)return note('RAW-Aufnahmen lassen sich im Prototyp nicht übernehmen.');
   if(!project){
     showPage('project');
     return tellProject('Zuerst ein Projekt anlegen oder öffnen, danach das Ergebnis erneut übernehmen.',true);
   }
   if(projectWork)return note('Das Projekt wird gerade geprüft. Bitte danach erneut übernehmen.');
-  if(result.cfg.kind!=='file'||!result.origin)return note('Übernehmen lässt sich ein Lauf mit eigener WAV-Datei.');
-  if(result.origin.raw)return note('RAW-Aufnahmen lassen sich im Prototyp nicht übernehmen.');
   if(project.runs.some(r=>r.analysis_id===result.run))return note('Dieser Lauf steht bereits im Projekt.');
   const scope=byId('exportScope').value;
   let items;
@@ -6630,13 +6828,13 @@ function initDrop(){
   const others=list=>list.length?'Nicht übernommen: '+list.map(f=>f.name).join(', ')+'.':'';
   window.addEventListener('dragover',event=>{
     if(!event.dataTransfer?.types.includes('Files'))return;
-    event.preventDefault();event.dataTransfer.dropEffect=running()||projectWork?'none':'copy';
+    event.preventDefault();event.dataTransfer.dropEffect=projectWork?'none':'copy';
   });
   window.addEventListener('drop',event=>{
     const files=Array.from(event.dataTransfer?.files??[]);
     if(!files.length)return;
     event.preventDefault();
-    if(running()||projectWork||document.body.classList.contains('locked'))return;
+    if(projectWork||document.body.classList.contains('locked'))return;
     const saved=files.find(f=>/\.json$/i.test(f.name));
     if(saved){
       showPage('project');
@@ -6716,6 +6914,21 @@ new ResizeObserver(()=>{
   const {offsetHeight}=byId('quickStart');
   document.documentElement.style.scrollPaddingBottom=offsetHeight?offsetHeight+8+'px':'';
 }).observe(byId('quickStart'));
+new ResizeObserver(()=>{
+  const {offsetHeight}=byId('jobNotice'),{style}=document.documentElement;
+  style.setProperty('--notice',offsetHeight+'px');
+  style.scrollPaddingTop=offsetHeight?offsetHeight+8+'px':'';
+}).observe(byId('jobNotice'));
+byId('jobNoticeClose').onclick=()=>{byId('jobNotice').hidden=true;byId(result?'navResult':'navRun').focus({preventScroll:true})};
+// In der Zeitansicht liegt ein per Tastatur fokussiertes Element nie unter der haftenden Wiedergabeleiste.
+byId('results').addEventListener('focusin',({target})=>{
+  const bar=document.querySelector('.transport');
+  if(target===plot||bar.contains(target)||!bar.parentElement.contains(target)||!target.matches(':focus-visible'))return;
+  requestAnimationFrame(()=>{
+    const over=bar.getBoundingClientRect().bottom+8-target.getBoundingClientRect().top;
+    if(over>0&&bar.getBoundingClientRect().top<=1)scrollBy(0,-over);
+  });
+});
 byId('choices').onkeydown=event=>{
   const list=Array.from(byId('choices').querySelectorAll('button')),at=list.indexOf(event.target);
   const next={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:list.length-1}[event.key];
@@ -6729,7 +6942,7 @@ initDrop();initProject();initFlows();bindLocalActions();initChecks();initStudio(
 controls();createModules();buildPartials();sourceType('demo');
 const opened=location.hash;
 if(restoreJob()){
-  history.replaceState(null,'',opened||'#analyse');route();
+  history.replaceState(null,'',running()?'#analyse':opened||'#analyse');route();
 }else if(opened==='#ergebnisse')byId('demoResults').click();
 else route();
 new ResizeObserver(()=>{if(!byId('results').hidden)draw()}).observe(plot.parentElement);
