@@ -37,7 +37,8 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
   und mit der Version des installierten Werkzeugs.
 - `repo.mk` setzt `GOTOOLCHAIN=local` für alle Targets, das Skript setzt es zusätzlich für den Einzellauf. Go
   meldet und verwendet damit die installierte Fassung und wechselt nicht auf die in `go.mod` genannte. Das gilt
-  auch für `make environment-check`, dessen Skript die Variable nicht selbst setzt.
+  auch für `make environment-check`, dessen Skript die Variable nicht selbst setzt. Der Aufruf
+  `make GOTOOLCHAIN=auto` übersteuert `repo.mk`. `make pin-check` vergleicht auch dann die installierte Fassung.
 - Ein abgeleitetes Soll ohne Zeile in der Liste und eine Zeile ohne lesbaren Pin sind Befunde.
 - Das Gate gibt bei jedem Lauf je Werkzeug des Inventars Soll und Ist aus. Ohne Pin-Stelle verweist die Zeile
   auf das Urteil von `make environment-check`.

@@ -37,7 +37,10 @@ erlaubter Importkanten**.
 
 - `go.mod` liegt im Wurzelverzeichnis. Die Paketpfade folgen den Bereichen aus Architektur §2.
 - Öffentliche API sind die Bibliotheksfassade unter `src/adapters/driving`, die von ihr verwendeten Typen
-  aus `src/hexagon/model` und die Konstruktoren unter `src/bootstrap`. Alle übrigen Pakete tragen im
+  aus `src/hexagon/model` und die Konstruktoren unter `src/bootstrap`. Dazu gehören auch der Modulvertrag nach
+  [`SPEC-033`](../../../spec/specification.md#spec-033--blockübergaben-und-modulbindung), die Typen, die er
+  verwendet, und das Paket seines Vertragstests. Ein Modul außerhalb dieses Repos kann den Vertrag damit
+  erfüllen und nachweisen, die Konstruktoren nehmen es zur Registrierung an. Alle übrigen Pakete tragen im
   Paketkommentar den Hinweis, dass sie nicht zur API gehören.
 - Konstruktoren liegen in importierbaren Paketen. Startprogramme (`package main`) liegen in eigenen
   Unterverzeichnissen von `src/bootstrap` und gehören damit zur selben Schicht. Sie enthalten keine
@@ -48,6 +51,10 @@ erlaubter Importkanten**.
 - `a-check` läuft am Host ohne Docker. Ein eigenes Skript holt das Binary nach dem Muster von
   `tools/harness/dcheck-fetch.sh` aus dem Image und prüft jede Schicht gegen den gepinnten Digest. Version und
   Digest stehen in einer eigenen Datei neben `d-check.mk`.
+- Ein Go-Test liest die Importe aller Go-Dateien des Repos mit `go/parser` und lässt nur die Form zu, die
+  `a-check` sicher erkennt: je Import eine eigene Zeile, der Pfad in doppelten Anführungszeichen ohne
+  maskierte Zeichen, ein Alias nur aus ASCII-Buchstaben, Ziffern und Unterstrich oder als Punkt. Jede andere Form
+  ist ein Befund. Der Test liegt in einer Testdatei unter `src/bootstrap`.
 
 ## Verglichene Alternativen
 
@@ -76,21 +83,23 @@ Option C bleibt der Ersatz, falls `a-check` die Bedingungen des Re-Evaluierungs-
 - Positiv: Ein Verstoß gegen die Schichtung wird als Import mit Datei und Zeile sichtbar.
 - Positiv: Eine neue Komponente braucht ein Paket und einen Eintrag in der Kantenliste.
 - Negativ: Die Grenze der öffentlichen API ist eine Zusage im Kommentar, kein Compilerfehler.
-- Negativ: `a-check` liest Importe mit Textheuristiken. Einen Import in Backticks und eine Importgruppe in einer
-  Zeile meldet es nicht. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
+- Negativ: `a-check` liest Importe mit Textheuristiken. Einen Import in Backticks, eine Importgruppe in
+  einer Zeile, zwei Anweisungen in einer Zeile und einen Alias mit Umlaut übersieht es. Der Go-Test zur Importform
+  weist diese Schreibweisen ab. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
 - Negativ: `a-check` v0.26.0 gibt keine Version aus. Der Abgleich nach [ADR-0004](0004-pruefung-der-sollwerte.md)
   vergleicht Versionen und braucht dafür eine Ergänzung: die Prüfsumme des Binarys oder eine Version, die
   `a-check` künftig selbst meldet.
 - Folgepflicht: Der erste Produktcode bringt `a-check` mit Pin, Bezugsskript, Konfiguration, Make-Target und
   Abgleich des Pins mit.
-- Folgepflicht: Eine Formatprüfung des Go-Codes schließt die Lücke der zwei Schreibweisen. Dass sie beide meldet,
-  belegt eine Gegenprobe beim Einführen.
+- Folgepflicht: Der Go-Test zur Importform kommt mit derselben Änderung wie `a-check`. Gegenproben belegen, dass er
+  jede unten als nicht gemeldet geführte Schreibweise abweist.
 
 ## Fitness Function (falls maschinell prüfbar)
 
 | Tooling | Regel | Make-Target |
 |---|---|---|
 | `a-check` | Jeder projektinterne Import entspricht einer zulässigen Kante aus Architektur §2. Jedes Paket unter `src/` gehört zu genau einer Schicht. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Go-Test mit `go/parser` | Jeder Import steht in der Form, die `a-check` sicher erkennt. | besteht nicht, entsteht mit dem ersten Produktcode |
 
 **Erprobung** vom 2026-12-30 mit `a-check` v0.26.0 (Digest `sha256:dee4e097…81db`) am Host, bezogen ohne Docker. Die
 Regeln bildeten Architektur §2 mit neun Diensten ab, geprüft wurden Beispielbäume außerhalb des Repos:
@@ -108,11 +117,13 @@ Regeln bildeten Architektur §2 mit neun Diensten ab, geprüft wurden Beispielb�
 | Importpfad nur in einem Kommentar | kein Befund |
 | Verbotener Import in Backticks | **nicht gemeldet** |
 | Verbotener Import in einer einzeiligen Gruppe | **nicht gemeldet** |
+| Verbotener Import hinter der Paketzeile in derselben Zeile | **nicht gemeldet** |
+| Verbotener Import mit Alias `größe` | **nicht gemeldet** |
 
 ## Re-Evaluierungs-Trigger
 
 - `a-check` lässt sich nicht mehr ohne Docker beziehen.
-- `a-check` übersieht eine verbotene Kante, die auch die Formatprüfung nicht meldet.
+- `a-check` übersieht eine verbotene Kante, und der Go-Test zur Importform lässt ihre Schreibweise zu.
 - Eine Anwendung importiert ein Paket außerhalb der öffentlichen API.
 
 ## Geschichte

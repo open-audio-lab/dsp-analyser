@@ -83,8 +83,9 @@ ruft sie aus ihrer Testdatei mit einem Konstruktor auf.
   und bleibt damit in den erlaubten Kanten.
 - Der Modulvertrag aus SPEC-033 liegt in `src/hexagon/model`, weil Planung, Auftragssteuerung und Module ihn
   brauchen und die Ports dem Zugang von außen dienen. Sein Vertragstest liegt in einem Paket darunter. Er prüft
-  Teilverbrauch, null Fortschritt mit Grund, getrennte Historie nach einer Lücke, Abschluss, Abbruch und
-  Zurücksetzen.
+  jede Operation aus SPEC-033: Planen mit gültigem und unzulässigem Profil, Starten mit leerer Historie je
+  Instanz, Verarbeiten mit Teilverbrauch und mit Grund bei null Fortschritt, getrennte Historie nach einer Lücke,
+  Abschluss, Abbruch und Zurücksetzen. Zwei gleichzeitig laufende Instanzen beeinflussen einander nicht.
 - Nur Testdateien importieren diese Pakete, das prüft das Review.
 
 **Ausnahmen.** Sie stehen nur im Profil, möglichst auf eine Datei oder einen Linter begrenzt, und beginnen mit
