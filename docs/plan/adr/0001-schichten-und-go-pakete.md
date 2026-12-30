@@ -45,6 +45,9 @@ erlaubter Importkanten**.
 - Die Kanten zwischen den Schichten prüft `a-check` gegen eine Konfiguration, die die Tabelle aus
   Architektur §2 abbildet. Jede Komponente aus ARC-003 bis ARC-011 erhält unter `src/hexagon/services` ein
   eigenes Paket, damit auch die Kanten zwischen den Diensten prüfbar sind.
+- `a-check` läuft am Host ohne Docker. Ein eigenes Skript holt das Binary nach dem Muster von
+  `tools/harness/dcheck-fetch.sh` aus dem Image und prüft jede Schicht gegen den gepinnten Digest. Version und
+  Digest stehen in einer eigenen Datei neben `d-check.mk`.
 
 ## Verglichene Alternativen
 
@@ -64,7 +67,7 @@ erlaubter Importkanten**.
 | A — Nur Review | kein Werkzeug | Verstöße fallen spät oder gar nicht auf |
 | B — `depguard` über golangci-lint | verbreitet, ein Linter wird für den Go-Code ohnehin gebraucht | Regeln sind Verbotslisten je Dateimuster, die Schichttabelle ist darin nur indirekt lesbar |
 | C — Eigener Test auf Basis von `go list` | exakter Importgraph aus dem Go-Werkzeug, kein weiterer Pin | Regelformat, Meldungen und Gegenproben sind selbst zu schreiben und zu pflegen |
-| **D — `a-check`** | Schichten und erlaubte Kanten stehen wie in Architektur §2 in einer Konfiguration, nicht zugeordnete Pakete werden gemeldet | liest Importe mit Textheuristik, Bezug ohne Docker ist zu erproben |
+| **D — `a-check`** | Schichten und erlaubte Kanten stehen wie in Architektur §2 in einer Konfiguration, nicht zugeordnete Pakete werden gemeldet, Bezug ohne Docker ist erprobt | liest Importe mit Textheuristik und übersieht zwei Schreibweisen, gibt keine Version aus |
 
 Option C bleibt der Ersatz, falls `a-check` die Bedingungen des Re-Evaluierungs-Triggers nicht erfüllt.
 
@@ -73,11 +76,15 @@ Option C bleibt der Ersatz, falls `a-check` die Bedingungen des Re-Evaluierungs-
 - Positiv: Ein Verstoß gegen die Schichtung wird als Import mit Datei und Zeile sichtbar.
 - Positiv: Eine neue Komponente braucht ein Paket und einen Eintrag in der Kantenliste.
 - Negativ: Die Grenze der öffentlichen API ist eine Zusage im Kommentar, kein Compilerfehler.
-- Negativ: `a-check` liest Importe mit Textheuristiken. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
-- Folgepflicht: Der erste Produktcode bringt `a-check` mit Pin, Konfiguration und Make-Target mit. Vorher ist
-  zu erproben, ob sich das Werkzeug wie d-check ohne Docker aus seinem Image beziehen lässt, denn
-  [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build) setzt kein Docker voraus. Das
-  Image enthält ein statisches Binary, der vorhandene Bezugsweg ist auf d-check festgelegt.
+- Negativ: `a-check` liest Importe mit Textheuristiken. Einen Import in Backticks und eine Importgruppe in einer
+  Zeile meldet es nicht. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
+- Negativ: `a-check` v0.26.0 gibt keine Version aus. Der Abgleich nach [ADR-0004](0004-pruefung-der-sollwerte.md)
+  vergleicht Versionen und braucht dafür eine Ergänzung: die Prüfsumme des Binarys oder eine Version, die
+  `a-check` künftig selbst meldet.
+- Folgepflicht: Der erste Produktcode bringt `a-check` mit Pin, Bezugsskript, Konfiguration, Make-Target und
+  Abgleich des Pins mit.
+- Folgepflicht: Eine Formatprüfung des Go-Codes schließt die Lücke der zwei Schreibweisen. Dass sie beide meldet,
+  belegt eine Gegenprobe beim Einführen.
 
 ## Fitness Function (falls maschinell prüfbar)
 
@@ -85,12 +92,27 @@ Option C bleibt der Ersatz, falls `a-check` die Bedingungen des Re-Evaluierungs-
 |---|---|---|
 | `a-check` | Jeder projektinterne Import entspricht einer zulässigen Kante aus Architektur §2. Jedes Paket unter `src/` gehört zu genau einer Schicht. | besteht nicht, entsteht mit dem ersten Produktcode |
 
-Der Nachweis umfasst beide Richtungen: Ein Import aus `src/adapters` in `src/hexagon/model` wird mit dieser
-Regel als Ursache gemeldet, der unveränderte Bestand bleibt ohne Befund.
+**Erprobung** vom 2026-12-30 mit `a-check` v0.26.0 (Digest `sha256:dee4e097…81db`) am Host, bezogen ohne Docker. Die
+Regeln bildeten Architektur §2 mit neun Diensten ab, geprüft wurden Beispielbäume außerhalb des Repos:
+
+| Fall | Ergebnis |
+|---|---|
+| Nur erlaubte Importe | kein Befund |
+| Modell, Port oder Dienst importiert eine äußere Schicht | gemeldet |
+| Driving Adapter importiert Dienst oder Driven Port, Driven Adapter importiert Driving Port | gemeldet |
+| Adapter importiert anderen Adapter | gemeldet |
+| Dienst importiert einen nicht erlaubten Dienst | gemeldet |
+| Adapter oder Dienst importiert `src/bootstrap` | gemeldet |
+| Neuer Dienst oder anderes Paket ohne Schicht | gemeldet |
+| Verbotener Import mit Alias oder in einer Testdatei | gemeldet |
+| Importpfad nur in einem Kommentar | kein Befund |
+| Verbotener Import in Backticks | **nicht gemeldet** |
+| Verbotener Import in einer einzeiligen Gruppe | **nicht gemeldet** |
 
 ## Re-Evaluierungs-Trigger
 
-- `a-check` lässt sich nicht ohne Docker beziehen oder erkennt eine verbotene Kante im Gegenversuch nicht.
+- `a-check` lässt sich nicht mehr ohne Docker beziehen.
+- `a-check` übersieht eine verbotene Kante, die auch die Formatprüfung nicht meldet.
 - Eine Anwendung importiert ein Paket außerhalb der öffentlichen API.
 
 ## Geschichte
