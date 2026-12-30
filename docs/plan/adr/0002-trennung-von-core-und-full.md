@@ -1,6 +1,6 @@
 # ADR-0002: Trennung von Core und Full über zwei Verdrahtungen
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-30
 
@@ -83,6 +83,7 @@ Review bei jeder Aufnahme in die Erlaubnisliste zuständig.
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-30 | Proposed | — |
+| 2026-12-30 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit

@@ -1,6 +1,6 @@
 # ADR-0004: Eigenes Gate für die Sollwerte der Umgebung
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-30
 
@@ -118,6 +118,7 @@ liefen als echte Fassungen in einem Container. Eine Go-Installation war nicht be
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-30 | Proposed | — |
+| 2026-12-30 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit

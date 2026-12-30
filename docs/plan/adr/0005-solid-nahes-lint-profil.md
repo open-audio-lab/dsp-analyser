@@ -1,6 +1,6 @@
 # ADR-0005: SOLID-nahes Lint-Profil für den Go-Code
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-30
 
@@ -155,6 +155,7 @@ nur die Textsuche, `nolintlint` lässt sie zu.
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-30 | Proposed | — |
+| 2026-12-30 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit

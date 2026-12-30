@@ -1,6 +1,6 @@
 # ADR-0001: Schichten als Go-Pakete in einem Modul
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-30
 
@@ -144,6 +144,7 @@ nachgebildet, der Go-Test besteht noch nicht.
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-30 | Proposed | — |
+| 2026-12-30 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit

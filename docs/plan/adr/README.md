@@ -4,11 +4,11 @@ Quelle der Wahrheit sind die ADR-Dateien. Dieser Index ist eine abgeleitete Übe
 
 | ID | Titel | Status | Bezug |
 |---|---|---|---|
-| [0001](0001-schichten-und-go-pakete.md) | Schichten als Go-Pakete in einem Modul | Proposed | `LH-RB-01`, `LH-FA-08`, `LH-QA-06` |
-| [0002](0002-trennung-von-core-und-full.md) | Trennung von Core und Full über zwei Verdrahtungen | Proposed | `LH-RB-04`, `LH-RB-01` |
+| [0001](0001-schichten-und-go-pakete.md) | Schichten als Go-Pakete in einem Modul | Accepted (2026-12-30) | `LH-RB-01`, `LH-FA-08`, `LH-QA-06` |
+| [0002](0002-trennung-von-core-und-full.md) | Trennung von Core und Full über zwei Verdrahtungen | Accepted (2026-12-30) | `LH-RB-04`, `LH-RB-01` |
 | [0003](0003-wiederholbare-berechnung.md) | Wiederholbare Berechnung bei paralleler Ausführung | Proposed | `LH-QA-05`, `LH-QA-30`, `LH-RB-02` |
-| [0004](0004-pruefung-der-sollwerte.md) | Eigenes Gate für die Sollwerte der Umgebung | Proposed | `LH-RB-02`, `LH-QA-11` |
-| [0005](0005-solid-nahes-lint-profil.md) | SOLID-nahes Lint-Profil für den Go-Code | Proposed | `LH-QA-06`, `LH-FA-03`, `LH-RB-01`, `LH-RB-02` |
+| [0004](0004-pruefung-der-sollwerte.md) | Eigenes Gate für die Sollwerte der Umgebung | Accepted (2026-12-30) | `LH-RB-02`, `LH-QA-11` |
+| [0005](0005-solid-nahes-lint-profil.md) | SOLID-nahes Lint-Profil für den Go-Code | Accepted (2026-12-30) | `LH-QA-06`, `LH-FA-03`, `LH-RB-01`, `LH-RB-02` |
 
 ## Konventionen
 
