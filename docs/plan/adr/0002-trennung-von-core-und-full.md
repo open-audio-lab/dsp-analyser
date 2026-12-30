@@ -27,11 +27,16 @@ Einstiegspunkt aus erreichbar sind. Was eine Verdrahtung nicht importiert, fehlt
 
 ## Entscheidung
 
-Wir wählen **zwei Verdrahtungen mit je einem eigenen Einstiegspunkt**.
+Wir wählen **zwei Verdrahtungen mit je einem eigenen Startprogramm**.
 
-- `src/bootstrap/core` verdrahtet den Kern mit den Adaptern, die Core benötigt.
-- `src/bootstrap/full` verwendet die Verdrahtung von Core und ergänzt die Adapter des Full-Umfangs.
-- Core importiert Full nicht und erreicht auch über Zwischenpakete keinen Adapter des Full-Umfangs.
+- `src/bootstrap/core` ist ein importierbares Paket und verdrahtet den Kern mit den Adaptern von Core.
+- `src/bootstrap/full` ist ein importierbares Paket, verwendet die Verdrahtung von Core und ergänzt die
+  Adapter des Full-Umfangs.
+- Die Startprogramme liegen als `package main` in `src/bootstrap/core/cmd/dsp-analyser` und
+  `src/bootstrap/full/cmd/dsp-analyser`. Jedes importiert genau die Verdrahtung seiner Variante.
+- Eine Erlaubnisliste nennt die Adapterpakete und Fremdmodule, die Core erreichen darf. Was dort nicht steht,
+  gehört zum Full-Umfang. Ein neuer Adapter ist damit bis zur ausdrücklichen Aufnahme Full.
+- Core importiert Full nicht und erreicht auch über Zwischenpakete nichts außerhalb der Erlaubnisliste.
 - Beide Programme heißen `dsp-analyser`. Das Angebot an Modulen und Fähigkeiten weist die Variante aus.
 - Build-Tags unterscheiden Zielplattformen, nicht die Varianten.
 
@@ -46,10 +51,11 @@ Wir wählen **zwei Verdrahtungen mit je einem eigenen Einstiegspunkt**.
 
 ## Konsequenzen
 
-- Positiv: Ein neuer Adapter des Full-Umfangs ändert Core nicht.
+- Positiv: Ein neuer Adapter des Full-Umfangs ändert weder den Code noch die Importe von Core.
 - Positiv: Beide Varianten lassen sich im selben Arbeitsbaum ohne Umschalten prüfen.
-- Negativ: `go.mod` führt die Fremdabhängigkeiten beider Varianten. Core bindet die von Full nicht ein, sie
-  erscheinen aber in der gemeinsamen Liste.
+- Negativ: `go.mod` gilt für beide Varianten. Go wählt je Fremdmodul eine Version für den gesamten Build. Eine
+  Abhängigkeit von Full kann daher die Version eines Moduls anheben, das auch Core verwendet. Bei jeder
+  Änderung an `go.mod` laufen deshalb auch die Tests von Core.
 - Negativ: Tests des gemeinsamen Umfangs laufen je Variante.
 - Folgepflicht: Der erste Produktcode bringt die Verdrahtung von Core samt Prüfung mit. Die Verdrahtung von
   Full entsteht mit dem ersten Adapter ihres Umfangs.
@@ -59,10 +65,11 @@ Wir wählen **zwei Verdrahtungen mit je einem eigenen Einstiegspunkt**.
 | Tooling | Regel | Make-Target |
 |---|---|---|
 | Go-Compiler mit `CGO_ENABLED=0` | Core baut, seine Tests bestehen. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Auswertung von `go list -deps` mit `CGO_ENABLED=1` | Die Abhängigkeiten von Core enthalten außerhalb der Standardbibliothek kein Paket mit CGO-Dateien und kein Paket des Full-Umfangs. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Auswertung von `go list -deps` mit `CGO_ENABLED=1` | Alle Adapterpakete und Fremdmodule, die das Startprogramm von Core erreicht, stehen in der Erlaubnisliste. Kein Paket außerhalb der Standardbibliothek enthält CGO-Dateien. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Auswertung von `go list -deps` mit `CGO_ENABLED=1` | Kein Paket außerhalb der Standardbibliothek, das Core erreicht, importiert `os/exec` oder `plugin`. Core startet damit weder Python noch ein anderes Programm. | besteht nicht, entsteht mit dem ersten Produktcode |
 
-Die zweite Prüfung läuft mit eingeschaltetem CGO, weil Go Dateien mit CGO sonst übergeht und die Abhängigkeit
-unbemerkt bliebe.
+Die Auswertung läuft mit eingeschaltetem CGO, weil Go Dateien mit CGO sonst übergeht und die Abhängigkeit
+unbemerkt bliebe. Direkte Prozessstarts über `syscall` erfasst sie nicht, dafür bleibt das Review zuständig.
 
 ## Re-Evaluierungs-Trigger
 

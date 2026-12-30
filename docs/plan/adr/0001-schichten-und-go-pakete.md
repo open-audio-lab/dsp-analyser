@@ -39,11 +39,16 @@ erlaubter Importkanten**.
 - Öffentliche API sind die Bibliotheksfassade unter `src/adapters/driving`, die von ihr verwendeten Typen
   aus `src/hexagon/model` und die Konstruktoren unter `src/bootstrap`. Alle übrigen Pakete tragen im
   Paketkommentar den Hinweis, dass sie nicht zur API gehören.
+- Konstruktoren liegen in importierbaren Paketen. Startprogramme (`package main`) liegen in eigenen
+  Unterverzeichnissen von `src/bootstrap` und gehören damit zur selben Schicht. Sie enthalten keine
+  Fachlogik und rufen nur Konstruktor und Driving Adapter auf.
 - Die Kanten zwischen den Schichten prüft `a-check` gegen eine Konfiguration, die die Tabelle aus
   Architektur §2 abbildet. Jede Komponente aus ARC-003 bis ARC-011 erhält unter `src/hexagon/services` ein
   eigenes Paket, damit auch die Kanten zwischen den Diensten prüfbar sind.
 
 ## Verglichene Alternativen
+
+**Paketschnitt**
 
 | Option | Pro | Contra |
 |---|---|---|
@@ -52,6 +57,17 @@ erlaubter Importkanten**.
 | C — Kern unter `internal`, Fassade außerhalb | der Compiler sperrt fremde Importe | weicht von den Pfaden der Architektur ab, prüft die Schichten untereinander nicht |
 | **D — Ein Modul, Pfade der Architektur, geprüfte Kanten** | Architektur und Code tragen dieselben Pfade, jede Kante ist prüfbar | nicht öffentliche Pakete sind technisch importierbar, ein weiteres Werkzeug ist zu pinnen |
 
+**Prüfwerkzeug für die Kanten**
+
+| Option | Pro | Contra |
+|---|---|---|
+| A — Nur Review | kein Werkzeug | Verstöße fallen spät oder gar nicht auf |
+| B — `depguard` über golangci-lint | verbreitet, ein Linter wird für den Go-Code ohnehin gebraucht | Regeln sind Verbotslisten je Dateimuster, die Schichttabelle ist darin nur indirekt lesbar |
+| C — Eigener Test auf Basis von `go list` | exakter Importgraph aus dem Go-Werkzeug, kein weiterer Pin | Regelformat, Meldungen und Gegenproben sind selbst zu schreiben und zu pflegen |
+| **D — `a-check`** | Schichten und erlaubte Kanten stehen wie in Architektur §2 in einer Konfiguration, nicht zugeordnete Pakete werden gemeldet | liest Importe mit Textheuristik, Bezug ohne Docker ist zu erproben |
+
+Option C bleibt der Ersatz, falls `a-check` die Bedingungen des Re-Evaluierungs-Triggers nicht erfüllt.
+
 ## Konsequenzen
 
 - Positiv: Ein Verstoß gegen die Schichtung wird als Import mit Datei und Zeile sichtbar.
@@ -59,8 +75,9 @@ erlaubter Importkanten**.
 - Negativ: Die Grenze der öffentlichen API ist eine Zusage im Kommentar, kein Compilerfehler.
 - Negativ: `a-check` liest Importe mit Textheuristiken. Dynamisch erzeugter Code bleibt außerhalb der Prüfung.
 - Folgepflicht: Der erste Produktcode bringt `a-check` mit Pin, Konfiguration und Make-Target mit. Vorher ist
-  zu klären, ob sich das Werkzeug wie d-check ohne Docker beziehen lässt, denn
-  [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build) setzt kein Docker voraus.
+  zu erproben, ob sich das Werkzeug wie d-check ohne Docker aus seinem Image beziehen lässt, denn
+  [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build) setzt kein Docker voraus. Das
+  Image enthält ein statisches Binary, der vorhandene Bezugsweg ist auf d-check festgelegt.
 
 ## Fitness Function (falls maschinell prüfbar)
 
