@@ -1,0 +1,6 @@
+# Pin-Stellen — gelesen von tools/harness/pin-check.sh.
+# Form: werkzeug|datei|ausdruck. Der Ausdruck ist ein erweiterter regulaerer
+# Ausdruck von bash mit genau einer Fanggruppe und trifft genau eine Zeile der
+# Datei. Nur er darf ein `|` enthalten. Dateien loesen an der Repo-Wurzel auf.
+# Jedes Soll `abgeleitet:` im Umgebungs-Inventar braucht hier eine Zeile.
+d-check|d-check.mk|^DCHECK_IMAGE \?= [^[:space:]]+:v([^[:space:]]+)$

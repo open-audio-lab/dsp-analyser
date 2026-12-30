@@ -20,3 +20,9 @@
 #
 # Eine Vorgabe fuer einen Marker der Fragmente (dort mit ?= belegt) steht hier
 # mit einfachem = und gewinnt, weil diese Datei nach den Fragmenten gelesen wird.
+
+.PHONY: pin-check
+pin-check: ## Sollwerte der Umgebung gegen Pin-Stellen und Ist halten, Protokoll ausgeben — IN gates
+	@DCHECK_CARRIER="$(DCHECK_CARRIER)" bash tools/harness/pin-check.sh
+
+GATE_CHECKS += pin-check

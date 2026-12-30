@@ -20,7 +20,10 @@ GNU make, sha256sum und d-check.
 d-check steht der Digest in `d-check.mk`, der Check prüft nur die Anwesenheit.
 Den Digest prüft `make dcheck-fetch` beim Holen.
 
-**Ausführungsort:** nur Host.
+Stehen Inventar und Pin auseinander, meldet das [`make pin-check`](pin-check.md).
+
+**Ausführungsort:** nur Host. Soll-Herkunft und Ausführungsort sind als
+[`MR-001`](../conventions.md#mr-001) deklariert.
 
 ## Grenze — was das Grün nicht abdeckt
 
@@ -28,7 +31,8 @@ Den Digest prüft `make dcheck-fetch` beim Holen.
    des Laufs fest.
 2. **Werkzeuge außerhalb des Inventars.** Das Inventar ist handgepflegt. Die
    Skripte nutzen weitere Werkzeuge, etwa awk und grep, die es nicht nennt.
-3. **Version von d-check.** Eine ausgetauschte Datei am Ablageort fällt nicht auf.
+3. **Version von d-check.** Dieser Check prüft nur die Anwesenheit, die Version
+   prüft `make pin-check`.
 4. **Go-Toolchain und native Bibliotheken.** Das Inventar führt beides nicht. Der
    Go-Pin kommt mit dem ersten Produktcode, der Pin einer Bibliothek mit dem
    Adapter, der sie verwendet.
@@ -51,4 +55,4 @@ Den Digest prüft `make dcheck-fetch` beim Holen.
 
 ## Bindung
 
-`SPEC-099` · `LH-RB-02` · Inventar, Soll-Quelle und Ausführungsort wie oben.
+`SPEC-099` · `LH-RB-02` · Soll-Quelle und Ausführungsort: `MR-001`.

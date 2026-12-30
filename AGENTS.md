@@ -82,17 +82,18 @@ wird gegen Pins geprüft (`LH-RB-02`). Die Vorgaben je Werkzeug stehen in
 `d-check.mk`. `make environment-check` vergleicht das Inventar mit dem Ist,
 bevor Gates laufen (Grenze und Ausgänge:
 [`harness/sensors/environment-check.md`](harness/sensors/environment-check.md)).
-d-check selbst prüft er nur auf Anwesenheit, den Digest prüft
+`make pin-check` hält die Sollwerte gegen ihre Pin-Stellen und gibt das
+Prüfprotokoll mit Soll und Ist aus. Den Digest von d-check prüft
 `make dcheck-fetch` beim Holen.
 
 **Produktcode.** Das Inventar führt kein Go, und ein Target für Build oder Tests
-besteht nicht. Der erste Produktcode bringt den Go-Pin (Prüfform `exakt`) und
-die Targets mit. Eine native Bibliothek bringt ihren Pin mit dem Adapter mit,
-der sie verwendet. Go läuft nur über `make`, direkte Aufrufe sperrt der
-Command-Guard.
+besteht nicht. Der erste Produktcode bringt den Go-Pin (Prüfform `exakt`), seine
+Zeile in `tools/harness/pin-sources.txt` und die Targets mit. Eine native
+Bibliothek bringt ihren Pin mit dem Adapter mit, der sie verwendet. Go läuft nur
+über `make`, direkte Aufrufe sperrt der Command-Guard.
 
 **Falsch:** `go install …` oder ein Paketmanager am Host
-**Richtig:** Pin oder Inventar ändern, dann `make environment-check`
+**Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`
 
 **Begründung:** Umgebungs-Zusage — ohne festgelegte und belegbare Umgebung
 sind lokale Gate-Läufe kein Vertrag.

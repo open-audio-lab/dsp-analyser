@@ -57,6 +57,7 @@ Diese Datei dupliziert sie nicht.
 | Target | Vertrag | Bindung |
 |---|---|---|
 | `make gates` | Umgebung, Baseline und Doku-Referenzen, danach der Gate-Nachweis | — |
+| `make pin-check` | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist: [`sensors/pin-check.md`](sensors/pin-check.md) | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 

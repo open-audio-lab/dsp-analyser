@@ -1,0 +1,47 @@
+# `make pin-check` — hält die Sollwerte der Umgebung gegen ihre Pins
+
+## Vertrag
+
+Rot heißt: Das Soll im Inventar, der Pin an seiner Stelle und die Version des
+installierten Werkzeugs stimmen nicht überein, oder ein Pin ist nicht lesbar.
+Das ist ein **Umgebungs-Befund**, kein Befund über Dokumente oder Code.
+
+Festlegung: `SPEC-112` in [`spec/specification.md`](../../spec/specification.md) §7.
+Gebundene Anforderung: `LH-RB-02`.
+
+## Eingaben
+
+- `tools/harness/environment-inventory.txt` — das Inventar von
+  [`make environment-check`](environment-check.md).
+- `tools/harness/pin-sources.txt` — je Zeile Werkzeug, Datei und Ausdruck, der
+  den Pin liest. Sie nennt d-check mit `d-check.mk`.
+
+Soll-Herkunft und Ausführungsort: [`MR-001`](../conventions.md#mr-001).
+
+## Grenze — was das Grün nicht abdeckt
+
+1. **Werkzeuge ohne Pin-Stelle.** Sie stehen nur im Protokoll. Ob sie ihr Soll
+   tragen, entscheidet `make environment-check`.
+2. **Gleiche Version, anderer Inhalt.** Verglichen wird die gemeldete Version.
+   Die Prüfsumme von d-check prüft `make dcheck-fetch` beim Holen.
+3. **Go-Toolchain und native Bibliotheken.** Die Liste führt beides nicht. Die
+   Zeile kommt mit dem Code, der sie braucht.
+4. **Pins, die niemand einträgt.** Ein Werkzeug mit Pin, dessen Soll im Inventar
+   nicht `abgeleitet:` lautet, fällt ohne Zeile in der Liste nicht auf.
+
+## Ausgabe und Ausgänge
+
+Jeder Lauf gibt je Werkzeug des Inventars eine Zeile mit Werkzeug, Soll und Ist
+aus. Das ist das Prüfprotokoll nach `LH-RB-02`.
+
+| Exit | Bedeutung |
+|---|---|
+| 0 | Alle Pin-Stellen stimmen mit Inventar und Ist überein |
+| 1 | Befund, je Fall eine Zeile mit Werkzeug und Ursache |
+| 2 | Inventar oder Liste unlesbar, leer oder fehlerhaft, oder bash unter 4.0 |
+
+`make` meldet jeden Ausgang ungleich null als eigenen Fehler.
+
+## Bindung
+
+[ADR-0004](../../docs/plan/adr/0004-pruefung-der-sollwerte.md) · `SPEC-112` · `LH-RB-02`
