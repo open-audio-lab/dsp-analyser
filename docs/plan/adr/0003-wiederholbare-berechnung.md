@@ -110,7 +110,7 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
 | Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | besteht nicht, entsteht mit dem ersten Produktcode |
 | Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | besteht nicht, entsteht mit dem ersten Produktcode |
 
-Die Typprüfung wertet den ermittelten Typ jedes Ausdrucks aus, nicht seinen Namen im Quelltext. Der
+Die Typprüfung wertet den ermittelten Typ jedes Ausdrucks aus, nicht seinen Namen im Quelltext.
 Gegenversuche sind ein Filterzustand, der seinen Typ aus einem Blockwert ableitet, und ein Echo, das seinen
 Verlauf als `[]float32` führt: Beide werden gemeldet. Lesen und Schreiben über das Paket der Umwandlung bleibt
 ohne Befund. Eine lokale Blockvariable, die eine Schleife als Speicher missbraucht, erfasst die Prüfung nicht,

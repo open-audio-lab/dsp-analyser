@@ -8,7 +8,7 @@
 # werkzeug|datei|ausdruck). Dateien der Liste loesen an der Repo-Wurzel auf.
 #
 # ABGRENZUNG: Ob ein Werkzeug ohne Pin-Stelle sein Soll traegt, entscheidet
-# environment-check. Hier erscheint es nur im Protokoll.
+# environment-check. Hier erscheint es nur im Protokoll, mit diesem Verweis.
 #
 # KOPPLUNG: Der Versionsaufruf folgt environment-check — `version` bei der
 # Pruefform exakt, sonst `--version`. d-check wird an der Ablage gelesen, die
@@ -82,20 +82,46 @@ while IFS= read -r line || [ -n "$line" ]; do
 done <"$PINS"
 [ "${#PIN_DATEI[@]}" -gt 0 ] || fehlform "Pin-Liste '$PINS' ohne Zeile"
 
-# ist_version <werkzeug> <pruefform> — Version samt Zusatz (1.28rc1 bleibt
-# 1.28rc1), leer bei fehlendem Werkzeug oder unlesbarer Ausgabe.
-ist_version() {
+# ist_lesen <werkzeug> <pruefform> — setzt IST auf die Version samt Zusatz
+# (1.28rc1 bleibt 1.28rc1), auf `fehlt` oder auf `unlesbar`. Das Werkzeug
+# bekommt eine leere Standardeingabe, die Schleife unten liest das Inventar.
+# GOTOOLCHAIN=local haelt go bei der installierten Fassung.
+IST=""
+ist_lesen() {
     local w="$1" ruf="$1" arg="--version" out=""
     if [ "$w" = "bash" ]; then
-        printf '%s' "$BASH_VERSION"
+        IST="$BASH_VERSION"
         return 0
     fi
     [ "$w" != "d-check" ] || ruf="$CARRIER"
-    [ "$2" != "exakt" ] || arg="version"
-    out="$("$ruf" "$arg" 2>/dev/null || true)"
-    if [[ $out =~ [0-9]+(\.[0-9]+)+[^[:space:]]* ]]; then
-        printf '%s' "${BASH_REMATCH[0]}"
+    if ! command -v "$ruf" >/dev/null 2>&1; then
+        IST="fehlt"
+        return 0
     fi
+    [ "$2" != "exakt" ] || arg="version"
+    out="$(GOTOOLCHAIN=local "$ruf" "$arg" 2>/dev/null </dev/null || true)"
+    IST="unlesbar"
+    if [[ $out =~ [0-9]+(\.[0-9]+)+[^[:space:],\;]* ]]; then
+        IST="${BASH_REMATCH[0]}"
+    fi
+}
+
+# zeilenform <zeile> <werkzeug> <pruefform> <pflichtgrad> <soll> — dieselben
+# geschlossenen Mengen wie environment-check.
+zeilenform() {
+    [ -n "$2" ] || fehlform "Inventar-Zeile ohne Werkzeug: $1"
+    [ -z "${IM_INVENTAR[$2]+x}" ] || fehlform "Werkzeug '$2' doppelt im Inventar"
+    case "$4" in
+        pflicht | optional) ;;
+        *) fehlform "unbekannter Pflichtgrad '$4': $1" ;;
+    esac
+    case "$3:$5" in
+        Anwesenheit:manifest:anwesend) ;;
+        Faehigkeit:manifest:probe:?*) ;;
+        Mindestversion:manifest:[0-9]* | Mindestversion:abgeleitet:[0-9]*) ;;
+        exakt:manifest:[0-9]* | exakt:abgeleitet:[0-9]*) ;;
+        *) fehlform "Pruefform '$3' und Soll '$5' passen nicht: $1" ;;
+    esac
 }
 
 ZEILEN=0
@@ -105,24 +131,27 @@ while IFS= read -r line || [ -n "$line" ]; do
     IFS='|' read -r -a f <<<"$line"
     [ "${#f[@]}" -eq 6 ] || fehlform "Inventar-Zeile traegt ${#f[@]} statt 6 Spalten: $line"
     w="${f[0]}" form="${f[1]}" grad="${f[2]}" soll="${f[3]}"
+    zeilenform "$line" "$w" "$form" "$grad" "$soll"
     ZEILEN=$((ZEILEN + 1))
     IM_INVENTAR[$w]=1
-    ist="$(ist_version "$w" "$form")"
+    ist_lesen "$w" "$form"
+    ist="$IST"
     if [ -n "${PIN_DATEI[$w]+x}" ]; then
         pin="${PIN[$w]}"
-        printf 'pin-check: %s · Soll: %s (%s) · Ist: %s\n' "$w" "${pin:-unlesbar}" "${PIN_DATEI[$w]}" "${ist:-unlesbar}"
+        printf 'pin-check: %s · Soll: %s (%s) · Ist: %s\n' "$w" "${pin:-unlesbar}" "${PIN_DATEI[$w]}" "$ist"
         [ -n "$pin" ] || continue
         case "$soll" in
-            abgeleitet:* | manifest:[0-9]*)
+            manifest:probe:* | manifest:anwesend) ;;
+            *)
                 [ "${soll#*:}" = "$pin" ] || befund "$w" "Inventar nennt ${soll#*:}, die Pin-Stelle ${PIN_DATEI[$w]} nennt $pin"
                 ;;
         esac
-        if [ -z "$ist" ] && [ "$grad" = "optional" ]; then
+        if [ "$ist" = "fehlt" ] && [ "$grad" = "optional" ]; then
             continue
         fi
-        [ "$ist" = "$pin" ] || befund "$w" "Ist ${ist:-unlesbar} weicht vom Pin $pin ab"
+        [ "$ist" = "$pin" ] || befund "$w" "Soll $pin, Ist $ist"
     else
-        printf 'pin-check: %s · Soll: %s %s · Ist: %s\n' "$w" "$form" "${soll#*:}" "${ist:-unlesbar}"
+        printf 'pin-check: %s · Soll: %s %s · Ist: %s · Urteil: environment-check\n' "$w" "$form" "${soll#*:}" "$ist"
         case "$soll" in
             abgeleitet:*) befund "$w" "abgeleitetes Soll ohne Zeile in pin-sources.txt" ;;
         esac

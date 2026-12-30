@@ -16,18 +16,24 @@ Gebundene Anforderung: `LH-RB-02`.
 - `tools/harness/pin-sources.txt` — je Zeile Werkzeug, Datei und Ausdruck, der
   den Pin liest. Sie nennt d-check mit `d-check.mk`.
 
-Soll-Herkunft und Ausführungsort: [`MR-001`](../conventions.md#mr-001).
+Soll-Herkunft und Ausführungsort: [`MR-001`](../conventions.md#mr-001). Wert statt
+Pin-Stelle im Inventar: [`MR-002`](../conventions.md#mr-002).
 
 ## Grenze — was das Grün nicht abdeckt
 
-1. **Werkzeuge ohne Pin-Stelle.** Sie stehen nur im Protokoll. Ob sie ihr Soll
-   tragen, entscheidet `make environment-check`.
+1. **Werkzeuge ohne Pin-Stelle.** Sie stehen nur im Protokoll, mit dem Zusatz
+   `Urteil: environment-check`. Ob sie ihr Soll tragen, entscheidet dieser Check.
 2. **Gleiche Version, anderer Inhalt.** Verglichen wird die gemeldete Version.
    Die Prüfsumme von d-check prüft `make dcheck-fetch` beim Holen.
 3. **Go-Toolchain und native Bibliotheken.** Die Liste führt beides nicht. Die
    Zeile kommt mit dem Code, der sie braucht.
 4. **Pins, die niemand einträgt.** Ein Werkzeug mit Pin, dessen Soll im Inventar
    nicht `abgeleitet:` lautet, fällt ohne Zeile in der Liste nicht auf.
+5. **Überschriebener Pin.** Der Pin wird in der Datei gelesen, die die Liste
+   nennt. Eine Überschreibung von `DCHECK_IMAGE` in `repo.mk` oder beim Aufruf
+   sieht das Gate nicht. Der Pin von d-check wird deshalb in `d-check.mk` geändert.
+6. **Versionsform.** Gelesen wird die erste Zahl mit mindestens einem Punkt. Eine
+   Version ohne Punkt ist unlesbar und damit bei einer Pin-Stelle ein Befund.
 
 ## Ausgabe und Ausgänge
 

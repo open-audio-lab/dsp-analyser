@@ -35,8 +35,11 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
 - `tools/harness/pin-sources.txt` nennt je Werkzeug die Datei und den Ausdruck, der den Pin liest.
 - Das Gate liest den Pin an seiner Stelle und vergleicht ihn als ganze Zeichenkette mit dem Soll im Inventar
   und mit der Version des installierten Werkzeugs.
+- Das Gate fragt Werkzeuge mit `GOTOOLCHAIN=local` ab. Go meldet damit die installierte Fassung und wechselt
+  nicht auf die in `go.mod` genannte.
 - Ein abgeleitetes Soll ohne Zeile in der Liste und eine Zeile ohne lesbaren Pin sind Befunde.
-- Das Gate gibt bei jedem Lauf je Werkzeug des Inventars Soll und Ist aus.
+- Das Gate gibt bei jedem Lauf je Werkzeug des Inventars Soll und Ist aus. Ohne Pin-Stelle verweist die Zeile
+  auf das Urteil von `make environment-check`.
 - `make environment-check` bleibt unverändert und entscheidet weiter über Werkzeuge ohne Pin-Stelle.
 
 ## Verglichene Alternativen
@@ -56,7 +59,11 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
   anzupassen.
 - Negativ: Verglichen wird die gemeldete Version. Ein ausgetauschtes Programm, das dieselbe Version meldet,
   fällt nicht auf. Die Prüfsumme von d-check prüft `make dcheck-fetch` beim Holen.
-- Folgepflicht: Der erste Produktcode trägt Go mit der Pin-Stelle `go.mod` in die Liste ein. Eine native
+- Negativ: `make environment-check` liest eine Vorabversion wie 1.28rc1 als 1.28 und meldet sie als Abweichung.
+  Gepinnt werden deshalb nur veröffentlichte Versionen.
+- Folgepflicht: Der erste Produktcode trägt Go mit der Pin-Stelle `go.mod` in die Liste ein. Seine Targets für
+  Build und Tests setzen ebenfalls `GOTOOLCHAIN=local`, sonst baut Go mit einer nachgeladenen Fassung. Die
+  Umschaltung von Go ist dabei an einer echten Installation zu erproben. Eine native
   Bibliothek kommt mit dem Adapter hinzu, der sie verwendet, und braucht eine eigene Versionsabfrage.
 
 ## Fitness Function (falls maschinell prüfbar)
@@ -65,7 +72,8 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
 |---|---|---|
 | `tools/harness/pin-check.sh` | Soll im Inventar, Pin-Stelle und Ist stimmen überein. | `make pin-check` |
 
-**Gegenproben** vom 2026-12-30 an Kopien von Skript, Inventar und Liste mit einem Probewerkzeug:
+**Gegenproben** vom 2026-12-30 an Kopien von Skript, Inventar und Liste mit einem Probewerkzeug. Bash 3.2 und 4.0
+liefen als echte Fassungen in einem Container. Eine Go-Installation war nicht beteiligt:
 
 | Fall | Exitcode |
 |---|---|
@@ -80,6 +88,19 @@ Wir wählen **ein eigenes Gate `make pin-check` mit einer Liste der Pin-Stellen,
 | Abgeleitetes Soll ohne Zeile in der Liste | 1 |
 | Ausdruck trifft zwei Zeilen | 1 |
 | Zeile in der Liste ohne Werkzeug im Inventar | 1 |
+| Werkzeug wechselt ohne `GOTOOLCHAIN=local` auf den Pin | 1 |
+| Optionales Werkzeug fehlt | 0 |
+| Optionales Werkzeug mit unlesbarer Version | 1 |
+| Optionales Werkzeug mit falscher Version | 1 |
+| Werkzeug liest die Standardeingabe, danach folgt ein Befund | 1 |
+| Version mit angehängtem Komma | 0 |
+| Bash 4.0, unveränderter Stand | 0 |
+| Bash 4.0, d-check meldet 0.93.0 | 1 |
+| Bash 3.2 | 2, mit Diagnose |
+| Unbekannter Pflichtgrad, unbekannte Prüfform, unbekannte Soll-Quelle | je 2 |
+| Leerer Werkzeugname, doppeltes Werkzeug, vier statt sechs Spalten | je 2 |
+| Soll mit vorangestelltem `v` | 2 |
+| Leeres Inventar | 2 |
 | Ausdruck ohne Fanggruppe | 2 |
 | Ungültiger Ausdruck | 2 |
 | Leere Liste | 2 |

@@ -183,6 +183,7 @@ sie gilt für jeden Lauf.
 | MR | Titel | Geltungsbereich | Ersetzt-Baseline-Regel |
 |---|---|---|---|
 | [001](conventions/MR-001-soll-herkunft-und-ausfuehrungsort.md) <a id="mr-001"></a> | Soll-Herkunft und Ausführungsort der Umgebungsprüfung | Umgebungs-Inventar, Pin-Liste und beide Prüfungen | `modul-14-docker-harness.md` §Woher das Soll kommt |
+| [002](conventions/MR-002-soll-als-abschrift.md) <a id="mr-002"></a> | Abgeleitetes Soll steht als Wert im Inventar | Zeilen mit `abgeleitet:` im Umgebungs-Inventar | `modul-14-docker-harness.md` §Inventar, Stufen, Kontext |
 
 ### Aufgelöste Adaptionen
 
