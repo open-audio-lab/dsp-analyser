@@ -20,7 +20,7 @@ Wellen-Closure), Modul 7 (Carveouts), Modul 5 (Lifecycle). Bei Konflikt gilt der
      `harness/conventions.md`, „MR-Block"). Die closure-relevanten aus der
      emittierten Schicht stehen unten; ergänze/streiche nach deinem Repo. -->
 
-- **Docker-only + Gate-Nachweis/Stop-Hook.** Nur `make`-Targets; `make gates` endet mit
+- **Prüf-Weg + Gate-Nachweis/Stop-Hook.** Nur `make`-Targets; `make gates` endet mit
   `record-gates`. Ein neuer Commit mit Inhalt, den kein grüner Lauf deckt, lässt den Stop-Hook rot
   (streng auch ohne Commit, wenn `.harness/stop-gate-streng` liegt oder `STOP_GATE_STRENG=1` gesetzt
   ist) → nach dem Wave-Self-Close-Commit `make gates` grün bestätigen.

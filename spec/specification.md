@@ -9752,7 +9752,8 @@ project` verwaltet Projektdateien nach SPEC-110.
 Go-Bibliothek und CLI laufen lokal ohne Netzwerk. Core verarbeitet PCM und zeitgestempelte MIDI-Ereignisse
 ohne CGO oder Python gemäß LH-RB-01 und LH-RB-04. Full umfasst den Core und die verpflichtenden Formate, ALSA-Aufnahme,
 SMF und Live-MIDI sowie die gelieferten Erweiterungen. Linux amd64 ist die verbindliche Zielplattform,
-Linux arm64 hat Soll-Priorität. Beide Varianten haben getrennte reproduzierbare Docker-Builds nach LH-RB-02.
+Linux arm64 hat Soll-Priorität. Beide Varianten haben getrennte reproduzierbare Builds in der
+geprüften Umgebung nach LH-RB-02.
 
 Für Dateiimport und Audioexport gelten die Profile aus LH-FA-26 und LH-FA-31. RAW benötigt explizite Metadaten.
 Integerexport meldet Übersteuerung und Konvertierung. Der Float32-Pfad bewahrt endliche Samples bitgenau
@@ -9866,7 +9867,10 @@ Für jedes gelieferte Modul gelten darüber hinaus die auftragsweiten Prüfungen
 
 ### SPEC-029 — Prüfablauf und Vergleichbarkeit
 
-Die Referenzumgebung gemäß LH-QA-11 protokolliert CPU-Modell, Betriebssystem, Image-Digest und Build.
+Die Referenzumgebung gemäß LH-QA-11 protokolliert CPU-Modell, Betriebssystem, wirksame Grenzen, Build und
+das Prüfprotokoll der Umgebung mit Werkzeug, Soll und Ist. Der Messlauf startet in einer eigenen Kontrollgruppe
+(cgroup v2) mit 4 CPU und 8 GiB Speicher ohne Auslagerung. Der Bericht übernimmt die Grenzen aus der
+Kontrollgruppe. Fehlt eine Grenze oder weicht sie ab, ist die Messung ungültig.
 Für Zeitvergleiche dient der Median dreier Läufe auf vier x86-64-vCPUs mit 8 GiB im CPU-Profil.
 Speicher-, Stabilitäts- und Abbruchgrenzen werden für jeden vorgeschriebenen Lauf einzeln kontrolliert.
 Das Prüfmanifest hält Ein- und Ausgangszeitachsen, gültige Kanäle, Beobachtungszeiten und Filterlatenzen fest.
@@ -9940,7 +9944,7 @@ Der Erweiterungsnachweis aus LH-QA-06 verwendet dasselbe Profilformat wie die au
 
 | Profil          | Bindung            | Prüfgröße                                                            |
 | --------------- | ------------------ | -------------------------------------------------------------------- |
-| Offline-Build   | LH-RB-02, LH-RB-03 | Containerlauf je Zielplattform mit deaktiviertem Netz                |
+| Offline-Build   | LH-RB-02, LH-RB-03 | Build in geprüfter Umgebung je Zielplattform bei deaktiviertem Netz  |
 | Wiederholung    | LH-QA-05, LH-QA-30 | Gleiche Revisionen bei festem Budget, Seeds und identischer Umgebung |
 | Quellen         | LH-QA-09, LH-QA-20 | Eindeutige Paarung und getrennte Sollenergie je Spur                 |
 | Optimierung     | LH-QA-24, LH-QA-28 | Unabhängige Nachrechnung von J und Akzeptanz je Schritt              |
@@ -12083,3 +12087,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-27 | LH-FA-157.a, Schema in SPEC-003, Konstanten SPEC-070 bis SPEC-085, Codes SPEC-086 bis SPEC-088, externe Verträge, Werkzeuge und präzisierte Rechenregeln. |
 | 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Statusregel für RT60 und EDT, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-109 und Abläufe zu LH-FA-157. |
 | 2026-12-29 | LH-FA-158.a, SPEC-110 und SPEC-111 für die lokale Projektdatei, `raw_format` im Auftrag nach SPEC-067 und Prüfsumme am Port „Audio lesen“ in SPEC-044. |
+| 2026-12-30 | Builds in geprüfter Umgebung nach LH-RB-02 in SPEC-023 und SPEC-034, Grenzen des Messlaufs nach LH-QA-11 in SPEC-029. |

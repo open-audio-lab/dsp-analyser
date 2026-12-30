@@ -76,15 +76,19 @@ In dieser Reihenfolge:
 Die Umgebung, in der ein Lauf stattfindet, ist festgelegt (gepinnt) und
 adressierbar (ein Beleg sagt, welche es war).
 
-**Prüf-Weg für die Harness-Gates.** Die Gates laufen am Host. Die Vorgaben je
-Werkzeug stehen in `tools/harness/environment-inventory.txt`, der Digest von
-d-check in `d-check.mk`. `make environment-check` vergleicht das Inventar mit
-dem Ist, bevor Gates laufen. d-check selbst prüft er nur auf Anwesenheit, den
-Digest prüft `make dcheck-fetch` beim Holen.
+**Prüf-Weg.** Gates, Build und Tests laufen am Host, die vorhandene Umgebung
+wird gegen Pins geprüft (`LH-RB-02`). Die Vorgaben je Werkzeug stehen in
+`tools/harness/environment-inventory.txt`, der Digest von d-check in
+`d-check.mk`. `make environment-check` vergleicht das Inventar mit dem Ist,
+bevor Gates laufen (Grenze und Ausgänge:
+[`harness/sensors/environment-check.md`](harness/sensors/environment-check.md)).
+d-check selbst prüft er nur auf Anwesenheit, den Digest prüft
+`make dcheck-fetch` beim Holen.
 
-**Docker-Weg für Produktcode.** Build und Tests laufen nach `LH-RB-02` in einer
-versionierten Docker-Umgebung. Ein Target dafür besteht nicht. Der erste
-Produktcode bringt Image-Pin und Target mit.
+**Produktcode.** Das Inventar führt kein Go, und ein Target für Build oder Tests
+besteht nicht. Der erste Produktcode bringt den Go-Pin (Prüfform `exakt`) und
+die Targets mit. Go läuft nur über `make`, direkte Aufrufe sperrt der
+Command-Guard.
 
 **Falsch:** `go install …` oder ein Paketmanager am Host
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check`

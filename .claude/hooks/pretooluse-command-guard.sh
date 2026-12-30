@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pretooluse-command-guard — blockt Host-Paketmanager und Host-Toolchains
-# (go/pip/npm/cargo/...); dieses Repo baut make/Docker-only (AGENTS.md Hard
-# Rule 3.1). Reines bash + awk, KEIN node/jq/OCI.
+# (go/pip/npm/cargo/...); Werkzeuge laufen in diesem Repo nur ueber make in der
+# geprueften Host-Umgebung (AGENTS.md Hard Rule 3.1). Reines bash + awk, KEIN node/jq/OCI.
 #
 # Der awk-Extraktor (tools/harness/extract-command.awk) zieht nur das eine Feld
 # tool_input.command aus der Hook-stdin-JSON; bei Parse-Zweifel (malformed,
@@ -36,7 +36,7 @@ emit_block() {
   cat <<'JSON'
 {
   "decision": "block",
-  "reason": "This repository is make/Docker-only (AGENTS.md Hard Rule 3.1). Use make targets; do not install or run host package managers or host toolchains (apt/brew/pip/npm/cargo/go/...). On parse doubt the guard fails closed."
+  "reason": "This repository runs its tools only through make in a pinned, checked host environment (AGENTS.md Hard Rule 3.1). Use make targets; do not call package managers or toolchains directly (apt/brew/pip/npm/cargo/go/...). On parse doubt the guard fails closed."
 }
 JSON
 }

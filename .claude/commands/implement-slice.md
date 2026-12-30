@@ -25,10 +25,10 @@ Kanonische Quellen (vendored Regelwerk, `.harness/baseline/<tag>/regelwerk/`): M
 Adaptions-Block („MR-Block") in `harness/conventions.md`; die workflow-relevanten (aus der
 emittierten Durchsetzungsschicht):
 
-- **Docker-only, kein Host-Toolchain.** Jeder Gate und jedes Tool läuft in einem gepinnten
-  Docker-Image; der emittierte PreToolUse-Guard (`.claude/hooks/pretooluse-command-guard.sh`) blockt
-  die Host-Toolchain deiner Sprache (und prüft Sub-Shell-Strings). Rufe nie einen Host-Toolchain auf
-  — nur die `make`-Targets.
+- **Prüf-Weg, Werkzeuge nur über `make`.** Gates, Build und Tests laufen am Host in der gegen Pins
+  geprüften Umgebung (`AGENTS.md` §3.1, `make environment-check`). Der PreToolUse-Guard
+  (`.claude/hooks/pretooluse-command-guard.sh`) blockt direkte Aufrufe von Toolchain und
+  Paketmanagern (und prüft Sub-Shell-Strings). Nutze nur die `make`-Targets.
 - **Gate-Nachweis + Stop-Hook.** `make gates` endet mit `record-gates`, das einen Content-Hash des
   Working Tree und die Commit-SHA von HEAD stempelt. Der Stop-Hook bindet an den Commit: er
   verweigert das Turn-Ende, sobald HEAD ein anderer ist als beim letzten grünen Lauf **und** der
