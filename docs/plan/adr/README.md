@@ -6,7 +6,7 @@ Quelle der Wahrheit sind die ADR-Dateien. Dieser Index ist eine abgeleitete Übe
 |---|---|---|---|
 | [0001](0001-schichten-und-go-pakete.md) | Schichten als Go-Pakete in einem Modul | Accepted (2026-12-30) | `LH-RB-01`, `LH-FA-08`, `LH-QA-06` |
 | [0002](0002-trennung-von-core-und-full.md) | Trennung von Core und Full über zwei Verdrahtungen | Accepted (2026-12-30) | `LH-RB-04`, `LH-RB-01` |
-| [0003](0003-wiederholbare-berechnung.md) | Wiederholbare Berechnung bei paralleler Ausführung | Proposed | `LH-QA-05`, `LH-QA-30`, `LH-RB-02` |
+| [0003](0003-wiederholbare-berechnung.md) | Wiederholbare Berechnung bei paralleler Ausführung | Accepted (2026-12-31) | `LH-QA-05`, `LH-QA-30`, `LH-RB-02` |
 | [0004](0004-pruefung-der-sollwerte.md) | Eigenes Gate für die Sollwerte der Umgebung | Accepted (2026-12-30) | `LH-RB-02`, `LH-QA-11` |
 | [0005](0005-solid-nahes-lint-profil.md) | SOLID-nahes Lint-Profil für den Go-Code | Accepted (2026-12-30) | `LH-QA-06`, `LH-FA-03`, `LH-RB-01`, `LH-RB-02` |
 | [0006](0006-technik-der-web-oberflaeche.md) | Web-Oberfläche mit Svelte, TypeScript und Vite | Accepted | `LH-FA-156`, `LH-FA-157`, `LH-QA-13`, `LH-RB-02`, `LH-RB-03` |

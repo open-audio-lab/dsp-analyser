@@ -1,6 +1,6 @@
 # ADR-0003: Wiederholbare Berechnung bei paralleler Ausführung
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-30
 
@@ -149,6 +149,7 @@ float64.
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-30 | Proposed | — |
+| 2026-12-31 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit

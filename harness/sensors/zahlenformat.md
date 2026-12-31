@@ -78,4 +78,4 @@ aus, nicht die Umgebung des Baus.
 
 ## Bindung
 
-[ADR-0003](../../docs/plan/adr/0003-wiederholbare-berechnung.md) (`Proposed`) · `SPEC-113` · `LH-QA-05`
+[ADR-0003](../../docs/plan/adr/0003-wiederholbare-berechnung.md) · `SPEC-113` · `LH-QA-05`
