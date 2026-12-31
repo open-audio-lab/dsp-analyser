@@ -12,4 +12,5 @@ acheck-fetch: ## a-check nach .harness/state/bin/ holen (ohne Docker, Netz an di
 	@A_CHECK_IMAGE="$(A_CHECK_IMAGE)" A_CHECK_DIGEST="$(A_CHECK_DIGEST)" A_CHECK_CARRIER="$(A_CHECK_CARRIER)" bash tools/harness/acheck-fetch.sh
 
 arch-check: environment-check pin-check ## Importe gegen die Schichten der Architektur pruefen — IN gates
+	@[ -x "$(A_CHECK_CARRIER)" ] || { echo "arch-check: $(A_CHECK_CARRIER) fehlt, Abhilfe: make acheck-fetch" >&2; exit 2; }
 	@"$(A_CHECK_CARRIER)" .

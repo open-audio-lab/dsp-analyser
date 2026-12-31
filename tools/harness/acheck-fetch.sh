@@ -9,8 +9,8 @@
 #
 # GRENZE: Registry ist ghcr.io, Host ist Linux auf amd64 oder arm64.
 #
-# AUSGAENGE: 0 abgelegt · 1 Pruefsumme weicht ab oder das Image enthaelt kein a-check ·
-# 2 Aufruf, Host, Netz oder Antwort der Registry ungeeignet.
+# AUSGAENGE: 0 abgelegt · 1 Pruefsumme weicht ab oder das Image enthaelt kein lesbares a-check ·
+# 2 Aufruf, Host, Netz, Ablage oder Antwort der Registry ungeeignet.
 set -euo pipefail
 
 ende() {
@@ -69,9 +69,9 @@ for s in $schichten; do
 	hole blobs "$s" "$tmp/schicht"
 	eintrag="$(tar -tf "$tmp/schicht" | grep -E '(^|/)a-check$' | head -n1 || true)"
 	[ -n "$eintrag" ] || continue
-	mkdir -p "$(dirname "$ablage")"
-	neu="$(mktemp "$ablage.XXXXXXXX")"
-	tar -xOf "$tmp/schicht" "$eintrag" >"$neu"
+	mkdir -p "$(dirname "$ablage")" || ende 2 "Das Verzeichnis fuer $ablage laesst sich nicht anlegen."
+	neu="$(mktemp "$ablage.XXXXXXXX")" || ende 2 "In das Verzeichnis von $ablage laesst sich nicht schreiben."
+	tar -xOf "$tmp/schicht" "$eintrag" >"$neu" || ende 1 "Der Eintrag $eintrag laesst sich nicht entpacken."
 	[ -s "$neu" ] || ende 1 "Der Eintrag $eintrag ist leer."
 	chmod 0755 "$neu"
 	mv -f "$neu" "$ablage"

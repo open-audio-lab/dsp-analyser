@@ -7,11 +7,11 @@
 # ZUSAGE: Was unter edges fehlt, ist verboten. coverage: fail meldet jede Go-Datei ohne Schicht.
 #
 # GRENZE: a-check liest Importe als Text. Die zulaessige Schreibweise haelt der Go-Test
-# src/bootstrap/importform_test.go. Welchen einzelnen Port ein Dienst verwendet, prueft das Review.
+# src/bootstrap/importform_test.go, importziel_test.go haelt interne Importe unter src/. Welchen einzelnen Port ein Dienst verwendet, prueft das Review.
 version: 1
 languages:
   go: ["**/*.go"]
-# Ablagen der Werkzeuge, wie in .d-check.yml.
+# Ablagen der Werkzeuge, wie in .d-check.yml. Dieselbe Liste fuehrt src/bootstrap/importziel_test.go.
 exclude: [".harness/**", ".tmp/**", ".claude/worktrees/**"]
 coverage: fail
 

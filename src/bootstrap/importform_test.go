@@ -5,9 +5,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -27,47 +25,22 @@ var (
 	gruppenende   = regexp.MustCompile(`^\)` + kommentar)
 )
 
-// TestImportform prüft jede Go-Datei des Repos. Verzeichnisse mit führendem Punkt
-// tragen Ablagen der Werkzeuge und bleiben außen vor.
+// TestImportform prüft jede Go-Datei des Repos außerhalb der ausgenommenen Verzeichnisse.
 func TestImportform(t *testing.T) {
-	dateien := 0
+	dateien, _ := goDateien(t, "../..")
+	if len(dateien) == 0 {
+		t.Fatal("keine Go-Datei gefunden")
+	}
 
-	err := filepath.WalkDir("../..", func(pfad string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-
-		if d.IsDir() {
-			if len(d.Name()) > 2 && strings.HasPrefix(d.Name(), ".") {
-				return filepath.SkipDir
-			}
-
-			return nil
-		}
-
-		if filepath.Ext(pfad) != ".go" {
-			return nil
-		}
-
-		dateien++
-
+	for _, pfad := range dateien {
 		quelle, err := os.ReadFile(pfad)
 		if err != nil {
-			return err
+			t.Fatal(err)
 		}
 
 		for _, befund := range importformBefunde(quelle) {
 			t.Errorf("%s:%s", pfad, befund)
 		}
-
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if dateien == 0 {
-		t.Fatal("keine Go-Datei gefunden")
 	}
 }
 

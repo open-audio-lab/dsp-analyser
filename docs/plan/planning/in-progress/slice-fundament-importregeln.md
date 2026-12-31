@@ -89,8 +89,9 @@ Aussagen-Berührung steht hier gar nicht.
 | `tools/harness/acheck-fetch.sh` | neu | Bezug nach dem Muster von `dcheck-fetch.sh` |
 | `.a-check.yml` | neu | Schichten und Kanten aus Architektur §2. Ohne `coverage: fail` ist ein Paket ohne Schicht nur ein Hinweis mit Exitcode 0 |
 | `repo.mk` | update | Targets zum Holen und Prüfen, `.harness/state/bin` am Anfang von `PATH` nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) |
+| `spec/architecture.md` §2 | update | Portgruppen je Dienst eindeutig nennen, Klärung zu Befund R-4 des Reviews |
 | Inventar und Pin-Liste | update | Zeile für `a-check` mit Prüfform `Anwesenheit`, weil es seine Version nur über `--version` ausgibt |
-| Testdatei unter `src/bootstrap` | neu | Importform nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), Nachweis zu [`LH-QA-06`](../../../../spec/lastenheft.md#lh-qa-06--wartbarkeit) |
+| Testdateien unter `src/bootstrap` | neu | Importform und Ziel der Importe nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), Nachweis zu [`LH-QA-06`](../../../../spec/lastenheft.md#lh-qa-06--wartbarkeit) |
 
 ## 4. Trigger
 
