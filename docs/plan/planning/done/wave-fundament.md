@@ -19,7 +19,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Wann Arbeit eine Welle braucht.
 
 Die vereinbarten Regeln prüfen echten Go-Code, und die Oberfläche aus
-[`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) lässt sich lokal starten
+[`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) lässt sich lokal starten
 und entsperren. Messwerte zeigt sie noch nicht.
 
 Der erste Go-Produktcode entsteht in `slice-fundament-core`. Die Prüfungen, die die ADRs mit ihm verlangen,
@@ -33,9 +33,9 @@ Mensch ohne Rückfrage sagen kann, ob er eingetreten ist; ein Datum darf erwähn
 werden, aber nie Trigger sein. Und der **Start**-Trigger ist **kein Ergebnis
 dieser Welle**: Steht er in der Slice-Liste unten, ist er falsch platziert.
 
-- [ADR-0001](../adr/0001-schichten-und-go-pakete.md), [ADR-0002](../adr/0002-trennung-von-core-und-full.md),
-  [ADR-0004](../adr/0004-pruefung-der-sollwerte.md), [ADR-0005](../adr/0005-solid-nahes-lint-profil.md) und
-  [ADR-0006](../adr/0006-technik-der-web-oberflaeche.md) sind `Accepted`.
+- [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0002](../../adr/0002-trennung-von-core-und-full.md),
+  [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md), [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) und
+  [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) sind `Accepted`.
 
 ## 3. Closure-Trigger (Welle schließt)
 
@@ -60,13 +60,13 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 
 | Slice | Titel | Bezug |
 |---|---|---|
-| [slice-fundament-geruest](done/slice-fundament-geruest.md) | Go-Gerüst mit gepinntem Go | [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0004](../adr/0004-pruefung-der-sollwerte.md) |
-| [slice-fundament-importregeln](done/slice-fundament-importregeln.md) | Importregeln als Gate | [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0001](../adr/0001-schichten-und-go-pakete.md) |
-| [slice-fundament-linter](done/slice-fundament-linter.md) | Lint-Profil als Gate | [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0005](../adr/0005-solid-nahes-lint-profil.md) |
-| [slice-fundament-core](done/slice-fundament-core.md) | Startprogramm von Core mit geprüftem Umfang | [`LH-RB-04`](../../../spec/lastenheft.md#lh-rb-04--build-varianten), [ADR-0002](../adr/0002-trennung-von-core-und-full.md) |
-| [slice-fundament-web-sitzung](done/slice-fundament-web-sitzung.md) | Geschützter lokaler Web-Server | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
-| [slice-fundament-web-werkzeuge](done/slice-fundament-web-werkzeuge.md) | Svelte-Werkzeuge mit geprüftem Bündel | [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0006](../adr/0006-technik-der-web-oberflaeche.md) |
-| [slice-fundament-startseite](done/slice-fundament-startseite.md) | Startseite im Browser | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0006](../adr/0006-technik-der-web-oberflaeche.md) |
+| [slice-fundament-geruest](slice-fundament-geruest.md) | Go-Gerüst mit gepinntem Go | [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md) |
+| [slice-fundament-importregeln](slice-fundament-importregeln.md) | Importregeln als Gate | [`LH-QA-06`](../../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0001](../../adr/0001-schichten-und-go-pakete.md) |
+| [slice-fundament-linter](slice-fundament-linter.md) | Lint-Profil als Gate | [`LH-QA-06`](../../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) |
+| [slice-fundament-core](slice-fundament-core.md) | Startprogramm von Core mit geprüftem Umfang | [`LH-RB-04`](../../../../spec/lastenheft.md#lh-rb-04--build-varianten), [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) |
+| [slice-fundament-web-sitzung](slice-fundament-web-sitzung.md) | Geschützter lokaler Web-Server | [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
+| [slice-fundament-web-werkzeuge](slice-fundament-web-werkzeuge.md) | Svelte-Werkzeuge mit geprüftem Bündel | [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) |
+| [slice-fundament-startseite](slice-fundament-startseite.md) | Startseite im Browser | [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) |
 
 ## 5. Abhängigkeiten
 
@@ -85,7 +85,7 @@ der Closure-Trigger unerreichbar wird.
 
 - Audioblock, Analyse, Dateieingang und Ergebnisanzeige: Sie bilden die nächste Welle. Die Oberfläche braucht
   sie für Start und Zugang nicht.
-- [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) als Ganzes: Die Welle
+- [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) als Ganzes: Die Welle
   liefert Start und Zugang, die übrigen Akzeptanzkriterien bleiben offen.
 - Typprüfung zum Rechnen in Float32: Sie braucht Rechencode und kommt mit dem ersten Analysemodul in der
   nächsten Welle.

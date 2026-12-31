@@ -9,7 +9,7 @@ aus `open/` oder `next/` nach `done/` — §7 nennt in der Zeile `Gegenstand:`
 Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 (§Ein Slice, dessen Gegenstand ein anderer übernimmt).
 
-**Welle:** [wave-fundament](../wave-fundament.md)
+**Welle:** [wave-fundament](wave-fundament.md)
 
 **Bezug:** [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) (Start und
 Zugang), [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build),
