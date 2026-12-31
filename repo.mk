@@ -58,6 +58,12 @@ core-check: environment-check pin-check ## Core ohne CGO bauen und testen, Progr
 
 GATE_CHECKS += core-check
 
+.PHONY: full-check
+full-check: environment-check pin-check ## Full bauen und testen, Programme unter bin/full — IN gates
+	@bash tools/harness/full-check.sh
+
+GATE_CHECKS += full-check
+
 GATE_CHECKS += arch-check
 
 GATE_CHECKS += lint

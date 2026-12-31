@@ -16,11 +16,11 @@ import (
 // TestCoreProgramm baut Core ohne CGO und prüft Ströme und Exitcodes des Programms nach
 // SPEC-052 (LH-RB-04).
 func TestCoreProgramm(t *testing.T) {
-	programm := baueCore(t, runtime.GOARCH)
+	programm := baue(t, startCore, runtime.GOARCH)
 	pruefeOhneCgo(t, programm)
 
 	for _, arch := range []string{"amd64", "arm64"} {
-		pruefeOhneBibliotheken(t, baueCore(t, arch))
+		pruefeOhneBibliotheken(t, baue(t, startCore, arch))
 	}
 
 	leser, abgebrochen, err := os.Pipe()
@@ -86,11 +86,11 @@ func TestCoreProgramm(t *testing.T) {
 	}
 }
 
-func baueCore(t *testing.T, arch string) string {
+func baue(t *testing.T, start, arch string) string {
 	t.Helper()
 
 	programm := filepath.Join(t.TempDir(), "dsp-analyser")
-	bau := exec.CommandContext(t.Context(), "go", "build", "-o", programm, startCore)
+	bau := exec.CommandContext(t.Context(), "go", "build", "-o", programm, start)
 	bau.Dir = "../.."
 	bau.Env = goUmgebung("CGO_ENABLED=0", "GOOS=linux", "GOARCH="+arch)
 

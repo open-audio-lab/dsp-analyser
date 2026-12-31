@@ -1,0 +1,34 @@
+// Package full verdrahtet den Umfang von Full (ARC-012). Es übernimmt die Befehle von Core und
+// ergänzt die lokale Bedienung im Browser.
+package full
+
+import (
+	"context"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/cli"
+	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
+	"github.com/open-audio-lab/dsp-analyser/src/bootstrap/core"
+)
+
+// Ausfuehren startet die Kommandozeile von Full mit Standardausgabe und Standardfehler und
+// liefert den Exitcode.
+func Ausfuehren(argumente []string) int {
+	webBefehl := cli.WebBefehl(cli.Webstart{
+		Terminal:  func() bool { return istTerminal(os.Stderr) },
+		Betreiben: betreibeWeb,
+	})
+	angebot := cli.Angebot{Variante: "Full", Befehle: append(core.Befehle(), webBefehl)}
+
+	return int(cli.Ausfuehren(angebot, argumente, os.Stdout, os.Stderr))
+}
+
+// betreibeWeb beendet den lokalen Zugang bei Strg+C und SIGTERM geordnet.
+func betreibeWeb(bereit func(adresse, startcode string) error) error {
+	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer freigeben()
+
+	return web.Betreiben(ctx, bereit)
+}

@@ -10310,7 +10310,7 @@ Exitcode 0, auch bei fachlich unbestimmten Werten. Eine überbrückte Lücke nac
 | Exitcode | Anlass                                        | Zugeordnete Codes                                |
 | -------: | --------------------------------------------- | ------------------------------------------------ |
 |        0 | Vollständig bestätigter Abschluss             | keiner, SPEC-013 als Hinweis                     |
-|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105, SPEC-111 |
+|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105, SPEC-111, SPEC-117 |
 |        2 | Ungültige Argumente, Konfiguration, Ressource | SPEC-011, SPEC-016                               |
 |        3 | Unvollständiger Abschluss durch ein Limit     | SPEC-014                                         |
 |        4 | Bestätigter Benutzerabbruch                   | keiner                                           |
@@ -10960,21 +10960,27 @@ SPEC-037 frei. Ein Folgelauf mit identischer Eingabe prüft die Unabhängigkeit 
 
 **Start und Zugriff.** Das Unterkommando `web` bindet im Full-Build einen freien TCP-Port auf 127.0.0.1.
 Erst nach erfolgreicher Bindung erscheint die vollständige Adresse `http://127.0.0.1:<Port>/` im Terminal.
-Bei Bindefehler meldet die CLI die Ursache und beendet sich mit Fehler. Der Server liefert die statische
+Bei Bindefehler meldet die CLI die Ursache mit SPEC-117 und endet mit Exitcode 1. Der Server liefert die statische
 Ansicht mit lokal eingebetteten Ressourcen aus. Der Listener bleibt bei CLI-Dateianalysen aus.
 Der Start ohne lokale Pflichtressourcen scheitert vor Freigabe. Der Adapter nutzt keine externen Skripte,
 Fonts oder Telemetriedienste.
 
 Der Server erzeugt einen einmaligen zufälligen Startcode mit 128 Bit Entropie und zeigt ihn separat am
-interaktiven Terminal an. Die Seite tauscht ihn per `POST /session` gegen ein zufälliges Sitzungstoken
+interaktiven Terminal an. Die Adresse geht auf stdout, der Startcode nur auf stderr. Ist stderr kein Terminal,
+endet der Befehl vor dem Binden mit SPEC-011 und Exitcode 2.
+
+Die Seite tauscht den Startcode per `POST /session` gegen ein zufälliges Sitzungstoken
 mit mindestens 128 Bit Entropie. Der Austausch verbraucht den Code atomar. Ein zweiter Versuch scheitert.
 Die Oberfläche hält das Token im sitzungsgebundenen Speicher des Tabs und sendet es als Bearer-Header.
 Dadurch übersteht der Zugang das Neuladen. Bei verlorenem Token startet der Nutzer den Server neu.
-Fehlende oder ungültige Codes liefern 401. Host und Origin werden auch beim Codeaustausch geprüft.
+Die Anfrage enthält den Code als JSON im Feld `code`, die Antwort das Token im Feld `token`.
+Fehlende oder ungültige Codes liefern 401 und lassen eine bestehende Sitzung gültig.
+Host und Origin werden auch beim Codeaustausch geprüft.
 
 Der Adapter prüft auf allen Routen den Host einschließlich gebundenem Port und bei vorhandenem Origin
-die exakte lokale Herkunft. Schreibende Aufrufe benötigen diesen Origin. Für die API unter `/api` prüft er
-zusätzlich vor dem Lesen der Nutzdaten die Sitzung. Fremde Ursprünge erhalten keine CORS-Freigabe.
+die exakte lokale Herkunft. Schreibende Aufrufe benötigen diesen Origin, ohne ihn gilt 403.
+Als lesend gelten GET und HEAD. Für die API unter `/api` prüft er zusätzlich vor dem Lesen der Nutzdaten die Sitzung.
+Fremde Ursprünge erhalten keine CORS-Freigabe.
 Die Seite sperrt fremde Ressourcen und Einbettung per Content Security Policy. Antworten nutzen
 `Cache-Control: no-store`. Zugangsdaten, Audiodaten und Nutzinhalte bleiben aus URL, Logs und Diagnosen heraus.
 
@@ -10985,7 +10991,7 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 | Methode und Pfad | Eingabe und Antwort |
 |---|---|
 | GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
-| GET /jobs | Belegung, letzte Auftragskennung und nächste Startnummer |
+| GET /jobs | Reservierter Start in `reserved_start`, letzter angenommener Lauf in `last_job`, nächste freie Startnummer in `next_start`. Leere Einträge sind JSON-null |
 | POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil mit dieser `id`. Antwort 202 mit Kennung und Statusadresse nach Annahme |
 | GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
 | GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
@@ -11058,7 +11064,8 @@ begrenzt auch die Ergebnisablage. Eine Überschreitung beendet den Auftrag kontr
 führt einen solchen Lauf als fehlgeschlagen mit dem Grund „Limit erreicht“.
 Die Eingabedatei wird nach der letzten Nutzung freigegeben. Ein neuer angenommener Lauf ersetzt den alten
 Ergebnisstand und entfernt dessen Bindung. Ein kontrolliertes Serverende per Strg+C sperrt neue Starts,
-bricht aktive Arbeit ab, schließt Ereignisströme und entfernt temporäre Dateien und Sitzungszugang.
+bricht aktive Arbeit ab, schließt Ereignisströme und entfernt temporäre Dateien und Sitzungszugang. Es endet mit
+Exitcode 0.
 Bereits heruntergeladene Dateien gehören dem Nutzer.
 
 **Fehlerzuordnung und Kontrolle gemäß LH-QA-75**
@@ -11066,7 +11073,7 @@ Bereits heruntergeladene Dateien gehören dem Nutzer.
 | Auslöser | HTTP-Reaktion | Prüferwartung |
 |---|---|---|
 | Sitzung fehlt oder ist abgelaufen | 401 | Gesperrter Zugriff vor Nutzdatenannahme |
-| Fremder Host oder Ursprung | 403 | Null gestartete Aufträge |
+| Fremder Host oder Ursprung, fehlender Ursprung bei schreibendem Aufruf | 403 | Null gestartete Aufträge |
 | Fehlendes Feld, defekte Konfiguration oder Medienfehler vor Annahme | 400 bzw. 422 mit fachlicher Diagnose | Fehlerort im Formular, erneuter Versuch möglich |
 | Upload überschreitet die Bytegrenze | 413 | Teilinhalt entfernt, kein Start |
 | Falsche oder belegte Startnummer | 409 | Kein zusätzlicher Kernstart |
@@ -12029,6 +12036,7 @@ ganzen Lauf unverändert.
 | SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf        | Verarbeitung mit Modulkennung beenden         |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
+| SPEC-117 | LISTEN_FAILED | Lokaler Zugang lässt sich nicht binden oder bricht im Betrieb ab | Sitzung beenden und Ursache nennen |
 
 ### SPEC-017 — Diagnose
 
@@ -12085,6 +12093,7 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | SPEC-114 | `make arch-check` | Hält jeden Import innerhalb des Projekts gegen die zulässigen Abhängigkeiten aus Architektur §2, auch in Testdateien. Ausgenommen sind die Ablagen der Werkzeuge. Ein nicht zugelassener Import und eine Go-Datei ohne Schicht sind Befunde. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check` und braucht kein Netz. `make acheck-fetch` holt das Prüfprogramm ohne Docker und legt es nur ab, wenn Index, Manifest und Schicht zum festgelegten Digest passen. |
 | SPEC-115 | `make lint` | Prüft alle Go-Pakete des Moduls einschließlich Testdateien gegen das zentrale Lint-Profil. Der Linter startet erst nach erfolgreichem `make environment-check` und `make pin-check`, wenn die Prüfsumme seines Quellmoduls der festgelegten entspricht, das Profil zum Schema passt und kein Kommentar in einer Go-Datei außerhalb der Ablagen der Werkzeuge Befunde unterdrückt oder die Datei als erzeugt kennzeichnet. Jede Abweichung und jeder Befund enden mit einem Fehler. Ausnahmen stehen nur im Profil und tragen einen Grund. Der Lauf braucht kein Netz. |
 | SPEC-116 | `make core-check` | Baut das Startprogramm von Core ohne CGO für Linux amd64 und arm64 und führt die Tests aller Pakete des Projekts, die es erreicht, ohne CGO auf der Plattform des Hosts aus. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Übersetzungsfehler und ein fehlgeschlagener Test enden mit einem Fehler. Den Umfang von Core prüft `make test` für beide Architekturen mit und ohne CGO: Adapter und fremde Module außerhalb der Erlaubnisliste, native Dateien außerhalb der Standardbibliothek, Prozessstarts und Plugins sind Befunde. Prozessstarts über rohe Systemaufrufe und Assembler erkennt diese Prüfung nicht. |
+| SPEC-118 | `make full-check` | Baut das Startprogramm von Full für Linux amd64 und arm64 und führt die Tests aller Pakete des Projekts, die es erreicht, auf der Plattform des Hosts aus. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Übersetzungsfehler und ein fehlgeschlagener Test enden mit einem Fehler. |
 
 ## 8. Historie
 
@@ -12097,4 +12106,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Statusregel für RT60 und EDT, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-109 und Abläufe zu LH-FA-157. |
 | 2026-12-29 | LH-FA-158.a, SPEC-110 und SPEC-111 für die lokale Projektdatei, `raw_format` im Auftrag nach SPEC-067 und Prüfsumme am Port „Audio lesen“ in SPEC-044. |
 | 2026-12-30 | Builds in geprüfter Umgebung nach LH-RB-02 in SPEC-023 und SPEC-034, Grenzen des Messlaufs nach LH-QA-11 in SPEC-029, Prüfung der Sollwerte in SPEC-112. |
-| 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. Befehlswahl der CLI in SPEC-022, Bau und Umfang von Core in SPEC-116. |
+| 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. Befehlswahl der CLI in SPEC-022, Bau und Umfang von Core in SPEC-116. Zugang und Exitcodes des Web-Starts in SPEC-067 und SPEC-117, Bau von Full in SPEC-118. |

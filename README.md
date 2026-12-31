@@ -21,8 +21,9 @@ Rule for this section: it describes what works **now**, not what is planned.
 No claim of success without runnable evidence.
 
 The repository contains the specification, the harness, an interactive prototype
-and the frame of the command line program `dsp-analyser` in its Core variant. The
-program only shows its help so far. There is no audio analysis, library or web GUI yet.
+and the frame of the command line program `dsp-analyser` in the variants Core and Full.
+Core only shows its help so far. Full also starts the protected local web server, which
+does not deliver a page yet. There is no audio analysis or library.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.
@@ -34,10 +35,14 @@ program only shows its help so far. There is no audio analysis, library or web G
   version named in [`go.mod`](go.mod) and golangci-lint as described for
   [`make lint`](harness/sensors/lint.md) (German). A fresh clone first needs a single
   `make dcheck-fetch acheck-fetch` with network access, also for
-  `make build`, `make test`, `make core-check` and `make lint` on their own.
+  `make build`, `make test`, `make core-check`, `make full-check` and `make lint` on
+  their own.
 - `make core-check` builds Core without CGO for Linux amd64 and arm64, for example
   `bin/core/linux-amd64/dsp-analyser`. An unknown command ends with a diagnosis and
   exit code 2.
+- `make full-check` builds Full, for example `bin/full/linux-amd64/dsp-analyser`. Its
+  command `web` prints a local address and a one-time start code and runs until Ctrl+C.
+  The page for the browser is still missing, the address answers with 404.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?
@@ -61,7 +66,7 @@ is missing, the result is "undetermined".
   `LH-*` IDs and acceptance criteria).
 - **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test`, `make core-check` and `make lint`.
+  `make test`, `make core-check`, `make full-check` and `make lint`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
 

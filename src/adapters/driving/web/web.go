@@ -1,0 +1,87 @@
+// Package web stellt den lokalen HTTP-Zugang nach SPEC-067 bereit (ARC-019). Es gehört nicht
+// zur öffentlichen API.
+package web
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"time"
+)
+
+const (
+	kopffrist  = 10 * time.Second
+	leerlauf   = 2 * time.Minute
+	endfrist   = 2 * time.Second
+	kopfgrenze = 16 << 10
+	bindeziel  = "127.0.0.1:0"
+	schema     = "http://"
+	bindenetz  = "tcp4"
+	codegrenze = 4 << 10
+)
+
+// Betreiben bindet einen freien Port auf 127.0.0.1, ruft danach bereit mit Adresse und Startcode
+// auf und bedient Anfragen bis zum Ende von ctx. Danach sind Listener und Sitzung beendet, die
+// Rückgabe ist nil. Ein Fehler von bereit beendet den Zugang mit diesem Fehler.
+func Betreiben(ctx context.Context, bereit func(adresse, startcode string) error) error {
+	var binder net.ListenConfig
+
+	lauscher, err := binder.Listen(ctx, bindenetz, bindeziel)
+	if err != nil {
+		return fmt.Errorf("lokaler Zugang nicht gebunden: %w", err)
+	}
+
+	defer func() { _ = lauscher.Close() }()
+
+	host := lauscher.Addr().String()
+	zugang, startcode := neueSitzung()
+
+	if err := bereit(schema+host+"/", startcode); err != nil {
+		return err
+	}
+
+	return bediene(ctx, lauscher, zugang, &http.Server{
+		Handler:           &annahme{host: host, zugang: zugang},
+		ReadHeaderTimeout: kopffrist,
+		IdleTimeout:       leerlauf,
+		MaxHeaderBytes:    kopfgrenze,
+		// Meldungen von net/http nennen Anfragedaten. Sie bleiben aus der Diagnose heraus.
+		ErrorLog: log.New(io.Discard, "", 0),
+		// Auch `OPTIONS *` durchläuft damit die Prüfung der Herkunft.
+		DisableGeneralOptionsHandler: true,
+	})
+}
+
+func bediene(ctx context.Context, lauscher net.Listener, zugang *sitzung, server *http.Server) error {
+	ende := make(chan error, 1)
+
+	go func() { ende <- server.Serve(lauscher) }()
+
+	select {
+	case err := <-ende:
+		zugang.beenden()
+
+		return fmt.Errorf("lokaler Zugang abgebrochen: %w", err)
+	case <-ctx.Done():
+	}
+
+	zugang.beenden()
+
+	frist, freigeben := context.WithTimeout(context.WithoutCancel(ctx), endfrist)
+	defer freigeben()
+
+	// Verbindungen, die die Frist überschreiten, trennt Close.
+	if server.Shutdown(frist) != nil {
+		_ = server.Close()
+	}
+
+	if err := <-ende; !errors.Is(err, http.ErrServerClosed) {
+		return fmt.Errorf("lokaler Zugang abgebrochen: %w", err)
+	}
+
+	return nil
+}

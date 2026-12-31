@@ -20,8 +20,9 @@ Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
 geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 
 Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und den Rahmen des
-Kommandozeilenprogramms `dsp-analyser` in der Variante Core. Das Programm zeigt bisher
-nur seine Hilfe. Audioanalyse, Bibliothek und Web-GUI liegen nicht vor.
+Kommandozeilenprogramms `dsp-analyser` in den Varianten Core und Full. Core zeigt bisher
+nur seine Hilfe. Full startet auch den geschützten lokalen Webserver, der noch keine
+Seite ausliefert. Audioanalyse und Bibliothek liegen nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.
@@ -32,11 +33,14 @@ nur seine Hilfe. Audioanalyse, Bibliothek und Web-GUI liegen nicht vor.
   Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
   [`go.mod`](go.mod) und golangci-lint nach [`make lint`](harness/sensors/lint.md). Ein
   frischer Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` mit
-  Netzzugang, auch für `make build`, `make test`, `make core-check` und
-  `make lint` allein.
+  Netzzugang, auch für `make build`, `make test`, `make core-check`,
+  `make full-check` und `make lint` allein.
 - `make core-check` baut Core ohne CGO für Linux amd64 und arm64, etwa
   `bin/core/linux-amd64/dsp-analyser`. Ein unbekannter Befehl endet mit Diagnose und
   Exitcode 2.
+- `make full-check` baut Full, etwa `bin/full/linux-amd64/dsp-analyser`. Der Befehl
+  `web` gibt eine lokale Adresse und einen einmaligen Startcode aus und läuft bis Strg+C.
+  Die Seite für den Browser fehlt noch, die Adresse antwortet mit 404.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?
@@ -60,7 +64,7 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
   Akzeptanzkriterien).
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test`, `make core-check` und `make lint`.
+  `make test`, `make core-check`, `make full-check` und `make lint`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 
