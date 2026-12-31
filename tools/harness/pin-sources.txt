@@ -4,3 +4,4 @@
 # Datei. Nur er darf ein `|` enthalten. Dateien loesen an der Repo-Wurzel auf.
 # Jedes Soll `abgeleitet:` im Umgebungs-Inventar braucht hier eine Zeile.
 d-check|d-check.mk|^DCHECK_IMAGE \?= [^[:space:]]+:v([^[:space:]]+)$
+go|go.mod|^go ([^[:space:]]+)$

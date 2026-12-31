@@ -86,11 +86,10 @@ bevor Gates laufen (Grenze und Ausgänge:
 Prüfprotokoll mit Soll und Ist aus. Den Digest von d-check prüft
 `make dcheck-fetch` beim Holen.
 
-**Produktcode.** Das Inventar führt kein Go, und ein Target für Build oder Tests
-besteht nicht. Der erste Produktcode bringt den Go-Pin (Prüfform `exakt`), seine
-Zeile in `tools/harness/pin-sources.txt` und die Targets mit. Eine native
-Bibliothek bringt ihren Pin mit dem Adapter mit, der sie verwendet. Go läuft nur
-über `make`, direkte Aufrufe sperrt der Command-Guard.
+**Go.** Die Pin-Stelle ist die `go`-Direktive in `go.mod`, das Inventar führt den
+Wert mit Prüfform `exakt`. Eine neue Version ändert beide Stellen. Go läuft nur
+über `make build` und `make test`, direkte Aufrufe sperrt der Command-Guard. Eine
+native Bibliothek bringt ihren Pin mit dem Adapter mit, der sie verwendet.
 
 **Falsch:** `go install …` oder ein Paketmanager am Host
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`

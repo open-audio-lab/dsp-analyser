@@ -19,16 +19,18 @@ Anwender, die Audiosignale automatisiert untersuchen.
 Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
 geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 
-Das Repository enthält Spezifikation, Harness und einen Bedienprototyp. Eine
-Implementierung von Bibliothek, CLI oder Web-GUI liegt nicht vor.
+Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und ein
+Go-Modul, das bisher nur einen Test der Umgebung enthält. Eine Implementierung von
+Bibliothek, CLI oder Web-GUI liegt nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.
 - [Bedienprototyp](docs/ui/README.md) herunterladen und offline im Browser
   öffnen. Er berechnet Pegel, Filterung und Spektren lokal, die Chorus-Befunde
   sind Beispieldaten.
-- `make gates` prüft Umgebung, Baseline und Dokumentverweise. Ein frischer Klon
-  braucht vorher einmal `make dcheck-fetch` mit Netzzugang.
+- `make gates` prüft Umgebung, Baseline und Dokumentverweise und führt Build und
+  Tests aus. Voraussetzung ist Go in der Version aus [`go.mod`](go.mod). Ein
+  frischer Klon braucht vorher einmal `make dcheck-fetch` mit Netzzugang.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?
@@ -50,9 +52,8 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
   [`harness/README.md`](harness/README.md) (Source Precedence, Gates).
 - **Verträge:** [`spec/lastenheft.md`](spec/lastenheft.md) (`LH-*`-IDs mit
   Akzeptanzkriterien).
-- **Gates:** `make gates` umfasst `make environment-check`,
-  `make baseline-verify` und `make docs-check-host`. Gates für Produktcode
-  bestehen nicht.
+- **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
+  `make baseline-verify`, `make docs-check-host`, `make build` und `make test`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 

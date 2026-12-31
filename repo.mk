@@ -31,3 +31,13 @@ pin-check: ## Sollwerte der Umgebung gegen Pin-Stellen und Ist halten, Protokoll
 	@DCHECK_CARRIER="$(DCHECK_CARRIER)" bash tools/harness/pin-check.sh
 
 GATE_CHECKS += pin-check
+
+.PHONY: build test
+build: ## Alle Go-Pakete uebersetzen — IN gates
+	@go build ./...
+
+# -count=1 startet die Tests in jedem Lauf, statt ein gespeichertes Ergebnis zu melden.
+test: ## Alle Go-Tests ausfuehren — IN gates
+	@go test -count=1 ./...
+
+GATE_CHECKS += build test

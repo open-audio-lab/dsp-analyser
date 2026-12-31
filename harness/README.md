@@ -56,8 +56,10 @@ Diese Datei dupliziert sie nicht.
 
 | Target | Vertrag | Bindung |
 |---|---|---|
-| `make gates` | Umgebung, Baseline und Doku-Referenzen, danach der Gate-Nachweis | — |
+| `make gates` | Umgebung, Baseline, Doku-Referenzen, Build und Tests, danach der Gate-Nachweis | — |
 | [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
+| `make build` | Alle Go-Pakete lassen sich übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
+| `make test` | Alle Go-Tests bestehen, darunter der Vergleich der laufenden Go-Version mit `go.mod` | `LH-RB-02` |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 
@@ -75,7 +77,7 @@ Werkzeug-Fragmente, den diese Sektion unten verlinkt.
 
 **Aktueller Lauf-Status:** lokal `make gates`; eine CI besteht nicht.
 **Rote Gates:** keine Ausnahme vereinbart, `docs/plan/carveouts/` führt keinen Eintrag.
-**Nicht behauptet:** Build, Test, Lint, Coverage und Architekturprüfung für Go-Code.
+**Nicht behauptet:** Lint, Coverage und Architekturprüfung für Go-Code.
 
 **Targets der Werkzeug-Fragmente:** [`mk/ai-harness-init.md`](mk/ai-harness-init.md)
 — der Teil dieses Index, den `ai-harness-init` bei jedem Lauf neu schreibt;
@@ -91,8 +93,8 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 
 ## Safety and scope boundaries
 
-- Eine Implementierung liegt nicht vor. Zahlenwerte im Lastenheft sind
-  Abnahmeziele, keine gemessenen Leistungen.
+- Produktcode liegt nicht vor, der Go-Code besteht aus Tests der Umgebung.
+  Zahlenwerte im Lastenheft sind Abnahmeziele, keine gemessenen Leistungen.
 - Analyse und Ergebnisbereitstellung funktionieren ohne Netz und ohne
   Cloud-Dienst (`LH-RB-03`).
 - Das Original bleibt unverändert, Bearbeitung erzeugt separate Ergebnisse.

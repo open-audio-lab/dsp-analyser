@@ -20,16 +20,19 @@ want to examine audio signals automatically.
 Rule for this section: it describes what works **now**, not what is planned.
 No claim of success without runnable evidence.
 
-The repository contains the specification, the harness and an interactive
-prototype. There is no implementation of the library, CLI or web GUI yet.
+The repository contains the specification, the harness, an interactive prototype
+and a Go module that so far holds only a test of the environment. There is no
+implementation of the library, CLI or web GUI yet.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.
 - Download the [prototype](docs/ui/README.md) (German) and open it offline in a
   browser. It calculates levels, filtering and spectra locally. The chorus
   findings are sample data.
-- `make gates` checks the environment, the baseline and document references. A
-  fresh clone first needs a single `make dcheck-fetch` with network access.
+- `make gates` checks the environment, the baseline and document references and
+  runs the build and the tests. It requires Go in the version named in
+  [`go.mod`](go.mod). A fresh clone first needs a single `make dcheck-fetch` with
+  network access.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?
@@ -51,9 +54,8 @@ is missing, the result is "undetermined".
   [`harness/README.md`](harness/README.md) (source precedence, gates).
 - **Contracts:** [`spec/lastenheft.md`](spec/lastenheft.md) (requirements with
   `LH-*` IDs and acceptance criteria).
-- **Gates:** `make gates` comprises `make environment-check`,
-  `make baseline-verify` and `make docs-check-host`. There are no gates for
-  product code.
+- **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
+  `make baseline-verify`, `make docs-check-host`, `make build` and `make test`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
 
