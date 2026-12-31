@@ -3,6 +3,9 @@
 # ZUSAGE: Kein Paket fuehrt ein Installationsskript aus, und jedes Paket stammt aus der Registry.
 # Einstellungen des Aufrufers gelten nicht, dafuer sorgt tools/harness/web.sh.
 
+registries:
+  default: https://registry.npmjs.org/
+
 # 14 Tage in Minuten. Ohne ausreichend alte Fassung bricht make web-lock ab.
 minimumReleaseAge: 20160
 minimumReleaseAgeIgnoreMissingTime: false

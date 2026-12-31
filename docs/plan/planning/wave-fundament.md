@@ -44,7 +44,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 einzelnen Slice-DoDs benennen; kann er das nicht, liegt keine Welle vor.
 
 - Alle Slices aus §4 liegen in `done/`.
-- In einem frischen Klon läuft `make gates` grün. Go, Node und npm sind in der gepinnten Version installiert,
+- In einem frischen Klon läuft `make gates` grün. Go, Node und pnpm sind in der gepinnten Version installiert,
   die übrigen gepinnten Werkzeuge und die Pakete der Oberfläche sind über ihre Targets geholt.
 - In diesem Klon färbt je ein absichtlicher Verstoß gegen Importregel, Lint-Profil, Erlaubnisliste von Core und
   Abgleich des Bündels den Lauf rot. Nach der Rücknahme ist er grün.

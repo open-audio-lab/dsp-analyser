@@ -31,9 +31,13 @@ führt beide als optional, weil reiner Go-Code sie nicht braucht. Fehlt eines, b
 | Paket in `package.json` geändert: Lockfile anpassen, dann installieren | `make web-lock web-install` | ja |
 
 - pnpm läuft nur über diese Targets. Seine Einstellungen stehen in
-  `src/adapters/driving/web/ui/pnpm-workspace.yaml`, die des Benutzers gelten nicht.
+  `src/adapters/driving/web/ui/pnpm-workspace.yaml`, die des Benutzers gelten nicht,
+  auch nicht `~/.npmrc`. `overrides` und andere Angaben, die Fassungen ändern, sind dort ein
+  Befund.
 - Kein Paket führt ein Installationsskript aus. Verlangt eines danach, bricht die
   Installation ab.
+- `make web-install` löscht `node_modules` und legt es neu an. Scheitert der Lauf, fehlen die
+  Pakete, und die Prüfungen sind rot.
 - `make web-lock` und `make web-install` lassen nur Fassungen zu, die mindestens 14 Tage
   veröffentlicht sind. Ausnahmen stehen mit genauer Fassung unter `minimumReleaseAgeExclude`.
   Wer ein Paket anhebt, passt sie an oder entfernt sie.

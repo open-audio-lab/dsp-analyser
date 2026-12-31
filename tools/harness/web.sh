@@ -30,9 +30,11 @@ rein() {
 	env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" LC_ALL=C.UTF-8 TZ=UTC CI=1 "$@"
 }
 
-# Ohne eigenes Konfigurationsverzeichnis gelten nur die Einstellungen in pnpm-workspace.yaml.
+# pnpm findet weder sein Konfigurationsverzeichnis noch ~/.npmrc. Damit gelten nur die
+# Einstellungen in pnpm-workspace.yaml.
 paketmanager() {
-	(cd "$ui" && rein PNPM_CONFIG_HOME=/nonexistent/pnpm pnpm install "$@")
+	(cd "$ui" && rein PNPM_CONFIG_HOME=/nonexistent/pnpm PNPM_CONFIG_NPMRC_AUTH_FILE=/nonexistent/npmrc \
+		pnpm install "$@")
 }
 
 werkzeug() {
@@ -56,7 +58,11 @@ install)
 	rein node "$wurzel/tools/harness/web-installation.mjs" --lockfile "$ui" || exit 2
 	# pnpm ueberspringt eine Installation, die es fuer aktuell haelt.
 	rm -rf -- "$ui/node_modules"
-	paketmanager --frozen-lockfile
+	paketmanager --frozen-lockfile || {
+		rm -rf -- "$ui/node_modules"
+		printf 'web: Installation gescheitert, die Pakete fehlen jetzt, Abhilfe: Ursache beheben, dann make web-install\n' >&2
+		exit 2
+	}
 	installation
 	;;
 bundle)

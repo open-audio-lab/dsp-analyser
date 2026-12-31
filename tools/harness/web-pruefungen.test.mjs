@@ -98,10 +98,11 @@ snapshots:
   a@${fassung}: {}
 `;
 const paketdatei = (name, version) => JSON.stringify({ name, version });
-const projekt = (t, { paket = '1.0.0', lock = {}, vermerk = lock, mehr = {} } = {}) => {
+const projekt = (t, { einstellungen = 'hoist: false\n', paket = '1.0.0', lock = {}, vermerk = lock, mehr = {} } = {}) => {
   const dir = ablage(t, {
     'package.json': { devDependencies: { a: paket } },
     'pnpm-lock.yaml': lockfile(lock),
+    'pnpm-workspace.yaml': einstellungen,
     'node_modules/.pnpm/lock.yaml': lockfile(vermerk),
     'node_modules/.pnpm/a@1.0.0/node_modules/a/package.json': paketdatei('a', '1.0.0'),
     'node_modules/.pnpm/@s+c@2.0.0_a@1.0.0/node_modules/@s/c/package.json': paketdatei('@s/c', '2.0.0'),
@@ -118,6 +119,7 @@ test('passende Installation ist ohne Befund', (t) => {
 
 for (const [name, abweichung] of Object.entries({
   'andere Fassung in package.json': { paket: '2.0.0' },
+  'overrides in den Einstellungen': { einstellungen: 'hoist: false\noverrides:\n  a: 2.0.0\n' },
   'fehlende Prüfsumme': { lock: { quelle: 'engines: {}' } },
   'andere Quelle': { lock: { quelle: summe.replace('}', ', tarball: https://example.org/a.tgz}') } },
   'Quelle aus git': { lock: { quelle: 'resolution: {commit: abc, repo: https://example.org/a, type: git}' } },

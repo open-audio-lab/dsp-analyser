@@ -1,7 +1,8 @@
 // web-installation — haelt package.json, Lockfile und installierte Pakete gegeneinander.
 //
 // ZUSAGE: Das Lockfile nennt die direkten Pakete in den Fassungen aus package.json, und jedes
-// Paket darin traegt eine Pruefsumme und keine Quelle ausserhalb der Registry. Ohne --lockfile
+// Paket darin traegt eine Pruefsumme und keine Quelle ausserhalb der Registry. pnpm-workspace.yaml
+// aendert keine Fassungen. Ohne --lockfile
 // stammt die Installation zusaetzlich aus genau diesem Lockfile, jedes Paket liegt in seiner
 // Fassung vor und kein weiteres.
 //
@@ -58,6 +59,10 @@ export function pruefeLockfile(ui) {
   const paket = JSON.parse(lies(ui, 'package.json'));
   const { direkt, pakete } = liesLockfile(lies(ui, 'pnpm-lock.yaml'));
   const befunde = [];
+  const einstellungen = lies(ui, 'pnpm-workspace.yaml');
+  for (const [, , feld] of einstellungen.matchAll(/^(["']?)(overrides|packageExtensions|patchedDependencies|catalogs?|configDependencies)\1:/gm)) {
+    befunde.push(`pnpm-workspace.yaml: ${feld} ist nicht zulaessig, Fassungen stehen in package.json`);
+  }
   if (sortiert({ ...paket.dependencies, ...paket.devDependencies, ...paket.optionalDependencies }) !== sortiert(direkt)) {
     befunde.push('Lockfile passt nicht zu package.json, Abhilfe: make web-lock');
   }
