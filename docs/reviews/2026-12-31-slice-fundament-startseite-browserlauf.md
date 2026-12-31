@@ -1,6 +1,6 @@
 # Browserlauf: Sitzung öffnen in Chromium und Firefox
 
-**Gegenstand:** `slice-fundament-startseite`, Liefer-Punkt 3, Stand `9934575`.
+**Gegenstand:** `slice-fundament-startseite`, Liefer-Punkt 3, Stand `229f19c`.
 **Datum:** 2026-12-31. **Durchgeführt von:** Implementer (Claude), mit einem Skript außerhalb des Repos.
 **Bezug:** [`LH-FA-156`](../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse),
 [`LH-RB-03`](../../spec/lastenheft.md#lh-rb-03--lokale-verarbeitung),

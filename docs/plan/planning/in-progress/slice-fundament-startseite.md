@@ -56,30 +56,30 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Die Ansicht „Sitzung öffnen“ folgt
+- [x] Die Ansicht „Sitzung öffnen“ folgt
   [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui):
   beschriftetes Feld, Einfügen und Absenden mit Enter, bei falschem Code Fokus und Korrekturmeldung. Nach dem
   Neuladen im selben Tab bleibt sie entsperrt, bei ungültigem Token nennt sie den Neustart.
-- [ ] Das gebaute Bündel ist nach [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) eingebettet. Die
+- [x] Das gebaute Bündel ist nach [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) eingebettet. Die
   Go-Tests der Fitness Function laufen in `make gates`, je Regel wird eine Gegenprobe rot. Der Schutz aus
   `slice-fundament-web-sitzung` gilt mit Test auch für die ausgelieferten Dateien. Fehlt eine Pflichtdatei,
   startet der Server nicht. Full lässt sich ohne Node bauen.
-- [ ] Ein Lauf in Chromium und Firefox mit gesperrtem externem Netz ist mit Schritten, Browserversionen und
+- [x] Ein Lauf in Chromium und Firefox mit gesperrtem externem Netz ist mit Schritten, Browserversionen und
   Ergebnis protokolliert, bei 1280 und 360 CSS-Pixeln Breite und nur mit der Tastatur.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md` und `README.de.md` zum Start der Oberfläche, `harness/README.md` §Sensors zu den
+- [x] Doku-Update: `README.md` und `README.de.md` zum Start der Oberfläche, `harness/README.md` §Sensors zu den
   Prüfungen der eingebetteten Dateien.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
   oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine
   Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -130,11 +130,13 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Komponententests laufen in einer nachgebildeten Seite. Das Verhalten im echten Browser ist nur von Hand
-  geprüft, bis der automatische Browsertest entschieden ist — **Ausgang:** offen bis zur Closure
+  geprüft, bis der automatische Browsertest entschieden ist —
+  **Ausgang:** weiter offen, `BEO-GES/browserverhalten-von-hand`
 - Ein Verstoß gegen die Content Security Policy kann in einem Browser sichtbar sein und im anderen nur in der
-  Konsole stehen. Der Browserlauf muss die Konsole auf Meldungen prüfen — **Ausgang:** offen bis zur Closure
+  Konsole stehen. Der Browserlauf muss die Konsole auf Meldungen prüfen — **Ausgang:** entfallen,
+  der Lauf liest die Konsole beider Browser, und eine Gegenprobe zeigt, dass er Verstöße erkennt
 - Chromium liegt auf dem Entwicklungsrechner als Snap vor und kann in seinem Zugriff eingeschränkt sein —
-  **Ausgang:** offen bis zur Closure
+  **Ausgang:** entfallen, der Lauf verwendet die Dateien des Snaps ohne dessen Startprogramm
 
 ## 7. Closure-Notiz
 
@@ -150,7 +152,23 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure nach der Vorlage ausgefüllt.
+- **Was hat funktioniert:** Die Ansicht läuft in Chromium und Firefox ohne Meldung der Content Security Policy. Der
+  Lauf ist als Skript wiederholbar, die Verifikation kam unabhängig zum selben Ergebnis.
+- **Was ging anders als geplant:** Das Review verlangte eine Frist für ausbleibende Antworten und eine Angabe in
+  SPEC-067 und SPEC-117, wie der Start ohne Pflichtressource endet. Das Verhalten nach dem Entsperren bekam einen
+  eigenen Zustand „laden“.
+- **Steering-Loop-Eintrag:** Regel geschärft: Ein Test prüft die Zusage am Einstieg, den das Programm verwendet, nicht
+  an der Hilfsfunktion dahinter. Der Eintrag ist gezählt, nicht verkörpert.
+- **Beobachtungs-Register (`../observations/`):** `BEO-GES/pruefung-laesst-umwege-offen` hat den sechsten Beleg und
+  geht in die Closure der Welle. Neu sind `BEO-GES/browserverhalten-von-hand` und
+  `BEO-GES/probe-trifft-echten-bestand`.
+- **Folge-Slices:** keine neuen. Der automatische Browsertest braucht nach
+  [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) eine eigene ADR vor der nächsten Welle.
+- **Risiken aus §6:** eines weiter offen im Register, zwei entfallen.
+- **Grenze der Prüfung:** Nach der Verifikation änderten sich noch ein Meldungstext und drei Doku-Stellen. Gates und
+  Browserlauf sind danach wiederholt, ein Review dazu gibt es nicht.
+- **Belege:** Reports `2026-12-31-slice-fundament-startseite`, `-r2`, `-browserlauf` und `-verifikation` unter
+  `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
