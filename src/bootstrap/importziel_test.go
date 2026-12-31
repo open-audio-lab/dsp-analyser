@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,6 +17,9 @@ import (
 // ausgenommen nennt die Verzeichnisse, die der Test und a-check nicht lesen. Die Liste
 // entspricht exclude in .a-check.yml, dazu kommt die Ablage von git.
 var ausgenommen = []string{".git", ".harness", ".tmp", ".claude/worktrees"}
+
+// modulzeile ist die einzige Schreibweise der module-Direktive, die der Test liest.
+var modulzeile = regexp.MustCompile(`(?m)^module ([A-Za-z0-9._~/-]+)$`)
 
 // TestImportziel hält jeden projektinternen Import unter src/. Dort liegt jede Go-Datei
 // in einer Schicht, die a-check prüft.
@@ -27,7 +31,7 @@ func TestImportziel(t *testing.T) {
 
 	modul := modulpfad(string(gomod))
 	if modul == "" {
-		t.Fatal("go.mod enthält keine module-Direktive")
+		t.Fatal("go.mod enthält nicht genau eine Zeile der Form `module <pfad>`")
 	}
 
 	dateien, _ := goDateien(t, "../..")
@@ -96,6 +100,26 @@ func TestDateiauswahl(t *testing.T) {
 
 	if ist := relativ(t, wurzel, verweise); !slices.Equal(ist, []string{"src/link"}) {
 		t.Errorf("Verweise: Ist %v", ist)
+	}
+}
+
+func TestModulpfad(t *testing.T) {
+	for gomod, soll := range map[string]string{
+		"module example.org/a\n\ngo 1.2.3\n":     "example.org/a",
+		"module \"example.org/a\"\n":             "",
+		"module `example.org/a`\n":               "",
+		"module (\n\texample.org/a\n)\n":         "",
+		"module (\n\t\"example.org/a\"\n)\n":     "",
+		"module\texample.org/a\n":                "",
+		"module example.org/a // k\n":            "",
+		"module example.org/a\nmodule b.org/c\n": "",
+		"go 1.2.3\n":                             "",
+	} {
+		t.Run(gomod, func(t *testing.T) {
+			if ist := modulpfad(gomod); ist != soll {
+				t.Errorf("Soll %q, Ist %q", soll, ist)
+			}
+		})
 	}
 }
 
@@ -186,16 +210,15 @@ func importzielBefunde(modul string, quelle []byte) []string {
 	return befunde
 }
 
-// modulpfad liefert den Pfad aus der Zeile `module <pfad>` oder eine leere Zeichenkette.
+// modulpfad liefert den Pfad aus der einzigen Zeile `module <pfad>` oder eine leere
+// Zeichenkette. Anführungszeichen und Blockform gelten als nicht lesbar.
 func modulpfad(gomod string) string {
-	for zeile := range strings.Lines(gomod) {
-		felder := strings.Fields(zeile)
-		if len(felder) == 2 && felder[0] == "module" {
-			return felder[1]
-		}
+	treffer := modulzeile.FindAllStringSubmatch(gomod, -1)
+	if len(treffer) != 1 {
+		return ""
 	}
 
-	return ""
+	return treffer[0][1]
 }
 
 func relativ(t *testing.T, wurzel string, pfade []string) []string {

@@ -5,7 +5,7 @@
 Rot heißt: Eine Go-Datei importiert eine Schicht, die ihr
 [`spec/architecture.md`](../../spec/architecture.md) §2 nicht erlaubt, sie
 importiert als Adapter einen anderen Adapter, auch derselben Gruppe, oder sie liegt
-in keiner Schicht. Gemeinsamer Code zweier Adapter gehört in Modell oder Ports. Vorher laufen
+in keiner Schicht. Vorher laufen
 [`make environment-check`](environment-check.md) und
 [`make pin-check`](pin-check.md), auch beim Einzelaufruf.
 
@@ -46,8 +46,8 @@ Erst alle Prüfungen zusammen decken die Regel ab.
 3. **Verdrahtung.** `src/bootstrap` darf jede Schicht importieren. Ob dort Fachlogik
    liegt, prüft das Review.
 4. **Fremde Module und Standardbibliothek.** Geprüft werden nur Importe innerhalb des
-   Projekts. Ein Umweg über `replace` auf ein lokales Verzeichnis in `go.mod` fällt nur
-   im Review auf.
+   Projekts. Ein Umweg über ein lokales Verzeichnis, eingebunden mit `replace` in
+   `go.mod` oder über eine Datei `go.work`, fällt nur im Review auf.
 5. **Aufrufe über Reflexion und Code, der erst beim Bauen entsteht.** Geprüft wird, was
    als Go-Datei im Repo liegt, auch erzeugte Dateien.
 
