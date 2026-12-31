@@ -11,10 +11,10 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 )
 
-// Anhaengen hängt die Samples eines Kanals an ziel an und liefert das Ergebnis wie append. Jeder Wert
-// bleibt genau erhalten.
-func Anhaengen(ziel []float64, block *audio.Block, kanal int) []float64 {
-	for _, wert := range block.Kanal(kanal) {
+// Anhaengen hängt die Samples eines Kanals mit den Indizes [von,bis) an ziel an und liefert das
+// Ergebnis wie append. Jeder Wert bleibt genau erhalten. Indizes gelten wie bei einem Slice.
+func Anhaengen(ziel []float64, block *audio.Block, kanal, von, bis int) []float64 {
+	for _, wert := range block.Kanal(kanal)[von:bis] {
 		ziel = append(ziel, float64(wert))
 	}
 

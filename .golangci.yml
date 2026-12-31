@@ -88,8 +88,7 @@ linters:
     interfacebloat:
       max: 10
 
-    # GRENZE: Der Modulvertrag hat keinen Eintrag, ebenso die Pakete der Vertragstests unter
-    # exclusions.rules. Beide bestehen im Repo nicht.
+    # Der letzte Eintrag nennt den Modulvertrag. Planen und Starten geben ihn zurueck.
     ireturn:
       allow:
         - error
@@ -97,6 +96,7 @@ linters:
         - anon
         - stdlib
         - ^github\.com/open-audio-lab/dsp-analyser/src/hexagon/ports/(driving|driven)(/[^.]+)?\.
+        - ^github\.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul\.(Plan|Instanz)$
 
     maintidx:
       under: 20

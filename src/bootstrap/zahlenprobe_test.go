@@ -28,8 +28,8 @@ func TestZahlenformatGegenproben(t *testing.T) {
 			"type Kopf struct{}\n\nfunc NeuerBlock(k Kopf, s [][]float32) (*Block, error) { return &Block{s}, nil }\n\n" +
 			"func (b *Block) Kanal(i int) []float32 { return b.s[i] }\n",
 		"src/hexagon/model/umwandlung/u.go": "package umwandlung\n\n" + audio + "\n\n" +
-			"func Anhaengen(ziel []float64, block *audio.Block, kanal int) []float64 {\n" +
-			"for _, w := range block.Kanal(kanal) {\nziel = append(ziel, float64(w))\n}\nreturn ziel\n}\n\n" +
+			"func Anhaengen(ziel []float64, block *audio.Block, kanal, von, bis int) []float64 {\n" +
+			"for _, w := range block.Kanal(kanal)[von:bis] {\nziel = append(ziel, float64(w))\n}\nreturn ziel\n}\n\n" +
 			"func Schreiben(block *audio.Block, kanal int, werte []float64) error {\n" +
 			"for i := range werte {\nblock.Kanal(kanal)[i] = float32(werte[i])\n}\nreturn nil\n}\n\n" +
 			"func NeuerBlock(kopf audio.Kopf, werte [][]float64) (*audio.Block, error) {\n" +
@@ -40,7 +40,7 @@ func TestZahlenformatGegenproben(t *testing.T) {
 	for name, fall := range map[string]struct{ pfad, text, soll string }{
 		"nur Block und Umwandlung": {},
 		"Dienst über die Umwandlung": {dienst, audio + "\n" + umwandlung + "\nimport \"slices\"\n\ntype T struct{ zustand []float64 }\n\n" +
-			"func (t *T) F(b *audio.Block) error {\nt.zustand = umwandlung.Anhaengen(t.zustand, b, 0)\n" +
+			"func (t *T) F(b *audio.Block) error {\nt.zustand = umwandlung.Anhaengen(t.zustand, b, 0, 0, 1)\n" +
 			"t.zustand[0] = slices.Max(t.zustand) * 0.5\nreturn umwandlung.Schreiben(b, 0, t.zustand)\n}", ""},
 		"Dienst legt Block an": {dienst, audio + "\n" + umwandlung + "\n\nfunc F(k audio.Kopf, w [][]float64) (*audio.Block, error) {\n" +
 			"return umwandlung.NeuerBlock(k, w)\n}", ""},

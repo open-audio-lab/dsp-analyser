@@ -22,7 +22,7 @@ func (k Kopf) pruefe(frames int) error {
 		return ungueltig("Blocklänge %d liegt nicht in 1 bis %d Frames", frames, LaengsterBlock)
 	}
 
-	if err := k.Ort.pruefe(int64(frames)); err != nil {
+	if err := k.Pruefe(int64(frames)); err != nil {
 		return err
 	}
 
@@ -117,6 +117,9 @@ func (b *Block) Kopf() Kopf {
 	return k
 }
 
+// Ort liefert Strom, Abschnitt und Beginn des Blocks.
+func (b *Block) Ort() Ort { return b.kopf.Ort }
+
 // Kanaele liefert die Kanalzahl.
 func (b *Block) Kanaele() int { return len(b.samples) }
 
@@ -145,7 +148,7 @@ func NeueLuecke(ort Ort, dauer int64) (Luecke, error) {
 		return Luecke{}, ungueltig("Dauer der Lücke %d ist kleiner als ein Frame", dauer)
 	}
 
-	if err := ort.pruefe(dauer); err != nil {
+	if err := ort.Pruefe(dauer); err != nil {
 		return Luecke{}, err
 	}
 

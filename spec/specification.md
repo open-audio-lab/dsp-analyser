@@ -10229,6 +10229,8 @@ Die ersten 1024 Frames enthalten 256 Wiederholungen von (−16384, 0, 16384, 0).
 **Fenster.** Der Auftrag verwendet je Kanal ein rechteckiges Pegelfenster. Das erste beginnt bei Frame 0.
 Der Hop bestimmt den nächsten Beginn. Die Blockaufteilung des Decoders beeinflusst keine Fenstergrenze.
 Bei EOF entsteht je angefangenem Fenster mit mindestens einem echten Frame eine endgültige Messung.
+Vor einer Lücke verfallen angefangene Fenster, das nächste beginnt am Ende der Lücke. Ein Abbruch liefert
+angefangene Fenster als nicht endgültige Messungen. Vorgaben und Grenzen der Fenster stehen in SPEC-121.
 Die Ausgabe ordnet zuerst nach Fensterbeginn und dann nach Kanalindex ab null. Für diesen Auftrag entstehen
 genau zwei Messungen und ein Abschluss. Ein WAV mit leerem Datenbereich liefert nur den Abschluss [0,0).
 
@@ -12026,6 +12028,7 @@ ganzen Lauf unverändert.
 | SPEC-107 | Filterauswahl    | Restfehler höchstens 3 · 10⁻³, Zulassung bis zum Doppelten des kleinsten Fehlers, mindestens 10⁻⁸, sechs verfeinerte Einträge, höchstens 248 Auswertungen vor der Gegenprobe | LH-FA-87 und LH-QA-51 |
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
 | SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Lücke bis zehn Abschnitte, Abstand 10 dB, RT60 ab 0,1 s, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
+| SPEC-121 | Pegelfenster | Fenster und Hop je 1024 Frames, jeweils 1 bis 192 000 Frames, Fenster höchstens das 64-Fache des Hops | LH-FA-04, Blocklänge aus SPEC-005, längstes Fenster 1 s bei 192 kHz, begrenzter Aufwand je Frame |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -12116,3 +12119,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-30 | Builds in geprüfter Umgebung nach LH-RB-02 in SPEC-023 und SPEC-034, Grenzen des Messlaufs nach LH-QA-11 in SPEC-029, Prüfung der Sollwerte in SPEC-112. |
 | 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. Befehlswahl der CLI in SPEC-022, Bau und Umfang von Core in SPEC-116. Zugang und Exitcodes des Web-Starts in SPEC-067 und SPEC-117, Bau von Full in SPEC-118, Prüfung der Web-Oberfläche in SPEC-119 und im Browser in SPEC-120. |
 | 2026-12-31 | Prüfprofil der Umgebung nach LH-QA-78 in SPEC-034 und SPEC-042. Zahlenformat im Kern in SPEC-113, Bauangaben der Programme in SPEC-116 und SPEC-118, Laufzeit in Bruchteilen und getrennte Puffer in SPEC-002. |
+| 2026-12-31 | Vorgaben und Grenzen der Pegelfenster in SPEC-121, Fenster an Lücke und Abbruch in SPEC-050. |

@@ -1,0 +1,112 @@
+// Package vertrag enthält den Vertragstest für Analysemodule zu den Operationen aus SPEC-033. Jedes
+// Modul ruft Pruefe aus seiner Testdatei auf, nur Testdateien importieren dieses Paket (ADR-0005).
+//
+// GRENZE: Der Test kennt nur samplefähige Module ohne Abhängigkeiten. Ob Messwerte fachlich stimmen,
+// prüft das Modul selbst.
+package vertrag
+
+import (
+	"errors"
+	"fmt"
+	"reflect"
+	"testing"
+
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
+)
+
+// Probe nennt den Eingang und die Werte, mit denen das Modul geprüft wird. Fehlende Werte ergänzt
+// das Modul um seine Vorgaben.
+type Probe struct {
+	Eingang modul.Eingang
+	Werte   map[string]float64
+}
+
+// Pruefe meldet jeden Befund als Testfehler.
+func Pruefe(t testing.TB, m modul.Modul, probe Probe) {
+	t.Helper()
+
+	for _, befund := range Befunde(m, probe) {
+		t.Error(befund)
+	}
+}
+
+// Befunde liefert je Verstoß eine Zeile, die mit der Operation beginnt.
+func Befunde(m modul.Modul, probe Probe) []string {
+	p := &pruefer{modul: m, probe: probe}
+
+	p.fall("Profil", p.profil)
+	p.fall("Planen", p.planen)
+
+	if p.plan == nil {
+		return append(p.befunde, "Planen: kein Plan, die übrigen Operationen sind nicht geprüft")
+	}
+
+	p.fall("Starten", p.starten)
+	p.fall("Verarbeiten", p.verarbeiten)
+	p.fall("Lücke", p.luecke)
+	p.fall("Abschließen", p.abschliessen)
+	p.fall("Abbrechen", p.abbrechen)
+	p.fall("Zurücksetzen", p.zuruecksetzen)
+	p.fall("Gleichzeitig", p.gleichzeitig)
+
+	return p.befunde
+}
+
+type pruefer struct {
+	modul     modul.Modul
+	probe     Probe
+	plan      modul.Plan
+	operation string
+	befunde   []string
+}
+
+// fall führt eine Prüfung aus. Ein Abbruch des Moduls ist ein Befund.
+func (p *pruefer) fall(operation string, pruefung func()) {
+	p.operation = operation
+
+	defer func() {
+		if grund := recover(); grund != nil {
+			p.melde("Modul bricht ab: %v", grund)
+		}
+	}()
+
+	pruefung()
+}
+
+func (p *pruefer) melde(form string, werte ...any) {
+	p.befunde = append(p.befunde, p.operation+": "+fmt.Sprintf(form, werte...))
+}
+
+func (p *pruefer) gleich(was string, soll, ist any) {
+	if !reflect.DeepEqual(soll, ist) {
+		p.melde("%s: Soll %+v, Ist %+v", was, soll, ist)
+	}
+}
+
+// eingabefehler, zustandsfehler und keinFehler verlangen die Fehlerart eines Aufrufs.
+func (p *pruefer) eingabefehler(was string, err error) {
+	if f := new(audio.Eingabefehler); !errors.As(err, f) {
+		p.melde("%s: Soll Eingabefehler, Ist %v", was, err)
+	}
+}
+
+func (p *pruefer) zustandsfehler(was string, err error) {
+	if f := new(modul.Zustandsfehler); !errors.As(err, f) {
+		p.melde("%s: Soll Zustandsfehler, Ist %v", was, err)
+	}
+}
+
+func (p *pruefer) keinFehler(was string, err error) {
+	if err != nil {
+		p.melde("%s: %v", was, err)
+	}
+}
+
+func (p *pruefer) ohneAusgabe(was string, ausgaben []modul.Ausgabe, err error) {
+	p.keinFehler(was, err)
+
+	if len(ausgaben) > 0 {
+		p.melde("%s liefert Ausgaben: %+v", was, ausgaben)
+	}
+}

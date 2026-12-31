@@ -1,0 +1,247 @@
+package vertrag_test
+
+import (
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul/vertrag"
+)
+
+// zaehler zählt Frames nach SPEC-059. Fehler nennt den eingebauten Verstoß, leer heißt keiner.
+type zaehler struct{ fehler string }
+
+func (z zaehler) Profil() modul.Profil {
+	p := modul.Profil{
+		Kennung: "counter", Version: "1",
+		Anschluesse: []modul.Anschluss{
+			{Name: "audio", Richtung: modul.Eingehend, Einheit: "FS"},
+			{Name: "count", Richtung: modul.Ausgehend, Einheit: "frames"},
+		},
+		Parameter:    []modul.Parameter{{Schluessel: "scale", Einheit: "1", Vorgabe: 1, Kleinster: 1, Groesster: 4}},
+		Kanaele:      modul.Bereich{Kleinster: 1, Groesster: 8},
+		Raten:        modul.Bereich{Kleinster: 8_000, Groesster: 192_000},
+		Samplefaehig: true,
+	}
+
+	if z.fehler == "ohne Version" {
+		p.Version = ""
+	}
+
+	if z.fehler == "ohne Einheit" {
+		p.Parameter[0].Einheit = ""
+	}
+
+	return p
+}
+
+func (z zaehler) Planen(eingang modul.Eingang, werte map[string]float64) (modul.Plan, error) {
+	wirksam, err := z.Profil().Binde(eingang, werte)
+	if err != nil && z.fehler != "plant alles" {
+		return nil, err
+	}
+
+	return &plan{z.fehler, eingang, wirksam, &lauf{}}, nil
+}
+
+type plan struct {
+	fehler  string
+	eingang modul.Eingang
+	werte   map[string]float64
+	geteilt *lauf
+}
+
+func (p *plan) Angaben() modul.Angaben {
+	werte := map[string]float64{"scale": p.werte["scale"]}
+	if p.fehler == "Werte offen" {
+		werte = p.werte
+	}
+
+	return modul.Angaben{Eingang: p.eingang, Werte: werte}
+}
+
+func (p *plan) Starten(ort audio.Ort) (modul.Instanz, error) {
+	l := &lauf{fehler: p.fehler, eingang: p.eingang}
+	if p.fehler == "geteilte Instanz" {
+		l = p.geteilt
+		l.eingang = p.eingang
+	}
+
+	if err := l.Zuruecksetzen(ort); err != nil && p.fehler != "startet überall" {
+		return nil, err
+	}
+
+	return l, nil
+}
+
+type lauf struct {
+	fehler   string
+	eingang  modul.Eingang
+	verlauf  modul.Verlauf
+	start    int64
+	frames   int64
+	pausiert bool
+}
+
+func (l *lauf) Verarbeiten(block *audio.Block, ab int) (modul.Fortschritt, error) {
+	frei, err := l.verlauf.Angebot(block, ab)
+
+	switch {
+	case err != nil && l.fehler == "nimmt jeden Block":
+		return modul.Fortschritt{Verbraucht: 1}, nil
+	case err != nil:
+		return modul.Fortschritt{}, err
+	case l.fehler == "Abbruch des Programms":
+		panic("Fehler im Modul")
+	case l.fehler == "ohne Fortschritt":
+		return modul.Fortschritt{}, nil
+	case l.fehler == "wartet immer":
+		return modul.Fortschritt{Bedarf: modul.Bedarf{Grund: "Eingang fehlt"}}, nil
+	case l.fehler == "wartet einmal" && !l.pausiert:
+		l.pausiert = true
+
+		return modul.Fortschritt{Bedarf: modul.Bedarf{Grund: "Ausgabe blockiert"}}, nil
+	case l.fehler == "verbraucht zu viel":
+		return modul.Fortschritt{Verbraucht: frei + 1}, nil
+	case l.fehler == "zählt Blöcke":
+		l.frames++
+	case l.fehler == "ändert Samples":
+		block.Kanal(0)[ab] = 0.125
+	}
+
+	l.pausiert = false
+
+	// Weniger als angeboten, damit der Rest erneut kommt.
+	frames := min(frei, 100)
+	l.verlauf.Weiter(frames)
+	l.frames += int64(frames)
+
+	return modul.Fortschritt{Verbraucht: frames}, nil
+}
+
+func (l *lauf) stand(vorbehalt string) modul.Ausgabe {
+	ende := l.verlauf.Position()
+	if l.fehler == "Intervall zu lang" {
+		ende++
+	}
+
+	return modul.Ausgabe{
+		Ereignis: strconv.FormatInt(l.start, 10), Art: modul.ArtMessung,
+		Start: l.start, Ende: ende, Kanal: modul.OhneKanal,
+		Werte: []modul.Messwert{modul.Gueltig("frames", "frames", float64(l.frames))}, Vorbehalt: vorbehalt,
+	}
+}
+
+func (l *lauf) Luecke(luecke audio.Luecke) ([]modul.Ausgabe, error) {
+	vorher := l.stand("")
+
+	start := l.verlauf.Position()
+	if err := l.verlauf.Ueberspringe(luecke); err != nil {
+		return nil, err
+	}
+
+	if l.fehler == "zählt über die Lücke" {
+		vorher.Werte = nil
+	} else {
+		l.frames = 0
+	}
+
+	l.start = l.verlauf.Position()
+
+	if l.fehler == "Lücke nicht markiert" {
+		return []modul.Ausgabe{vorher}, nil
+	}
+
+	return []modul.Ausgabe{vorher, {
+		Ereignis: "gap", Art: modul.ArtLuecke, Start: start, Ende: l.start, Kanal: modul.OhneKanal,
+	}}, nil
+}
+
+func (l *lauf) Abschliessen() ([]modul.Ausgabe, error) {
+	if !l.verlauf.Beende() && l.fehler != "schließt mehrfach" {
+		return nil, nil
+	}
+
+	if l.fehler == "Abschluss vorläufig" {
+		return []modul.Ausgabe{l.stand("vorläufig")}, nil
+	}
+
+	return []modul.Ausgabe{l.stand("")}, nil
+}
+
+func (l *lauf) Abbrechen(grund string, position int64) ([]modul.Ausgabe, error) {
+	if l.fehler == "bricht überall ab" {
+		position = l.verlauf.Position()
+	}
+
+	aktiv, err := l.verlauf.BrichAb(grund, position)
+	if err != nil || !aktiv {
+		return nil, err
+	}
+
+	if l.fehler == "Abbruch ohne Vorbehalt" {
+		grund = ""
+	}
+
+	return []modul.Ausgabe{l.stand(grund)}, nil
+}
+
+func (l *lauf) Zuruecksetzen(ort audio.Ort) error {
+	verlauf, err := modul.NeuerVerlauf(l.eingang, ort)
+	if err != nil {
+		return err
+	}
+
+	if l.fehler != "Rest nach Reset" {
+		l.frames = 0
+	}
+
+	l.verlauf, l.start = verlauf, ort.Start
+
+	return nil
+}
+
+func probe() vertrag.Probe { return vertrag.Probe{Eingang: modul.Eingang{Rate: 48_000, Kanaele: 2}} }
+
+// TestZaehler belegt, dass der Vertrag auch zu einem Modul passt, das nur am Ende misst.
+func TestZaehler(t *testing.T) {
+	vertrag.Pruefe(t, zaehler{}, probe())
+	vertrag.Pruefe(t, zaehler{"wartet einmal"}, probe())
+}
+
+// TestVerstoesse verlangt je eingebautem Verstoß einen Befund zur genannten Operation.
+func TestVerstoesse(t *testing.T) {
+	for fehler, soll := range map[string]string{
+		"ohne Version":           "Profil: Kennung oder Version fehlt",
+		"ohne Einheit":           "Profil: Parameter ohne Einheit",
+		"plant alles":            "Planen: ",
+		"Werte offen":            "Planen: Werte nach Änderung der Rückgabe",
+		"startet überall":        "Starten: ungültiger Ort",
+		"geteilte Instanz":       "Gleichzeitig: ",
+		"Abbruch des Programms":  "Verarbeiten: Modul bricht ab",
+		"ohne Fortschritt":       "Verarbeiten: null Fortschritt ohne Grund",
+		"wartet immer":           "Verarbeiten: zweimal null Fortschritt",
+		"verbraucht zu viel":     "Verarbeiten: verbraucht ",
+		"zählt Blöcke":           "Verarbeiten: andere Blocklängen",
+		"ändert Samples":         "Verarbeiten: Samples des Blocks",
+		"nimmt jeden Block":      "Verarbeiten: Position übersprungen",
+		"zählt über die Lücke":   "Lücke: Ausgaben nach der Lücke",
+		"Lücke nicht markiert":   "Lücke: Intervall ",
+		"schließt mehrfach":      "Abschließen: erneuter Abschluss",
+		"Abschluss vorläufig":    "Abschließen: Abschluss mit Vorbehalt",
+		"Intervall zu lang":      "Abschließen: Intervall liegt nicht",
+		"Abbruch ohne Vorbehalt": "Abbrechen: Teilstand ohne Grund",
+		"bricht überall ab":      "Abbrechen: Abbruch an falscher Position",
+		"Rest nach Reset":        "Zurücksetzen: ",
+	} {
+		t.Run(fehler, func(t *testing.T) {
+			befunde := vertrag.Befunde(zaehler{fehler}, probe())
+			if !slices.ContainsFunc(befunde, func(b string) bool { return strings.HasPrefix(b, soll) }) {
+				t.Errorf("Soll %q, Ist %q", soll, befunde)
+			}
+		})
+	}
+}

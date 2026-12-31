@@ -33,7 +33,7 @@ func blockhalter() []string {
 // angebot nennt jeden Namen, den die Umwandlung nach außen anbietet, mit seiner Signatur.
 func angebot() map[string]string {
 	return map[string]string{
-		"Anhaengen":  "func(ziel []float64, block *audio.Block, kanal int) []float64",
+		"Anhaengen":  "func(ziel []float64, block *audio.Block, kanal int, von int, bis int) []float64",
 		"Schreiben":  "func(block *audio.Block, kanal int, werte []float64) error",
 		"NeuerBlock": "func(kopf audio.Kopf, werte [][]float64) (*audio.Block, error)",
 	}

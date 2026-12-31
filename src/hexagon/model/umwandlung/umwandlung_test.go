@@ -33,7 +33,11 @@ func TestHinUndZurueck(t *testing.T) {
 		math.MaxFloat32, -math.MaxFloat32, math.SmallestNonzeroFloat32,
 	}
 
-	kern := umwandlung.Anhaengen([]float64{7}, block(t, make([]float32, len(werte)), werte), 1)
+	quelle := block(t, make([]float32, len(werte)), werte)
+
+	kern := umwandlung.Anhaengen([]float64{7}, quelle, 1, 0, 4)
+	kern = umwandlung.Anhaengen(kern, quelle, 1, 4, len(werte))
+
 	if len(kern) != len(werte)+1 || kern[0] != 7 {
 		t.Fatalf("Ist %v", kern)
 	}

@@ -106,7 +106,7 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 ## Safety and scope boundaries
 
 - Der Produktcode umfasst den Rahmen der Kommandozeile und den lokalen Webzugang mit der Ansicht
-  „Sitzung öffnen“, keine Audioanalyse.
+  „Sitzung öffnen“. Die Pegelmessung besteht als Modul im Kern, kein Programm ruft sie auf.
   Zahlenwerte im Lastenheft sind Abnahmeziele, keine gemessenen Leistungen.
 - Analyse und Ergebnisbereitstellung funktionieren ohne Netz und ohne
   Cloud-Dienst (`LH-RB-03`).
