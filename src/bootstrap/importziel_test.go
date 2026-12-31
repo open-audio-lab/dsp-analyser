@@ -66,6 +66,7 @@ func TestDateiauswahl(t *testing.T) {
 		".harness/x.go",
 		".tmp/x.go",
 		".claude/worktrees/x/x.go",
+		"src/adapters/driving/web/ui/node_modules/x/x.go",
 		"src/m/text.txt",
 	} {
 		ziel := filepath.Join(wurzel, pfad)
@@ -144,7 +145,9 @@ func TestImportzielBefunde(t *testing.T) {
 // ausgenommen nennt die Verzeichnisse, die der Test und a-check nicht lesen. Die Liste
 // entspricht exclude in .a-check.yml, dazu kommt die Ablage von git.
 func ausgenommen(verzeichnis string) bool {
-	return slices.Contains([]string{".git", ".harness", ".tmp", ".claude/worktrees"}, verzeichnis)
+	return slices.Contains([]string{
+		".git", ".harness", ".tmp", ".claude/worktrees", "src/adapters/driving/web/ui/node_modules",
+	}, verzeichnis)
 }
 
 // goDateien liefert alle Go-Dateien unter wurzel außerhalb der ausgenommenen

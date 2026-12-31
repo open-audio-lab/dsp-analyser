@@ -31,10 +31,13 @@ Seite ausliefert. Audioanalyse und Bibliothek liegen nicht vor.
   sind Beispieldaten.
 - `make gates` prüft Umgebung, Baseline, Dokumentverweise, Importregeln und
   Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
-  [`go.mod`](go.mod) und golangci-lint nach [`make lint`](harness/sensors/lint.md). Ein
-  frischer Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` mit
-  Netzzugang, auch für `make build`, `make test`, `make core-check`,
-  `make full-check` und `make lint` allein.
+  [`go.mod`](go.mod), golangci-lint nach [`make lint`](harness/sensors/lint.md) sowie
+  Node und npm in den Versionen aus [`web.mk`](web.mk). Ein frischer Klon braucht vorher
+  einmal `make dcheck-fetch acheck-fetch` und danach `make web-install`, beides mit
+  Netzzugang. Für `make build`, `make test`, `make core-check`, `make full-check` und
+  `make lint` allein genügt der erste Aufruf, Node ist dafür nicht nötig.
+- `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Bisher
+  zeigt sie nur den Namen des Programms und ist noch nicht eingebunden.
 - `make core-check` baut Core ohne CGO für Linux amd64 und arm64, etwa
   `bin/core/linux-amd64/dsp-analyser`. Ein unbekannter Befehl endet mit Diagnose und
   Exitcode 2.
@@ -64,7 +67,8 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
   Akzeptanzkriterien).
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test`, `make core-check`, `make full-check` und `make lint`.
+  `make test`, `make core-check`, `make full-check`, `make lint`,
+  `make web-check` und `make web-bundle-check`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 

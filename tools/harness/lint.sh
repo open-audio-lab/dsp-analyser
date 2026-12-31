@@ -39,7 +39,8 @@ fi
 muster='//[/[:space:]]*(nolint([^[:alnum:]_-]|$)|revive:(disable|enable)|(gocyclo|gocognit|iface):ignore|lint:(file-)?ignore|permit:|@contextcheck)'
 muster+='|/[/*]line[[:space:]]|(code generated|created by cgo).*do not edit'
 
-liste="$(find . \( -path ./.git -o -path ./.harness -o -path ./.tmp -o -path ./.claude/worktrees \) -prune \
+liste="$(find . \( -path ./.git -o -path ./.harness -o -path ./.tmp -o -path ./.claude/worktrees \
+	-o -path ./src/adapters/driving/web/ui/node_modules \) -prune \
 	-o \( -type f -o -type l \) -name '*.go' -print)" || exit 2
 if [ -n "$liste" ]; then
 	mapfile -t dateien <<<"$liste"

@@ -1,0 +1,14 @@
+{
+  "name": "dsp-analyser-web",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "jsdom": "31.3.0",
+    "svelte": "5.64.0",
+    "svelte-check": "4.8.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

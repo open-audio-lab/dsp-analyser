@@ -32,11 +32,14 @@ does not deliver a page yet. There is no audio analysis or library.
   findings are sample data.
 - `make gates` checks the environment, the baseline, document references,
   import rules and the lint profile and runs the build and the tests. It requires Go in the
-  version named in [`go.mod`](go.mod) and golangci-lint as described for
-  [`make lint`](harness/sensors/lint.md) (German). A fresh clone first needs a single
-  `make dcheck-fetch acheck-fetch` with network access, also for
-  `make build`, `make test`, `make core-check`, `make full-check` and `make lint` on
-  their own.
+  version named in [`go.mod`](go.mod), golangci-lint as described for
+  [`make lint`](harness/sensors/lint.md) (German), and Node and npm in the versions named
+  in [`web.mk`](web.mk). A fresh clone first needs a single `make dcheck-fetch acheck-fetch`
+  and then `make web-install`, both with network access. For `make build`, `make test`,
+  `make core-check`, `make full-check` and `make lint` on their own the first call is
+  enough and Node is not required.
+- `make web-bundle` rebuilds the [web interface](harness/sensors/web-check.md) (German). So
+  far it only shows the name of the program and is not yet connected.
 - `make core-check` builds Core without CGO for Linux amd64 and arm64, for example
   `bin/core/linux-amd64/dsp-analyser`. An unknown command ends with a diagnosis and
   exit code 2.
@@ -66,7 +69,8 @@ is missing, the result is "undetermined".
   `LH-*` IDs and acceptance criteria).
 - **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test`, `make core-check`, `make full-check` and `make lint`.
+  `make test`, `make core-check`, `make full-check`, `make lint`,
+  `make web-check` and `make web-bundle-check`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
 

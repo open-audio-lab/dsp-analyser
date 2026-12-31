@@ -11,8 +11,8 @@
 version: 1
 languages:
   go: ["**/*.go"]
-# Ablagen der Werkzeuge, wie in .d-check.yml. Dieselbe Liste fuehrt src/bootstrap/importziel_test.go.
-exclude: [".harness/**", ".tmp/**", ".claude/worktrees/**"]
+# Ablagen der Werkzeuge und installierte Pakete, wie in .d-check.yml. Dieselbe Liste fuehrt src/bootstrap/importziel_test.go.
+exclude: [".harness/**", ".tmp/**", ".claude/worktrees/**", "src/adapters/driving/web/ui/node_modules/**"]
 coverage: fail
 
 layers:

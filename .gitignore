@@ -1,2 +1,4 @@
 # Gebaute Programme aus make core-check und make full-check.
 /bin/
+# Installierte Pakete der Web-Oberflaeche aus make web-install.
+/src/adapters/driving/web/ui/node_modules/

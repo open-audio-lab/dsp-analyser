@@ -32,6 +32,7 @@ export PATH := $(CURDIR)/.harness/state/bin:$(PATH)
 
 include a-check.mk
 include golangci-lint.mk
+include web.mk
 
 .PHONY: pin-check
 pin-check: ## Sollwerte der Umgebung gegen Pin-Stellen und Ist halten, Protokoll ausgeben — IN gates
@@ -67,3 +68,5 @@ GATE_CHECKS += full-check
 GATE_CHECKS += arch-check
 
 GATE_CHECKS += lint
+
+GATE_CHECKS += web-check web-bundle-check

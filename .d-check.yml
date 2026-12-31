@@ -17,7 +17,8 @@ scan:
   # dieses Repo nicht schreibt) und .harness/skills/ (die Reviewer-Skills; sie gehoeren nach dem
   # Bootstrap dem Repo und bleiben trotzdem ungeprueft, ein Verweis darin faellt keinem Modul
   # auf). Daneben liegen dort das Sprachskelett-Staging und der Zustands-Bereich .harness/state/.
-  ignore: ["**/*.template.md", ".tmp/**", ".claude/worktrees/**", ".harness/**"]
+  # src/adapters/driving/web/ui/node_modules/**: installierte Pakete der Web-Oberflaeche, fremder Text.
+  ignore: ["**/*.template.md", ".tmp/**", ".claude/worktrees/**", ".harness/**", "src/adapters/driving/web/ui/node_modules/**"]
 modules:
   [
     links,
