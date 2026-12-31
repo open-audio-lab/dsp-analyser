@@ -17,7 +17,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 
 **Berührte Spec-Stellen:** SPEC-112 (Spezifikation §7)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard mit Claude, Zweig `slice-fundament-geruest`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
