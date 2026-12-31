@@ -48,6 +48,10 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 - Dateianalyse über die Kommandozeile — geplant in `wave-auftrag-im-browser` zusammen mit dem Vergleich zwischen CLI
   und Browser.
 - Umrechnung der Abtastrate — die Pegelmessung arbeitet mit der Rate der Datei.
+- Dateien mit drei bis acht Kanälen —
+  [`LH-FA-27`](../../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag) führt sie als Soll. Der
+  Leser lehnt sie mit [`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder) und der
+  Kanalzahl ab.
 
 ## 2. Definition of Done
 
@@ -60,8 +64,9 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 - [ ] Der Leser verarbeitet den Mindestumfang für WAV aus
   [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate): PCM mit 16, 24 und 32 Bit sowie Float32,
-  Mono und Stereo, bei 8, 16, 44,1, 48, 96 und 192 kHz. Er besteht den Vertragstest des Ports, und die Referenzdatei
-  ergibt die Werte aus
+  Mono und Stereo, auch mit dem Formatfeld WAVE Extensible nach
+  [`SPEC-089`](../../../../spec/specification.md#6-externe-verträge), bei 8, 16, 44,1, 48, 96 und 192 kHz. Er besteht
+  den Vertragstest des Ports, und die Referenzdatei ergibt die Werte aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl).
 - [ ] Vor dem Lesen der Samples gelten die Grenzen für Größe, Kanäle und Rate aus
   [`SPEC-026`](../../../../spec/specification.md#spec-026--betriebsgrenzen) und
@@ -131,8 +136,7 @@ dasteht.
 
 - Ein manipulierter Header löst eine große Reservierung oder eine lange Schleife aus — **Ausgang:** offen bis zur
   Closure
-- WAV-Varianten mit zusätzlichen Abschnitten oder erweitertem Formatfeld werden zu Unrecht abgelehnt — **Ausgang:**
-  offen bis zur Closure
+- WAV-Varianten mit zusätzlichen Abschnitten werden zu Unrecht abgelehnt — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 

@@ -1,4 +1,4 @@
-# Slice slice-pegel-auftrag: Datei über den Webzugang analysieren
+# Slice slice-pegel-auftrag: Datei über den Webzugang einreichen
 
 **Lifecycle:** Der Zustand dieses Slice ist das Verzeichnis, in dem diese
 Datei liegt — eines von `open/`, `next/`, `in-progress/`, `done/`. Er
@@ -17,12 +17,10 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0002](../../adr/0002-trennung-von-core-und-full.md)
 
 **Berührte Spec-Stellen:** [`SPEC-011`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
-[`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
-[`SPEC-014`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
 [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl),
 [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port),
-[`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156),
-[`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) · ARC-019 (Architektur §1)
+[`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156) ·
+ARC-019 (Architektur §1)
 
 **Verantwortlich:** —
 
@@ -39,11 +37,13 @@ des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
 Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
 zusammen mit der Begründungs-Pflicht je Punkt.
 
-**Ziel:** Eine angemeldete Browsersitzung kann über die lokale API eine WAV-Datei analysieren lassen und das Ergebnis
-abholen.
+**Ziel:** Eine angemeldete Browsersitzung reicht über die lokale API eine WAV-Datei ein und startet genau eine
+Messung.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
+- Status und Ergebnis unter `/api/jobs/{id}` — übernimmt `slice-pegel-abruf`. Hier prüft der Test den Lauf über den
+  Port.
 - Ereignisstrom unter `/events` — geplant in `wave-auftrag-im-browser`. Bis dahin fragt die Ansicht den Status ab.
 - Abbruch durch den Nutzer unter `/cancel` — ebenfalls dort. Das Programmende mit Strg+C bricht einen Lauf schon hier
   ab.
@@ -60,17 +60,13 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] `GET /api/modules`, `GET /api/jobs`, `POST /api/jobs`, `GET /api/jobs/{id}` und `GET /api/jobs/{id}/result`
-  folgen
+- [ ] `GET /api/jobs` und `POST /api/jobs` folgen
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156).
-  Der Referenzauftrag liefert die Werte aus
-  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl). Eine
-  wiederholte Startnummer erzeugt auch bei gleichzeitigen Anfragen keinen zweiten Lauf.
+  Der Referenzauftrag aus
+  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) startet
+  genau einen Lauf. Eine wiederholte Startnummer erzeugt auch bei gleichzeitigen Anfragen keinen zweiten Lauf.
 - [ ] Vor der Annahme enden ohne Kernstart: fehlende Sitzung (401), fremde Herkunft (403), fehlendes Feld (400),
-  ungültiges Profil oder Medium (422), zu große Datei (413), falsche oder belegte Startnummer (409). Nach der Annahme
-  stimmen: unbekannter Auftrag (404), laufender Auftrag (409), Teilstand (200), erreichte Ablagegrenze
-  ([`SPEC-014`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) und Decoderfehler
-  ([`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) im Status.
+  ungültiges Profil oder Medium (422), zu große Datei (413), falsche oder belegte Startnummer (409).
 - [ ] Strg+C während Upload und Messung bricht die Arbeit ab, entfernt die Dateien und endet mit Exitcode 0. Nach der
   letzten Nutzung ist die Eingabedatei auch im laufenden Programm entfernt.
 
@@ -111,8 +107,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Start und Abfrage passen nicht in eine Review-Sitzung. Dann
-  werden Status und Ergebnis ein eigener Slice.
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Annahme und Programmende passen nicht in eine
+  Review-Sitzung. Dann wird das Aufräumen beim Programmende ein eigener Slice.
 - `in-progress` → `open` (blockiert): Eine Lücke in
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156)
   verlangt eine Entscheidung des Auftraggebers.
@@ -133,7 +129,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Zwei gleichzeitige Starts belegen denselben Platz — **Ausgang:** offen bis zur Closure
-- Ein großes Ergebnis wird als eine Antwort im Speicher aufgebaut — **Ausgang:** offen bis zur Closure
+- Die Messung startet, bevor die Datei vollständig geprüft ist — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 

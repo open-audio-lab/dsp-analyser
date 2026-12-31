@@ -57,8 +57,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
   Bildspalte, zeigt sie Minimum und Maximum, damit keine Spitze verschwindet.
 - [ ] Der Cursor nennt Frame, Zeit und Werte und folgt Maus, Pfeiltasten, Pos1 und Ende. Stille und Lücken erscheinen
   mit Grund und nicht als Zahl in dBFS.
-- [ ] Der Browsertest prüft die Referenzdatei, eine einzelne Spitze in einer langen Aufnahme, Größenänderung und
-  Tastatur in beiden Browsern und Breiten.
+- [ ] Der Browsertest prüft die Referenzdatei, eine leere Datei, eine einzelne Spitze in einer langen Aufnahme,
+  Größenänderung und Tastatur in beiden Browsern und Breiten.
 
 ### Abnahme und Closure
 

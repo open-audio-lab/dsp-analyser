@@ -56,7 +56,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Der Driven Port „Audio lesen“ liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler nach
+- [ ] Öffnen liefert das Quellprofil mit Rate, Kanälen und Länge, falls bekannt. ARC-004 übergibt es der Planung. Der
+  Driven Port „Audio lesen“ liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler nach
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering). Die
   Vertragsprobe mit 1024 und 1 Frames ergibt dieselben Werte wie die direkte Übergabe.
 - [ ] Je Spur gilt genau eine Betriebsart. Eine gleichzeitige Übergabe wird abgelehnt. Bei Rückstau und nach einem

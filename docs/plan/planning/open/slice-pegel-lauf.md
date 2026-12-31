@@ -1,4 +1,4 @@
-# Slice slice-pegel-lauf: Messauftrag planen, ausführen und abrufen
+# Slice slice-pegel-lauf: Messauftrag ausführen und abrufen
 
 **Lifecycle:** Der Zustand dieses Slice ist das Verzeichnis, in dem diese
 Datei liegt — eines von `open/`, `next/`, `in-progress/`, `done/`. Er
@@ -41,11 +41,12 @@ des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
 Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
 zusammen mit der Begründungs-Pflicht je Punkt.
 
-**Ziel:** Ein Aufrufer plant über die Driving Ports eine Pegelmessung, übergibt Samples, beobachtet den Lauf und liest
-das bestätigte Ergebnis.
+**Ziel:** Ein Aufrufer startet eine geplante Pegelmessung, übergibt Samples, beobachtet den Lauf und liest das
+bestätigte Ergebnis.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
+- Profile und Planung — liefern `slice-pegel-modulauswahl` und `slice-pegel-planung`.
 - Reset eines Laufs — jeder neue Auftrag dieser Welle legt einen neuen Lauf an. Der Reset entsteht mit dem ersten
   Aufrufer, der ihn braucht.
 - Öffentliche Go-Bibliothek — die Ports verwenden Tests und Verdrahtung. Eine zugesagte Schnittstelle nach
@@ -61,10 +62,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] „Profile abfragen“, „Auftrag planen“, „PCM übergeben“, „Lauf beobachten“ und „Ergebnis lesen“ sowie Start,
-  Abschluss und Abbruch folgen
+- [ ] Start, „PCM übergeben“, „Lauf beobachten“, „Ergebnis lesen“, Abschluss und Abbruch folgen
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering).
-  Unbekannte und doppelte Module und ungültige Parameter lehnt die Planung vor dem Start ab.
 - [ ] Der Referenzauftrag aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) ergibt
   genau zwei Messungen und einen Abschluss, bei Wiederholungen mit `GOMAXPROCS` 1, 3 und 4 nach
@@ -97,24 +96,25 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/hexagon/ports/driving` | neu | Ports für Profile, Planung, Lauf, PCM und Ergebnis |
-| `src/hexagon/services` | neu | Planung, Steuerung, Zeitaufbereitung und Ergebnisse, je Komponente ein Paket nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md). Ihre Tests verwenden Attrappen im eigenen Paket |
+| `src/hexagon/ports/driving` und `src/hexagon/model` | update | Ports für Lauf, PCM und Ergebnis, dazu der Laufstatus |
+| `src/hexagon/services` | neu | Steuerung, Zeitaufbereitung und Ergebnisse, je Komponente ein Paket nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md). Ihre Tests verwenden Attrappen im eigenen Paket |
 | `.a-check.yml` | update | Nur falls die Architektur die Kante von ARC-004 nach ARC-006 erlaubt |
 | `src/bootstrap` | update | Tests, die Dienste und Ergebnisziel verbinden, weil `make arch-check` auch Testdateien wertet. Erlaubnisliste von Core nur bei Bedarf nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) |
-| Testdateien | neu | [`LH-FA-03`](../../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern): unbekanntes und doppeltes Modul. [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Referenzauftrag. [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port): Zustandstabelle |
+| Testdateien | neu | [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Referenzauftrag. [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port): Zustandstabelle |
 
 ## 4. Trigger
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-ergebnisziel` liegt in `done/`. Architektur §2 und §4 stimmen darin
-überein, ob ARC-004 die ARC-006 direkt aufruft.
+**Start** (`next` → `in-progress`): `slice-pegel-planung` liegt in `done/`. Architektur §2 und §4 stimmen darin
+überein, ob ARC-004 die ARC-006 direkt aufruft. Der Planner bereitet diese Klärung als eigenen Vorgang vor, der
+Auftraggeber entscheidet.
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Planung und Lauf passen nicht in eine Review-Sitzung. Dann
-  wird die Planung mit den Profilen ein eigener Slice.
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Lauf und Abruf passen nicht in eine Review-Sitzung. Dann
+  werden Beobachten und Ergebnisabruf ein eigener Slice.
 - `in-progress` → `open` (blockiert): Architektur und
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering)
   widersprechen sich an einer weiteren Stelle.
@@ -134,7 +134,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Der Slice führt vier Dienste zugleich ein und wird zu groß — **Ausgang:** offen bis zur Closure
+- Der Slice führt drei Dienste zugleich ein und wird zu groß — **Ausgang:** offen bis zur Closure
 - Die Dienste nehmen Verhalten späterer Module vorweg, das noch keiner braucht — **Ausgang:** offen bis zur Closure
 - Abbruch und Abschluss treffen gleichzeitig ein und ergeben zwei Endzustände — **Ausgang:** offen bis zur Closure
 

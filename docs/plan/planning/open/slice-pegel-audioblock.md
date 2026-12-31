@@ -17,8 +17,11 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0003](../../adr/0003-wiederholbare-berechnung.md)
 (`Proposed`, wird hier erprobt)
 
-**Berührte Spec-Stellen:** [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock) · ARC-001 (Architektur
-§1)
+**Berührte Spec-Stellen:** [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock),
+[`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
+[`SPEC-046`](../../../../spec/specification.md#spec-046--zeitauflösung-medien-und-zustandsgrenzen),
+[`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl)
+(Aufteilungen) · ARC-001 (Architektur §1)
 
 **Verantwortlich:** —
 
@@ -45,6 +48,8 @@ zusammen mit der Begründungs-Pflicht je Punkt.
   belegt.
 - Annahme von [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) — entscheidet der Auftraggeber anhand des
   Ergebnisses dieses Slice.
+- Originalcodes der Integerwerte — hält nach [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock) der
+  Export, unabhängig von der Lebensdauer des Blocks.
 
 ## 2. Definition of Done
 
@@ -55,15 +60,21 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Der Audioblock trägt alle Felder aus [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock).
-  Ungleich lange Kanäle, ungültige Rate oder Kanalzahl und nicht endliche Werte werden nach
-  [`LH-FA-27`](../../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag) abgelehnt.
-- [ ] Ein Paket im Modell wandelt zwischen Float32 im Block und float64 im Kern um. Werte außerhalb von −1 bis +1
-  bleiben erhalten.
+- [ ] Der Audioblock trägt aus [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock) Strom und
+  Abschnitt, Startframe, Rate, geordnete Kanalbezeichnungen, je Kanal einen gleich langen Float32-Puffer, Zeitursprung
+  und Abbildung auf die Quellzeit. Eine Lücke trägt Start und Dauer. Erlaubt sind 8 bis 192 kHz, ein bis acht Kanäle
+  und 1 bis 8192 Frames, auch ein kurzer Restblock nach
+  [`SPEC-046`](../../../../spec/specification.md#spec-046--zeitauflösung-medien-und-zustandsgrenzen). Andere Angaben
+  und nicht endliche Samples enden mit
+  [`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder), bei Samples mit Kanal und Frame.
+- [ ] Ein Paket im Modell liest Float32 nach float64 und schreibt float64 in einen Block. Endliche Werte außerhalb von
+  −1 bis +1 bleiben erhalten. Werte, die nicht endlich sind oder gerundet den Bereich von Float32 verlassen, enden mit
+  [`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder), Kanal und Frame, der Zielblock
+  bleibt dann unverändert.
 - [ ] Die Prüfungen aus der Fitness Function von [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) laufen in
-  `make gates`, ausgenommen Zufallsfolge und Wiederholung mit `GOMAXPROCS`: Zahlenformat, Import von `math/rand`,
-  `runtime.NumCPU` und `runtime.GOMAXPROCS`, `GOAMD64=v1` im gebauten Programm. Die dort genannten Gegenversuche
-  werden gemeldet.
+  `make gates`, ausgenommen Zufallsfolge und Wiederholung mit `GOMAXPROCS`: Zahlenformat, Importe von `math/rand` und
+  `math/rand/v2`, `runtime.NumCPU` und `runtime.GOMAXPROCS`, dazu `GOAMD64=v1` und die gepinnte Go-Version in den
+  gebauten Programmen von Core und Full. Die dort genannten Gegenversuche werden gemeldet.
 
 ### Abnahme und Closure
 
@@ -71,7 +82,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `harness/README.md` §Sensors mit Seite unter `harness/sensors/`, falls ein eigenes Target entsteht.
+- [ ] Doku-Update: Seite unter `harness/sensors/` mit Zusage und Grenze der Typprüfung, dazu `harness/README.md`
+  §Sensors.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
@@ -89,10 +101,12 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/hexagon/model` | neu | Audioblock, Zeitbezug und Umwandlung (ARC-001) |
+| `src/hexagon/model` | neu | Audioblock, Lücke, Zeitbezug und Umwandlung (ARC-001) |
 | `src/bootstrap` | neu | Typprüfung neben den vorhandenen Prüfungen, weil `a-check` Prüfcode innerhalb der Schichten als Produktcode wertet |
 | Testdateien des Modells | neu | Gültiger Block, leerer Block, Ablehnungen nach [`LH-FA-27`](../../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag), Hin- und Rückwandlung bitgenau |
 | Prüflinge der Typprüfung | neu | Je Zusage ein Verstoß und ein Umweg, dazu ein zulässiges Beispiel |
+| `tools/harness/core-check.sh` und `tools/harness/full-check.sh` | update | Lesen nach dem Bau die Angaben aus dem Programm selbst, das danach unter `bin/` liegt |
+| [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) | update | Abschnitt „Erprobung“ mit Ergebnis und aktueller Stand der Fitness Function, solange der Entwurf `Proposed` ist |
 
 ## 4. Trigger
 
@@ -113,7 +127,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Closure- und Lerneintrag-Regeln — zwei beobachtbare Kriterien **und** ein
 Lerneintrag; ohne ihn ist der Slice nur abgelegt.
 
-Liefer-Punkte erfüllt, das Ergebnis der Erprobung liegt dem Auftraggeber zur Entscheidung über
+Liefer-Punkte erfüllt, das Ergebnis der Erprobung steht im Entwurf und liegt dem Auftraggeber zur Entscheidung über
 [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) vor, `make gates` auf `main` grün. Der Lerneintrag steht in §7.
 
 ## 6. Risiken und offene Punkte

@@ -27,6 +27,7 @@ entsteht der erste durchgehende Weg von der Datei über den Kern bis zur Ansicht
 [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse)).
 
 Zuerst entsteht der Browsertest, damit jede Änderung an der Oberfläche von Beginn an in beiden Browsern geprüft wird.
+Direkt nach dem Pegelmodul zeigt die Oberfläche dessen Vorgaben. Danach entsteht der Weg der Datei bis zum Ergebnis.
 
 ## 2. Trigger (Welle startet)
 
@@ -71,12 +72,15 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 | [slice-pegel-browsertest](done/slice-pegel-browsertest.md) | Browsertest als Gate | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0009](../adr/0009-automatischer-browsertest.md) |
 | [slice-pegel-audioblock](open/slice-pegel-audioblock.md) | Audioblock mit geprüftem Zahlenformat | [`LH-FA-27`](../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag), [ADR-0003](../adr/0003-wiederholbare-berechnung.md) |
 | [slice-pegel-modul](open/slice-pegel-modul.md) | Pegelmodul mit Vertragstest | [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen), [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit) |
+| [slice-pegel-modulauswahl](open/slice-pegel-modulauswahl.md) | Pegelmodul im Browser zeigen | [`LH-FA-03`](../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern), [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) |
 | [slice-pegel-ergebnisziel](open/slice-pegel-ergebnisziel.md) | Messwerte bestätigt ablegen | [`LH-FA-08`](../../../spec/lastenheft.md#lh-fa-08--ergebnisse-bereitstellen), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
-| [slice-pegel-lauf](open/slice-pegel-lauf.md) | Messauftrag planen, ausführen und abrufen | [`LH-FA-03`](../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern), [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--reproduzierbarkeit) |
+| [slice-pegel-planung](open/slice-pegel-planung.md) | Messauftrag planen | [`LH-FA-03`](../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern), [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--reproduzierbarkeit) |
+| [slice-pegel-lauf](open/slice-pegel-lauf.md) | Messauftrag ausführen und abrufen | [`LH-FA-03`](../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern), [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--reproduzierbarkeit) |
 | [slice-pegel-lesebetrieb](open/slice-pegel-lesebetrieb.md) | Messung aus einer Quelle lesen | [`LH-FA-01`](../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren) |
 | [slice-pegel-wav](open/slice-pegel-wav.md) | WAV-Dateien messen | [`LH-FA-01`](../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren), [`LH-FA-26`](../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate) |
 | [slice-pegel-upload](open/slice-pegel-upload.md) | Mediendatei privat entgegennehmen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
-| [slice-pegel-auftrag](open/slice-pegel-auftrag.md) | Datei über den Webzugang analysieren | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
+| [slice-pegel-auftrag](open/slice-pegel-auftrag.md) | Datei über den Webzugang einreichen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
+| [slice-pegel-abruf](open/slice-pegel-abruf.md) | Status und Ergebnis abrufen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
 | [slice-pegel-ansicht](open/slice-pegel-ansicht.md) | Datei im Browser messen und Werte lesen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen) |
 | [slice-pegel-kurve](open/slice-pegel-kurve.md) | Pegel über der Zeit als Kurve | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-FA-24`](../../../spec/lastenheft.md#lh-fa-24--visualisierung) |
 
@@ -97,7 +101,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 Zielsetzung: Was nicht ausdrücklich ausgeschlossen ist, dehnt die Welle, bis
 der Closure-Trigger unerreichbar wird.
 
-- Fortschritt, Abbruch in der Oberfläche, Export und Dateianalyse über die CLI: `wave-auftrag-im-browser`.
+- Ereignisstrom, Abbruch in der Oberfläche, Export und Dateianalyse über die CLI: `wave-auftrag-im-browser`.
 - Frequenzspektrum aus [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen),
   Zählmodul aus [`SPEC-059`](../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests),
   Modulsuche, Parameterformular, Zoom und Spurwahl: `wave-spektrum-im-browser`.

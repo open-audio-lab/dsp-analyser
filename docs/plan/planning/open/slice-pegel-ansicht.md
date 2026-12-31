@@ -42,8 +42,8 @@ einer Tabelle.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Kurve mit Zeitachse und Cursor — übernimmt `slice-pegel-kurve`.
-- Fortschritt in Prozent, Abbruch und Exportmenü — geplant in `wave-auftrag-im-browser`, dort entstehen die
-  Schnittstellen dafür. Bis dahin zeigt die Ansicht die Phase.
+- Ereignisstrom, Abbruch und Exportmenü — geplant in `wave-auftrag-im-browser`, dort entstehen die Schnittstellen
+  dafür.
 - Modulsuche und Parameterformular — geplant in `wave-spektrum-im-browser`. Mit einem Modul gibt es nichts zu suchen,
   die Vorschau zeigt seine wirksamen Vorgaben.
 
@@ -56,15 +56,15 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Einrichten: Dateiwahl und Dateiwechsel, Dateiangaben oder „Noch ungeprüft“, Vorschau der Vorgaben, Grenzen und
-  Start. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
-- [ ] Verlauf: Schrittnavigation, Phase, Verbindungsverlust mit „Erneut verbinden“, Neuladen ohne zweiten Start,
-  fehlgeschlagener Lauf mit Teilstand und „Neue Analyse“ folgen
+- [ ] Einrichten: Die Ansicht aus `slice-pegel-modulauswahl` erhält Dateiwahl und Dateiwechsel, Dateiangaben oder
+  „Noch ungeprüft“ und Start. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
+- [ ] Verlauf: Schrittnavigation, Phase, Fortschritt in Prozent aus dem abgefragten Status, Verbindungsverlust mit
+  „Erneut verbinden“, Neuladen ohne zweiten Start, fehlgeschlagener Lauf mit Teilstand und „Neue Analyse“ folgen
   [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui).
 - [ ] Ergebnis: Eine Tabelle nennt Zeit, Kanal, Wert, Einheit und Status und ist per Tastatur bedienbar. Der
   Browsertest prüft die Referenzdatei mit den Werten aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl), Stille,
-  eine defekte Datei und Neuladen in beiden Browsern und Breiten.
+  eine leere und eine defekte Datei und Neuladen in beiden Browsern und Breiten.
 
 ### Abnahme und Closure
 
@@ -101,7 +101,7 @@ Aussagen-Berührung steht hier gar nicht.
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-auftrag` liegt in `done/`.
+**Start** (`next` → `in-progress`): `slice-pegel-abruf` liegt in `done/`.
 
 **Rückführungen:**
 
@@ -128,7 +128,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Lange Aufnahmen liefern mehr Zeilen, als die Tabelle flüssig zeigt — **Ausgang:** offen bis zur Closure
-- Ohne Prozentangabe wirkt eine lange Messung wie ein Stillstand — **Ausgang:** offen bis zur Closure
+- Bei unbekannter Länge wirkt eine lange Messung wie ein Stillstand — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 

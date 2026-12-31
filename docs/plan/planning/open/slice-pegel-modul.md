@@ -42,7 +42,8 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- Planung, Lauf und Ergebnisabruf — übernimmt `slice-pegel-lauf`. Hier ruft der Vertragstest das Modul direkt auf.
+- Profilabfrage, Planung und Lauf — übernehmen `slice-pegel-modulauswahl`, `slice-pegel-planung` und
+  `slice-pegel-lauf`. Hier ruft der Vertragstest das Modul direkt auf.
 - Frequenzspektrum aus [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen) — ein
   eigenes Modul, geplant in `wave-spektrum-im-browser`.
 - Zählmodul aus [`SPEC-059`](../../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests)
@@ -73,8 +74,7 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: keine öffentliche Schnittstelle berührt. Status von
-  [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) im ADR-Index nach der Entscheidung.
+- [ ] Doku-Update: `harness/README.md` §Safety and scope boundaries, weil der Produktcode dann eine Messung enthält.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung

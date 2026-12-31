@@ -96,14 +96,14 @@ Aussagen-Berührung steht hier gar nicht.
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-wav` liegt in `done/`.
+**Start** (`next` → `in-progress`): `slice-pegel-wav` liegt in `done/`. Ort des Auftragsbereichs und Frist der
+Übertragung stehen in der Spezifikation.
 
 **Rückführungen:**
 
 - `in-progress` → `next` (zu groß, zurück zur Zerlegung): Annahme und Aufräumen passen nicht in eine Review-Sitzung.
   Dann wird das Aufräumen nach einem Absturz ein eigener Slice.
-- `in-progress` → `open` (blockiert): Die Spezifikation lässt den Ort des Auftragsbereichs offen und verlangt eine
-  Entscheidung.
+- `in-progress` → `open` (blockiert): Das Dateisystem des Auftragsbereichs bietet keine verlässliche exklusive Sperre.
 
 ## 5. Closure-Trigger
 

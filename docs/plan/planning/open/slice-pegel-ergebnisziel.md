@@ -57,10 +57,11 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 - [ ] Die Driven Ports „Ergebnis veröffentlichen“ und „Ergebnisstand lesen“ folgen
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering). Das
-  Ziel im Speicher bestätigt eine Revision, meldet Rückstau vor der Übernahme oder einen Schreibfehler.
+  Ziel im Speicher bestätigt eine Revision oder meldet einen Schreibfehler. Rückstau vor der Übernahme belegt eine
+  Attrappe, die ihn einmal auslöst.
 - [ ] Die Grenze aus [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) gilt für laufenden und
-  letzten Stand zusammen. Wie die Bytes zählen, steht in der Spezifikation. Eine Überschreitung wird gemeldet, der
-  bestätigte Stand bleibt lesbar.
+  letzten Stand zusammen. Wie die Bytes zählen, steht in der Spezifikation. Der Platz für den Abschluss ist
+  reserviert. Eine Überschreitung wird gemeldet, der bestätigte Stand bleibt lesbar.
 - [ ] Ein wiederverwendbarer Vertragstest prüft Bestätigung, Rückstau, Schreibfehler und unveränderliche Sicht. Je
   Zusage wird ein absichtlich fehlerhaftes Ziel gemeldet.
 
@@ -89,6 +90,7 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
+| `src/hexagon/model` | update | Ergebnisdatensatz und Revision nach [`SPEC-003`](../../../../spec/specification.md#spec-003--ergebnisdatensatz) |
 | `src/hexagon/ports/driven` | neu | Beide Ports, der Vertragstest nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
 | `src/adapters/driven` | neu | Ergebnisziel im Speicher |
 | `.golangci.yml` | update | Eintrag für das Paket des Vertragstests |
@@ -100,13 +102,16 @@ Aussagen-Berührung steht hier gar nicht.
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-modul` liegt in `done/`.
+**Start** (`next` → `in-progress`): `slice-pegel-modulauswahl` liegt in `done/`. Zählweise und Umgang mit langen
+Aufnahmen sind mit dem Auftraggeber entschieden.
 
 **Rückführungen:**
 
 - `in-progress` → `next` (zu groß, zurück zur Zerlegung): Ports und Speichergrenze passen nicht in eine
   Review-Sitzung. Dann wird die Grenze ein eigener Slice.
-- `in-progress` → `open` (blockiert): Die Zählweise verlangt eine Entscheidung des Auftraggebers.
+- `in-progress` → `open` (blockiert):
+  [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering) regelt
+  einen Fall des Ergebnisziels nicht eindeutig.
 
 ## 5. Closure-Trigger
 
