@@ -20,7 +20,7 @@ const (
 	startseite     = "/index.html"
 	lizenzhinweise = "/lizenzen.txt"
 
-	// inhaltsregeln ist die Content Security Policy jeder Antwort (ADR-0006).
+	// inhaltsregeln ist die Content Security Policy jeder Antwort, die der Zugang selbst erzeugt (ADR-0006).
 	inhaltsregeln = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " +
 		"connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 )

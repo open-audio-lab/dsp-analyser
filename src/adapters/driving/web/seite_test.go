@@ -1,6 +1,8 @@
 package web_test
 
 import (
+	"errors"
+	"io"
 	"io/fs"
 	"net/http"
 	"os"
@@ -78,7 +80,7 @@ func TestAuslieferung(t *testing.T) {
 }
 
 // pruefeInhalt meldet, was HTML, CSS und SVG des Bündels außer den zugelassenen Angaben enthalten.
-// Unbekannte Elemente und Attribute sind ein Befund.
+// Unbekannte Elemente und Attribute sind ein Befund, in CSS jede Funktion und jede Regel mit @.
 func pruefeInhalt(name, text string) string {
 	switch path.Ext(name) {
 	case ".html":
@@ -91,7 +93,7 @@ func pruefeInhalt(name, text string) string {
 
 		return erlaubt.ReplaceAllString(text, "")
 	case ".css":
-		return regexp.MustCompile(`(?i)url\(|src\(|image-set|@import|@namespace|//|\\`).FindString(text)
+		return regexp.MustCompile(`[\w-]+\(|@|//|\\`).FindString(text)
 	case ".svg":
 		erlaubt := regexp.MustCompile(`<svg xmlns="http://www\.w3\.org/2000/svg" viewBox="[\d ]+">|` +
 			`<(?:rect|path)(?: (?:width|height|rx|d|fill|stroke|stroke-width|stroke-linecap)="[\w #.,-]*")* />|</svg>|\s+`)
@@ -123,6 +125,8 @@ func TestInhaltDesBuendels(t *testing.T) {
 		`p{background:URL(a.png)}`:                            "a.css",
 		`@import "https://example.org/a.css"`:                 "a.css",
 		`p{background:u\72l(a.png)}`:                          "a.css",
+		`p{background:image("https://example.org/a.png")}`:   "a.css",
+		`p{background:cross-fade("a.png","b.png")}`:          "a.css",
 		`<script>x()</script></svg>`:                          "a.svg",
 		`<path onload="x()" />`:                               "a.svg",
 		`<image href="https://example.org/a.png" />`:          "a.svg",
@@ -144,45 +148,39 @@ func TestLizenzhinweis(t *testing.T) {
 	}
 }
 
-// TestPflichtdateien weist nach, dass der Zugang mit unvollständigem Bündel nicht startet (SPEC-067).
+// TestPflichtdateien weist nach, dass der Zugang mit unvollständigem Bündel nicht startet: Er meldet
+// den Fehler und gibt keine Adresse frei (SPEC-067).
 func TestPflichtdateien(t *testing.T) {
-	voll := func() fstest.MapFS {
+	freigabe := errors.New("Adresse freigegeben")
+	starteMit := func(name string, inhalt []byte) error {
 		bestand := fstest.MapFS{}
-		for name, text := range buendel(t) {
-			bestand[name] = &fstest.MapFile{Data: []byte(text)}
+		for datei, text := range buendel(t) {
+			bestand[datei] = &fstest.MapFile{Data: []byte(text)}
 		}
 
-		return bestand
+		delete(bestand, name)
+
+		if inhalt != nil {
+			bestand[name] = &fstest.MapFile{Data: inhalt}
+		}
+
+		return web.BetreibeMit(t.Context(), io.Discard, bestand, func(_, _ string) error { return freigabe })
 	}
 
-	if err := web.PruefeSeite(voll()); err != nil {
+	if err := starteMit("", nil); !errors.Is(err, freigabe) {
 		t.Fatalf("eingechecktes Bündel: %v", err)
 	}
 
-	for name := range voll() {
-		fehlt := voll()
-		delete(fehlt, name)
-
-		if err := web.PruefeSeite(fehlt); err == nil || !strings.Contains(err.Error(), "/"+name) {
-			t.Errorf("ohne %s: Fehler %v", name, err)
-		}
-
-		leer := voll()
-		leer[name] = &fstest.MapFile{}
-
-		if web.PruefeSeite(leer) == nil {
-			t.Errorf("%s leer: kein Fehler", name)
+	for name := range buendel(t) {
+		for fall, inhalt := range map[string][]byte{"fehlt": nil, "leer": {}} {
+			err := starteMit(name, inhalt)
+			if err == nil || errors.Is(err, freigabe) || !strings.Contains(err.Error(), "/"+name) {
+				t.Errorf("%s %s: Fehler %v", name, fall, err)
+			}
 		}
 	}
 
-	fremd := voll()
-	fremd["assets/a.woff2"] = &fstest.MapFile{Data: []byte("x")}
-
-	if web.PruefeSeite(fremd) == nil {
-		t.Error("Datei ohne Inhaltstyp: kein Fehler")
-	}
-
-	if web.PruefeSeite(fstest.MapFS{}) == nil {
-		t.Error("leeres Bündel: kein Fehler")
+	if err := starteMit("assets/a.woff2", []byte("x")); err == nil || errors.Is(err, freigabe) {
+		t.Errorf("Datei ohne Inhaltstyp: Fehler %v", err)
 	}
 }

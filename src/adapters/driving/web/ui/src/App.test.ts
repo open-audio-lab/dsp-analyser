@@ -48,6 +48,13 @@ test('zeigt ohne Zugang das beschriftete Feld mit Fokus', () => {
   expect(text()).toContain('Der Startcode steht im Terminal');
   expect(text()).toContain('Keine Sitzung');
   expect(fetchProbe).not.toHaveBeenCalled();
+
+  // Enter im Feld sendet, weil Feld und Knopf zum selben Formular gehören.
+  const knopf = document.querySelector<HTMLButtonElement>('button[type=submit]');
+  expect(knopf?.form).toBeInstanceOf(HTMLFormElement);
+  expect(feld()?.form).toBe(knopf?.form);
+  expect(document.querySelector('header [role=status]')?.textContent).toContain('Lokaler Betrieb');
+  expect(document.getElementById('startcode-meldung')?.getAttribute('role')).toBe('alert');
 });
 
 test('tauscht den Code gegen das Token und lädt den Auftragsstand', async () => {
@@ -58,6 +65,7 @@ test('tauscht den Code gegen das Token und lädt den Auftragsstand', async () =>
 
   const [[adresse, tausch], [stand, abruf]] = fetchProbe.mock.calls as [[string, RequestInit], [string, RequestInit]];
   expect([adresse, tausch.method, tausch.body]).toEqual(['/session', 'POST', '{"code":"abc"}']);
+  expect(tausch.signal).toBeInstanceOf(AbortSignal);
   expect([stand, abruf.headers]).toEqual(['/api/jobs', { Authorization: 'Bearer T1' }]);
   expect(sessionStorage.getItem(schluessel)).toBe('T1');
   expect(feld()).toBeNull();
@@ -95,6 +103,7 @@ test('sendet weder leere Eingaben noch denselben Code doppelt', async () => {
   sende('abc');
   sende('abc');
   expect(fetchProbe).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => expect(document.querySelector('button')?.getAttribute('aria-disabled')).toBe('true'));
 
   fetchProbe.mockResolvedValueOnce(json(leererStand));
   antworte(json({ token: 'T1' }));
@@ -117,17 +126,27 @@ test('nennt bei ungültigem Token den Neustart', async () => {
 
   expect(sessionStorage.length).toBe(0);
   expect(document.activeElement).toBe(feld());
+  expect(feld()?.getAttribute('aria-describedby')).toContain('neustart');
+  expect(document.getElementById('neustart')?.textContent).toContain('neu ausgegebene Adresse');
 });
 
 test('behält das Token bei gestörter Verbindung und verbindet erneut', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockRejectedValueOnce(new TypeError('getrennt'));
   zeige();
-  await finde('Keine Verbindung zum Programm');
+  await finde('Keine Antwort vom Programm');
   expect(sessionStorage.getItem(schluessel)).toBe('T1');
 
-  fetchProbe.mockResolvedValueOnce(json(leererStand));
-  document.querySelector<HTMLButtonElement>('button')?.click();
+  let antworte: (antwort: Response) => void = () => undefined;
+  fetchProbe.mockReturnValueOnce(new Promise((fertig) => (antworte = fertig)));
+  const knopf = document.querySelector<HTMLButtonElement>('button');
+  knopf?.click();
+  knopf?.click();
+  await finde('Sitzung wird geprüft …');
+  expect(fetchProbe).toHaveBeenCalledTimes(2);
+  expect(document.querySelector('button')).toBeNull();
+
+  antworte(json(leererStand));
   await finde('Sitzung aktiv');
 });
 
@@ -144,6 +163,7 @@ test.each([
   await finde(soll);
 
   expect(feld()?.value).toBe('abc');
+  expect(feld()?.getAttribute('aria-invalid')).toBe('false');
   expect(sessionStorage.length).toBe(0);
 });
 

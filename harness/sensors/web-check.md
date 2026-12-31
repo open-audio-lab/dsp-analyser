@@ -70,8 +70,9 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 Full nimmt das Bündel mit `embed` auf. Die Go-Tests in
 `src/adapters/driving/web/seite_test.go` laufen in `make test` ohne Node und sind rot, wenn
 
-- HTML oder SVG des Bündels etwas außerhalb der Liste erlaubter Elemente und Attribute enthält
-  oder CSS eine Datei oder Adresse einbindet,
+- HTML oder SVG des Bündels etwas außerhalb der Liste erlaubter Elemente und Attribute enthält,
+- CSS eine Funktion wie `url()` oder eine Regel mit `@` enthält. Braucht eine Ansicht eine davon,
+  wird sie im Test einzeln zugelassen,
 - eine Datei nicht mit dem erwarteten Inhaltstyp, `nosniff` und der Content Security Policy
   ausgeliefert wird,
 - der Lizenzhinweis von Svelte fehlt,
@@ -96,6 +97,8 @@ Eine neue Dateiendung braucht ihren Inhaltstyp in `src/adapters/driving/web/seit
    `.spec.` vor der Endung.
 7. **Gelockerte Einstellungen.** Eine schwächere `tsconfig.json` oder `vite.config.ts` meldet
    kein Gate, das prüft das Review.
+8. **Adressen im JavaScript des Bündels.** Die Laufzeit von Svelte enthält selbst welche als
+   Text. Fremde Verbindungen sperrt der Browser über die Content Security Policy.
 
 ## Ausgänge
 

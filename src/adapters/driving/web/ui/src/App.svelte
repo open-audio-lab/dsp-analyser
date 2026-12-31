@@ -9,6 +9,7 @@
   let abgelaufen = $state(false);
   let meldung = $state('');
   let token = '';
+  let prueft = false;
   let ueberschrift = $state<HTMLElement>();
 
   const sitzungsstatus = $derived(
@@ -34,7 +35,11 @@
   }
 
   async function pruefe(): Promise<void> {
+    if (prueft) return;
+    prueft = true;
+    zustand = 'laden';
     const antwort = await ladeAuftragsstand(token);
+    prueft = false;
     if (antwort.art === 'verweigert') {
       vergissToken();
       abgelaufen = true;
@@ -47,7 +52,7 @@
       meldung = stoerung(antwort);
       zustand = 'gestoert';
     }
-    // Das zuvor fokussierte Element besteht nicht mehr.
+    // Während des Ladens enthält die Seite kein bedienbares Element, der Fokus beginnt neu.
     await tick();
     ueberschrift?.focus();
   }
@@ -68,6 +73,8 @@
     <h1 tabindex="-1" bind:this={ueberschrift}>Verbindung gestört</h1>
     <p>{meldung}</p>
     <button type="button" onclick={pruefe}>Erneut verbinden</button>
+  {:else}
+    <p>Sitzung wird geprüft …</p>
   {/if}
 </main>
 
@@ -114,9 +121,5 @@
     max-width: 40rem;
     margin: 0 auto;
     padding: 1rem;
-  }
-
-  h1[tabindex='-1']:focus {
-    outline: none;
   }
 </style>

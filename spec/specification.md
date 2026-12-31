@@ -10960,8 +10960,9 @@ SPEC-037 frei. Ein Folgelauf mit identischer Eingabe prüft die Unabhängigkeit 
 
 **Start und Zugriff.** Das Unterkommando `web` bindet im Full-Build einen freien TCP-Port auf 127.0.0.1.
 Erst nach erfolgreicher Bindung erscheint die vollständige Adresse `http://127.0.0.1:<Port>/` im Terminal.
-Bei Bindefehler meldet die CLI die Ursache mit SPEC-117 und endet mit Exitcode 1. Der Server liefert die statische
-Ansicht mit lokal eingebetteten Ressourcen aus. Der Listener bleibt bei CLI-Dateianalysen aus.
+Bei Bindefehler oder fehlender Pflichtressource meldet die CLI die Ursache mit SPEC-117 und endet mit Exitcode 1.
+Der Server liefert die statische Ansicht mit lokal eingebetteten Ressourcen aus.
+Der Listener bleibt bei CLI-Dateianalysen aus.
 Der Start ohne lokale Pflichtressourcen scheitert vor Freigabe. Der Adapter nutzt keine externen Skripte,
 Fonts oder Telemetriedienste.
 
@@ -12038,7 +12039,7 @@ ganzen Lauf unverändert.
 | SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf        | Verarbeitung mit Modulkennung beenden         |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
-| SPEC-117 | LISTEN_FAILED | Lokaler Zugang lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
+| SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen nicht, lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
 
 ### SPEC-017 — Diagnose
 

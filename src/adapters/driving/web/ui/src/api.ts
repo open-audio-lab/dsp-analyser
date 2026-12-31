@@ -1,5 +1,8 @@
 // Nachrichten und Aufrufe des lokalen Servers nach SPEC-067.
 
+// Danach gilt das Programm als nicht erreichbar.
+const fristMs = 10_000;
+
 export interface Auftragsstand {
   reserved_start: number | null;
   last_job: string | null;
@@ -40,7 +43,7 @@ async function rufe<T>(
 ): Promise<Antwort<T>> {
   let antwort: Response;
   try {
-    antwort = await fetch(pfad, anfrage);
+    antwort = await fetch(pfad, { ...anfrage, signal: AbortSignal.timeout(fristMs) });
   } catch {
     return { art: 'getrennt' };
   }
@@ -60,6 +63,6 @@ async function rufe<T>(
 // stoerung beschreibt eine Antwort, die weder Erfolg noch Ablehnung ist.
 export function stoerung(antwort: { art: 'getrennt' } | { art: 'unerwartet'; status: number }): string {
   return antwort.art === 'getrennt'
-    ? 'Keine Verbindung zum Programm. Bitte im Terminal prüfen, ob es noch läuft.'
+    ? 'Keine Antwort vom Programm. Bitte im Terminal prüfen, ob es noch läuft.'
     : `Das Programm hat unerwartet geantwortet (Status ${antwort.status}).`;
 }

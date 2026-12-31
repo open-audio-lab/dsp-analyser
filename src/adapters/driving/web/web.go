@@ -25,16 +25,20 @@ const (
 	codegrenze = 4 << 10
 )
 
-// Betreiben prüft die eingebettete Oberfläche, bindet einen freien Port auf 127.0.0.1, ruft danach bereit mit Adresse und Startcode
-// auf und bedient Anfragen bis zum Ende von ctx. Danach sind Listener und Sitzung beendet, die
-// Rückgabe ist nil. Ein Fehler von bereit beendet den Zugang mit diesem Fehler. Störungen im
-// Betrieb stehen in meldungen.
+// Betreiben prüft die eingebettete Oberfläche, bindet einen freien Port auf 127.0.0.1, ruft danach
+// bereit mit Adresse und Startcode auf und bedient Anfragen bis zum Ende von ctx. Danach sind
+// Listener und Sitzung beendet, die Rückgabe ist nil. Ohne vollständige Oberfläche oder bei einem
+// Fehler von bereit endet der Zugang mit diesem Fehler. Störungen im Betrieb stehen in meldungen.
 func Betreiben(ctx context.Context, meldungen io.Writer, bereit func(adresse, startcode string) error) error {
 	inhalt, err := fs.Sub(buendel, "dist")
 	if err != nil {
 		return fmt.Errorf("eingebettete Oberfläche nicht lesbar: %w", err)
 	}
 
+	return betreibe(ctx, meldungen, inhalt, bereit)
+}
+
+func betreibe(ctx context.Context, meldungen io.Writer, inhalt fs.FS, bereit func(adresse, startcode string) error) error {
 	oberflaeche, err := ladeSeite(inhalt)
 	if err != nil {
 		return err
