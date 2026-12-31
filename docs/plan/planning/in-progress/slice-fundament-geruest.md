@@ -51,27 +51,27 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Go ist nach [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md) gepinnt: Version in `go.mod`, Zeile im
+- [x] Go ist nach [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md) gepinnt: Version in `go.mod`, Zeile im
   Inventar mit Prüfform `exakt`, Zeile in der Pin-Liste.
-- [ ] Eine Erprobung an der echten Installation belegt, dass Go nicht umschaltet: Nennt `go.mod` eine andere
+- [x] Eine Erprobung an der echten Installation belegt, dass Go nicht umschaltet: Nennt `go.mod` eine andere
   Version, bleibt es bei der installierten, lädt nichts nach, und `make pin-check` wird rot.
-- [ ] Targets für Build und Tests laufen in `make gates`. Ein Go-Test vergleicht die laufende Go-Version mit
+- [x] Targets für Build und Tests laufen in `make gates`. Ein Go-Test vergleicht die laufende Go-Version mit
   `go.mod`. Ein absichtlich fehlschlagender Test färbt den Lauf rot.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `AGENTS.md` §3.1, `harness/README.md` (§Sensors und die Aussagen zum Stand der
+- [x] Doku-Update: `AGENTS.md` §3.1, `harness/README.md` (§Sensors und die Aussagen zum Stand der
   Implementierung), `harness/sensors/environment-check.md`, `harness/sensors/pin-check.md`, `README.md`,
   `README.de.md` und die Werkzeugtabelle in `spec/specification.md` §7.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
   oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine
   Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -119,13 +119,16 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Go stammt auf dem Entwicklungsrechner aus einem Paketmanager. Dessen Aktualisierung hebt Go an und färbt die
-  Gates rot, bis Pin oder Installation nachgezogen ist — **Ausgang:** offen bis zur Closure
+  Gates rot, bis Pin oder Installation nachgezogen ist —
+  **Ausgang:** weiter offen, `BEO-GES/paketmanager-hebt-werkzeug-an`
 - Ein erneuter Lauf des Bootstraps schreibt den Basissatz des Inventars neu und kann die Go-Zeile verlieren —
-  **Ausgang:** offen bis zur Closure
+  **Ausgang:** weiter offen, `BEO-GES/bootstrap-verwirft-repo-anpassungen`
 - Ein Modul, das nur Testcode enthält, kann beim Bauen eine Warnung oder einen Fehler liefern. Das Build-Target
-  muss damit umgehen — **Ausgang:** offen bis zur Closure
+  muss damit umgehen —
+  **Ausgang:** entfallen, der Build läuft ohne Meldung und endet mit 0
 - Das Beobachtungs-Register verlangt ein Sub-Area-Kürzel, `harness/conventions.md` führt keines. Vor der ersten
-  Beobachtung ist es festzulegen — **Ausgang:** offen bis zur Closure
+  Beobachtung ist es festzulegen —
+  **Ausgang:** entfallen, `harness/conventions.md` führt das Kürzel `GES`
 
 ## 7. Closure-Notiz
 
@@ -141,7 +144,16 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure nach der Vorlage ausgefüllt.
+- **Was hat funktioniert:** Pin, Inventar und Test decken sich. Go schaltete in keinem Fall um und lud nichts nach.
+- **Was ging anders als geplant:** `make build` allein lief zuerst auch mit einer falschen Go-Version durch. Das
+  Review fand es. Build und Tests hängen seitdem von beiden Umgebungsprüfungen ab.
+- **Steering-Loop-Eintrag:** Sensor geschärft: Ein Target, das ein gepinntes Werkzeug ausführt, startet erst nach
+  `make environment-check` und `make pin-check`, auch beim Einzelaufruf. Der Eintrag ist gezählt, nicht verkörpert.
+- **Beobachtungs-Register (`../observations/`):** `BEO-GES/bootstrap-verwirft-repo-anpassungen` und
+  `BEO-GES/paketmanager-hebt-werkzeug-an` neu angelegt, Beleg je `evidence/slice-fundament-geruest.md`.
+- **Folge-Slices:** keine neuen. Der Build mit `CGO_ENABLED=0` gehört zu `slice-fundament-core`.
+- **Risiken aus §6:** zwei weiter offen im Register, zwei entfallen.
+- **Belege:** Reports `2026-12-31-slice-fundament-geruest`, `-r2` und `-verifikation` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 

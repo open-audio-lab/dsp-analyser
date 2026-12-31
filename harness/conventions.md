@@ -205,15 +205,15 @@ sie gilt für jeden Lauf.
 
 ## Modus-Deklaration pro Sub-Area
 
-Dieses Repo zählt ohne Bereichssegment, die Tabelle führt deshalb keine
-Kürzel. Regel: Baseline-Regelwerk `grundlagen-harness-dateien.md`
+Dieses Repo zählt ohne Bereichssegment. Das Kürzel dient nur den Kennungen im
+Beobachtungs-Register (`BEO-<KUERZEL>/<slug>`). Regel: Baseline-Regelwerk `grundlagen-harness-dateien.md`
 §Konventionsspeicher.
 
 
 
-| Sub-Area (Pfad / Modul) | Modus | Begründung | Graduation-Bedingung / Folge-Slice |
-|---|---|---|---|
-| `*` (Default für gesamtes Repo) | Greenfield | Spezifikation und Harness entstehen vor dem ersten Produktcode | n/a (GF) |
+| Sub-Area (Pfad / Modul) | Kürzel | Modus | Begründung | Graduation-Bedingung / Folge-Slice |
+|---|---|---|---|---|
+| `*` (Default für gesamtes Repo) | `GES` | Greenfield | Spezifikation und Harness entstehen vor dem ersten Produktcode | n/a (GF) |
 
 ## Glossar (optional)
 

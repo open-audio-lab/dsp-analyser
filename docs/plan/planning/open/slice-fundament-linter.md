@@ -155,7 +155,8 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** `harness/conventions.md` führt genau eine Sub-Area, den Default für das
 gesamte Repo. Dieser Slice legt keine weitere an.
 
-**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen, keine Treffer. Die Ablage trägt nur ihre
-`README.md`.
+**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Die Einträge
+`BEO-GES/bootstrap-verwirft-repo-anpassungen` und `BEO-GES/paketmanager-hebt-werkzeug-an` betreffen jeden Slice,
+der das Inventar oder die Pin-Liste ändert.
 
 **Modus:** alle berührten Sub-Areas GF.

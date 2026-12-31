@@ -30,7 +30,8 @@ Bibliothek, CLI oder Web-GUI liegt nicht vor.
   sind Beispieldaten.
 - `make gates` prüft Umgebung, Baseline und Dokumentverweise und führt Build und
   Tests aus. Voraussetzung ist Go in der Version aus [`go.mod`](go.mod). Ein
-  frischer Klon braucht vorher einmal `make dcheck-fetch` mit Netzzugang.
+  frischer Klon braucht vorher einmal `make dcheck-fetch` mit Netzzugang, auch für
+  `make build` und `make test` allein.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?

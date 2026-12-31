@@ -32,7 +32,7 @@ implementation of the library, CLI or web GUI yet.
 - `make gates` checks the environment, the baseline and document references and
   runs the build and the tests. It requires Go in the version named in
   [`go.mod`](go.mod). A fresh clone first needs a single `make dcheck-fetch` with
-  network access.
+  network access, also for `make build` and `make test` on their own.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?
