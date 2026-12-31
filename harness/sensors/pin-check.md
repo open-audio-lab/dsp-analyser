@@ -7,7 +7,8 @@ installierten Werkzeugs stimmen nicht überein, oder ein Pin ist nicht lesbar.
 Das ist ein **Umgebungs-Befund**, kein Befund über Dokumente oder Code.
 
 Festlegung: `SPEC-112` in [`spec/specification.md`](../../spec/specification.md) §7.
-Gebundene Anforderung: `LH-RB-02`.
+Gebundene Anforderungen: `LH-QA-78`, dieser Check ist mit
+[`make environment-check`](environment-check.md) ihre Messmethode, und `LH-RB-02`.
 
 ## Eingaben
 
@@ -43,7 +44,7 @@ Pin-Stelle im Inventar: [`MR-002`](../conventions.md#mr-002).
 ## Ausgabe und Ausgänge
 
 Jeder Lauf gibt je Werkzeug des Inventars eine Zeile mit Werkzeug, Soll und Ist
-aus. Das ist das Prüfprotokoll nach `LH-RB-02`.
+aus. Das ist das Prüfprotokoll nach `LH-RB-02` und der Beleg nach `LH-QA-78`.
 
 | Exit | Bedeutung |
 |---|---|
@@ -55,4 +56,4 @@ aus. Das ist das Prüfprotokoll nach `LH-RB-02`.
 
 ## Bindung
 
-[ADR-0004](../../docs/plan/adr/0004-pruefung-der-sollwerte.md) · `SPEC-112` · `LH-RB-02`
+[ADR-0004](../../docs/plan/adr/0004-pruefung-der-sollwerte.md) · `SPEC-112` · `LH-QA-78` · `LH-RB-02`

@@ -8,7 +8,8 @@ Dokumente oder Code. Der Check steht als **erster** in der Kette von
 `make gates`. Bei `make -j` laufen die Checks parallel.
 
 Festlegung: `SPEC-099` in [`spec/specification.md`](../../spec/specification.md) §7.
-Gebundene Anforderung: `LH-RB-02`.
+Gebundene Anforderungen: `LH-QA-78`, dieser Check ist mit [`make pin-check`](pin-check.md) ihre
+Messmethode, und `LH-RB-02`.
 
 ## Inventar und Soll
 
@@ -61,4 +62,4 @@ Stehen Inventar und Pin auseinander, meldet das [`make pin-check`](pin-check.md)
 
 ## Bindung
 
-`SPEC-099` · `LH-RB-02` · Soll-Quelle und Ausführungsort: `MR-001`.
+`SPEC-099` · `LH-QA-78` · `LH-RB-02` · Soll-Quelle und Ausführungsort: `MR-001`.

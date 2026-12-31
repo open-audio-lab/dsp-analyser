@@ -1,9 +1,9 @@
 # Lastenheft — Modularer DSP-Analyser
 
-**Version:** 0.5.0<br>
+**Version:** 0.6.0<br>
 **Status:** Draft  
 **Autor:** Dietmar Burkard (Auftraggeber, Entwurf mit ChatGPT)  
-**Datum:** 2026-12-30
+**Datum:** 2026-12-31
 
 ---
 
@@ -4418,6 +4418,14 @@ dürfen nicht in Logs erscheinen.
   Projektdateien prüfen. Prüfsummen aller verwiesenen Dateien vor und nach jedem Fall vergleichen. Ausführung bei
   gesperrtem externem Netz.
 
+### LH-QA-78 — Umgebungs-Zusage
+
+- **Anforderung:** Build, Tests und Gates laufen in der Umgebung, die das Repository festlegt, und jeder Lauf belegt,
+  welche es war. Jede Abweichung eines Pflichtwerkzeugs beendet den Lauf vor Build und Tests.
+- **Messmethode:** Die Umgebungsprüfung vergleicht bei jedem Lauf alle Werkzeuge des Inventars mit ihrem Soll und gibt
+  Soll und Ist aus. Je ein fehlendes Werkzeug, eine abweichende Version und ein vom Inventar abweichender Pin müssen zum
+  Abbruch führen.
+
 ### LH-RB-01 — Programmiersprache
 
 - **Art:** technisch
@@ -4555,3 +4563,4 @@ dürfen nicht in Logs erscheinen.
 | 0.3.0 | 2026-12-27 | Erweiterte Werkstatt im Browser, Fallzahlen der Audiorestaurierung | LH-FA-157, LH-QA-71, LH-QA-76 |
 | 0.4.0 | 2026-12-29 | Lokale Projektdatei für Aufnahmen, Profile und Ergebnisse | LH-FA-158, LH-QA-77 |
 | 0.5.0 | 2026-12-30 | Build, Tests und Referenzmessungen in geprüfter Umgebung mit gepinnten Werkzeugen, Docker ist keine Voraussetzung | LH-QA-11, LH-RB-02, LH-RB-04 |
+| 0.6.0 | 2026-12-31 | Umgebungs-Zusage als eigene Qualitätsanforderung mit der Umgebungsprüfung als Messmethode | LH-QA-78 |

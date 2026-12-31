@@ -77,7 +77,7 @@ Die Umgebung, in der ein Lauf stattfindet, ist festgelegt (gepinnt) und
 adressierbar (ein Beleg sagt, welche es war).
 
 **Prüf-Weg.** Gates, Build und Tests laufen am Host, die vorhandene Umgebung
-wird gegen Pins geprüft (`LH-RB-02`). Die Vorgaben je Werkzeug stehen in
+wird gegen Pins geprüft (`LH-RB-02`, Zusage und Messmethode in `LH-QA-78`). Die Vorgaben je Werkzeug stehen in
 `tools/harness/environment-inventory.txt`, die Digests von d-check und a-check in
 `d-check.mk` und `a-check.mk`. `make environment-check` vergleicht das Inventar mit dem Ist,
 bevor Gates laufen (Grenze und Ausgänge:

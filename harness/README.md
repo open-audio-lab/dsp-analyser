@@ -57,7 +57,7 @@ Diese Datei dupliziert sie nicht.
 | Target | Vertrag | Bindung |
 |---|---|---|
 | `make gates` | Umgebung, Baseline, Doku-Referenzen, Importregeln, Build, Tests, Core ohne CGO, Full, Lint-Profil und Web-Oberfläche samt Browsertest, danach der Gate-Nachweis | — |
-| [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
+| [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | `LH-QA-78`, [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
 | `make build` | Alle Go-Pakete lassen sich mit der gepinnten Go-Version übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
 | `make test` | Alle Go-Tests bestehen, darunter Go-Version, Importe, [Umfang von Core](sensors/core-check.md), [Zahlenformat](sensors/zahlenformat.md) und [Web-Dateien](sensors/web-check.md) | `LH-RB-02`, `LH-RB-04`, `LH-QA-05`, `LH-QA-06`, `LH-FA-156`, [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md) |
 | [`make core-check`](sensors/core-check.md) | Core baut ohne CGO für Linux amd64 und arm64, seine Tests bestehen ohne CGO, die Programme nennen [Go-Version und Grundstufe](sensors/zahlenformat.md) | [ADR-0002](../docs/plan/adr/0002-trennung-von-core-und-full.md) |
@@ -81,7 +81,7 @@ Diese Datei dupliziert sie nicht.
 
 `make environment-check` ist in diesem Repo ein Gate: Das Fragment stellt es als
 ersten Check in die Kette von `make gates`. Die Werkzeugtabelle führt es noch als
-„kein Gate“. Grenze und Ausgänge:
+„kein Gate“. Gebunden ist es an `LH-QA-78`. Grenze und Ausgänge:
 [`sensors/environment-check.md`](sensors/environment-check.md).
 
 Weitere Gates und die Werkzeuge ohne Gate-Rolle stehen im Teil der

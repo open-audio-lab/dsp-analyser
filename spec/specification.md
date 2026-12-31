@@ -9949,6 +9949,7 @@ Der Erweiterungsnachweis aus LH-QA-06 verwendet dasselbe Profilformat wie die au
 
 | Profil          | Bindung            | Prüfgröße                                                            |
 | --------------- | ------------------ | -------------------------------------------------------------------- |
+| Umgebung        | LH-QA-78, LH-RB-02 | Soll und Ist je Werkzeug nach SPEC-099 und SPEC-112, je Abweichung ein Abbruch |
 | Offline-Build   | LH-RB-02, LH-RB-03 | Build in geprüfter Umgebung je Zielplattform bei deaktiviertem Netz  |
 | Wiederholung    | LH-QA-05, LH-QA-30 | Gleiche Revisionen bei festem Budget, Seeds und identischer Umgebung |
 | Quellen         | LH-QA-09, LH-QA-20 | Eindeutige Paarung und getrennte Sollenergie je Spur                 |
@@ -10053,7 +10054,8 @@ bereits vorliegende PCM-Blöcke und Ereignisse. Full öffnet vor dem ersten Ger�
 Schnittstelle mit konkreter Gerätekennung. Ein fehlender Aufnahmeadapter kennzeichnet diese Betriebsart
 als nicht verfügbar. Lokale Dateiläufe benötigen während der Ausführung keine Netzverbindung.
 Die Abnahme von LH-RB-01, LH-RB-02, LH-RB-03 und LH-RB-04 umfasst den getrennten Build, den jeweiligen
-Integrationstest und einen netzisolierten lokalen Durchlauf auf der Pflichtplattform. Der Bericht weist
+Integrationstest und einen netzisolierten lokalen Durchlauf auf der Pflichtplattform. Das Prüfprotokoll nach
+LH-QA-78 belegt die Umgebung dieser Läufe. Der Bericht weist
 die Ergebnisse der gelieferten zusätzlichen Plattformen separat aus.
 
 ### SPEC-044 — Hexagonale Portverträge für Analyse und Rendering
@@ -12113,3 +12115,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-29 | LH-FA-158.a, SPEC-110 und SPEC-111 für die lokale Projektdatei, `raw_format` im Auftrag nach SPEC-067 und Prüfsumme am Port „Audio lesen“ in SPEC-044. |
 | 2026-12-30 | Builds in geprüfter Umgebung nach LH-RB-02 in SPEC-023 und SPEC-034, Grenzen des Messlaufs nach LH-QA-11 in SPEC-029, Prüfung der Sollwerte in SPEC-112. |
 | 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. Befehlswahl der CLI in SPEC-022, Bau und Umfang von Core in SPEC-116. Zugang und Exitcodes des Web-Starts in SPEC-067 und SPEC-117, Bau von Full in SPEC-118, Prüfung der Web-Oberfläche in SPEC-119 und im Browser in SPEC-120. |
+| 2026-12-31 | Prüfprofil der Umgebung nach LH-QA-78 in SPEC-034 und SPEC-042. Zahlenformat im Kern in SPEC-113, Bauangaben der Programme in SPEC-116 und SPEC-118, Laufzeit in Bruchteilen und getrennte Puffer in SPEC-002. |
