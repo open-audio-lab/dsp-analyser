@@ -63,12 +63,16 @@ linters:
       threshold: 150
 
     forbidigo:
+      # Mit Typen gilt ein Verbot auch fuer umbenannte Importe.
+      analyze-types: true
       forbid:
         - pattern: ^fmt\.Print(f|ln)?$
+          pkg: ^fmt$
           msg: ueber einen uebergebenen io.Writer schreiben
         - pattern: ^print(ln)?$
           msg: ueber einen uebergebenen io.Writer schreiben
         - pattern: ^os\.Std(out|err)$
+          pkg: ^os$
           msg: nur src/bootstrap greift auf Standardausgabe und Standardfehler zu
 
     funlen:
@@ -84,13 +88,14 @@ linters:
     interfacebloat:
       max: 10
 
+    # GRENZE: Der Modulvertrag hat keinen Eintrag, ebenso die Pakete der Vertragstests unter
+    # exclusions.rules. Beide bestehen im Repo nicht.
     ireturn:
       allow:
         - error
         - empty
         - anon
         - stdlib
-        - generic
         - ^github\.com/open-audio-lab/dsp-analyser/src/hexagon/ports/(driving|driven)(/[^.]+)?\.
 
     maintidx:
@@ -139,7 +144,8 @@ linters:
         - name: unused-receiver
 
   exclusions:
-    # Auch erzeugte Dateien werden geprueft.
+    # revive und unused uebergehen erzeugte Dateien trotzdem, tools/harness/lint.sh weist ihre
+    # Kennzeichnung ab.
     generated: disable
     rules:
       # Why: Tests mit Tabellen sind lang und verzweigt, ohne dass der Entwurf leidet.

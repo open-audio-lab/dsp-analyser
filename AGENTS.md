@@ -95,7 +95,7 @@ Adapter mit, der sie verwendet.
 **golangci-lint.** Es ist wie Go eine Voraussetzung des Hosts und wird nicht vom Repo installiert. Version und
 Prüfsumme des Quellmoduls stehen in `golangci-lint.mk`, das Inventar führt die Version mit Prüfform `exakt`.
 
-**Falsch:** `go install …` oder ein Paketmanager am Host, um einen roten Lauf zu beheben
+**Falsch:** `go install …` oder ein Paketmanager am Host
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`
 
 **Begründung:** Umgebungs-Zusage — ohne festgelegte und belegbare Umgebung

@@ -2,15 +2,16 @@
 # lint — prueft Herkunft, Direktiven und Schema und startet dann golangci-lint.
 #
 # ZUSAGE: Der Linter startet nur, wenn die Pruefsumme seines Quellmoduls zum Pin passt, kein
-# Kommentar im Go-Code Befunde unterdrueckt und .golangci.yml dem Schema entspricht.
+# Kommentar im Go-Code Befunde unterdrueckt oder ihn als erzeugt kennzeichnet und .golangci.yml
+# dem Schema entspricht.
 #
 # KOPPLUNG: Die Pruefsumme setzt das Rezept in golangci-lint.mk. Die Version vergleicht vorher
 # make pin-check. Die ausgenommenen Verzeichnisse entsprechen exclude in .a-check.yml.
 #
 # GRENZE: Die Pruefsumme nennt das Programm selbst, ein absichtlich veraendertes faellt nicht auf.
 #
-# AUSGAENGE: 0 ohne Befund · 1 Befund · 2 Aufruf ungeeignet oder .golangci.yml fehlerhaft ·
-# sonst der Ausgang von golangci-lint, etwa 3 bei einer zu alten Go-Sprachversion.
+# AUSGAENGE: 0 ohne Befund · 1 Befund · 2 Aufruf ungeeignet, Go-Datei unlesbar, .golangci.yml
+# fehlerhaft oder Go-Sprachversion des Linters zu alt · sonst der Ausgang von golangci-lint.
 set -euo pipefail
 
 soll="${GOLANGCI_LINT_MODSUM:-}"
@@ -33,18 +34,26 @@ if [ "$ist" != "$soll" ]; then
 	exit 1
 fi
 
-# Diese Direktiven werten golangci-lint und seine Linter aus.
-direktive='//[/[:space:]]*(nolint|(revive|gocyclo|gocognit|iface|lint):|permit:|@contextcheck)'
-rc=0
-treffer="$(find . \( -path ./.git -o -path ./.harness -o -path ./.tmp -o -path ./.claude/worktrees \) -prune \
-	-o -type f -name '*.go' -exec grep -HniE "$direktive" {} +)" || rc=$?
-if [ -n "$treffer" ]; then
-	printf '%s\n' "$treffer" >&2
-	printf 'lint: BEFUND Unterdrueckung im Quelltext, Ausnahmen gehoeren mit Grund in %s\n' "$profil" >&2
-	exit 1
+# Was golangci-lint oder seine Linter dazu bringt, Befunde wegzulassen: ihre Direktiven, ein
+# umgeschriebener Dateiname (//line) und die Kennzeichnung als erzeugte Datei.
+muster='//[/[:space:]]*(nolint([^[:alnum:]_-]|$)|revive:(disable|enable)|(gocyclo|gocognit|iface):ignore|lint:(file-)?ignore|permit:|@contextcheck)'
+muster+='|/[/*]line[[:space:]]|code generated .*do not edit'
+
+liste="$(find . \( -path ./.git -o -path ./.harness -o -path ./.tmp -o -path ./.claude/worktrees \) -prune \
+	-o \( -type f -o -type l \) -name '*.go' -print)" || exit 2
+if [ -n "$liste" ]; then
+	mapfile -t dateien <<<"$liste"
+	rc=0
+	grep -HniE -- "$muster" "${dateien[@]}" >&2 || rc=$?
+	case "$rc" in
+	0)
+		printf 'lint: BEFUND Unterdrueckung im Quelltext, Ausnahmen gehoeren mit Grund in %s\n' "$profil" >&2
+		exit 1
+		;;
+	1) ;;
+	*) exit 2 ;;
+	esac
 fi
-# find meldet 1, wenn grep nichts findet.
-[ "$rc" -le 1 ] || exit 2
 
 golangci-lint config verify --config "$profil" || exit 2
 golangci-lint run --config "$profil" ./...
