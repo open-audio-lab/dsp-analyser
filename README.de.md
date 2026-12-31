@@ -55,3 +55,10 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
   bestehen nicht.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
+
+## Lizenz
+
+Dieses Projekt steht unter der [MIT-Lizenz](LICENSE). Die mitgelieferte Baseline
+unter `.harness/baseline/` behält ihre eigene Lizenz: Texte unter CC BY 4.0,
+Code unter MIT
+([Einzelheiten](https://github.com/pt9912/ai-harness-course/blob/v7.2.0/LICENSE.md)).

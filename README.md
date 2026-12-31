@@ -56,3 +56,10 @@ is missing, the result is "undetermined".
   product code.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
+
+## License
+
+This project is available under the [MIT License](LICENSE). The vendored
+baseline in `.harness/baseline/` keeps its own license: texts under CC BY 4.0,
+code under MIT
+([details](https://github.com/pt9912/ai-harness-course/blob/v7.2.0/LICENSE.md)).
