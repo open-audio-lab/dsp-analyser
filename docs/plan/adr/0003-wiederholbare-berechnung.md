@@ -102,13 +102,13 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
 
 | Tooling | Regel | Make-Target |
 |---|---|---|
-| Go-Test | Derselbe Auftrag liefert mit `GOMAXPROCS` 1, 3 und 4 nach dem Vergleich aus SPEC-059 dieselben fachlichen Daten. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Go-Test | Die ersten Werte der Zufallsfolge zu festen Kennungen stimmen mit abgelegten Sollwerten überein. Modul „1“ mit Stimme „12“ und Modul „11“ mit Stimme „2“ ergeben verschiedene Folgen. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Importprüfung | `math/rand/v2` wird nur im Paket der Seed-Ableitung importiert, `math/rand` nirgends. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Typprüfung mit `go/types` | Unter `src/hexagon` gibt es außerhalb des Pakets der Umwandlung keine Rechenoperation mit einem Operanden, dessen zugrunde liegender Typ `float32` oder `complex64` ist, und keine Umwandlung in diese Typen. Das gilt auch für abgeleitete und benannte Typen sowie für Typparameter, die sie zulassen. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Typprüfung mit `go/types` | Unter `src/hexagon/services` enthält der Typ keiner Variablen und keines Feldes `float32` oder `complex64`, ausgenommen die Blocktypen des Modells. Felder und Paketvariablen mit Blocktyp gibt es nur in den Paketen von ARC-004 und ARC-005. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | besteht nicht, entsteht mit dem ersten Produktcode |
-| Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | besteht nicht, entsteht mit dem ersten Produktcode |
+| Go-Test | Derselbe Auftrag liefert mit `GOMAXPROCS` 1, 3 und 4 nach dem Vergleich aus SPEC-059 dieselben fachlichen Daten. | besteht nicht, entsteht mit dem ersten Analysemodul |
+| Go-Test | Die ersten Werte der Zufallsfolge zu festen Kennungen stimmen mit abgelegten Sollwerten überein. Modul „1“ mit Stimme „12“ und Modul „11“ mit Stimme „2“ ergeben verschiedene Folgen. | besteht nicht, entsteht mit der Seed-Ableitung |
+| Importprüfung | `math/rand/v2` wird nur im Paket der Seed-Ableitung importiert, `math/rand` nirgends. | besteht nicht, entsteht mit dem ersten Analysemodul |
+| Typprüfung mit `go/types` | Unter `src/hexagon` gibt es außerhalb des Pakets der Umwandlung keine Rechenoperation mit einem Operanden, dessen zugrunde liegender Typ `float32` oder `complex64` ist, und keine Umwandlung in diese Typen. Das gilt auch für abgeleitete und benannte Typen sowie für Typparameter, die sie zulassen. | besteht nicht, entsteht mit dem ersten Analysemodul |
+| Typprüfung mit `go/types` | Unter `src/hexagon/services` enthält der Typ keiner Variablen und keines Feldes `float32` oder `complex64`, ausgenommen die Blocktypen des Modells. Felder und Paketvariablen mit Blocktyp gibt es nur in den Paketen von ARC-004 und ARC-005. | besteht nicht, entsteht mit dem ersten Analysemodul |
+| Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | besteht nicht, entsteht mit dem ersten Analysemodul |
+| Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | besteht nicht, entsteht mit dem ersten Analysemodul |
 
 Die Typprüfung wertet den ermittelten Typ jedes Ausdrucks aus, nicht seinen Namen im Quelltext.
 Gegenversuche sind ein Filterzustand, der seinen Typ aus einem Blockwert ableitet, und ein Echo, das seinen
