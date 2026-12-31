@@ -14,10 +14,10 @@ const pegel = {
     { id: 'w', name: 'Fensterlänge', unit: 'frames', default: 1024, minimum: 1, maximum: 192000, integer: true },
     { id: 'a', name: 'Anteil', unit: '1', default: 0.25, minimum: -0.5, maximum: 1, integer: false },
   ],
-  constraints: ['Anteil höchstens 1'],
+  constraints: ['Anteil höchstens 1', 'Anteil unter Fensterlänge'],
   channels: { minimum: 1, maximum: 8 },
   sample_rate_hz: { minimum: 48000, maximum: 48000 },
-  dependencies: [],
+  dependencies: ['spectrum', 'onset'],
 };
 const fetchProbe = vi.fn<typeof fetch>();
 let app: Record<string, unknown> | undefined;
@@ -45,7 +45,8 @@ const finde = (teil: string): Promise<void> => vi.waitFor(() => expect(text()).t
 beforeEach(() => {
   sessionStorage.clear();
   fetchProbe.mockReset();
-  // Den Modulabruf beantwortet jeder Test gleich, alle anderen Antworten legt er selbst fest.
+  // Antworten, die ein Test selbst festlegt, gehen vor, in der Reihenfolge Sitzung, Auftragsstand,
+  // Module. Ohne eigene Antwort für die Module gilt diese.
   fetchProbe.mockImplementation((pfad) =>
     pfad === '/api/modules'
       ? Promise.resolve(json({ modules: [pegel] }))
@@ -111,9 +112,10 @@ test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
   ]);
   const angaben = [...document.querySelectorAll('dl div')].map((z) => [...z.children].map((f) => f.textContent));
   expect(angaben).toEqual([
-    ['Bedingung', 'Anteil höchstens 1'],
+    ['Bedingung', 'Anteil höchstens 1, Anteil unter Fensterlänge'],
     ['Kanäle', '1 bis 8'],
     ['Abtastrate', '48.000 Hz'],
+    ['Benötigt', 'spectrum, onset'],
   ]);
   expect(text()).toContain('Version 1.0.0');
   expect(document.querySelector('nav [aria-current=step]')?.textContent).toBe('Einrichten');
@@ -143,6 +145,7 @@ test.each([
   ['Parameter ohne Einheit', { modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], unit: '' }] }] }],
   ['Vorgabe als Text', { modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], default: '1024' }] }] }],
   ['Grenze fehlt', { modules: [{ ...pegel, channels: { minimum: 1 } }] }],
+  ['ohne Abhängigkeiten', { modules: [{ ...pegel, dependencies: undefined }] }],
   ['Bedingung ist Zahl', { modules: [{ ...pegel, constraints: [1] }] }],
 ])('meldet ein unlesbares Angebot und behält das Token: %s', async (_, angebot) => {
   sessionStorage.setItem(schluessel, 'T1');

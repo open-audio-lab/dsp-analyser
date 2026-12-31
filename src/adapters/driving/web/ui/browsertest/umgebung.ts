@@ -122,8 +122,23 @@ export async function oeffne(seite: Page, programm: Programm): Promise<void> {
   await expect(seite.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
 }
 
-// Prüft, dass nichts über den rechten Rand ragt.
+// Prüft, dass nichts über den rechten Rand ragt und kein Wort mitten im Wort umbricht. Am Bindestrich
+// darf es umbrechen.
 export async function erwartePassendeBreite(seite: Page): Promise<void> {
+  const zerteilt = await seite.evaluate(() => {
+    const funde: string[] = [];
+    const texte = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let knoten = texte.nextNode(); knoten !== null; knoten = texte.nextNode()) {
+      for (const wort of (knoten.textContent ?? '').matchAll(/[^\s-]+/g)) {
+        const bereich = document.createRange();
+        bereich.setStart(knoten, wort.index);
+        bereich.setEnd(knoten, wort.index + wort[0].length);
+        if (new Set([...bereich.getClientRects()].map((r) => r.top)).size > 1) funde.push(wort[0]);
+      }
+    }
+    return funde;
+  });
+  expect(zerteilt, 'zerteilte Wörter').toEqual([]);
   const [inhalt, fenster] = await seite.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(fenster, 'Breite des Fensters').toBe(sollBreite(test.info().project.name));
   expect(inhalt, 'Breite des Inhalts').toBeLessThanOrEqual(fenster ?? 0);

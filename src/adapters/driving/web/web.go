@@ -76,7 +76,7 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 		ReadTimeout:    lesefrist,
 		IdleTimeout:    leerlauf,
 		MaxHeaderBytes: kopfgrenze,
-		ErrorLog:       log.New(z.Meldungen,"dsp-analyser: SPEC-117 LISTEN_FAILED: ", 0),
+		ErrorLog:       log.New(z.Meldungen, "dsp-analyser: SPEC-117 LISTEN_FAILED: ", 0),
 		// Auch `OPTIONS *` durchläuft damit die Prüfung der Herkunft.
 		DisableGeneralOptionsHandler: true,
 	})

@@ -46,6 +46,19 @@ func (z zaehler) Profil() modul.Profil {
 		p.Parameter[0].Name = ""
 	}
 
+	if z.fehler == "Name doppelt" {
+		zweiter := p.Parameter[0]
+		zweiter.Schluessel = "other"
+		p.Parameter = append(p.Parameter, zweiter)
+	}
+
+	if z.fehler == "Bedingung ohne Namen" {
+		p.Parameter = append(p.Parameter, modul.Parameter{
+			Schluessel: "offset", Name: "Versatz", Einheit: "1", Vorgabe: 1, Kleinster: 1, Groesster: 4,
+		})
+		p.Bedingungen = []string{"Faktor höchstens offset"}
+	}
+
 	if z.fehler == "ohne Einheit" {
 		p.Parameter[0].Einheit = ""
 	}
@@ -282,7 +295,9 @@ func TestVerstoesse(t *testing.T) {
 	for fehler, soll := range map[string]string{
 		"ohne Version":           "Profil: Kennung, Name oder Version fehlt",
 		"ohne Anzeigename":       "Profil: Kennung, Name oder Version fehlt",
-		"Parameter namenlos":     "Profil: Parameter ohne Namen",
+		"Parameter namenlos":     "Profil: Parameter ohne eindeutigen Namen",
+		"Name doppelt":           "Profil: Parameter ohne eindeutigen Namen",
+		"Bedingung ohne Namen":   `Profil: Bedingung nennt keine zwei Parameter mit Namen: "Faktor höchstens offset"`,
 		"ohne Einheit":           "Profil: Parameter ohne Einheit",
 		"plant alles":            "Planen: ",
 		"Werte offen":            "Planen: Werte nach Änderung der Rückgabe",

@@ -371,6 +371,27 @@ func TestPufferWaechstNicht(t *testing.T) {
 	}
 }
 
+// TestAnzeige hält die Angaben, die der Nutzer zu den Parametern sieht, mit den Werten aus SPEC-121.
+func TestAnzeige(t *testing.T) {
+	profil := pegel.Modul{}.Profil()
+
+	parameter := func(schluessel, name string) modul.Parameter {
+		return modul.Parameter{
+			Schluessel: schluessel, Name: name, Einheit: "frames",
+			Vorgabe: 1024, Kleinster: 1, Groesster: 192_000, Ganzzahlig: true,
+		}
+	}
+
+	soll := []modul.Parameter{parameter("window_frames", "Fensterlänge"), parameter("hop_frames", "Schrittweite")}
+	if !slices.Equal(profil.Parameter, soll) {
+		t.Errorf("Soll %+v, Ist %+v", soll, profil.Parameter)
+	}
+
+	if soll := []string{"Fensterlänge höchstens das 64-Fache der Schrittweite"}; !slices.Equal(profil.Bedingungen, soll) {
+		t.Errorf("Soll %q, Ist %q", soll, profil.Bedingungen)
+	}
+}
+
 // TestGrenzen hält Vorgabe und Grenzen aus SPEC-121 sowie die Angaben zum Bedarf.
 func TestGrenzen(t *testing.T) {
 	eingang := modul.Eingang{Rate: rate, Kanaele: 2}

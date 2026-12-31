@@ -54,6 +54,11 @@ Gegenproben laufen mit.
   Falldatei meldet `make web-check`, ebenso `skip`, `fixme`, `fail`, `only`, `test.use`,
   `test.extend` und einen selbst gestarteten Browser.
 - Gewartet wird auf einen Zustand der Seite, nicht auf eine Zeit. Wiederholungen sind abgeschaltet.
+- Steht der erwartete Text schon vor der Eingabe auf der Seite, belegt er ihre Wirkung nicht. Der Fall
+  wartet dann auf etwas, das erst durch sie entsteht, etwa die Anfrage.
+- `erwartePassendeBreite` meldet Inhalt über dem rechten Rand der Seite und Wörter, die mitten im Wort
+  umbrechen. Jeder Fall ruft es selbst auf.
+- Einen Ausfall der API stellt `page.route` nach. Das Ende des Programms prüft ein Fall mit `beende`.
 - Eine erwartete Meldung trägt der Fall mit `meldungen.erwarte` ein, mit einem Ausdruck, der nur sie
   trifft.
 

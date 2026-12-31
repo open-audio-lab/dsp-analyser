@@ -11021,6 +11021,8 @@ Ein Eintrag trägt diese Felder, eine leere Liste bleibt eine Liste:
 | `channels`, `sample_rate_hz` | Zulässige Kanalzahl und Abtastrate mit `minimum` und `maximum` |
 | `dependencies` | Kennungen der Module, deren Ergebnisse dieses Modul braucht |
 
+Block- und Samplefähigkeit, Beobachtungsbedarf und Latenz verwendet die Planung, sie gehören nicht zur Antwort.
+
 **Wiederholung eines Starts.** Der Browser liest über `GET /api/jobs` den reservierten Start,
 den letzten angenommenen Lauf und die nächste freie Startnummer. Bei leerem Platz sind beide Einträge leer.
 Das Formular sendet die freie Nummer als `Idempotency-Key` und merkt sie sich vor dem Versand.

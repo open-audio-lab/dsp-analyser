@@ -87,7 +87,7 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/adapters/driving/web` | update | Annahme der Datei mit eigener Lesefrist, Auftragsbereich, Aufräumen. Der Modulabruf nennt die Bytegrenze einer Datei |
+| `src/adapters/driving/web` | update | Annahme der Datei mit eigener Lesefrist, Auftragsbereich, Aufräumen. Der Modulabruf nennt die Bytegrenze einer Datei, ihr Feld kommt in die Tabelle zum Modulabruf der Spezifikation |
 | `src/bootstrap/full` | update | Aufräumen beim Start |
 | Testdateien | neu | [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz): Dateirechte, Grenze, Verbindungsabbruch, erzwungenes Programmende, zwei Programme, symbolischer Link im Auftragsbereich |
 

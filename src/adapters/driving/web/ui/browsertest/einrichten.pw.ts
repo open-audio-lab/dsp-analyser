@@ -64,8 +64,11 @@ test('meldet ein beendetes Programm beim erneuten Verbinden', async ({ page, pro
   await page.unroute('**/api/**');
   expect(await programm.beende()).toBe(0);
 
+  // Text und Knopf stehen schon vorher da, den neuen Versuch belegt erst die gescheiterte Anfrage.
+  const versuch = page.waitForEvent('requestfailed', (anfrage) => anfrage.url().endsWith('/api/modules'));
   await page.getByRole('button').focus();
   await page.keyboard.press('Enter');
+  await versuch;
   await expect(page.getByRole('main')).toContainText('Keine Antwort vom Programm');
   await expect(page.getByRole('button')).toBeVisible();
   await erwartePassendeBreite(page);

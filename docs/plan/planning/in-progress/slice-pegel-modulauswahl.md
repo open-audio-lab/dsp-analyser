@@ -96,9 +96,10 @@ Aussagen-Berührung steht hier gar nicht.
 |---|---|---|
 | `spec/specification.md` | update | Feldnamen der Antwort in [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156), Anzeigenamen in [`SPEC-001`](../../../../spec/specification.md#spec-001--modulprofil-und-auftrag), weil die Ansicht sie zeigt |
 | `src/hexagon/model/modul` | update | Anzeigenamen für Modul und Parameter, geprüft im Vertragstest |
+| `src/hexagon/services/analyse/pegel` | update | Anzeigenamen des Pegelmoduls |
 | `src/hexagon/ports/driving` | neu | Port für Profile |
 | `src/hexagon/services/planung` | neu | Profilabfrage aus dem gebundenen Angebot (ARC-003) |
-| `src/adapters/driving/web` | update | Route `GET /api/modules` |
+| `src/adapters/driving/web` | update | Route `GET /api/modules`, `Betreiben` erhält den Port über den Typ `Zugang` |
 | `src/adapters/driving/web/ui/src` | neu / update | Ansicht „Einrichten“ |
 | `src/adapters/driving/web/dist` | update | Neu gebautes Bündel |
 | `src/bootstrap/full` | update | Bindet Modul und Dienst an den Webzugang |

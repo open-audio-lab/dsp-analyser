@@ -93,7 +93,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `src/hexagon/model` | update | Ergebnisdatensatz und Revision nach [`SPEC-003`](../../../../spec/specification.md#spec-003--ergebnisdatensatz) |
 | `src/hexagon/ports/driven` | neu | Beide Ports, der Vertragstest nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
 | `src/adapters/driven` | neu | Ergebnisziel im Speicher |
-| `src/adapters/driving/web` | update | Der Modulabruf nennt die Grenze der Ergebnisablage |
+| `src/adapters/driving/web` | update | Der Modulabruf nennt die Grenze der Ergebnisablage, ihr Feld kommt in die Tabelle zum Modulabruf der Spezifikation |
 | `.golangci.yml` | update | Eintrag für das Paket des Vertragstests |
 | `spec/specification.md` | update | Zählweise der Ergebnisablage |
 | Testdateien | neu | [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering): Vertragsprobe mit Rückstau und Schreibfehler. [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten): Stand genau an und über der Grenze |

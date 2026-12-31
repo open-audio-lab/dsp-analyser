@@ -5,6 +5,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strings"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -99,6 +100,36 @@ func (p *pruefer) profil() {
 	}
 
 	p.parameter(profil.Parameter)
+	p.anzeige(profil)
+}
+
+// anzeige prüft, dass die Namen der Parameter eindeutig sind und jede Bedingung mindestens zwei nennt.
+func (p *pruefer) anzeige(profil modul.Profil) {
+	namen := map[string]bool{}
+
+	for _, parameter := range profil.Parameter {
+		if parameter.Name == "" || namen[parameter.Name] {
+			p.melde("Parameter ohne eindeutigen Namen: %+v", parameter)
+		}
+
+		namen[parameter.Name] = true
+	}
+
+	delete(namen, "")
+
+	for _, bedingung := range profil.Bedingungen {
+		genannt := 0
+
+		for name := range namen {
+			if strings.Contains(bedingung, name) {
+				genannt++
+			}
+		}
+
+		if genannt < 2 {
+			p.melde("Bedingung nennt keine zwei Parameter mit Namen: %q", bedingung)
+		}
+	}
 }
 
 func (p *pruefer) parameter(liste []modul.Parameter) {
@@ -107,10 +138,6 @@ func (p *pruefer) parameter(liste []modul.Parameter) {
 	for _, parameter := range liste {
 		if parameter.Schluessel == "" || parameter.Einheit == "" || schluessel[parameter.Schluessel] {
 			p.melde("Parameter ohne Einheit oder ohne eindeutigen Schlüssel: %+v", parameter)
-		}
-
-		if parameter.Name == "" {
-			p.melde("Parameter ohne Namen: %+v", parameter)
 		}
 
 		// Die Verneinung weist auch NaN ab.

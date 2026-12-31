@@ -18,30 +18,32 @@
     <h3 id={`modul-${m.id}`}>{m.name}</h3>
     <p class="kennung">Kennung <code>{m.id}</code> · Version {m.version}</p>
     {#if m.parameters.length > 0}
-      <table>
-        <caption>Einstellungen</caption>
-        <thead>
-          <tr><th scope="col">Einstellung</th><th scope="col">Vorgabe</th><th scope="col">Zulässig</th></tr>
-        </thead>
-        <tbody>
-          {#each m.parameters as p (p.id)}
-            <tr>
-              <th scope="row">{p.name}</th>
-              <td>{mitEinheit(p.default, p.unit)}</td>
-              <td>{bereichstext(p, p.unit)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <div class="tabelle">
+        <table>
+          <caption>Einstellungen</caption>
+          <thead>
+            <tr><th scope="col">Einstellung</th><th scope="col">Vorgabe</th><th scope="col">Zulässig</th></tr>
+          </thead>
+          <tbody>
+            {#each m.parameters as p (p.id)}
+              <tr>
+                <th scope="row">{p.name}</th>
+                <td>{mitEinheit(p.default, p.unit)}</td>
+                <td>{bereichstext(p, p.unit)}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
     {/if}
     <dl>
       {#if m.constraints.length > 0}
-        <div><dt>Bedingung</dt><dd>{m.constraints.join(', ')}</dd></div>
+        <div class="angabe"><dt>Bedingung</dt><dd>{m.constraints.join(', ')}</dd></div>
       {/if}
-      <div><dt>Kanäle</dt><dd>{bereichstext(m.channels)}</dd></div>
-      <div><dt>Abtastrate</dt><dd>{bereichstext(m.sample_rate_hz, 'Hz')}</dd></div>
+      <div class="angabe"><dt>Kanäle</dt><dd>{bereichstext(m.channels)}</dd></div>
+      <div class="angabe"><dt>Abtastrate</dt><dd>{bereichstext(m.sample_rate_hz, 'Hz')}</dd></div>
       {#if m.dependencies.length > 0}
-        <div><dt>Benötigt</dt><dd>{m.dependencies.join(', ')}</dd></div>
+        <div class="angabe"><dt>Benötigt</dt><dd>{m.dependencies.join(', ')}</dd></div>
       {/if}
     </dl>
   </section>
@@ -68,6 +70,11 @@
     color: #46606f;
   }
 
+  /* Eine zu breite Tabelle läuft in ihrem eigenen Bereich, die Seite bleibt schmal (SPEC-068). */
+  .tabelle {
+    overflow-x: auto;
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
@@ -85,7 +92,6 @@
     border-bottom: 1px solid #dbe4e8;
     text-align: left;
     vertical-align: top;
-    overflow-wrap: anywhere;
   }
 
   th[scope='row'] {
@@ -96,7 +102,7 @@
     margin: 1rem 0 0;
   }
 
-  div {
+  .angabe {
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.6rem;
