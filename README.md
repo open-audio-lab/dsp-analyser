@@ -23,7 +23,8 @@ No claim of success without runnable evidence.
 The repository contains the specification, the harness, an interactive prototype
 and the frame of the command line program `dsp-analyser` in the variants Core and Full.
 Core only shows its help so far. Full also starts the protected local web server. Its
-page can be unlocked with the start code. There is no audio analysis or library.
+page can be unlocked with the start code and then lists the available analysis modules,
+so far the level measurement. No program can analyse a file yet, and there is no library.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.
@@ -49,7 +50,8 @@ page can be unlocked with the start code. There is no audio analysis or library.
 - `make full-check` builds Full, for example `bin/full/linux-amd64/dsp-analyser`. Its
   command `web` prints a local address and a one-time start code and runs until Ctrl+C.
   Open the address in a browser on the same computer and enter the start code. The page
-  then says that this version does not contain an analysis yet.
+  then shows the level module (German) with its default settings and limits. It cannot
+  select or analyse a file yet.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?

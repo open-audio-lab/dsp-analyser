@@ -22,7 +22,9 @@ geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und den Rahmen des
 Kommandozeilenprogramms `dsp-analyser` in den Varianten Core und Full. Core zeigt bisher
 nur seine Hilfe. Full startet auch den geschützten lokalen Webserver. Seine Seite
-lässt sich mit dem Startcode entsperren. Audioanalyse und Bibliothek liegen nicht vor.
+lässt sich mit dem Startcode entsperren und nennt dann die verfügbaren Analysemodule,
+bisher die Pegelmessung. Eine Datei auswerten kann noch kein Programm, eine Bibliothek
+liegt nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.
@@ -46,8 +48,9 @@ lässt sich mit dem Startcode entsperren. Audioanalyse und Bibliothek liegen nic
   Exitcode 2.
 - `make full-check` baut Full, etwa `bin/full/linux-amd64/dsp-analyser`. Der Befehl
   `web` gibt eine lokale Adresse und einen einmaligen Startcode aus und läuft bis Strg+C.
-  Die Adresse im Browser desselben Rechners öffnen und den Startcode eingeben. Danach sagt
-  die Seite, dass diese Fassung noch keine Analyse enthält.
+  Die Adresse im Browser desselben Rechners öffnen und den Startcode eingeben. Danach zeigt
+  die Seite das Pegelmodul mit Vorgaben und Grenzen. Eine Datei auswählen oder auswerten
+  kann sie noch nicht.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?

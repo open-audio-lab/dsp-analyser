@@ -34,22 +34,25 @@ type Modul struct{}
 
 // Profil beschreibt das Modul nach SPEC-001.
 func (Modul) Profil() modul.Profil {
-	frames := func(schluessel string) modul.Parameter {
+	const nameFenster, nameHop = "Fensterlänge", "Schrittweite"
+
+	frames := func(schluessel, name string) modul.Parameter {
 		return modul.Parameter{
-			Schluessel: schluessel, Einheit: einheitFrames,
+			Schluessel: schluessel, Name: name, Einheit: einheitFrames,
 			Vorgabe: vorgabe, Kleinster: 1, Groesster: laengstesFenster, Ganzzahlig: true,
 		}
 	}
 
 	return modul.Profil{
 		Kennung: "level",
+		Name:    "Pegel",
 		Version: "1.0.0",
 		Anschluesse: []modul.Anschluss{
 			{Name: "audio", Richtung: modul.Eingehend, Einheit: einheitVollaussteuerung},
 			{Name: "level", Richtung: modul.Ausgehend, Einheit: einheitVollaussteuerung},
 		},
-		Parameter:    []modul.Parameter{frames(SchluesselFenster), frames(SchluesselHop)},
-		Bedingungen:  []string{fmt.Sprintf("%s ≤ %d · %s", SchluesselFenster, meisteUeberdeckung, SchluesselHop)},
+		Parameter:    []modul.Parameter{frames(SchluesselFenster, nameFenster), frames(SchluesselHop, nameHop)},
+		Bedingungen:  []string{fmt.Sprintf("%s höchstens das %d-Fache der %s", nameFenster, meisteUeberdeckung, nameHop)},
 		Kanaele:      modul.Bereich{Kleinster: 1, Groesster: audio.MeisteKanaele},
 		Raten:        modul.Bereich{Kleinster: audio.KleinsteRate, Groesster: audio.GroessteRate},
 		Samplefaehig: true,

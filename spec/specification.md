@@ -9601,6 +9601,8 @@ die Größe 0 und den SHA-256-Wert `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b
 
 Das Modulprofil benennt Kennung, Version, Signalanschlüsse mit Richtung, Einheiten, gültige Parameterbereiche,
 Kanalbelegungen, Raten, Block- und Samplefähigkeit, Beobachtungsbedarf, Latenz und Abhängigkeiten.
+Modul und Parameter tragen neben der Kennung einen deutschen Anzeigenamen. Regeln zwischen mehreren Parametern
+nennt das Profil als Text mit diesen Namen.
 Der Auftrag bindet diese Profile an Eingaben, effektive Konfiguration, Seeds, Budgets und Ausgabeziele.
 Dateibasierte Auswertungen erhalten abgeschlossene Abschnitte. Laufende Module halten begrenzte Fenster
 und Zustände. Die Ausgabe kann fortlaufend abgeholt werden.
@@ -11007,6 +11009,18 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 | GET /jobs/{id}/result | Freigegebene Datensätze aus SPEC-003 mit Zeitachse, Modulstatus und `completion_status`. Nach abgebrochenem, unvollständigem oder fehlgeschlagenem Lauf der bestätigte Teilstand |
 | GET /jobs/{id}/export?format={format} | `json`, `jsonl` oder `csv` als Einzelstrom nach SPEC-022 und SPEC-027, nur nach Erfolg |
 
+**Modulabruf.** Die Antwort auf `GET /modules` enthält in `modules` je Modul einen Eintrag, geordnet nach `id`.
+Ein Eintrag trägt diese Felder, eine leere Liste bleibt eine Liste:
+
+| Feld | Inhalt |
+|---|---|
+| `id`, `name`, `version` | Kennung, Anzeigename und Profilversion |
+| `ports` | Signalanschlüsse mit `name`, `direction` (`input` oder `output`) und `unit` |
+| `parameters` | Je Parameter `id`, `name`, `unit`, `default`, die eingeschlossenen Grenzen `minimum` und `maximum` und `integer` für ganzzahlige Werte |
+| `constraints` | Regeln zwischen mehreren Parametern als Anzeigetext |
+| `channels`, `sample_rate_hz` | Zulässige Kanalzahl und Abtastrate mit `minimum` und `maximum` |
+| `dependencies` | Kennungen der Module, deren Ergebnisse dieses Modul braucht |
+
 **Wiederholung eines Starts.** Der Browser liest über `GET /api/jobs` den reservierten Start,
 den letzten angenommenen Lauf und die nächste freie Startnummer. Bei leerem Platz sind beide Einträge leer.
 Das Formular sendet die freie Nummer als `Idempotency-Key` und merkt sie sich vor dem Versand.
@@ -12120,3 +12134,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. Befehlswahl der CLI in SPEC-022, Bau und Umfang von Core in SPEC-116. Zugang und Exitcodes des Web-Starts in SPEC-067 und SPEC-117, Bau von Full in SPEC-118, Prüfung der Web-Oberfläche in SPEC-119 und im Browser in SPEC-120. |
 | 2026-12-31 | Prüfprofil der Umgebung nach LH-QA-78 in SPEC-034 und SPEC-042. Zahlenformat im Kern in SPEC-113, Bauangaben der Programme in SPEC-116 und SPEC-118, Laufzeit in Bruchteilen und getrennte Puffer in SPEC-002. |
 | 2026-12-31 | Vorgaben und Grenzen der Pegelfenster in SPEC-121, Fenster an Lücke und Abbruch in SPEC-050. |
+| 2026-12-31 | Anzeigenamen im Modulprofil in SPEC-001, Felder des Modulabrufs in SPEC-067. |

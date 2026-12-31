@@ -114,6 +114,14 @@ export async function tippe(seite: Page, text: string): Promise<void> {
   await seite.keyboard.press('Enter');
 }
 
+// Öffnet die Sitzung und wartet auf die Ansicht „Einrichten“.
+export async function oeffne(seite: Page, programm: Programm): Promise<void> {
+  await seite.goto(programm.adresse);
+  await expect(seite.getByLabel('Startcode')).toBeFocused();
+  await tippe(seite, programm.code);
+  await expect(seite.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
+}
+
 // Prüft, dass nichts über den rechten Rand ragt.
 export async function erwartePassendeBreite(seite: Page): Promise<void> {
   const [inhalt, fenster] = await seite.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);

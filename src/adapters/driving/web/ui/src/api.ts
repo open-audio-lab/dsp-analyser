@@ -1,4 +1,5 @@
 // Nachrichten und Aufrufe des lokalen Servers nach SPEC-067.
+import { liesModule, type Modul } from './module';
 
 // Danach gilt das Programm als nicht erreichbar.
 const fristMs = 10_000;
@@ -33,6 +34,10 @@ export function ladeAuftragsstand(token: string): Promise<Antwort<Auftragsstand>
       typeof next_start === 'number';
     return gueltig ? { reserved_start, last_job, next_start } : null;
   });
+}
+
+export function ladeModule(token: string): Promise<Antwort<Modul[]>> {
+  return rufe('/api/modules', { headers: { Authorization: `Bearer ${token}` } }, liesModule);
 }
 
 // lies liefert null, wenn die Antwort nicht die vereinbarte Form hat.

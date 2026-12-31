@@ -12,6 +12,8 @@ import (
 	"net"
 	"net/http"
 	"time"
+
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driving"
 )
 
 const (
@@ -25,20 +27,28 @@ const (
 	codegrenze = 4 << 10
 )
 
+// Zugang verbindet den lokalen Zugang mit dem Kern und seiner Umgebung.
+type Zugang struct {
+	// Profile liefert die Module, die der Zugang anbietet.
+	Profile driving.Profilabfrage
+	// Meldungen erhält Störungen im Betrieb.
+	Meldungen io.Writer
+}
+
 // Betreiben prüft die eingebettete Oberfläche, bindet einen freien Port auf 127.0.0.1, ruft danach
 // bereit mit Adresse und Startcode auf und bedient Anfragen bis zum Ende von ctx. Danach sind
 // Listener und Sitzung beendet, die Rückgabe ist nil. Ohne vollständige Oberfläche oder bei einem
-// Fehler von bereit endet der Zugang mit diesem Fehler. Störungen im Betrieb stehen in meldungen.
-func Betreiben(ctx context.Context, meldungen io.Writer, bereit func(adresse, startcode string) error) error {
+// Fehler von bereit endet der Zugang mit diesem Fehler.
+func (z Zugang) Betreiben(ctx context.Context, bereit func(adresse, startcode string) error) error {
 	inhalt, err := fs.Sub(buendel, "dist")
 	if err != nil {
 		return fmt.Errorf("eingebettete Oberfläche nicht lesbar: %w", err)
 	}
 
-	return betreibe(ctx, meldungen, inhalt, bereit)
+	return z.betreibe(ctx, inhalt, bereit)
 }
 
-func betreibe(ctx context.Context, meldungen io.Writer, inhalt fs.FS, bereit func(adresse, startcode string) error) error {
+func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse, startcode string) error) error {
 	oberflaeche, err := ladeSeite(inhalt)
 	if err != nil {
 		return err
@@ -61,12 +71,12 @@ func betreibe(ctx context.Context, meldungen io.Writer, inhalt fs.FS, bereit fun
 	}
 
 	return bediene(ctx, lauscher, zugang, &http.Server{
-		Handler: &annahme{host: host, zugang: zugang, oberflaeche: oberflaeche},
+		Handler: &annahme{host: host, zugang: zugang, oberflaeche: oberflaeche, profile: z.Profile},
 		// Gilt für Kopf und Inhalt zusammen.
 		ReadTimeout:    lesefrist,
 		IdleTimeout:    leerlauf,
 		MaxHeaderBytes: kopfgrenze,
-		ErrorLog:       log.New(meldungen, "dsp-analyser: SPEC-117 LISTEN_FAILED: ", 0),
+		ErrorLog:       log.New(z.Meldungen,"dsp-analyser: SPEC-117 LISTEN_FAILED: ", 0),
 		// Auch `OPTIONS *` durchläuft damit die Prüfung der Herkunft.
 		DisableGeneralOptionsHandler: true,
 	})

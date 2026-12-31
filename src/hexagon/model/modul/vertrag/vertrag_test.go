@@ -17,12 +17,14 @@ type zaehler struct{ fehler string }
 
 func (z zaehler) Profil() modul.Profil {
 	p := modul.Profil{
-		Kennung: "counter", Version: "1",
+		Kennung: "counter", Name: "Zähler", Version: "1",
 		Anschluesse: []modul.Anschluss{
 			{Name: "audio", Richtung: modul.Eingehend, Einheit: "FS"},
 			{Name: "count", Richtung: modul.Ausgehend, Einheit: "frames"},
 		},
-		Parameter:    []modul.Parameter{{Schluessel: "scale", Einheit: "1", Vorgabe: 1, Kleinster: 1, Groesster: 4}},
+		Parameter: []modul.Parameter{
+			{Schluessel: "scale", Name: "Faktor", Einheit: "1", Vorgabe: 1, Kleinster: 1, Groesster: 4},
+		},
 		Kanaele:      modul.Bereich{Kleinster: 1, Groesster: 8},
 		Raten:        modul.Bereich{Kleinster: 8_000, Groesster: 192_000},
 		Samplefaehig: true,
@@ -34,6 +36,14 @@ func (z zaehler) Profil() modul.Profil {
 
 	if z.fehler == "Vorgabe außerhalb" {
 		p.Parameter[0].Vorgabe = 9
+	}
+
+	if z.fehler == "ohne Anzeigename" {
+		p.Name = ""
+	}
+
+	if z.fehler == "Parameter namenlos" {
+		p.Parameter[0].Name = ""
 	}
 
 	if z.fehler == "ohne Einheit" {
@@ -270,7 +280,9 @@ func TestZaehler(t *testing.T) {
 // TestVerstoesse verlangt je eingebautem Verstoß einen Befund zur genannten Operation.
 func TestVerstoesse(t *testing.T) {
 	for fehler, soll := range map[string]string{
-		"ohne Version":           "Profil: Kennung oder Version fehlt",
+		"ohne Version":           "Profil: Kennung, Name oder Version fehlt",
+		"ohne Anzeigename":       "Profil: Kennung, Name oder Version fehlt",
+		"Parameter namenlos":     "Profil: Parameter ohne Namen",
 		"ohne Einheit":           "Profil: Parameter ohne Einheit",
 		"plant alles":            "Planen: ",
 		"Werte offen":            "Planen: Werte nach Änderung der Rückgabe",

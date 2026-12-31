@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driving"
 )
 
 // annahme prüft jede Anfrage in der Reihenfolge Host, Origin, Sitzung und verteilt sie danach.
@@ -12,6 +14,7 @@ type annahme struct {
 	host        string
 	zugang      *sitzung
 	oberflaeche seite
+	profile     driving.Profilabfrage
 }
 
 func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -37,6 +40,8 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		verweigere(w, "Sitzung fehlt oder ist abgelaufen")
 	case pfad == "/api/jobs":
 		zeigeAuftraege(w, r)
+	case pfad == "/api/modules":
+		zeigeModule(w, r, a.profile)
 	default:
 		http.Error(w, "nicht vorhanden", http.StatusNotFound)
 	}

@@ -76,8 +76,8 @@ func (p *pruefer) profil() {
 	profil := p.modul.Profil()
 	p.gleich("zweite Abfrage", profil, p.modul.Profil())
 
-	if profil.Kennung == "" || profil.Version == "" {
-		p.melde("Kennung oder Version fehlt")
+	if profil.Kennung == "" || profil.Name == "" || profil.Version == "" {
+		p.melde("Kennung, Name oder Version fehlt")
 	}
 
 	if !profil.Samplefaehig || len(profil.Abhaengigkeiten) > 0 {
@@ -107,6 +107,10 @@ func (p *pruefer) parameter(liste []modul.Parameter) {
 	for _, parameter := range liste {
 		if parameter.Schluessel == "" || parameter.Einheit == "" || schluessel[parameter.Schluessel] {
 			p.melde("Parameter ohne Einheit oder ohne eindeutigen Schlüssel: %+v", parameter)
+		}
+
+		if parameter.Name == "" {
+			p.melde("Parameter ohne Namen: %+v", parameter)
 		}
 
 		// Die Verneinung weist auch NaN ab.

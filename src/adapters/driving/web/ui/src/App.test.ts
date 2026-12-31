@@ -5,6 +5,20 @@ import App from './App.svelte';
 
 const schluessel = 'dsp-analyser-token';
 const leererStand = { reserved_start: null, last_job: null, next_start: 1 };
+const pegel = {
+  id: 'level',
+  name: 'Pegel <b>',
+  version: '1.0.0',
+  ports: [],
+  parameters: [
+    { id: 'w', name: 'Fensterlänge', unit: 'frames', default: 1024, minimum: 1, maximum: 192000, integer: true },
+    { id: 'a', name: 'Anteil', unit: '1', default: 0.25, minimum: -0.5, maximum: 1, integer: false },
+  ],
+  constraints: ['Anteil höchstens 1'],
+  channels: { minimum: 1, maximum: 8 },
+  sample_rate_hz: { minimum: 48000, maximum: 48000 },
+  dependencies: [],
+};
 const fetchProbe = vi.fn<typeof fetch>();
 let app: Record<string, unknown> | undefined;
 
@@ -31,6 +45,12 @@ const finde = (teil: string): Promise<void> => vi.waitFor(() => expect(text()).t
 beforeEach(() => {
   sessionStorage.clear();
   fetchProbe.mockReset();
+  // Den Modulabruf beantwortet jeder Test gleich, alle anderen Antworten legt er selbst fest.
+  fetchProbe.mockImplementation((pfad) =>
+    pfad === '/api/modules'
+      ? Promise.resolve(json({ modules: [pegel] }))
+      : Promise.reject(new Error(`Antwort fehlt: ${String(pfad)}`)),
+  );
   vi.stubGlobal('fetch', fetchProbe);
 });
 
@@ -57,20 +77,80 @@ test('zeigt ohne Zugang das beschriftete Feld mit Fokus', () => {
   expect(document.getElementById('startcode-meldung')?.getAttribute('role')).toBe('alert');
 });
 
-test('tauscht den Code gegen das Token und lädt den Auftragsstand', async () => {
+test('tauscht den Code gegen das Token und lädt Auftragsstand und Module', async () => {
   fetchProbe.mockResolvedValueOnce(json({ token: 'T1' })).mockResolvedValueOnce(json(leererStand));
   zeige();
   sende(' abc ');
-  await finde('Diese Fassung enthält noch keine Analyse');
+  await finde('Verfügbare Module');
 
-  const [[adresse, tausch], [stand, abruf]] = fetchProbe.mock.calls as [[string, RequestInit], [string, RequestInit]];
+  const [[adresse, tausch], [stand, abruf], [module, modulabruf]] = fetchProbe.mock.calls as [
+    [string, RequestInit],
+    [string, RequestInit],
+    [string, RequestInit],
+  ];
   expect([adresse, tausch.method, tausch.body]).toEqual(['/session', 'POST', '{"code":"abc"}']);
   expect(tausch.signal).toBeInstanceOf(AbortSignal);
   expect([stand, abruf.headers]).toEqual(['/api/jobs', { Authorization: 'Bearer T1' }]);
+  expect([module, modulabruf.headers]).toEqual(['/api/modules', { Authorization: 'Bearer T1' }]);
   expect(sessionStorage.getItem(schluessel)).toBe('T1');
   expect(feld()).toBeNull();
   expect(text()).toContain('Sitzung aktiv');
-  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Sitzung geöffnet'));
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Einrichten'));
+});
+
+test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
+  sessionStorage.setItem(schluessel, 'T1');
+  fetchProbe.mockResolvedValueOnce(json(leererStand));
+  zeige();
+  await finde('Pegel <b>');
+
+  const zeilen = [...document.querySelectorAll('tbody tr')].map((z) => [...z.children].map((f) => f.textContent));
+  expect(zeilen).toEqual([
+    ['Fensterlänge', '1.024 Frames', '1 bis 192.000 Frames'],
+    ['Anteil', '0,25', '-0,5 bis 1'],
+  ]);
+  const angaben = [...document.querySelectorAll('dl div')].map((z) => [...z.children].map((f) => f.textContent));
+  expect(angaben).toEqual([
+    ['Bedingung', 'Anteil höchstens 1'],
+    ['Kanäle', '1 bis 8'],
+    ['Abtastrate', '48.000 Hz'],
+  ]);
+  expect(text()).toContain('Version 1.0.0');
+  expect(document.querySelector('nav [aria-current=step]')?.textContent).toBe('Einrichten');
+  // Ohne Dateiwahl hat die Ansicht nichts zu bedienen.
+  expect(document.querySelectorAll('a, button, input, select')).toHaveLength(0);
+});
+
+test('nennt ein leeres Angebot', async () => {
+  sessionStorage.setItem(schluessel, 'T1');
+  fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json({ modules: [] }));
+  zeige();
+  await finde('Keine Module verfügbar');
+});
+
+test('sperrt, wenn nur der Modulabruf die Sitzung ablehnt', async () => {
+  sessionStorage.setItem(schluessel, 'T1');
+  fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(abgelehnt());
+  zeige();
+  await finde('neu starten');
+  expect(sessionStorage.length).toBe(0);
+});
+
+test.each([
+  ['ohne Liste', {}],
+  ['Eintrag null', { modules: [null] }],
+  ['ohne Version', { modules: [{ ...pegel, version: undefined }] }],
+  ['Parameter ohne Einheit', { modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], unit: '' }] }] }],
+  ['Vorgabe als Text', { modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], default: '1024' }] }] }],
+  ['Grenze fehlt', { modules: [{ ...pegel, channels: { minimum: 1 } }] }],
+  ['Bedingung ist Zahl', { modules: [{ ...pegel, constraints: [1] }] }],
+])('meldet ein unlesbares Angebot und behält das Token: %s', async (_, angebot) => {
+  sessionStorage.setItem(schluessel, 'T1');
+  fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json(angebot));
+  zeige();
+  await finde('Status 200');
+  expect(text()).toContain('Verbindung gestört');
+  expect(sessionStorage.getItem(schluessel)).toBe('T1');
 });
 
 test('meldet einen falschen Code am Feld und lässt die Korrektur zu', async () => {
@@ -153,7 +233,8 @@ test('behält das Token bei gestörter Verbindung und verbindet erneut', async (
   knopf?.click();
   knopf?.click();
   await finde('Sitzung wird geprüft …');
-  expect(fetchProbe).toHaveBeenCalledTimes(2);
+  // Je Versuch ein Abruf für Auftragsstand und Module.
+  expect(fetchProbe).toHaveBeenCalledTimes(4);
   expect(document.querySelector('button')).toBeNull();
 
   antworte(json(leererStand));
@@ -175,7 +256,7 @@ test.each([
   if (token !== null) sessionStorage.setItem(schluessel, token);
   zeige();
   if (token === null) sende('abc');
-  await vi.waitFor(() => expect(fetchProbe).toHaveBeenCalledTimes(1));
+  await vi.waitFor(() => expect(fetchProbe).toHaveBeenCalledTimes(token === null ? 1 : 2));
   expect(timeout).toHaveBeenCalledWith(10_000);
   expect(text()).not.toContain('Keine Antwort vom Programm');
 

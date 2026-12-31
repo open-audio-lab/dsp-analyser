@@ -41,7 +41,7 @@ test('öffnet die Sitzung nach einem falschen Code und behält sie beim Neuladen
 
   await tippe(page, programm.code);
   await expect(page.getByRole('status')).toContainText('Sitzung aktiv');
-  await expect(page.getByRole('heading', { name: 'Sitzung geöffnet' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
   expect(await page.content()).not.toContain(programm.code);
   expect(page.url()).toBe(programm.adresse);
 

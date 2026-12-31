@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
 
-  import { ladeAuftragsstand, stoerung } from './api';
+  import { ladeAuftragsstand, ladeModule, stoerung } from './api';
+  import Einrichten from './Einrichten.svelte';
+  import type { Modul } from './module';
   import SitzungOeffnen from './SitzungOeffnen.svelte';
   import { leseToken, merkeToken, vergissToken } from './zugang';
 
   let zustand = $state<'laden' | 'gesperrt' | 'offen' | 'gestoert'>('laden');
   let abgelaufen = $state(false);
   let meldung = $state('');
+  let module = $state.raw<Modul[]>([]);
   let token = '';
   let prueft = false;
   let ueberschrift = $state<HTMLElement>();
@@ -38,19 +41,23 @@
     if (prueft) return;
     prueft = true;
     zustand = 'laden';
-    const antwort = await ladeAuftragsstand(token);
+    const [stand, angebot] = await Promise.all([ladeAuftragsstand(token), ladeModule(token)]);
     prueft = false;
-    if (antwort.art === 'verweigert') {
+    if (stand.art === 'verweigert' || angebot.art === 'verweigert') {
       vergissToken();
       abgelaufen = true;
       zustand = 'gesperrt';
       return;
     }
-    if (antwort.art === 'ok') {
-      zustand = 'offen';
-    } else {
-      meldung = stoerung(antwort);
+    if (stand.art !== 'ok') {
+      meldung = stoerung(stand);
       zustand = 'gestoert';
+    } else if (angebot.art !== 'ok') {
+      meldung = stoerung(angebot);
+      zustand = 'gestoert';
+    } else {
+      module = angebot.inhalt;
+      zustand = 'offen';
     }
     // Während des Ladens enthält die Seite kein bedienbares Element, der Fokus beginnt neu.
     await tick();
@@ -62,13 +69,21 @@
   <span class="name">DSP-Analyser</span>
   <span role="status">Lokaler Betrieb · {sitzungsstatus}</span>
 </header>
+{#if zustand === 'offen'}
+  <!-- Analyse und Ergebnisse sind Text, solange kein Auftrag sie erreichbar macht (SPEC-068). -->
+  <nav aria-label="Schritte">
+    <ol>
+      <li aria-current="step">Einrichten</li>
+      <li>Analyse</li>
+      <li>Ergebnisse</li>
+    </ol>
+  </nav>
+{/if}
 <main>
   {#if zustand === 'gesperrt'}
     <SitzungOeffnen {abgelaufen} geoeffnet={oeffne} />
   {:else if zustand === 'offen'}
-    <h1 tabindex="-1" bind:this={ueberschrift}>Sitzung geöffnet</h1>
-    <p>Diese Fassung enthält noch keine Analyse.</p>
-    <p>Zum Beenden im Terminal Strg+C drücken.</p>
+    <Einrichten {module} bind:ueberschrift />
   {:else if zustand === 'gestoert'}
     <h1 tabindex="-1" bind:this={ueberschrift}>Verbindung gestört</h1>
     <p>{meldung}</p>
@@ -115,6 +130,29 @@
 
   .name {
     font-weight: 600;
+  }
+
+  nav {
+    border-bottom: 1px solid #b9c8d0;
+    background: #ffffff;
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    list-style: none;
+    color: #46606f;
+  }
+
+  li[aria-current='step'] {
+    font-weight: 600;
+    color: #172c3c;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.4rem;
   }
 
   main {

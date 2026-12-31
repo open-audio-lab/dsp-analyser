@@ -4,6 +4,7 @@ package full
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -11,6 +12,8 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/cli"
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
 	"github.com/open-audio-lab/dsp-analyser/src/bootstrap/core"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/analyse/pegel"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/planung"
 )
 
 // Ausfuehren startet die Kommandozeile von Full mit Standardausgabe und Standardfehler und
@@ -27,8 +30,13 @@ func Ausfuehren(argumente []string) int {
 
 // betreibeWeb beendet den lokalen Zugang bei Strg+C und SIGTERM geordnet.
 func betreibeWeb(bereit func(adresse, startcode string) error) error {
+	angebot, err := planung.NeuesAngebot(pegel.Modul{})
+	if err != nil {
+		return fmt.Errorf("ungültiges Modulangebot: %w", err)
+	}
+
 	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer freigeben()
 
-	return web.Betreiben(ctx, os.Stderr, bereit)
+	return web.Zugang{Profile: angebot, Meldungen: os.Stderr}.Betreiben(ctx, bereit)
 }

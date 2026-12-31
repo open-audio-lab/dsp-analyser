@@ -32,6 +32,8 @@ type Anschluss struct {
 // Parameter beschreibt einen einstellbaren Wert. Kleinster und Groesster sind eingeschlossen.
 type Parameter struct {
 	Schluessel string
+	// Name ist der deutsche Anzeigename.
+	Name       string
 	Einheit    string
 	Vorgabe    float64
 	Kleinster  float64
@@ -61,11 +63,13 @@ func (b Bereich) enthaelt(wert int) bool { return wert >= b.Kleinster && wert <=
 
 // Profil beschreibt ein Modul nach SPEC-001, unabhängig von einem Auftrag.
 type Profil struct {
-	Kennung     string
+	Kennung string
+	// Name ist der deutsche Anzeigename.
+	Name        string
 	Version     string
 	Anschluesse []Anschluss
 	Parameter   []Parameter
-	// Bedingungen nennt Regeln, die mehrere Parameter verbinden, als lesbaren Text.
+	// Bedingungen nennt Regeln, die mehrere Parameter verbinden, als Anzeigetext mit deren Namen.
 	Bedingungen []string
 	Kanaele     Bereich
 	Raten       Bereich

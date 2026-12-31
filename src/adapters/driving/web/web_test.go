@@ -33,6 +33,12 @@ type lauf struct {
 func starte(t *testing.T) lauf {
 	t.Helper()
 
+	return starteMit(t, nil)
+}
+
+func starteMit(t *testing.T, profile angebot) lauf {
+	t.Helper()
+
 	ctx, abbruch := context.WithCancel(t.Context())
 	bereit := make(chan [2]string, 1)
 	ende := make(chan error, 1)
@@ -40,7 +46,7 @@ func starte(t *testing.T) lauf {
 	var meldungen bytes.Buffer
 
 	go func() {
-		ende <- web.Betreiben(ctx, &meldungen, func(adresse, code string) error {
+		ende <- web.Zugang{Profile: profile, Meldungen: &meldungen}.Betreiben(ctx, func(adresse, code string) error {
 			bereit <- [2]string{adresse, code}
 
 			return nil
@@ -299,9 +305,15 @@ func TestSchutzDerRouten(t *testing.T) {
 		"Token doppelt":             {anfrage{"GET", jobs, "", map[string][]string{"Authorization": {"Bearer " + token, "Bearer x"}}, ""}, 401},
 		"Token in Adresse":          {anfrage{"GET", jobs + "?token=" + token, "", nil, ""}, 401},
 		"API-Wurzel ohne Token":     {anfrage{"GET", "/api", "", nil, ""}, 401},
-		"unbekannt ohne Token":      {anfrage{"GET", "/api/modules", "", nil, ""}, 401},
+		"unbekannt ohne Token":      {anfrage{"GET", "/api/fremd", "", nil, ""}, 401},
+		"Module ohne Token":         {anfrage{"GET", "/api/modules", "", nil, ""}, 401},
+		"Module mit altem Token":    {anfrage{"GET", "/api/modules", "", mit("Authorization", "Bearer alt"), ""}, 401},
+		"Module gültig":             {anfrage{"GET", "/api/modules", "", mit(), ""}, 200},
+		"Module HEAD":               {anfrage{"HEAD", "/api/modules", "", mit(), ""}, 200},
+		"Module schreiben":          {anfrage{"POST", "/api/modules", "", mit("Origin", l.herkunft()[0]), ""}, 405},
+		"Module fremder Origin":     {anfrage{"GET", "/api/modules", "", mit("Origin", "http://example.org"), ""}, 403},
 		"kodierter Pfad ohne Token": {anfrage{"GET", "/%61pi/jobs", "", nil, ""}, 401},
-		"unbekannt mit Token":       {anfrage{"GET", "/api/modules", "", mit(), ""}, 404},
+		"unbekannt mit Token":       {anfrage{"GET", "/api/modules/", "", mit(), ""}, 404},
 		"fremder Origin":            {anfrage{"GET", jobs, "", mit("Origin", "http://example.org"), ""}, 403},
 		"POST ohne Origin":          {anfrage{"POST", jobs, "", mit(), ""}, 403},
 		"POST ohne Token":           {anfrage{"POST", jobs, "", map[string][]string{"Origin": l.herkunft()}, "x"}, 401},
@@ -621,7 +633,7 @@ func TestStartfehler(t *testing.T) {
 
 	soll := errors.New("Ziel voll")
 
-	err := web.Betreiben(t.Context(), io.Discard, func(a, _ string) error {
+	err := web.Zugang{Profile: angebot(nil), Meldungen: io.Discard}.Betreiben(t.Context(), func(a, _ string) error {
 		adresse = a
 
 		return soll
@@ -688,7 +700,7 @@ func TestBetriebsmeldung(t *testing.T) {
 	ende := make(chan error, 1)
 
 	go func() {
-		ende <- web.Betreiben(ctx, meldungen, func(adresse, _ string) error {
+		ende <- web.Zugang{Profile: angebot(nil), Meldungen: meldungen}.Betreiben(ctx, func(adresse, _ string) error {
 			bereit <- adresse
 
 			return nil
@@ -747,7 +759,7 @@ func TestBindefehler(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err := web.Betreiben(t.Context(), io.Discard, func(string, string) error {
+	err := web.Zugang{Profile: angebot(nil), Meldungen: io.Discard}.Betreiben(t.Context(), func(string, string) error {
 		t.Error("bereit ohne Bindung aufgerufen")
 
 		return errors.New("Ende")

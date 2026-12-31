@@ -179,6 +179,16 @@ func tausche(t *testing.T, adresse, code string) string {
 		t.Errorf("nächste Startnummer: Soll 1, Ist %d", stand.Next)
 	}
 
+	var angebot struct {
+		Modules []struct{ ID, Version string }
+	}
+
+	sende(t, http.MethodGet, adresse+"api/modules", "", map[string]string{"Authorization": "Bearer " + sitzung.Token}, &angebot)
+
+	if m := angebot.Modules; len(m) != 1 || m[0].ID != "level" || m[0].Version == "" {
+		t.Errorf("Module: Soll level mit Version, Ist %+v", m)
+	}
+
 	return sitzung.Token
 }
 

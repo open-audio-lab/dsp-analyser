@@ -164,7 +164,8 @@ func TestPflichtdateien(t *testing.T) {
 			bestand[name] = &fstest.MapFile{Data: inhalt}
 		}
 
-		return web.BetreibeMit(t.Context(), io.Discard, bestand, func(_, _ string) error { return freigabe })
+		return web.Zugang{Profile: angebot(nil), Meldungen: io.Discard}.
+			BetreibeMit(t.Context(), bestand, func(_, _ string) error { return freigabe })
 	}
 
 	if err := starteMit("", nil); !errors.Is(err, freigabe) {
