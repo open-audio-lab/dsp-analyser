@@ -81,7 +81,7 @@ func TestCoreUmfang(t *testing.T) {
 				t.Parallel()
 
 				p := neuePruefung(modulpfad(string(gomod)), l)
-				graph := importgraph(t, "../..", l)
+				graph := importgraph(t, "../..", l, startCore)
 
 				for _, befund := range p.befunde(graph, erlaubt) {
 					t.Error(befund)
@@ -109,7 +109,7 @@ func unerreicht(erlaubt []string, erreicht map[string]bool) []string {
 // TestStartprogrammCore verlangt, dass das Startprogramm nur seine Verdrahtung importiert.
 func TestStartprogrammCore(t *testing.T) {
 	for _, l := range laeufe() {
-		graph := importgraph(t, "../..", l)
+		graph := importgraph(t, "../..", l, startCore)
 		start := graph[len(graph)-1]
 		standard := map[string]bool{}
 
@@ -134,12 +134,12 @@ func goUmgebung(werte ...string) []string {
 	}, werte)
 }
 
-// importgraph liefert alle Pakete, die das Startprogramm von Core unter wurzel erreicht. Jedes
-// Paket steht hinter seinen Importen, das Startprogramm am Ende.
-func importgraph(t *testing.T, wurzel string, l lauf) []paket {
+// importgraph liefert alle Pakete, die ziel unter wurzel erreicht. Jedes Paket steht hinter seinen
+// Importen, ein einzelnes Ziel am Ende.
+func importgraph(t *testing.T, wurzel string, l lauf, ziel string) []paket {
 	t.Helper()
 
-	befehl := exec.CommandContext(t.Context(), "go", "list", "-deps", "-json", startCore)
+	befehl := exec.CommandContext(t.Context(), "go", "list", "-deps", "-json", ziel)
 	befehl.Dir = wurzel
 	befehl.Env = goUmgebung("GOOS=linux", "GOARCH="+l.arch, "CGO_ENABLED="+l.cgo)
 
@@ -279,7 +279,7 @@ func (p *pruefung) befunde(graph []paket, erlaubt []string) []string {
 		}
 	}
 
-	return append(befunde, p.typbefunde(graph)...)
+	return append(befunde, p.typbefunde(graph, fremdcode)...)
 }
 
 func importeure(graph []paket, ziel paket) []string {
@@ -306,9 +306,20 @@ func prozessstart(o types.Object) bool {
 	}, o.Pkg().Path()+"."+o.Name())
 }
 
-// typbefunde prüft jedes Paket außerhalb der Standardbibliothek mit Typen. Ein Paket, dessen
-// Typen sich nicht vollständig bestimmen lassen, ist ein Befund.
-func (p *pruefung) typbefunde(graph []paket) []string {
+// quelltext ist ein Paket mit seinen Typen.
+type quelltext struct {
+	verzeichnis string
+	dateien     []*ast.File
+	info        *types.Info
+}
+
+// melder nimmt einen Befund mit seinem Ort entgegen.
+type melder func(ort token.Pos, text string)
+
+// typbefunde ermittelt die Typen jedes Pakets und wendet regel auf die Pakete außerhalb der
+// Standardbibliothek an. Ein Paket, dessen Typen sich nicht vollständig bestimmen lassen, ist ein
+// Befund.
+func (p *pruefung) typbefunde(graph []paket, regel func(quelltext, melder)) []string {
 	var befunde []string
 
 	bekannt := map[string]*types.Package{}
@@ -320,7 +331,7 @@ func (p *pruefung) typbefunde(graph []paket) []string {
 			continue
 		}
 
-		ergebnis, neue := p.pruefePaket(q, bekannt)
+		ergebnis, neue := p.pruefePaket(q, bekannt, regel)
 		bekannt[q.ImportPath] = ergebnis
 		befunde = append(befunde, neue...)
 
@@ -332,7 +343,9 @@ func (p *pruefung) typbefunde(graph []paket) []string {
 	return befunde
 }
 
-func (p *pruefung) pruefePaket(q paket, bekannt map[string]*types.Package) (*types.Package, []string) {
+func (p *pruefung) pruefePaket(
+	q paket, bekannt map[string]*types.Package, regel func(quelltext, melder),
+) (*types.Package, []string) {
 	if q.ImportPath == "unsafe" {
 		return types.Unsafe, nil
 	}
@@ -355,7 +368,15 @@ func (p *pruefung) pruefePaket(q paket, bekannt map[string]*types.Package) (*typ
 		dateien = append(dateien, datei)
 	}
 
-	verwendet := &types.Info{Uses: map[*ast.Ident]types.Object{}}
+	info := &types.Info{}
+	if !q.Standard {
+		info = &types.Info{
+			Uses: map[*ast.Ident]types.Object{}, Defs: map[*ast.Ident]types.Object{},
+			Implicits: map[ast.Node]types.Object{}, Instances: map[*ast.Ident]types.Instance{},
+			Types: map[ast.Expr]types.TypeAndValue{},
+		}
+	}
+
 	einstellung := types.Config{
 		Importer:         importe{q.ImportMap, bekannt},
 		Sizes:            p.groessen,
@@ -365,19 +386,27 @@ func (p *pruefung) pruefePaket(q paket, bekannt map[string]*types.Package) (*typ
 	}
 
 	// Jeden Fehler meldet die Funktion Error oben.
-	ergebnis, _ := einstellung.Check(q.ImportPath, p.dateien, dateien, verwendet)
+	ergebnis, _ := einstellung.Check(q.ImportPath, p.dateien, dateien, info)
 
 	if q.Standard {
 		return ergebnis, befunde
 	}
 
-	for name, objekt := range verwendet.Uses {
+	verzeichnis, _ := p.verzeichnis(q)
+	regel(quelltext{verzeichnis, dateien, info}, melde)
+
+	return ergebnis, befunde
+}
+
+// fremdcode meldet Prozessstarts und Direktiven, die fremden Code binden.
+func fremdcode(q quelltext, melde melder) {
+	for name, objekt := range q.info.Uses {
 		if prozessstart(objekt) {
 			melde(name.Pos(), "verwendet "+objekt.Pkg().Path()+"."+objekt.Name())
 		}
 	}
 
-	for _, datei := range dateien {
+	for _, datei := range q.dateien {
 		for _, gruppe := range datei.Comments {
 			for _, k := range gruppe.List {
 				if strings.HasPrefix(k.Text, "//go:linkname") || strings.HasPrefix(k.Text, "//go:cgo_") {
@@ -386,8 +415,6 @@ func (p *pruefung) pruefePaket(q paket, bekannt map[string]*types.Package) (*typ
 			}
 		}
 	}
-
-	return ergebnis, befunde
 }
 
 // importe löst Importpfade gegen die schon geprüften Pakete auf.

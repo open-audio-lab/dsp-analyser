@@ -17,6 +17,7 @@ start=./src/bootstrap/core/cmd/dsp-analyser
 for arch in amd64 arm64; do
 	GOOS=linux GOARCH="$arch" go build -trimpath -o "bin/core/linux-$arch/dsp-analyser" "$start"
 done
+bash tools/harness/programm-check.sh bin/core
 
 liste="$(go list -deps -f '{{if and .Module .Module.Main}}{{.ImportPath}}{{end}}' "$start")"
 mapfile -t pakete <<<"$liste"

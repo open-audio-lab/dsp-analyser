@@ -3,8 +3,10 @@
 ## Vertrag
 
 Rot heißt: Das Startprogramm von Core lässt sich mit `CGO_ENABLED=0` für Linux
-amd64 oder arm64 nicht bauen, oder ein Test der Pakete, die es erreicht, schlägt
-ohne CGO fehl. Vorher laufen [`make environment-check`](environment-check.md) und
+amd64 oder arm64 nicht bauen, ein gebautes Programm nennt nicht die gepinnte
+Go-Version oder die Grundstufe seiner Architektur
+([`zahlenformat.md`](zahlenformat.md)), oder ein Test der Pakete, die es erreicht,
+schlägt ohne CGO fehl. Vorher laufen [`make environment-check`](environment-check.md) und
 [`make pin-check`](pin-check.md), auch beim Einzelaufruf.
 
 Welche Pakete Core erreichen darf, prüft `make test` mit

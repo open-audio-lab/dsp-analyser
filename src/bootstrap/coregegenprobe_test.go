@@ -225,7 +225,7 @@ func alleBefunde(t *testing.T, wurzel string, erlaubt []string) []string {
 	)
 
 	for _, l := range laeufe() {
-		graph := importgraph(t, wurzel, l)
+		graph := importgraph(t, wurzel, l, startCore)
 
 		gruppe.Go(func() {
 			befunde := neuePruefung(probenmodul, l).befunde(graph, erlaubt)

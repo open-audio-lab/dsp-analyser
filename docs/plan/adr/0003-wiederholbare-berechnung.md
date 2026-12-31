@@ -104,17 +104,33 @@ Wir wählen **float64 im Kern, abgeleitete Seed-Zweige und Zusammenführung in f
 |---|---|---|
 | Go-Test | Derselbe Auftrag liefert mit `GOMAXPROCS` 1, 3 und 4 nach dem Vergleich aus SPEC-059 dieselben fachlichen Daten. | besteht nicht, entsteht mit dem ersten Analysemodul |
 | Go-Test | Die ersten Werte der Zufallsfolge zu festen Kennungen stimmen mit abgelegten Sollwerten überein. Modul „1“ mit Stimme „12“ und Modul „11“ mit Stimme „2“ ergeben verschiedene Folgen. | besteht nicht, entsteht mit der Seed-Ableitung |
-| Importprüfung | `math/rand/v2` wird nur im Paket der Seed-Ableitung importiert, `math/rand` nirgends. | besteht nicht, entsteht mit dem ersten Analysemodul |
-| Typprüfung mit `go/types` | Unter `src/hexagon` gibt es außerhalb des Pakets der Umwandlung keine Rechenoperation mit einem Operanden, dessen zugrunde liegender Typ `float32` oder `complex64` ist, und keine Umwandlung in diese Typen. Das gilt auch für abgeleitete und benannte Typen sowie für Typparameter, die sie zulassen. | besteht nicht, entsteht mit dem ersten Analysemodul |
-| Typprüfung mit `go/types` | Unter `src/hexagon/services` enthält der Typ keiner Variablen und keines Feldes `float32` oder `complex64`, ausgenommen die Blocktypen des Modells. Felder und Paketvariablen mit Blocktyp gibt es nur in den Paketen von ARC-004 und ARC-005. | besteht nicht, entsteht mit dem ersten Analysemodul |
-| Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | besteht nicht, entsteht mit dem ersten Analysemodul |
-| Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | besteht nicht, entsteht mit dem ersten Analysemodul |
+| Importprüfung | `math/rand/v2` wird nur im Paket der Seed-Ableitung importiert, `math/rand` nirgends. | `make test`, weist bis zur Seed-Ableitung beide ab |
+| Typprüfung mit `go/types` | Unter `src/hexagon` gibt es außerhalb des Pakets der Umwandlung keine Rechenoperation mit einem Operanden, dessen zugrunde liegender Typ `float32` oder `complex64` ist, und keine Umwandlung in diese Typen. Das gilt auch für abgeleitete und benannte Typen sowie für Typparameter, die sie zulassen. | `make test` |
+| Typprüfung mit `go/types` | Unter `src/hexagon/services` enthält der Typ keiner Variablen und keines Feldes `float32` oder `complex64`, ausgenommen die Blocktypen des Modells. Felder und Paketvariablen mit Blocktyp gibt es nur in den Paketen von ARC-004 und ARC-005. | `make test` |
+| Typprüfung mit `go/types` | Unter `src/hexagon` werden `runtime.NumCPU` und `runtime.GOMAXPROCS` nur im Paket der Zerlegung verwendet. | `make test`, weist sie bis zur Zerlegung überall ab |
+| Auswertung von `go version -m` | Das gebaute amd64-Programm nennt `GOAMD64=v1` und die gepinnte Go-Version. | `make core-check` und `make full-check` |
 
 Die Typprüfung wertet den ermittelten Typ jedes Ausdrucks aus, nicht seinen Namen im Quelltext.
 Gegenversuche sind ein Filterzustand, der seinen Typ aus einem Blockwert ableitet, und ein Echo, das seinen
 Verlauf als `[]float32` führt: Beide werden gemeldet. Lesen und Schreiben über das Paket der Umwandlung bleibt
 ohne Befund. Eine lokale Blockvariable, die eine Schleife als Speicher missbraucht, erfasst die Prüfung nicht,
 dafür bleibt das Review zuständig.
+
+## Erprobung
+
+Audioblock und Umwandlung bestehen als Pakete `audio` und `umwandlung` unter `src/hexagon/model`. Die Regeln oben
+sind mit der Standardbibliothek prüfbar, ein Fremdmodul braucht es nicht. Zulässiger Code mit Block, Umwandlung und
+Port bleibt ohne Befund, beide Gegenversuche werden gemeldet.
+
+- Vergleiche in Float32 gelten nicht als Rechenoperation, weil sie kein gerundetes Ergebnis liefern.
+- In den Diensten meldet die Prüfung jeden Ausdruck, dessen Typ Float32 enthält, nicht nur Variablen und Felder. Ein
+  Verlauf in einer Variablen vom Typ `any` fällt damit auf.
+- Das Paket der Umwandlung bietet nach außen keinen Namen an, dessen Typ Float32 enthält.
+- Reflexion, `unsafe` und Float32 aus Funktionen der Standardbibliothek außer `math.Float32frombits` erkennt die
+  Rechenregel nicht. In den Diensten fällt davon auf, was dort als Float32 ankommt.
+
+Offen sind die Wiederholung mit verschiedenen Werten von `GOMAXPROCS`, die Seed-Ableitung und die Rechenzeit in
+float64.
 
 ## Re-Evaluierungs-Trigger
 
