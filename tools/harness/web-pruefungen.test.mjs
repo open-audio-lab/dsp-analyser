@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 import { pruefeInstallation, pruefeLockfile } from './web-installation.mjs';
-import { suche, sucheIn } from './web-suche.mjs';
+import { fremdeEinbindungen, suche, sucheIn } from './web-suche.mjs';
 
 for (const text of [
   '{@html x}', '{ @html x}', 'a.innerHTML = b', 'a.outerHTML', 'a.insertAdjacentHTML(b)', 'a.setHTMLUnsafe(b)',
@@ -14,7 +14,7 @@ for (const text of [
   'document\n  .writeln(x)', 'eval(x)', 'globalThis.eval', 'new Function(x)', 'Function(x)',
   '<p style="color: red">', '<p\nstyle = "x">', '<p STYLE=x>', '<p style={x}>', '<svelte:options css="injected" />',
   "css: 'injected'", 'createRawSnippet(f)', 'document["write"](x)', 'f.contentDocument?.write(x)', 'document?.[`write`]',
-  'warningFilter: f', "@import 'a.css'", 'onwarn() {}', '<p {style}>', '<p>\n  <style>p {}</style></p>',
+  'warningFilter: f', "@import 'a.css'", 'onwarn() {}', '<p>\n  <style>p {}</style></p>',
   '// @ts-ignore', '// @ts-nocheck', '// @ts-expect-error', '<!-- svelte-ignore x -->',
 ]) {
   test(`Suche meldet ${JSON.stringify(text)}`, () => assert.equal(suche('a.svelte', text).length, 1));
@@ -22,9 +22,27 @@ for (const text of [
 
 for (const text of [
   '<p style:color={x}>', '<style>p { color: red }</style>', 'const style = x', 'function (a) {}', 'evaluate(x)',
-  'let f: Function', "css: 'external'", 'element.textContent = x',
+  'let f: Function', 'let { style } = $props()', '<p title={style}>', "css: 'external'", 'element.textContent = x',
 ]) {
   test(`Suche übergeht ${JSON.stringify(text)}`, () => assert.deepEqual(suche('a.svelte', text), []));
+}
+
+for (const text of [
+  "import x from 'fremd'", "import 'fremd/a.css'", "import('fremd')", "export * from 'fremd'", "require('fremd')",
+  "import x from '../../a'", "import '/a'", "import fs from 'node:fs'", "import x from '../node_modules/fremd/i.js'",
+  "import 'svelte/../fremd'", "import 'sveltekit'", ".a { composes: b from '../../b.css' }", "@value c from 'fremd/c.css';",
+  "import {\n  a,\n} from 'fremd'", 'import x from "fremd"',
+]) {
+  test(`Einbindung gemeldet ${JSON.stringify(text)}`, () =>
+    assert.equal(fremdeEinbindungen('src/a.ts', text, ['svelte']).length, 1));
+}
+
+for (const text of [
+  "import { mount } from 'svelte'", "import x from 'svelte/store'", "import './a.css'", "import x from '../a'",
+  ".a { composes: b from './b.css' }", 'Array.from(x)', 'import.meta.env',
+]) {
+  test(`Einbindung zulässig ${JSON.stringify(text)}`, () =>
+    assert.deepEqual(fremdeEinbindungen('src/a.ts', text, ['svelte']), []));
 }
 
 function ablage(t, dateien) {

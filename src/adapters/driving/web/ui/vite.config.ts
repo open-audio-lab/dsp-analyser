@@ -3,8 +3,8 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // nurEigeneDateien bricht den Bau ab, wenn ein Modul oder eine ausgelieferte Datei von außerhalb
-// dieses Verzeichnisses stammt, etwa aus einem node_modules weiter oben. CSS, das CSS nachlädt,
-// erscheint hier nicht, web-suche.mjs schließt es aus.
+// dieses Verzeichnisses stammt, etwa aus einem node_modules weiter oben. Was CSS
+// oder diese Konfiguration selbst einbindet, erscheint hier nicht, das prüft web-suche.mjs.
 function nurEigeneDateien(): Plugin {
   let wurzel = '';
 

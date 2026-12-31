@@ -74,6 +74,7 @@ check)
 	;;
 bundle-check)
 	installation
+	rein node --test "$wurzel/tools/harness/web-bau.test.mjs"
 	neu="$(mktemp -d)"
 	trap 'rm -rf -- "$neu"' EXIT
 	baue "$neu/dist"

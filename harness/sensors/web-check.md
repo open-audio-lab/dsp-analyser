@@ -9,6 +9,7 @@ ein Komponententest scheitert.
 `make web-bundle-check` ist rot, wenn ein neuer Bau andere Dateien ergibt als das
 eingecheckte Bündel unter `src/adapters/driving/web/dist`. Rot ist auch ein Bau, dessen
 Module oder Dateien nicht aus `ui` stammen, etwa aus einem höher gelegenen `node_modules`.
+Die Gegenproben dazu hält `tools/harness/web-bau.test.mjs`.
 
 Beide sind rot, wenn `package.json`, Lockfile und installierte Pakete nicht zusammenpassen.
 Sie laden nichts nach. Vorher laufen [`make environment-check`](environment-check.md) und
@@ -43,10 +44,11 @@ Die Liste steht in
 die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 
 - `createRawSnippet`, weil es wie `{@html}` Text als HTML einsetzt
-- `@import` in CSS, weil der Bau die Herkunft solcher Dateien nicht prüft. Ein Skript bindet
-  CSS mit `import` ein.
-- `{style}` als Attribut und ein Stilblock innerhalb eines Elements, weil die Content
-  Security Policy beide sperrt. Der Stilblock einer Komponente steht am Zeilenanfang.
+- jede Einbindung, die weder ein Paket aus `package.json` noch eine Datei unter `ui` nennt,
+  in Skripten, CSS und `vite.config.ts`
+- `@import` in CSS. Ein Skript bindet CSS mit `import` ein.
+- ein Stilblock innerhalb eines Elements, weil die Content Security Policy ihn sperrt. Die
+  Suche erkennt ihn daran, dass er nicht am Zeilenanfang steht.
 - `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `svelte-ignore`, `warningFilter`, `onwarn`
   und eine Datei `svelte.config.*`, weil sie Befunde unterdrücken können
 
@@ -57,7 +59,9 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 
 1. **Verhalten im echten Browser.** Die Komponententests laufen in einer nachgebildeten Seite.
 2. **Zusammengesetzte Namen.** Die Suche liest Text und nur Dateien unter `ui`. Ein Treffer in
-   einem Kommentar zählt mit. `style` in gespreizten Attributen erkennt sie nicht.
+   einem Kommentar zählt mit. Nicht erkannt werden `style`
+   als Kurzform `{style}` oder in gespreizten Attributen, ein Stilblock am Zeilenanfang in
+   einem Element und eine Einbindung mit Kommentar vor dem Namen.
 3. **Inhalt der installierten Pakete.** Verglichen werden Fassung und die Prüfsumme, die npm
    bei der Installation geprüft und vermerkt hat. Eine spätere Änderung an einer Datei fällt
    nicht auf.
