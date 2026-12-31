@@ -21,7 +21,7 @@ Zugang), [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-da
 [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156)
 · [`SPEC-022`](../../../../spec/specification.md#spec-022--bibliothek-und-cli) · ARC-019 (Architektur §1)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard mit Claude, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
