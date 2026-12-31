@@ -14,13 +14,15 @@ Gebundene Anforderung: `LH-RB-02`.
 
 **Inventar:** `tools/harness/environment-inventory.txt` — je Zeile Werkzeug,
 Prüfform, Pflichtgrad, Soll, Kontext und Grund. Pflicht sind bash ab 4.0, git,
-GNU make, sha256sum, d-check, Go und a-check.
+GNU make, sha256sum, d-check, Go, a-check und
+golangci-lint.
 
 **Woher das Soll kommt:** Das Inventar trägt den Wert selbst (`manifest:`). Bei Go
 ist er aus `go.mod` abgeschrieben (`abgeleitet:`) und wird genau verglichen. Für
 d-check steht der Digest in `d-check.mk`, der Check prüft nur die Anwesenheit.
 Den Digest prüft `make dcheck-fetch` beim Holen. Für a-check gilt dasselbe mit
-`a-check.mk` und `make acheck-fetch`.
+`a-check.mk` und `make acheck-fetch`. golangci-lint ist wie Go am Host installiert,
+seine Version ist aus `golangci-lint.mk` abgeschrieben.
 
 Stehen Inventar und Pin auseinander, meldet das [`make pin-check`](pin-check.md).
 

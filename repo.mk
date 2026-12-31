@@ -31,6 +31,7 @@ export GOTOOLCHAIN := local
 export PATH := $(CURDIR)/.harness/state/bin:$(PATH)
 
 include a-check.mk
+include golangci-lint.mk
 
 .PHONY: pin-check
 pin-check: ## Sollwerte der Umgebung gegen Pin-Stellen und Ist halten, Protokoll ausgeben — IN gates
@@ -52,3 +53,5 @@ test: ## Alle Go-Tests ausfuehren — IN gates
 GATE_CHECKS += build test
 
 GATE_CHECKS += arch-check
+
+GATE_CHECKS += lint

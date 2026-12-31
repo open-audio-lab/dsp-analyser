@@ -29,10 +29,12 @@ implementation of the library, CLI or web GUI yet.
 - Download the [prototype](docs/ui/README.md) (German) and open it offline in a
   browser. It calculates levels, filtering and spectra locally. The chorus
   findings are sample data.
-- `make gates` checks the environment, the baseline, document references and
-  import rules and runs the build and the tests. It requires Go in the version named in
-  [`go.mod`](go.mod). A fresh clone first needs a single
-  `make dcheck-fetch acheck-fetch` with network access, also for `make build` and `make test` on their own.
+- `make gates` checks the environment, the baseline, document references,
+  import rules and the lint profile and runs the build and the tests. It requires Go in the
+  version named in [`go.mod`](go.mod) and golangci-lint as described for
+  [`make lint`](harness/sensors/lint.md) (German). A fresh clone first needs a single
+  `make dcheck-fetch acheck-fetch` with network access, also for
+  `make build`, `make test` and `make lint` on their own.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?
@@ -55,8 +57,8 @@ is missing, the result is "undetermined".
 - **Contracts:** [`spec/lastenheft.md`](spec/lastenheft.md) (requirements with
   `LH-*` IDs and acceptance criteria).
 - **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
-  `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`
-  and `make test`.
+  `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
+  `make test` and `make lint`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
 

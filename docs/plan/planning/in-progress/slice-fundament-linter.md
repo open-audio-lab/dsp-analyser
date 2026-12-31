@@ -16,7 +16,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md),
 [ADR-0007](../../adr/0007-installierter-linter.md)
 
-**Berührte Spec-Stellen:** SPEC-112 (Spezifikation §7) ·
+**Berührte Spec-Stellen:** SPEC-112 und SPEC-115 (Spezifikation §7) ·
 [Architektur §2, Hexagonale Architektur](../../../../spec/architecture.md#hexagonale-architektur)
 
 **Verantwortlich:** Dietmar Burkard mit Claude, Zweig `main`
@@ -59,7 +59,7 @@ alles unter *Abnahme und Closure* zählt nicht mit.
   startet der Lauf nicht.
 - [ ] `.golangci.yml` entspricht [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), das Schema der gepinnten
   Version nimmt es an, das Lint-Target läuft als Gate.
-- [ ] Eine Textsuche meldet jede Direktive `//nolint`. Die Gegenversuche aus
+- [ ] Eine Textsuche meldet jede Direktive `//nolint` und die eigenen Direktiven der Linter. Die Gegenversuche aus
   [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), die ohne Port und Modul möglich sind, werden rot.
 
 ### Abnahme und Closure

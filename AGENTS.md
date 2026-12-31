@@ -92,7 +92,10 @@ Wert mit Prüfform `exakt`. Eine neue Version ändert beide Stellen. Go läuft n
 prüfen vorher die Umgebung. Eine native Bibliothek bringt ihren Pin mit dem
 Adapter mit, der sie verwendet.
 
-**Falsch:** `go install …` oder ein Paketmanager am Host
+**golangci-lint.** Es ist wie Go eine Voraussetzung des Hosts und wird nicht vom Repo installiert. Version und
+Prüfsumme des Quellmoduls stehen in `golangci-lint.mk`, das Inventar führt die Version mit Prüfform `exakt`.
+
+**Falsch:** `go install …` oder ein Paketmanager am Host, um einen roten Lauf zu beheben
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`
 
 **Begründung:** Umgebungs-Zusage — ohne festgelegte und belegbare Umgebung
@@ -100,9 +103,10 @@ sind lokale Gate-Läufe kein Vertrag.
 
 ### 3.2 Suppression-Verbot
 
-Inline-Suppression im Go-Code (`//nolint`) ist verboten. Ausnahmen stehen mit
-Begründung in der zentralen Konfiguration des Linters. Ein Suppression-Gate und
-eine Linter-Konfiguration bestehen nicht, bis dahin prüft der Reviewer.
+Inline-Suppression im Go-Code ist verboten, auch mit Begründung. Das gilt für
+`//nolint` und für die eigenen Direktiven der Linter, etwa `//revive:disable`.
+`make lint` meldet sie ([`harness/sensors/lint.md`](harness/sensors/lint.md)). Ausnahmen
+stehen in `.golangci.yml` unter `exclusions.rules` und beginnen mit `# Why:`.
 
 Für die Dokumentprüfung steht die zentrale Konfiguration in `.d-check.yml`. Der
 Zeilen-Marker `d-check:ignore` ist mit Grund in derselben Zeile nur für bewusst

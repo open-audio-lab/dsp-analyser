@@ -15,7 +15,7 @@ Gebundene Anforderung: `LH-RB-02`.
   [`make environment-check`](environment-check.md).
 - `tools/harness/pin-sources.txt` — je Zeile Werkzeug, Datei und Ausdruck, der
   den Pin liest. Sie nennt d-check mit `d-check.mk`, Go mit `go.mod` und
-  a-check mit `a-check.mk`.
+  a-check mit `a-check.mk` und golangci-lint mit `golangci-lint.mk`.
 
 Soll-Herkunft und Ausführungsort: [`MR-001`](../conventions.md#mr-001). Wert statt
 Pin-Stelle im Inventar: [`MR-002`](../conventions.md#mr-002).

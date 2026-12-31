@@ -28,10 +28,11 @@ Bibliothek, CLI oder Web-GUI liegt nicht vor.
 - [Bedienprototyp](docs/ui/README.md) herunterladen und offline im Browser
   öffnen. Er berechnet Pegel, Filterung und Spektren lokal, die Chorus-Befunde
   sind Beispieldaten.
-- `make gates` prüft Umgebung, Baseline, Dokumentverweise und Importregeln und
-  führt Build und Tests aus. Voraussetzung ist Go in der Version aus [`go.mod`](go.mod). Ein
+- `make gates` prüft Umgebung, Baseline, Dokumentverweise, Importregeln und
+  Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
+  [`go.mod`](go.mod) und golangci-lint nach [`make lint`](harness/sensors/lint.md). Ein
   frischer Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` mit
-  Netzzugang, auch für `make build` und `make test` allein.
+  Netzzugang, auch für `make build`, `make test` und `make lint` allein.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?
@@ -54,8 +55,8 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
 - **Verträge:** [`spec/lastenheft.md`](spec/lastenheft.md) (`LH-*`-IDs mit
   Akzeptanzkriterien).
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
-  `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`
-  und `make test`.
+  `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
+  `make test` und `make lint`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 

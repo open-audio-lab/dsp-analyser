@@ -14,10 +14,6 @@ import (
 	"testing"
 )
 
-// ausgenommen nennt die Verzeichnisse, die der Test und a-check nicht lesen. Die Liste
-// entspricht exclude in .a-check.yml, dazu kommt die Ablage von git.
-var ausgenommen = []string{".git", ".harness", ".tmp", ".claude/worktrees"}
-
 // modulzeile ist die einzige Schreibweise der module-Direktive, die der Test liest.
 var modulzeile = regexp.MustCompile(`(?m)^module ([A-Za-z0-9._~/-]+)$`)
 
@@ -145,6 +141,12 @@ func TestImportzielBefunde(t *testing.T) {
 	}
 }
 
+// ausgenommen nennt die Verzeichnisse, die der Test und a-check nicht lesen. Die Liste
+// entspricht exclude in .a-check.yml, dazu kommt die Ablage von git.
+func ausgenommen(verzeichnis string) bool {
+	return slices.Contains([]string{".git", ".harness", ".tmp", ".claude/worktrees"}, verzeichnis)
+}
+
 // goDateien liefert alle Go-Dateien unter wurzel außerhalb der ausgenommenen
 // Verzeichnisse und alle symbolischen Links unter src/, beide in der Reihenfolge des
 // Verzeichnislaufs.
@@ -164,7 +166,7 @@ func goDateien(t *testing.T, wurzel string) (dateien, verweise []string) {
 		rel = filepath.ToSlash(rel)
 
 		switch {
-		case d.IsDir() && slices.Contains(ausgenommen, rel):
+		case d.IsDir() && ausgenommen(rel):
 			return filepath.SkipDir
 		case d.Type()&fs.ModeSymlink != 0:
 			if rel == "src" || strings.HasPrefix(rel, "src/") {

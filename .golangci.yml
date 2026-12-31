@@ -1,0 +1,162 @@
+# .golangci.yml — Lint-Profil fuer den Go-Code, gelesen von make lint.
+#
+# KOPPLUNG: Linter, Schwellen und Regeln legt ADR-0005 fest. Eine hoehere Schwelle fuer alle
+# Dateien braucht eine Folge-ADR.
+#
+# ZUSAGE: Ausnahmen stehen nur hier unter exclusions.rules, jede beginnt mit `# Why:`.
+# Direktiven im Quelltext, die Befunde unterdruecken, weist tools/harness/lint.sh ab.
+#
+# ABGRENZUNG: Importe zwischen den Schichten prueft make arch-check.
+version: "2"
+
+run:
+  relative-path-mode: cfg
+  # Laeufe in mehreren Arbeitskopien blockieren einander nicht.
+  allow-parallel-runners: true
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+
+linters:
+  default: none
+  enable:
+    # Grundpruefung
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    # SOLID-nah
+    - containedctx
+    - contextcheck
+    - cyclop
+    - dupl
+    - fatcontext
+    - forbidigo
+    - funlen
+    - gochecknoglobals
+    - gochecknoinits
+    - gocognit
+    - gocyclo
+    - iface
+    - inamedparam
+    - interfacebloat
+    - ireturn
+    - maintidx
+    - nestif
+    - noctx
+    - reassign
+    - revive
+    - testpackage
+    - unparam
+    # Ausnahmen und fremde Module
+    - gomodguard_v2
+    - nolintlint
+
+  settings:
+    cyclop:
+      max-complexity: 15
+
+    dupl:
+      threshold: 150
+
+    forbidigo:
+      forbid:
+        - pattern: ^fmt\.Print(f|ln)?$
+          msg: ueber einen uebergebenen io.Writer schreiben
+        - pattern: ^print(ln)?$
+          msg: ueber einen uebergebenen io.Writer schreiben
+        - pattern: ^os\.Std(out|err)$
+          msg: nur src/bootstrap greift auf Standardausgabe und Standardfehler zu
+
+    funlen:
+      lines: 100
+      statements: 60
+
+    gocognit:
+      min-complexity: 20
+
+    gocyclo:
+      min-complexity: 15
+
+    interfacebloat:
+      max: 10
+
+    ireturn:
+      allow:
+        - error
+        - empty
+        - anon
+        - stdlib
+        - generic
+        - ^github\.com/open-audio-lab/dsp-analyser/src/hexagon/ports/(driving|driven)(/[^.]+)?\.
+
+    maintidx:
+      under: 20
+
+    nestif:
+      min-complexity: 5
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
+
+    # Jedes fremde Modul braucht hier einen Eintrag und eine ADR. Der Eintrag des eigenen
+    # Moduls haelt die Liste gefuellt, eine leere Liste sperrt nichts.
+    gomodguard_v2:
+      allowed:
+        - module: github.com/open-audio-lab/dsp-analyser
+
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: exported
+        - name: if-return
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: package-comments
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: var-declaration
+        - name: var-naming
+        - name: unused-receiver
+
+  exclusions:
+    # Auch erzeugte Dateien werden geprueft.
+    generated: disable
+    rules:
+      # Why: Tests mit Tabellen sind lang und verzweigt, ohne dass der Entwurf leidet.
+      - linters: [cyclop, funlen, gocognit, gocyclo, maintidx, nestif]
+        path: ^.+_test\.go$
+
+      # Why: Tests brauchen weder weitergereichten Kontext noch ausgeschoepfte Parameter.
+      - linters: [noctx, unparam]
+        path: ^.+_test\.go$
+
+      # Why: Attrappen in Tests erfuellen eine Schnittstelle, ohne jeden Parameter oder
+      # Empfaenger zu brauchen.
+      - linters: [revive]
+        path: ^.+_test\.go$
+        text: ^unused-(parameter|receiver)
+
+      # Why: src/bootstrap verbindet das Programm mit Standardausgabe und Standardfehler.
+      - linters: [forbidigo]
+        path: ^src/bootstrap/
+        text: os\.Std(out|err)
