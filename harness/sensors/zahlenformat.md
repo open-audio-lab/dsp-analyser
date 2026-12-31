@@ -24,11 +24,12 @@ für `float32` und `complex64` samt benannten Typen und Typparametern, die einen
   ausgenommen `audio.Block`.
 - **Dienste:** kein Ausdruck und keine Variable mit Float32 im Typ, ausgenommen `audio.Block`. Der
   Zugriff auf seine Puffer ist ein Befund. Einen neuen Block legt ein Dienst über die Umwandlung an.
-- **Kern außer Auftragssteuerung, Zeitaufbereitung, `src/hexagon/model/audio` und Ports:** kein Feld
-  und keine Paketvariable, die einen Block enthält. Hält ein Dienst einen Porttyp mit Block im Feld,
-  ist das ein Befund im Dienst.
+- **Kern außer Auftragssteuerung, Zeitaufbereitung und `src/hexagon/model/audio`:** kein Feld und
+  keine Paketvariable, die einen Block enthält. In Ports sind Felder zulässig, Paketvariablen nicht.
+  Hält ein Dienst einen Porttyp mit Block im Feld, ist das ein Befund im Dienst.
 - **Kern:** kein `runtime.NumCPU` und kein `runtime.GOMAXPROCS`, auch nicht als Funktionswert. Keine
-  Direktive `go:linkname` oder `go:cgo_…`, kein Prozessstart, kein Assembler, keine nativen Dateien.
+  Direktive `go:linkname` oder `go:cgo_…`, kein Import von `os/exec` oder `plugin`, kein Prozessstart
+  über `os` oder `syscall`, kein Assembler, keine nativen Dateien.
 - **Vollständigkeit:** Jede Go-Datei unter `src/hexagon` außer Tests gehört zu einem Paket, das
   mindestens ein Lauf prüft. Pakete unter `testdata` und Dateien für andere Systeme sind Befunde.
 
@@ -50,8 +51,9 @@ aus, nicht die Umgebung des Baus.
 ## Grenze — was das Grün nicht abdeckt
 
 1. **Testdateien.** Die Typprüfung liest keine Tests, sie dürfen in Float32 rechnen.
-2. **Reflexion, `unsafe` und Rechnen in der Standardbibliothek.** Ein Float32, das so entsteht,
-   fällt nur in den Diensten auf, sobald es dort als Ausdruck erscheint.
+2. **Reflexion, `unsafe` und Rechnen in der Standardbibliothek oder fremden Modulen.** Ein Float32,
+   das so entsteht, fällt nur in den Diensten auf, sobald es dort als Ausdruck erscheint. Fremde
+   Module lässt nur die Liste in [`make lint`](lint.md) zu.
 3. **Konstanten.** Eine Zahl, die Go ohne Schreibweise `float32(…)` rundet, ist kein Befund, etwa
    bei einer Zuweisung oder einem Vergleich im Modell.
 4. **Blöcke und Float32 in lokalen Variablen, hinter Schnittstellen wie `any` und in Funktionen, die
@@ -65,6 +67,7 @@ aus, nicht die Umgebung des Baus.
    `math/rand` und `math/rand/v2`.
 9. **Zusammengesetzte Typbedingungen in Diensten.** Schließt erst eine zweite Zeile der Bedingung
    Float32 aus, meldet die Prüfung den Typparameter trotzdem. Eine engere Bedingung vermeidet das.
+   `cmp.Ordered` lässt Float32 zu und ist deshalb in Feldern und beim Rechnen ein Befund.
 10. **Aufruf von `programm-check.sh`.** Entfällt er in `full-check.sh` oder `core-check.sh`, meldet
     das kein Gate.
 11. **Gleiche Ergebnisse.** Die Regeln schließen Ursachen für Abweichungen aus. Eine Wiederholung mit

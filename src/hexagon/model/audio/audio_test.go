@@ -132,7 +132,7 @@ func TestNichtEndlicheSamples(t *testing.T) {
 
 		_, err := audio.NeuerBlock(kopf(), samples)
 
-		soll := audio.Eingabefehler{Kanal: 1, Frame: 105, Grund: "Sample ist nicht endlich"}
+		soll := audio.Eingabefehler{Kanal: 1, Frame: 105, Grund: "Wert ist in Float32 nicht endlich"}
 		if ist := eingabefehler(t, err); ist != soll {
 			t.Errorf("%v: Soll %+v, Ist %+v", wert, soll, ist)
 		}

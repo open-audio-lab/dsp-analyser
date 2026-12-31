@@ -87,7 +87,7 @@ func NeuerBlock(kopf Kopf, samples [][]float32) (*Block, error) {
 	for i, puffer := range samples {
 		for j, wert := range puffer {
 			if w := float64(wert); math.IsNaN(w) || math.IsInf(w, 0) {
-				return nil, Eingabefehler{Kanal: i, Frame: kopf.Start + int64(j), Grund: "Sample ist nicht endlich"}
+				return nil, Eingabefehler{Kanal: i, Frame: kopf.Start + int64(j), Grund: "Wert ist in Float32 nicht endlich"}
 			}
 		}
 	}

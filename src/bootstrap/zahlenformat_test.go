@@ -73,7 +73,7 @@ func kernbefunde(t *testing.T, wurzel, modul string, alle []lauf) []string {
 		graph := importgraph(t, wurzel, l, "./"+verzeichnisKern+"...")
 		p := neuePruefung(modul, l)
 
-		var nativ []string
+		var direkt []string
 
 		for _, q := range graph {
 			pfad, _ := p.verzeichnis(q)
@@ -86,12 +86,18 @@ func kernbefunde(t *testing.T, wurzel, modul string, alle []lauf) []string {
 			}
 
 			if n := slices.Concat(q.nativ(), q.SFiles); len(n) > 0 {
-				nativ = append(nativ, fmt.Sprintf("%s enthält Assembler oder native Dateien: %v", pfad, n))
+				direkt = append(direkt, fmt.Sprintf("%s enthält Assembler oder native Dateien: %v", pfad, n))
+			}
+
+			for _, ziel := range q.Imports {
+				if prozesspaket(ziel) {
+					direkt = append(direkt, fmt.Sprintf("%s importiert %s", pfad, ziel))
+				}
 			}
 		}
 
 		gruppe.Go(func() {
-			neue := slices.Concat(nativ, p.typbefunde(graph, zahlenregeln(modul)))
+			neue := slices.Concat(direkt, p.typbefunde(graph, zahlenregeln(modul)))
 
 			schloss.Lock()
 			defer schloss.Unlock()
@@ -183,13 +189,17 @@ func zahlenregeln(modul string) func(quelltext, melder) {
 
 		nie := func(types.Type) bool { return false }
 
-		// Ein Porttyp darf einen Block übergeben. Hält ihn ein Dienst im Feld, fällt es dort auf.
-		if !slices.Contains(blockhalter(), q.verzeichnis) && !strings.HasPrefix(q.verzeichnis+"/", verzeichnisPorts) {
-			z.speicher("speichert einen Block", z.istBlock, nie)
+		switch {
+		case slices.Contains(blockhalter(), q.verzeichnis):
+		case strings.HasPrefix(q.verzeichnis+"/", verzeichnisPorts):
+			// Ein Porttyp darf einen Block übergeben. Hält ihn ein Dienst im Feld, fällt es dort auf.
+			z.speicher("speichert einen Block", paketvariable, z.istBlock, nie)
+		default:
+			z.speicher("speichert einen Block", dauerhaft, z.istBlock, nie)
 		}
 
 		if q.verzeichnis != verzeichnisAudio {
-			z.speicher("speichert Float32", schmaleZahl, z.istBlock)
+			z.speicher("speichert Float32", dauerhaft, schmaleZahl, z.istBlock)
 		}
 	}
 }
@@ -219,6 +229,12 @@ func (z zahlen) zieleDerUmwandlung() {
 			continue
 		}
 
+		// Typparameter und lokale Namen sind außerhalb des Pakets nicht erreichbar.
+		v, _ := objekt.(*types.Var)
+		if _, funktion := objekt.(*types.Func); !funktion && objekt.Parent() != objekt.Pkg().Scope() && (v == nil || !v.IsField()) {
+			continue
+		}
+
 		if ist := types.TypeString(objekt.Type(), kurz); ist != angebot()[name.Name] {
 			z.melde(name.Pos(), fmt.Sprintf("Umwandlung bietet %s als %s an", name.Name, ist))
 		}
@@ -241,7 +257,8 @@ func (z zahlen) rechnungen() {
 		ast.Inspect(datei, func(n ast.Node) bool {
 			switch n := n.(type) {
 			case *ast.BinaryExpr:
-				if !vergleicht(n.Op) {
+				// Das | einer Typbedingung verbindet Typen und rechnet nicht.
+				if !vergleicht(n.Op) && !z.info.Types[n].IsType() {
 					pruefe(n.OpPos, n.X, n.Y)
 				}
 			case *ast.UnaryExpr:
@@ -280,9 +297,14 @@ func (z zahlen) aufruf(n *ast.CallExpr, pruefe func(token.Pos, ...ast.Expr)) {
 }
 
 // ausdruecke meldet in Diensten jeden Ausdruck, jede Variable und jedes Feld, deren Typ Float32
-// enthält. Der Blocktyp selbst ist zulässig, der Zugriff auf seine Puffer nicht.
+// enthält. Der Blocktyp selbst ist zulässig, der Zugriff auf seine Puffer nicht. Bei einer generischen
+// Funktion zählen die eingesetzten Typargumente, nicht ihre allgemeine Signatur.
 func (z zahlen) ausdruecke() {
 	for ausdruck, wert := range z.info.Types {
+		if s, ok := wert.Type.(*types.Signature); ok && s.TypeParams().Len() > 0 {
+			continue
+		}
+
 		if wert.Type != nil && z.schmal(wert.Type) {
 			z.melde(ausdruck.Pos(), "Ausdruck enthält Float32: "+wert.Type.String())
 		}
@@ -309,11 +331,15 @@ func (z zahlen) ausdruecke() {
 	}
 }
 
-// speicher meldet Felder und Paketvariablen, deren Typ etwas Gesuchtes enthält.
-func (z zahlen) speicher(text string, gesucht, undurchsichtig func(types.Type) bool) {
+func paketvariable(v *types.Var) bool { return !v.IsField() && v.Parent() == v.Pkg().Scope() }
+
+func dauerhaft(v *types.Var) bool { return v.IsField() || paketvariable(v) }
+
+// speicher meldet die Variablen und Felder aus auswahl, deren Typ etwas Gesuchtes enthält.
+func (z zahlen) speicher(text string, auswahl func(*types.Var) bool, gesucht, undurchsichtig func(types.Type) bool) {
 	for name, objekt := range z.info.Defs {
 		v, ok := objekt.(*types.Var)
-		if !ok || !v.IsField() && v.Parent() != v.Pkg().Scope() {
+		if !ok || !auswahl(v) {
 			continue
 		}
 
@@ -434,18 +460,18 @@ func (s suche) benannt(typ *types.Named) bool {
 		return false
 	}
 
+	paket := typ.Obj().Pkg()
+	if paket != nil && strings.Contains(strings.Split(paket.Path(), "/")[0], ".") {
+		return s.in(typ.Underlying())
+	}
+
 	for argument := range typ.TypeArgs().Types() {
 		if s.in(argument) {
 			return true
 		}
 	}
 
-	paket := typ.Obj().Pkg()
-	if paket == nil || !strings.Contains(strings.Split(paket.Path(), "/")[0], ".") {
-		return false
-	}
-
-	return s.in(typ.Underlying())
+	return false
 }
 
 func enthaeltEiner(anzahl int, trifft func(int) bool) bool {

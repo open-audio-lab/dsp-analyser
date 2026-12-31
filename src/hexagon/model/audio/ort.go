@@ -69,7 +69,7 @@ func (z Zeitbezug) pruefe() error {
 // Quellframe liefert zu einem Frame des Abschnitts mit der Rate den ganzen Quellframe und den Anteil
 // in [0,1) bis zum nächsten. Bei gleichen Raten ohne Laufzeitrest ist der Anteil null. Während der
 // Laufzeit liegt das Ergebnis vor dem Ursprung. Zeitbezug, Frame und Rate gehören zu einem geprüften
-// Block, andere Werte wertet die Funktion ohne Prüfung aus.
+// Block. Andere Werte prüft die Funktion nicht, bei Rate null bricht sie ab.
 func (z Zeitbezug) Quellframe(frame int64, rate int) (ganz int64, anteil float64) {
 	r, q := int64(rate), int64(z.Quellrate)
 	abstand := frame - z.Laufzeit
