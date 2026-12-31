@@ -58,9 +58,9 @@ export function pruefeErgebnis(bericht, dateien) {
     if (ist.join() !== kombinationen.join()) befunde.push(`${name}: gelaufen in ${ist.join(', ') || 'keiner Kombination'}`);
     for (const l of laeufe) {
       const stand = l.results.map((r) => r.status).join(', ') || 'nicht gelaufen';
-      if (l.expectedStatus !== 'passed' || stand !== 'passed') {
-        befunde.push(`${name} in ${l.projectName}: ${stand}, erwartet war ${l.expectedStatus}`);
-      }
+      if (l.expectedStatus !== 'passed') {
+        befunde.push(`${name} in ${l.projectName}: im Test als ${l.expectedStatus} vorgesehen, verlangt ist passed`);
+      } else if (stand !== 'passed') befunde.push(`${name} in ${l.projectName}: ${stand}, verlangt ist passed`);
     }
   }
   return befunde;

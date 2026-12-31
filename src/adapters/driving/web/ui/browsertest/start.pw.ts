@@ -82,7 +82,9 @@ test('nennt ein beendetes Programm', async ({ page, programm, meldungen }) => {
 });
 
 test('sperrt ein fremdes Skript und meldet den Verstoß', async ({ page, programm, meldungen }) => {
-  const verstoss = /Content[- ]Security[- ]Policy/;
+  // Chromium und Firefox melden den Verstoß mit eigenem Wortlaut.
+  const verstoss =
+    /^error: (Executing inline script violates the following Content Security Policy directive 'script-src 'self''|\[JavaScript Error: "Content-Security-Policy: .* blocked an inline script \(script-src-elem\))/;
   meldungen.erwarte(verstoss);
   await page.goto(programm.adresse);
   await page.evaluate(() => {

@@ -36,8 +36,16 @@ const stile = [
   ['Stilblock in einem Element', /(?<!^)<style\b/gim],
 ];
 
+// Fuer die Faelle des Browsertests. Der Bericht von Playwright zeigt weder einen ausgelassenen Schritt
+// noch einen Browser, den der Fall selbst startet.
+const faelle = [
+  ['ausgelassener Fall oder Schritt', /\.\s*(skip|fixme|fail|only)\b/g],
+  ['eigener Browser', /\b(playwright|launch\w*|connect\w*)\b/g],
+];
+
 export function suche(datei, text) {
-  const liste = /\.(svelte|html)$/.test(datei) ? [...muster, ...stile] : muster;
+  const mehr = /\.(svelte|html)$/.test(datei) ? stile : /\.pw\.ts$/.test(datei) ? faelle : [];
+  const liste = [...muster, ...mehr];
   return liste.flatMap(([name, ausdruck]) =>
     [...text.matchAll(ausdruck)].map((t) => `${datei}:${text.slice(0, t.index).split('\n').length}: ${name}`),
   );

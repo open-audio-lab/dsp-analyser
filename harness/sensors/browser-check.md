@@ -36,6 +36,7 @@ Die Fälle stehen in `src/adapters/driving/web/ui/browsertest/*.pw.ts`. Jeder l�
 Kombinationen: Chromium und Firefox, 1280 und 360 CSS-Pixel breit. `umgebung.ts` prüft um jeden Fall
 herum:
 
+- Die Seite hat die Breite, die der Name der Kombination nennt.
 - Der gestartete Browser meldet die gepinnte Version, und eine Adresse außerhalb ist nicht
   erreichbar.
 - Die Seite gibt keine Meldung in der Konsole aus und wirft keine Ausnahme. Auch ein Verstoß gegen
@@ -50,7 +51,8 @@ Gegenproben laufen mit.
 ## Einen Fall ergänzen
 
 - `test` und `expect` kommen aus `umgebung.ts` daneben. Die Einbindung von `@playwright/test` in einer
-  Falldatei meldet `make web-check`.
+  Falldatei meldet `make web-check`, ebenso `skip`, `fixme`, `fail`, `only` und einen selbst
+  gestarteten Browser.
 - Gewartet wird auf einen Zustand der Seite, nicht auf eine Zeit. Wiederholungen sind abgeschaltet.
 - Eine erwartete Meldung trägt der Fall mit `meldungen.erwarte` ein, mit einem Ausdruck, der nur sie
   trifft.
@@ -63,7 +65,8 @@ Gegenproben laufen mit.
    Browsern ohne Fenster.
 3. **arm64.** Dort endet der Aufruf mit einem Fehler.
 4. **Entfernte und leere Fälle.** Eine Sollliste der Fälle gibt es nicht. Dass einer fehlt oder
-   vorzeitig endet, zeigt nur das Review.
+   vorzeitig endet, zeigt nur das Review. Eine Meldung, die erst nach dem Ende des Falls entsteht,
+   geht verloren.
 5. **Gelockerte Einstellungen.** Ein Filter wie `grep` in `playwright.config.ts`, eine abgeschaltete
    Sandbox von Chromium und ein zu weiter Ausdruck in `meldungen.erwarte` fallen nur im Review auf.
 6. **Geänderte Dateien eines Browsers.** Die Prüfsumme gilt dem Archiv beim Holen, danach vergleicht

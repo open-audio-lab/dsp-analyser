@@ -33,7 +33,15 @@ function verbindungsfehler(host: string): Promise<string> {
   });
 }
 
-export const test = basis.extend<{ programm: Programm; meldungen: Meldungen }, { geprueft: void }>({
+// Der Name des Projekts nennt die Breite, tools/harness/browser-ergebnis.mjs hält die Namen fest.
+function sollBreite(projekt: string): number {
+  return Number(projekt.split('-')[1]);
+}
+
+export const test = basis.extend<
+  { programm: Programm; meldungen: Meldungen; breite: void },
+  { geprueft: void }
+>({
   geprueft: [
     async ({ browser }, use, info) => {
       expect(browser.version(), 'Version des gestarteten Browsers').toBe(info.project.metadata['version']);
@@ -44,7 +52,15 @@ export const test = basis.extend<{ programm: Programm; meldungen: Meldungen }, {
     { scope: 'worker', auto: true },
   ],
 
-  programm: async ({}, use) => {
+  breite: [
+    async ({ page }, use, info) => {
+      expect(page.viewportSize()?.width, 'Breite der Seite').toBe(sollBreite(info.project.name));
+      await use();
+    },
+    { auto: true },
+  ],
+
+  programm: async ({ context }, use, info) => {
     // Das Programm nennt den Startcode nur an einem Terminal.
     const prozess = spawn('script', ['-qec', 'exec "$PROGRAMM" web', '/dev/null'], { stdio: 'pipe' });
     let ausgabe = '';
@@ -61,6 +77,14 @@ export const test = basis.extend<{ programm: Programm; meldungen: Meldungen }, {
     const code = /Startcode: (\S+)/.exec(ausgabe)?.[1] ?? '';
     expect([adresse, code], 'Adresse und Startcode').not.toContain('');
     await use({ adresse, code, beende });
+    // Eine noch ladende Seite meldete sonst das beendete Programm. Nach einem Fehler bleibt sie für
+    // das Bild offen.
+    if (info.status === 'passed') {
+      for (const seite of context.pages()) {
+        await seite.evaluate(() => 0);
+        await seite.close();
+      }
+    }
     expect(await beende(), 'Exitcode nach Strg+C').toBe(0);
   },
 
@@ -93,6 +117,6 @@ export async function tippe(seite: Page, text: string): Promise<void> {
 // Prüft, dass nichts über den rechten Rand ragt.
 export async function erwartePassendeBreite(seite: Page): Promise<void> {
   const [inhalt, fenster] = await seite.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
-  expect(fenster, 'Breite des Fensters').toBe(seite.viewportSize()?.width);
+  expect(fenster, 'Breite des Fensters').toBe(sollBreite(test.info().project.name));
   expect(inhalt, 'Breite des Inhalts').toBeLessThanOrEqual(fenster ?? 0);
 }

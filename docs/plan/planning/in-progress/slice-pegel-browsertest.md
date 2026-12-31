@@ -90,7 +90,7 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/adapters/driving/web/ui` | update | Paket `@playwright/test`, Lockfile, Konfiguration und Testdateien. Ein zweites `package.json` entsteht nicht, siehe Re-Evaluierungs-Trigger in [ADR-0008](../../adr/0008-pnpm-als-paketmanager.md) |
+| `src/adapters/driving/web/ui` | update | Paket `@playwright/test`, für die Typprüfung der Tests `@types/node`, Lockfile, Konfiguration und Testdateien. Ein zweites `package.json` entsteht nicht, siehe Re-Evaluierungs-Trigger in [ADR-0008](../../adr/0008-pnpm-als-paketmanager.md) |
 | `tools/harness` | neu / update | Holen mit Prüfsumme, Lauf im Netzraum. Die Textsuche der Web-Quellen erhält für die Testdateien eine eigene Liste erlaubter Node-Module |
 | `vite.config.ts` und `tsconfig.json` der Oberfläche | update | Eigenes Verzeichnis und Suchmuster je Testläufer, damit Vitest die Browsertests nicht mitnimmt. Die Typprüfung erfasst beide |
 | `web.mk`, `Makefile` oder `repo.mk` | update | Pins der Browser, Targets, Aufnahme in `make gates` |

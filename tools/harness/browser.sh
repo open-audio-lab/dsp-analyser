@@ -60,20 +60,20 @@ trap 'abbruch 130' INT
 trap 'abbruch 143' TERM
 rein=(env -i PATH="$PATH" HOME="$arbeit" TMPDIR="$arbeit" LC_ALL=C.UTF-8 TZ=UTC CI=1)
 
-# hole <ziel> <pruefsumme> <adresse>
+# hole <ziel> <programm darin> <pruefsumme> <adresse> — ersetzt eine unvollstaendige Ablage.
 hole() {
 	local ist neu
-	if [ -d "$1" ]; then
+	if [ -x "$1/$2" ]; then
 		printf 'browser: %s liegt vor\n' "${1##*/}"
 		return
 	fi
-	curl -fsSL --proto =https --max-time 900 -o "$arbeit/archiv.zip" "$3" || ende 2 "Abruf von $3 gescheitert."
+	curl -fsSL --proto =https --max-time 900 -o "$arbeit/archiv.zip" "$4" || ende 2 "Abruf von $4 gescheitert."
 	ist="$(sha256sum "$arbeit/archiv.zip")"
-	[ "${ist%% *}" = "$2" ] || ende 1 "BEFUND Pruefsumme von $3 weicht ab: Soll $2, Ist ${ist%% *}. Nichts entpackt."
+	[ "${ist%% *}" = "$3" ] || ende 1 "BEFUND Pruefsumme von $4 weicht ab: Soll $3, Ist ${ist%% *}. Nichts entpackt."
 	neu="$(mktemp -d "$ablage/neu.XXXXXXXX")"
-	unzip -q "$arbeit/archiv.zip" -d "$neu" && mv -T "$neu" "$1" || {
+	unzip -q "$arbeit/archiv.zip" -d "$neu" && rm -rf -- "$1" && mv -T "$neu" "$1" || {
 		rm -rf -- "$neu"
-		ende 2 "$3 laesst sich nicht entpacken."
+		ende 2 "$4 laesst sich nicht entpacken."
 	}
 	printf 'browser: %s abgelegt, geprueft gegen die Pruefsumme\n' "${1##*/}"
 }
@@ -82,8 +82,8 @@ case "${1:-}" in
 fetch)
 	brauche curl sha256sum unzip
 	mkdir -p "$ablage"
-	hole "$chromium" "$cr_summe" "$cr_archiv"
-	hole "$firefox" "$ff_summe" "$ff_archiv"
+	hole "$chromium" chrome-linux64/chrome "$cr_summe" "$cr_archiv"
+	hole "$firefox" firefox/firefox "$ff_summe" "$ff_archiv"
 	;;
 check)
 	brauche node script unshare ip timeout

@@ -46,6 +46,16 @@ for (const text of [
     assert.deepEqual(fremdeEinbindungen('src/a.ts', text, ['svelte']), []));
 }
 
+for (const text of [
+  "test.skip('a')", "test.step.skip('a')", 'test.fixme()', "test.fail('a')", "test.only('a')", 'async ({ playwright }) => {}',
+  'chromium.launch()', 'x.connectOverCDP(y)',
+]) {
+  test(`Suche im Browsertest meldet ${JSON.stringify(text)}`, () => {
+    assert.equal(suche('browsertest/a.pw.ts', text).length, 1);
+    assert.equal(suche('src/a.ts', text).length, 0);
+  });
+}
+
 for (const [datei, name] of [
   ['src/a.ts', '@playwright/test'], ['src/a.ts', '@types/node'], ['src/a.ts', '../browsertest/umgebung'],
   ['browsertest/a.pw.ts', '@playwright/test'], ['browsertest/a.pw.ts', 'node:child_process'],
