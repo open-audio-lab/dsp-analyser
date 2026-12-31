@@ -52,6 +52,12 @@ test: ## Alle Go-Tests ausfuehren — IN gates
 
 GATE_CHECKS += build test
 
+.PHONY: core-check
+core-check: environment-check pin-check ## Core ohne CGO bauen und testen, Programme unter bin/core — IN gates
+	@bash tools/harness/core-check.sh
+
+GATE_CHECKS += core-check
+
 GATE_CHECKS += arch-check
 
 GATE_CHECKS += lint

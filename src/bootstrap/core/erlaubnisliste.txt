@@ -1,0 +1,7 @@
+# Was Core erreichen darf, gelesen von src/bootstrap/coreumfang_test.go.
+#
+# ZUSAGE: Ein Adapter oder fremdes Modul ohne Zeile gehoert zum Umfang von Full.
+# Vor einer neuen Zeile prueft das Review Prozessstarts ueber rohe Systemaufrufe und Assembler.
+#
+# Form: adapter <Verzeichnis im Repo> oder modul <Modulpfad>, je Paket eine Zeile.
+adapter src/adapters/driving/cli

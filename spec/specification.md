@@ -9744,6 +9744,10 @@ als Array, JSONL je Zeile einen vollständigen Datensatz. CSV verwendet eine Ere
 aus SPEC-003 einschließlich Revision. Eine Wertetabelle referenziert ihn und trägt Feldpfad, Typ, Wert,
 Einheit und Status. Arrayindizes im Feldpfad erhalten Reihenfolgen. Alle drei Ausgaben verwenden UTF-8.
 
+Das erste Argument wählt den Befehl. `help`, `-h` und `--help` geben an dieser Stelle die Variante und ihre
+Befehle auf stdout aus und enden mit Exitcode 0. Ein fehlender Befehl und ein Befehl, den die Variante nicht
+anbietet, enden mit SPEC-011 und Exitcode 2 nach SPEC-052.
+
 Der Full-Befehl `dsp-analyser web` startet die lokale Bedienung nach SPEC-067. Der Full-Befehl `dsp-analyser
 project` verwaltet Projektdateien nach SPEC-110.
 
@@ -12080,6 +12084,7 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | SPEC-113 | `make build` und `make test` | Übersetzen alle Go-Pakete des Moduls und führen alle Go-Tests aus, beide mit `GOTOOLCHAIN=local` und erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Test vergleicht die Go-Version, mit der er gebaut ist, mit der `go`-Direktive in `go.mod`. Ein weiterer Test lässt für jede Go-Datei außerhalb der Ablagen der Werkzeuge nur Importe in den Formen zu, die `make arch-check` erkennt. Importe innerhalb des Projekts zeigen auf Pakete unter `src/`, dort sind symbolische Links ein Fehler. Ein Übersetzungsfehler, ein fehlgeschlagener Test und eine in `go.mod` verlangte neuere Go-Version enden mit einem Fehler. Eine andere Go-Version wird nicht nachgeladen. |
 | SPEC-114 | `make arch-check` | Hält jeden Import innerhalb des Projekts gegen die zulässigen Abhängigkeiten aus Architektur §2, auch in Testdateien. Ausgenommen sind die Ablagen der Werkzeuge. Ein nicht zugelassener Import und eine Go-Datei ohne Schicht sind Befunde. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check` und braucht kein Netz. `make acheck-fetch` holt das Prüfprogramm ohne Docker und legt es nur ab, wenn Index, Manifest und Schicht zum festgelegten Digest passen. |
 | SPEC-115 | `make lint` | Prüft alle Go-Pakete des Moduls einschließlich Testdateien gegen das zentrale Lint-Profil. Der Linter startet erst nach erfolgreichem `make environment-check` und `make pin-check`, wenn die Prüfsumme seines Quellmoduls der festgelegten entspricht, das Profil zum Schema passt und kein Kommentar in einer Go-Datei außerhalb der Ablagen der Werkzeuge Befunde unterdrückt oder die Datei als erzeugt kennzeichnet. Jede Abweichung und jeder Befund enden mit einem Fehler. Ausnahmen stehen nur im Profil und tragen einen Grund. Der Lauf braucht kein Netz. |
+| SPEC-116 | `make core-check` | Baut das Startprogramm von Core ohne CGO für Linux amd64 und arm64 und führt die Tests aller Pakete des Projekts, die es erreicht, ohne CGO auf der Plattform des Hosts aus. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Übersetzungsfehler und ein fehlgeschlagener Test enden mit einem Fehler. Den Umfang von Core prüft `make test` für beide Architekturen mit und ohne CGO: Adapter und fremde Module außerhalb der Erlaubnisliste, native Dateien außerhalb der Standardbibliothek, Prozessstarts und Plugins sind Befunde. Prozessstarts über rohe Systemaufrufe und Assembler erkennt diese Prüfung nicht. |
 
 ## 8. Historie
 
@@ -12092,4 +12097,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-28 | Auswahlregeln für Grundtöne, Filterordnung und Tempo, Status `extrapolated`, Statusregel für RT60 und EDT, Fehlerzuordnung bei Planungsgrenzen, SPEC-105 bis SPEC-109 und Abläufe zu LH-FA-157. |
 | 2026-12-29 | LH-FA-158.a, SPEC-110 und SPEC-111 für die lokale Projektdatei, `raw_format` im Auftrag nach SPEC-067 und Prüfsumme am Port „Audio lesen“ in SPEC-044. |
 | 2026-12-30 | Builds in geprüfter Umgebung nach LH-RB-02 in SPEC-023 und SPEC-034, Grenzen des Messlaufs nach LH-QA-11 in SPEC-029, Prüfung der Sollwerte in SPEC-112. |
-| 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. |
+| 2026-12-31 | Übersetzen und Testen des Go-Moduls in SPEC-113, Prüfung der Importe in SPEC-114, Lint-Profil in SPEC-115. Befehlswahl der CLI in SPEC-022, Bau und Umfang von Core in SPEC-116. |

@@ -21,8 +21,8 @@ Rule for this section: it describes what works **now**, not what is planned.
 No claim of success without runnable evidence.
 
 The repository contains the specification, the harness, an interactive prototype
-and a Go module that so far holds only tests of the environment and the imports. There is no
-implementation of the library, CLI or web GUI yet.
+and the frame of the command line program `dsp-analyser` in its Core variant. The
+program only shows its help so far. There is no audio analysis, library or web GUI yet.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.
@@ -34,7 +34,10 @@ implementation of the library, CLI or web GUI yet.
   version named in [`go.mod`](go.mod) and golangci-lint as described for
   [`make lint`](harness/sensors/lint.md) (German). A fresh clone first needs a single
   `make dcheck-fetch acheck-fetch` with network access, also for
-  `make build`, `make test` and `make lint` on their own.
+  `make build`, `make test`, `make core-check` and `make lint` on their own.
+- `make core-check` builds Core without CGO for Linux amd64 and arm64, for example
+  `bin/core/linux-amd64/dsp-analyser`. An unknown command ends with a diagnosis and
+  exit code 2.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?
@@ -58,7 +61,7 @@ is missing, the result is "undetermined".
   `LH-*` IDs and acceptance criteria).
 - **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test` and `make lint`.
+  `make test`, `make core-check` and `make lint`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
 

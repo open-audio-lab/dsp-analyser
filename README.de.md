@@ -19,9 +19,9 @@ Anwender, die Audiosignale automatisiert untersuchen.
 Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
 geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 
-Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und ein
-Go-Modul, das bisher nur Tests von Umgebung und Importen enthält. Eine Implementierung von
-Bibliothek, CLI oder Web-GUI liegt nicht vor.
+Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und den Rahmen des
+Kommandozeilenprogramms `dsp-analyser` in der Variante Core. Das Programm zeigt bisher
+nur seine Hilfe. Audioanalyse, Bibliothek und Web-GUI liegen nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.
@@ -32,7 +32,11 @@ Bibliothek, CLI oder Web-GUI liegt nicht vor.
   Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
   [`go.mod`](go.mod) und golangci-lint nach [`make lint`](harness/sensors/lint.md). Ein
   frischer Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` mit
-  Netzzugang, auch für `make build`, `make test` und `make lint` allein.
+  Netzzugang, auch für `make build`, `make test`, `make core-check` und
+  `make lint` allein.
+- `make core-check` baut Core ohne CGO für Linux amd64 und arm64, etwa
+  `bin/core/linux-amd64/dsp-analyser`. Ein unbekannter Befehl endet mit Diagnose und
+  Exitcode 2.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?
@@ -56,7 +60,7 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
   Akzeptanzkriterien).
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test` und `make lint`.
+  `make test`, `make core-check` und `make lint`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 
