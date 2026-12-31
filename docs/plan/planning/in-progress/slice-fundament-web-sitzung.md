@@ -55,15 +55,15 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] `dsp-analyser web` entsteht in Full, bindet nur 127.0.0.1 und gibt nach dem Binden die Adresse aus. Core
+- [x] `dsp-analyser web` entsteht in Full, bindet nur 127.0.0.1 und gibt nach dem Binden die Adresse aus. Core
   kennt den Befehl nicht. Den Startcode schreibt er nur auf Standardfehler und nur an ein interaktives Terminal.
   Ist Standardfehler kein Terminal, endet der Befehl mit Diagnose und Exitcode 2, bevor er einen Port bindet.
   Ein Bindefehler nennt die Ursache und endet mit Fehler. Strg+C beendet Listener und Sitzung.
-- [ ] Codeaustausch nach
+- [x] Codeaustausch nach
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156):
   falscher und wiederholter Code 401, eine bestehende Sitzung bleibt dabei gültig. Von zwei gleichzeitigen
   Versuchen gelingt genau einer, `POST /session` ohne Origin oder mit fremdem Origin 403.
-- [ ] Schutz aller Routen nach
+- [x] Schutz aller Routen nach
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156):
   fremder Host oder falscher Port 403, auch außerhalb von `/api`. Fehlendes oder altes Token 401, fremder Origin
   mit gültigem Token 403. `GET /api/jobs` liefert mit Token den leeren Stand. Antworten tragen
@@ -71,18 +71,18 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md` und `README.de.md` zum Befehl mit dem Hinweis, dass die Seite noch fehlt. In
+- [x] Doku-Update: `README.md` und `README.de.md` zum Befehl mit dem Hinweis, dass die Seite noch fehlt. In
   SPEC-067 der Status 403 bei fehlendem Origin, der Ausgabestrom des Startcodes und das Ende ohne Terminal mit
   Exitcode 2.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
   oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine
   Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -130,10 +130,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Ohne Seite lässt sich der Zugang nur mit Tests und einem HTTP-Werkzeug zeigen — **Ausgang:** offen bis zur
-  Closure
+- Ohne Seite lässt sich der Zugang nur mit Tests und einem HTTP-Werkzeug zeigen —
+  **Ausgang:** eingetreten, die Bedienung im Browser liefert `slice-fundament-startseite`
 - Die Erkennung eines interaktiven Terminals kann ohne Fremdmodul je Zielplattform verschieden ausfallen —
-  **Ausgang:** offen bis zur Closure
+  **Ausgang:** weiter offen, `BEO-GES/arm64-nur-gebaut`
 
 ## 7. Closure-Notiz
 
@@ -149,7 +149,22 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure nach der Vorlage ausgefüllt.
+- **Was hat funktioniert:** Die Standardbibliothek genügt für Zugang, Sitzung und Terminalerkennung. Kein Review und
+  keine Verifikation fand einen Weg an Host-, Origin- oder Sitzungsprüfung vorbei.
+- **Was ging anders als geplant:** Halb gesendete Anfragen konnten den Server blockieren. Die erste Abhilfe mit
+  Vollduplex ließ Reste defekter Anfragen als neue Anfrage gelten. Jetzt schließt der Server die Verbindung nach jeder
+  Anfrage mit Inhalt. Für Fehler beim Binden kam SPEC-117 dazu, für den Bau von Full das Target `make full-check`.
+- **Steering-Loop-Eintrag:** Sensor geschärft: Zu jeder Schutzzusage gehört eine Gegenprobe, die genau diese Zusage
+  entfernt. Vier Zusagen waren sonst ohne Test geblieben. Der Eintrag ist gezählt, nicht verkörpert.
+- **Beobachtungs-Register (`../observations/`):** `BEO-GES/pruefung-laesst-umwege-offen` hat den vierten Beleg und
+  geht in die Closure der Welle, `BEO-GES/geschlossene-ausgabe-meldet-erfolg` den zweiten. Neu sind
+  `BEO-GES/arm64-nur-gebaut` und `BEO-GES/lesefrist-zu-kurz-fuer-upload`.
+- **Folge-Slices:** keine neuen. Die Seite liefert `slice-fundament-startseite`.
+- **Risiken aus §6:** eines eingetreten, eines weiter offen im Register.
+- **Grenze der Tests:** Das Schloss beim Codeaustausch und der Entzug eines vergebenen Tokens am Ende sind durch
+  Review und Gegenprobe belegt, nicht durch einen dauerhaften Test.
+- **Belege:** Reports `2026-12-31-slice-fundament-web-sitzung`, `-r2`, `-r3`, `-verifikation` und `-verifikation-r2`
+  unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
