@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	kopffrist  = 10 * time.Second
+	lesefrist  = 5 * time.Second
 	leerlauf   = 2 * time.Minute
 	endfrist   = 2 * time.Second
 	kopfgrenze = 16 << 10
@@ -26,8 +26,9 @@ const (
 
 // Betreiben bindet einen freien Port auf 127.0.0.1, ruft danach bereit mit Adresse und Startcode
 // auf und bedient Anfragen bis zum Ende von ctx. Danach sind Listener und Sitzung beendet, die
-// Rückgabe ist nil. Ein Fehler von bereit beendet den Zugang mit diesem Fehler.
-func Betreiben(ctx context.Context, bereit func(adresse, startcode string) error) error {
+// Rückgabe ist nil. Ein Fehler von bereit beendet den Zugang mit diesem Fehler. Störungen im
+// Betrieb stehen in meldungen.
+func Betreiben(ctx context.Context, meldungen io.Writer, bereit func(adresse, startcode string) error) error {
 	var binder net.ListenConfig
 
 	lauscher, err := binder.Listen(ctx, bindenetz, bindeziel)
@@ -45,12 +46,12 @@ func Betreiben(ctx context.Context, bereit func(adresse, startcode string) error
 	}
 
 	return bediene(ctx, lauscher, zugang, &http.Server{
-		Handler:           &annahme{host: host, zugang: zugang},
-		ReadHeaderTimeout: kopffrist,
-		IdleTimeout:       leerlauf,
-		MaxHeaderBytes:    kopfgrenze,
-		// Meldungen von net/http nennen Anfragedaten. Sie bleiben aus der Diagnose heraus.
-		ErrorLog: log.New(io.Discard, "", 0),
+		Handler: &annahme{host: host, zugang: zugang},
+		// Gilt für Kopf und Inhalt zusammen.
+		ReadTimeout:    lesefrist,
+		IdleTimeout:    leerlauf,
+		MaxHeaderBytes: kopfgrenze,
+		ErrorLog:       log.New(meldungen, "dsp-analyser: ", 0),
 		// Auch `OPTIONS *` durchläuft damit die Prüfung der Herkunft.
 		DisableGeneralOptionsHandler: true,
 	})

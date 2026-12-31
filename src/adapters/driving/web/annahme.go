@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
-	"time"
 )
 
 // annahme prüft jede Anfrage in der Reihenfolge Host, Origin, Sitzung und verteilt sie danach.
+// Anfragen, die net/http nicht lesen kann, erreichen sie nicht.
 type annahme struct {
 	host   string
 	zugang *sitzung
@@ -16,6 +16,10 @@ type annahme struct {
 func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+
+	// Damit geht eine Antwort hinaus, ohne dass net/http vorher den Inhalt der Anfrage liest.
+	// HTTP/1 unterstützt das immer, andere Protokolle bietet der Zugang nicht an.
+	_ = http.NewResponseController(w).EnableFullDuplex()
 
 	switch pfad := r.URL.Path; {
 	case !a.lokal(r):
@@ -72,9 +76,6 @@ func (a *annahme) oeffneSitzung(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
-
-	// Ohne Unterstützung der Frist gilt weiter die Größengrenze.
-	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(kopffrist))
 
 	var eingabe struct {
 		Code string `json:"code"`

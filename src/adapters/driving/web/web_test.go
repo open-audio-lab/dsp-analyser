@@ -2,9 +2,11 @@ package web_test
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -33,8 +35,10 @@ func starte(t *testing.T) lauf {
 	bereit := make(chan [2]string, 1)
 	ende := make(chan error, 1)
 
+	var meldungen bytes.Buffer
+
 	go func() {
-		ende <- web.Betreiben(ctx, func(adresse, code string) error {
+		ende <- web.Betreiben(ctx, &meldungen, func(adresse, code string) error {
 			bereit <- [2]string{adresse, code}
 
 			return nil
@@ -47,7 +51,14 @@ func starte(t *testing.T) lauf {
 		return <-ende
 	})
 
-	t.Cleanup(func() { _ = beenden() })
+	t.Cleanup(func() {
+		_ = beenden()
+
+		// Nach dem Ende schreibt der Zugang nicht mehr.
+		if meldungen.Len() > 0 {
+			t.Errorf("Meldungen im Betrieb: %q", meldungen.String())
+		}
+	})
 
 	select {
 	case z := <-bereit:
@@ -102,7 +113,8 @@ func (l lauf) sende(t *testing.T, a anfrage) (*http.Response, string) {
 	return antwort, string(text)
 }
 
-// pruefeKopf hält die Zusagen, die für jede Antwort gelten.
+// pruefeKopf hält die Zusagen für jede Antwort, die der Zugang selbst erzeugt. Nicht lesbare
+// Anfragen beantwortet net/http ohne diese Kopfzeilen.
 func pruefeKopf(t *testing.T, antwort *http.Response) {
 	t.Helper()
 
@@ -165,7 +177,8 @@ func TestCodeaustausch(t *testing.T) {
 
 	for name, inhalt := range map[string]string{
 		"falsch": abgelehnt.inhalt, "leer": "", "leerer Code": `{"code":""}`, "ohne Feld": "{}",
-		"kein JSON": "code=" + l.code, "zu lang": `{"code":"` + strings.Repeat("x", 5000) + `"}`,
+		"kein JSON": "code=" + l.code,
+		"zu lang":   `{"rest":"` + strings.Repeat("x", 5000) + `","code":"` + l.code + `"}`,
 	} {
 		abgelehnt.inhalt = inhalt
 		if antwort, _ := l.sende(t, abgelehnt); antwort.StatusCode != http.StatusUnauthorized {
@@ -403,12 +416,162 @@ func TestEnde(t *testing.T) {
 	}
 }
 
+// TestAustauschAmEnde beendet den Zugang, während ein gültiger Codeaustausch noch sendet. Er
+// öffnet keine Sitzung mehr. Den Entzug eines schon vergebenen Tokens belegt kein Test, weil
+// net/http nach dem Ende keine neue Anfrage beantwortet.
+func TestAustauschAmEnde(t *testing.T) {
+	l := starte(t)
+	inhalt := l.tausch(l.code).inhalt
+	begonnen := l.verbinde(t, fmt.Sprintf("POST /session HTTP/1.1\r\nHost: %s\r\nOrigin: http://%s\r\nContent-Length: %d\r\n\r\n",
+		l.host, l.host, len(inhalt)))
+
+	// Der Zugang nimmt Verbindungen der Reihe nach an. Nach dieser Antwort hat er auch die begonnene.
+	l.auftraege(t, "")
+	time.Sleep(100 * time.Millisecond)
+
+	go func() { _ = l.beenden() }()
+
+	// Die Sitzung endet vor dem Listener.
+	for {
+		v, err := (&net.Dialer{}).DialContext(t.Context(), "tcp4", l.host)
+		if err != nil {
+			break
+		}
+
+		_ = v.Close()
+	}
+
+	if _, err := io.WriteString(begonnen, inhalt); err != nil {
+		t.Fatal(err)
+	}
+
+	if ist := liesStatus(t, begonnen); ist != http.StatusUnauthorized {
+		t.Errorf("Soll 401, Ist %d", ist)
+	}
+}
+
+// verbinde öffnet eine Verbindung und sendet den Anfang einer Anfrage.
+func (l lauf) verbinde(t *testing.T, anfang string) net.Conn {
+	t.Helper()
+
+	v, err := (&net.Dialer{}).DialContext(t.Context(), "tcp4", l.host)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { _ = v.Close() })
+
+	if err := v.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := io.WriteString(v, anfang); err != nil {
+		t.Fatal(err)
+	}
+
+	return v
+}
+
+func liesStatus(t *testing.T, v net.Conn) int {
+	t.Helper()
+
+	antwort, err := http.ReadResponse(bufio.NewReader(v), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_ = antwort.Body.Close()
+
+	return antwort.StatusCode
+}
+
+// TestAblehnungOhneInhalt sendet nur den Kopf einer Anfrage mit angekündigtem Inhalt. Die
+// Ablehnung kommt, ohne dass der Zugang auf den Inhalt wartet.
+func TestAblehnungOhneInhalt(t *testing.T) {
+	l := starte(t)
+	lokal := "Host: " + l.host + "\r\nOrigin: http://" + l.host + "\r\n"
+
+	for name, fall := range map[string]struct {
+		kopf   string
+		status int
+	}{
+		"ohne Token":      {"POST /api/jobs HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 401},
+		"ohne Länge":      {"POST /api/jobs HTTP/1.1\r\n" + lokal + "Transfer-Encoding: chunked\r\n", 401},
+		"fremder Host":    {"POST /session HTTP/1.1\r\nHost: example.org\r\nContent-Length: 1\r\n", 403},
+		"unbekannt":       {"POST / HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 404},
+		"falsche Methode": {"PUT /session HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 405},
+	} {
+		beginn := time.Now()
+
+		if ist := liesStatus(t, l.verbinde(t, fall.kopf+"\r\n")); ist != fall.status {
+			t.Errorf("%s: Soll %d, Ist %d", name, fall.status, ist)
+		}
+
+		if dauer := time.Since(beginn); dauer > 2*time.Second {
+			t.Errorf("%s: Antwort nach %v", name, dauer)
+		}
+	}
+
+	lang := l.verbinde(t, "GET / HTTP/1.1\r\nHost: "+l.host+"\r\nX-Rest: "+strings.Repeat("x", 40<<10)+"\r\n\r\n")
+	if ist := liesStatus(t, lang); ist != http.StatusRequestHeaderFieldsTooLarge {
+		t.Errorf("langer Kopf: Soll 431, Ist %d", ist)
+	}
+}
+
+// TestLesefrist prüft, dass der Zugang unvollständige Anfragen nach der Lesefrist aufgibt.
+func TestLesefrist(t *testing.T) {
+	t.Parallel()
+
+	l := starte(t)
+	beginn := time.Now()
+	kopf := l.verbinde(t, "GET / HTTP/1.1\r\n")
+	inhalt := l.verbinde(t, "POST /session HTTP/1.1\r\nHost: "+l.host+"\r\nOrigin: http://"+l.host+
+		"\r\nContent-Length: 50\r\n\r\n{")
+
+	if ist := liesStatus(t, inhalt); ist != http.StatusUnauthorized {
+		t.Errorf("Inhalt unvollständig: Soll 401, Ist %d", ist)
+	}
+
+	if _, err := io.ReadAll(kopf); errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Error("Verbindung mit unvollständigem Kopf bleibt offen")
+	}
+
+	if dauer := time.Since(beginn); dauer > 10*time.Second {
+		t.Errorf("aufgegeben nach %v", dauer)
+	}
+}
+
+// TestZufall verlangt für Startcode und Token an jeder Stelle wechselnde Zeichen. Bei echtem
+// Zufall schlägt er seltener als einmal in einer Million Läufen fehl.
+func TestZufall(t *testing.T) {
+	var codes, token []string
+
+	for range 8 {
+		l := starte(t)
+		codes = append(codes, strings.ReplaceAll(l.code, "-", ""))
+		token = append(token, l.oeffne(t))
+	}
+
+	for name, werte := range map[string][]string{"Startcode": codes, "Sitzungstoken": token} {
+		for stelle := range werte[0] {
+			zeichen := map[byte]bool{}
+			for _, w := range werte {
+				zeichen[w[stelle]] = true
+			}
+
+			if len(zeichen) < 2 {
+				t.Errorf("%s: Stelle %d ist in acht Läufen gleich", name, stelle)
+			}
+		}
+	}
+}
+
 func TestStartfehler(t *testing.T) {
 	var adresse string
 
 	soll := errors.New("Ziel voll")
 
-	err := web.Betreiben(t.Context(), func(a, _ string) error {
+	err := web.Betreiben(t.Context(), io.Discard, func(a, _ string) error {
 		adresse = a
 
 		return soll
@@ -439,7 +602,7 @@ func TestBindefehler(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err := web.Betreiben(t.Context(), func(string, string) error {
+	err := web.Betreiben(t.Context(), io.Discard, func(string, string) error {
 		t.Error("bereit ohne Bindung aufgerufen")
 
 		return errors.New("Ende")

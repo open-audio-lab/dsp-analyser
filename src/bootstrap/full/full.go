@@ -30,5 +30,5 @@ func betreibeWeb(bereit func(adresse, startcode string) error) error {
 	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer freigeben()
 
-	return web.Betreiben(ctx, bereit)
+	return web.Betreiben(ctx, os.Stderr, bereit)
 }

@@ -10981,6 +10981,8 @@ Der Adapter prüft auf allen Routen den Host einschließlich gebundenem Port und
 die exakte lokale Herkunft. Schreibende Aufrufe benötigen diesen Origin, ohne ihn gilt 403.
 Als lesend gelten GET und HEAD. Für die API unter `/api` prüft er zusätzlich vor dem Lesen der Nutzdaten die Sitzung.
 Fremde Ursprünge erhalten keine CORS-Freigabe.
+Eine Ablehnung wartet nicht auf den Inhalt der Anfrage. Nicht lesbare Anfragen, etwa ohne Host, enden vor dieser
+Prüfung mit einem HTTP-Fehler ohne Nutzinhalt.
 Die Seite sperrt fremde Ressourcen und Einbettung per Content Security Policy. Antworten nutzen
 `Cache-Control: no-store`. Zugangsdaten, Audiodaten und Nutzinhalte bleiben aus URL, Logs und Diagnosen heraus.
 
