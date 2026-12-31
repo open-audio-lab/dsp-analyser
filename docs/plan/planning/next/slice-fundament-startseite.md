@@ -21,7 +21,7 @@ Zugang), [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-da
 · [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui) ·
 ARC-019 (Architektur §1)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard mit Claude, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
