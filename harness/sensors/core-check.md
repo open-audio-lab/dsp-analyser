@@ -21,13 +21,17 @@ amd64 und arm64 mit und ohne CGO. Ein Befund in einem Lauf genügt. Er meldet:
 
 - einen Adapter oder ein fremdes Modul ohne Zeile in
   `src/bootstrap/core/erlaubnisliste.txt` und eine Zeile, die Core nicht erreicht
-- ein Paket unter `src/bootstrap` außerhalb der Verdrahtung von Core
+- ein Paket unter `src/bootstrap` außer der Verdrahtung `src/bootstrap/core` und dem
+  Startprogramm
 - ein mit `replace` ersetztes Modul
 - CGO-Dateien, C-Quellen und vorübersetzte Objekte außerhalb der Standardbibliothek
 - `os/exec` und `plugin`, auch über die Standardbibliothek erreicht
 - `os.StartProcess`, `syscall.StartProcess`, `syscall.ForkExec` und `syscall.Exec`,
-  auch als Funktionswert, sowie jede Bindung mit `go:linkname`
+  auch als Funktionswert, sowie die Direktiven `go:linkname` und `go:cgo_…`
 - ein Paket, dessen Typen sich nicht vollständig bestimmen lassen
+
+Das Startprogramm importiert nur seine Verdrahtung. Das gebaute Programm lädt für
+beide Architekturen keine native Bibliothek (`src/bootstrap/coreprogramm_test.go`).
 
 `src/bootstrap/coregegenprobe_test.go` legt je Befundart ein kleines Modul an und
 verlangt den Befund.
@@ -36,15 +40,19 @@ verlangt den Befund.
 
 ## Grenze — was das Grün nicht abdeckt
 
-1. **Rohe Systemaufrufe und Assembler.** Einen Prozessstart auf diesem Weg prüft das
-   Review bei jeder Aufnahme in die Erlaubnisliste.
-2. **Tests auf arm64.** Dafür wird nur gebaut, die Tests laufen auf der Plattform des
+1. **Rohe Systemaufrufe, Assembler und Maschinencode im Speicher.** Einen Prozessstart
+   auf diesem Weg prüft das Review bei jeder Aufnahme in die Erlaubnisliste. Pakete
+   ohne eigene Zeile und spätere Änderungen gelisteter Pakete haben diesen Anlass nicht.
+2. **Fähigkeiten im Kern und in der Verdrahtung.** Ein Netz- oder Gerätezugriff über
+   die Standardbibliothek in `src/hexagon` oder `src/bootstrap/core` ist kein Befund.
+   Dass er in einen Adapter gehört, prüft das Review.
+3. **Tests auf arm64.** Dafür wird nur gebaut, die Tests laufen auf der Plattform des
    Hosts.
-3. **Andere Zielplattformen und Build-Tags.** Geprüft werden Linux amd64 und arm64
-   ohne zusätzliche Tags. `GOFLAGS` und `go.work` des Aufrufers gelten in diesen
-   Läufen nicht.
-4. **Python-Laufzeit.** Geprüft ist, dass Core keinen Prozess startet und keine
-   native Bibliothek einbindet. Eine eigene Suche nach Python findet nicht statt.
+4. **Andere Zielplattformen und Build-Tags.** Geprüft werden Linux amd64 und arm64
+   ohne zusätzliche Tags in der Grundstufe des Prozessors. `GOFLAGS`, `GOEXPERIMENT`,
+   `GOAMD64`, `GOARM64` und `go.work` des Aufrufers gelten in diesen Läufen nicht.
+5. **Python-Laufzeit.** Eine eigene Suche nach Python findet nicht statt. Geprüft sind
+   die oben genannten Wege zu Prozessen und nativen Bibliotheken.
 
 ## Ausgabe und Ausgänge
 

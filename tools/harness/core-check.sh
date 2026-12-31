@@ -11,7 +11,7 @@
 set -euo pipefail
 
 # KOPPLUNG: Dieselben Werte setzt goUmgebung in src/bootstrap/coreumfang_test.go.
-export CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOWORK=off
+export CGO_ENABLED=0 GOFLAGS=-buildvcs=false GOWORK=off GOEXPERIMENT= GOAMD64=v1 GOARM64=v8.0
 start=./src/bootstrap/core/cmd/dsp-analyser
 
 for arch in amd64 arm64; do

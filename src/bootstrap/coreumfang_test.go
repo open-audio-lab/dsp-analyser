@@ -97,35 +97,41 @@ func TestCoreUmfang(t *testing.T) {
 		}
 	})
 
-	for _, eintrag := range erlaubt {
-		if !erreicht[eintrag] {
-			t.Errorf("Erlaubnisliste: %q erreicht Core nicht", eintrag)
-		}
+	for _, eintrag := range unerreicht(erlaubt, erreicht) {
+		t.Errorf("Erlaubnisliste: %q erreicht Core nicht", eintrag)
 	}
+}
+
+func unerreicht(erlaubt []string, erreicht map[string]bool) []string {
+	return slices.DeleteFunc(slices.Clone(erlaubt), func(e string) bool { return erreicht[e] })
 }
 
 // TestStartprogrammCore verlangt, dass das Startprogramm nur seine Verdrahtung importiert.
 func TestStartprogrammCore(t *testing.T) {
-	graph := importgraph(t, "../..", lauf{"amd64", "0"})
-	start := graph[len(graph)-1]
-	standard := map[string]bool{}
+	for _, l := range laeufe() {
+		graph := importgraph(t, "../..", l)
+		start := graph[len(graph)-1]
+		standard := map[string]bool{}
 
-	for _, p := range graph {
-		standard[p.ImportPath] = p.Standard
-	}
+		for _, p := range graph {
+			standard[p.ImportPath] = p.Standard
+		}
 
-	eigene := slices.DeleteFunc(slices.Clone(start.Imports), func(i string) bool { return standard[i] })
-	soll := []string{start.Module.Path + "/src/bootstrap/core"}
+		eigene := slices.DeleteFunc(slices.Clone(start.Imports), func(i string) bool { return standard[i] })
+		soll := []string{start.Module.Path + "/src/bootstrap/core"}
 
-	if !slices.Equal(eigene, soll) {
-		t.Errorf("Importe von %s: Soll %v, Ist %v", start.ImportPath, soll, eigene)
+		if !slices.Equal(eigene, soll) {
+			t.Errorf("%s CGO %s: Importe von %s: Soll %v, Ist %v", l.arch, l.cgo, start.ImportPath, soll, eigene)
+		}
 	}
 }
 
-// goUmgebung setzt Schalter und Arbeitsbereich fest, damit das Ergebnis nicht von der Umgebung
-// des Aufrufers abhängt. Dieselben Werte setzt tools/harness/core-check.sh.
+// goUmgebung setzt Schalter, Arbeitsbereich und Prozessorstufen fest, unabhängig von den Werten
+// des Aufrufers. Dieselben Werte setzt tools/harness/core-check.sh.
 func goUmgebung(werte ...string) []string {
-	return slices.Concat(os.Environ(), []string{"GOFLAGS=-buildvcs=false", "GOWORK=off"}, werte)
+	return slices.Concat(os.Environ(), []string{
+		"GOFLAGS=-buildvcs=false", "GOWORK=off", "GOEXPERIMENT=", "GOAMD64=v1", "GOARM64=v8.0",
+	}, werte)
 }
 
 // importgraph liefert alle Pakete, die das Startprogramm von Core unter wurzel erreicht. Jedes
@@ -260,7 +266,7 @@ func (p *pruefung) befunde(graph []paket, erlaubt []string) []string {
 		}
 
 		if pfad, eigen := p.verzeichnis(q); eigen && strings.HasPrefix(pfad+"/", "src/bootstrap/") &&
-			!strings.HasPrefix(pfad+"/", "src/bootstrap/core/") {
+			pfad != "src/bootstrap/core" && "./"+pfad != startCore {
 			befunde = append(befunde, pfad+" gehört nicht zur Verdrahtung von Core")
 		}
 
@@ -374,8 +380,8 @@ func (p *pruefung) pruefePaket(q paket, bekannt map[string]*types.Package) (*typ
 	for _, datei := range dateien {
 		for _, gruppe := range datei.Comments {
 			for _, k := range gruppe.List {
-				if strings.HasPrefix(k.Text, "//go:linkname") {
-					melde(k.Pos(), "bindet eine Funktion über go:linkname")
+				if strings.HasPrefix(k.Text, "//go:linkname") || strings.HasPrefix(k.Text, "//go:cgo_") {
+					melde(k.Pos(), "bindet fremden Code über "+k.Text)
 				}
 			}
 		}

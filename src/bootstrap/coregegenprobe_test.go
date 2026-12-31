@@ -36,6 +36,9 @@ func TestCoreGegenproben(t *testing.T) {
 		return b
 	}
 
+	// Je Fall liegen die Typen der Standardbibliothek für vier Läufe im Speicher.
+	plaetze := make(chan struct{}, 4)
+
 	for name, fall := range map[string]struct {
 		dateien map[string]string
 		erlaubt []string
@@ -88,7 +91,29 @@ func TestCoreGegenproben(t *testing.T) {
 		"go:linkname": {
 			dateien: map[string]string{modell: "package model\n\nimport _ \"unsafe\"\n\n" +
 				"//go:linkname start os.StartProcess\nfunc start()\n\nfunc F() { start() }\n"},
-			soll: "go:linkname",
+			soll: "bindet fremden Code über //go:linkname",
+		},
+		"cgo-Direktive ohne CGO": {
+			dateien: map[string]string{modell: "package model\n\n//go:cgo_import_dynamic _ _ \"libm.so.6\"\n\nfunc F() {}\n"},
+			soll:    "bindet fremden Code über //go:cgo_import_dynamic",
+		},
+		"Typfehler": {
+			dateien: map[string]string{modell: nutzt("", `var x int = "a"; _ = x`)},
+			soll:    "Typen unvollständig",
+		},
+		"C-Quelle": {
+			dateien: map[string]string{
+				"src/hexagon/model/c.go": "package model\n\nimport \"C\"\n",
+				"src/hexagon/model/x.c":  "",
+			},
+			soll: "enthält native Dateien: [c.go x.c]",
+		},
+		"weiteres Paket der Verdrahtung": {
+			dateien: map[string]string{
+				"src/bootstrap/core/core.go":   "package core\n\nimport \"example.org/probe/src/bootstrap/core/netz\"\n\nfunc F() { netz.F() }\n",
+				"src/bootstrap/core/netz/n.go": "package netz\n\nfunc F() {}\n",
+			},
+			soll: "src/bootstrap/core/netz gehört nicht zur Verdrahtung von Core",
 		},
 		"nur arm64": {
 			dateien: map[string]string{
@@ -172,6 +197,9 @@ func TestCoreGegenproben(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
+			plaetze <- struct{}{}
+			defer func() { <-plaetze }()
+
 			wurzel := t.TempDir()
 			schreibeProbe(t, wurzel, fall.dateien)
 
@@ -235,6 +263,13 @@ func schreibeProbe(t *testing.T, wurzel string, dateien map[string]string) {
 		if err := os.WriteFile(ziel, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+func TestUnerreicht(t *testing.T) {
+	ist := unerreicht([]string{"adapter a", "adapter b"}, map[string]bool{"adapter a": true})
+	if strings.Join(ist, ";") != "adapter b" {
+		t.Errorf("Ist %q", ist)
 	}
 }
 

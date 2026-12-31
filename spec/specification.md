@@ -9745,8 +9745,8 @@ aus SPEC-003 einschließlich Revision. Eine Wertetabelle referenziert ihn und tr
 Einheit und Status. Arrayindizes im Feldpfad erhalten Reihenfolgen. Alle drei Ausgaben verwenden UTF-8.
 
 Das erste Argument wählt den Befehl. `help`, `-h` und `--help` geben an dieser Stelle die Variante und ihre
-Befehle auf stdout aus und enden mit Exitcode 0. Ein fehlender Befehl und ein Befehl, den die Variante nicht
-anbietet, enden mit SPEC-011 und Exitcode 2 nach SPEC-052.
+Befehle auf stdout aus und enden mit Exitcode 0. Ein weiteres Argument dahinter, ein fehlender Befehl und ein
+Befehl, den die Variante nicht anbietet, enden mit SPEC-011 und Exitcode 2 nach SPEC-052.
 
 Der Full-Befehl `dsp-analyser web` startet die lokale Bedienung nach SPEC-067. Der Full-Befehl `dsp-analyser
 project` verwaltet Projektdateien nach SPEC-110.

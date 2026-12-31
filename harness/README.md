@@ -59,7 +59,7 @@ Diese Datei dupliziert sie nicht.
 | `make gates` | Umgebung, Baseline, Doku-Referenzen, Importregeln, Build, Tests, Core ohne CGO und Lint-Profil, danach der Gate-Nachweis | — |
 | [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
 | `make build` | Alle Go-Pakete lassen sich mit der gepinnten Go-Version übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
-| `make test` | Alle Go-Tests bestehen, darunter der Vergleich der laufenden Go-Version mit `go.mod` sowie Schreibweise und Ziel der Importe. Core erreicht nur Pakete der Erlaubnisliste und startet keine Prozesse | `LH-RB-02`, `LH-RB-04`, `LH-QA-06` |
+| `make test` | Alle Go-Tests bestehen, darunter Go-Version gegen `go.mod`, Schreibweise und Ziel der Importe sowie der [Umfang von Core](sensors/core-check.md) | `LH-RB-02`, `LH-RB-04`, `LH-QA-06` |
 | [`make core-check`](sensors/core-check.md) | Core baut ohne CGO für Linux amd64 und arm64, seine Tests bestehen ohne CGO | [ADR-0002](../docs/plan/adr/0002-trennung-von-core-und-full.md) |
 | [`make arch-check`](sensors/arch-check.md) | Jeder Import im Projekt entspricht einer Kante aus Architektur §2, jede Go-Datei liegt in einer Schicht | [ADR-0001](../docs/plan/adr/0001-schichten-und-go-pakete.md) |
 | [`make lint`](sensors/lint.md) | Der Go-Code hat keinen Befund nach `.golangci.yml`, kein Kommentar unterdrückt Befunde, golangci-lint stammt aus dem gepinnten Quellstand | [ADR-0005](../docs/plan/adr/0005-solid-nahes-lint-profil.md), [ADR-0007](../docs/plan/adr/0007-installierter-linter.md) |
