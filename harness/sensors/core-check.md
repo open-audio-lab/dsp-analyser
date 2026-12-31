@@ -33,8 +33,9 @@ amd64 und arm64 mit und ohne CGO. Ein Befund in einem Lauf genügt. Er meldet:
 Das Startprogramm importiert nur seine Verdrahtung. Das gebaute Programm lädt für
 beide Architekturen keine native Bibliothek (`src/bootstrap/coreprogramm_test.go`).
 
-`src/bootstrap/coregegenprobe_test.go` legt je Befundart ein kleines Modul an und
-verlangt den Befund.
+`src/bootstrap/coregegenprobe_test.go` verlangt Befunde an kleinen Modulen mit
+eingebauten Verstößen. Ohne Gegenprobe sind die Suche nach C++-, Objective-C-, Fortran-
+und SWIG-Quellen und die Prüfung der geladenen Bibliotheken.
 
 **Neuer Adapter:** Er gehört zu Full, bis er eine Zeile in der Erlaubnisliste hat.
 
@@ -43,14 +44,15 @@ verlangt den Befund.
 1. **Rohe Systemaufrufe, Assembler und Maschinencode im Speicher.** Einen Prozessstart
    auf diesem Weg prüft das Review bei jeder Aufnahme in die Erlaubnisliste. Pakete
    ohne eigene Zeile und spätere Änderungen gelisteter Pakete haben diesen Anlass nicht.
-2. **Fähigkeiten im Kern und in der Verdrahtung.** Ein Netz- oder Gerätezugriff über
-   die Standardbibliothek in `src/hexagon` oder `src/bootstrap/core` ist kein Befund.
-   Dass er in einen Adapter gehört, prüft das Review.
+2. **Netz- und Gerätezugriff über die Standardbibliothek.** Er ist in keinem Paket von
+   Core ein Befund, auch nicht in einem gelisteten Adapter. Ob er dort hingehört,
+   prüft das Review.
 3. **Tests auf arm64.** Dafür wird nur gebaut, die Tests laufen auf der Plattform des
    Hosts.
 4. **Andere Zielplattformen und Build-Tags.** Geprüft werden Linux amd64 und arm64
    ohne zusätzliche Tags in der Grundstufe des Prozessors. `GOFLAGS`, `GOEXPERIMENT`,
-   `GOAMD64`, `GOARM64` und `go.work` des Aufrufers gelten in diesen Läufen nicht.
+   `GOAMD64`, `GOARM64`, `go.work` und die Go-Konfigurationsdatei des Aufrufers gelten
+   in diesen Läufen nicht.
 5. **Python-Laufzeit.** Eine eigene Suche nach Python findet nicht statt. Geprüft sind
    die oben genannten Wege zu Prozessen und nativen Bibliotheken.
 

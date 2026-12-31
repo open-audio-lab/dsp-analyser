@@ -4,16 +4,12 @@ package core
 
 import (
 	"os"
-	"os/signal"
-	"syscall"
 
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/cli"
 )
 
 // Ausfuehren startet die Kommandozeile von Core mit Standardausgabe und Standardfehler und
-// liefert den Exitcode. Eine abgebrochene Pipe erreicht den Adapter als Schreibfehler.
+// liefert den Exitcode.
 func Ausfuehren(argumente []string) int {
-	signal.Ignore(syscall.SIGPIPE)
-
 	return int(cli.Ausfuehren(cli.Angebot{Variante: "Core"}, argumente, os.Stdout, os.Stderr))
 }

@@ -130,7 +130,7 @@ func TestStartprogrammCore(t *testing.T) {
 // des Aufrufers. Dieselben Werte setzt tools/harness/core-check.sh.
 func goUmgebung(werte ...string) []string {
 	return slices.Concat(os.Environ(), []string{
-		"GOFLAGS=-buildvcs=false", "GOWORK=off", "GOEXPERIMENT=", "GOAMD64=v1", "GOARM64=v8.0",
+		"GOENV=off", "GOFLAGS=-buildvcs=false", "GOWORK=off", "GOEXPERIMENT=", "GOAMD64=v1", "GOARM64=v8.0",
 	}, werte)
 }
 
