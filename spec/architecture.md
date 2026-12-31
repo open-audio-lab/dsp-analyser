@@ -1,6 +1,6 @@
 # Architektur — Modularer DSP-Analyser
 
-**Status:** Aktiv. **Letzte Änderung:** 2026-12-26.
+**Status:** Aktiv. **Letzte Änderung:** 2026-12-31.
 
 Die Sicht leitet sich aus der [Spezifikation](specification.md) und dem [Lastenheft](lastenheft.md) ab.
 Sie zeigt, wie ein Auftrag lokale Analyse, Klangerzeugung und Modellvergleich verbindet.
@@ -120,21 +120,22 @@ flowchart LR
 | `src/hexagon/model` | ARC-001 und fachliche Zustandswerte | keine äußere Schicht |
 | `src/hexagon/ports/driving` | Aufträge steuern gemäß SPEC-044 | Modell |
 | `src/hexagon/ports/driven` | Quellen, Ziele und Ressourcen gemäß SPEC-044 | Modell |
-| `src/hexagon/services` | ARC-003 bis ARC-011 | Modell, beide Portgruppen und unten genannte Dienste |
+| `src/hexagon/services` | ARC-003 bis ARC-011 | Modell sowie die unten je Komponente genannten Portgruppen und Dienste |
 | `src/adapters/driving` | ARC-002, ARC-018 und ARC-019 | Driving Ports und Modell |
 | `src/adapters/driven` | ARC-013 bis ARC-017 einschließlich Berichtsexport | Driven Ports und Modell |
 | `src/bootstrap` | ARC-012 als einziger Ort der konkreten Verdrahtung | Dienste, Ports, Modell und beide Adaptergruppen |
 
-Innerhalb der Dienste gelten folgende direkte Abhängigkeiten zusätzlich zum Modell.
+Innerhalb der Dienste gelten folgende direkte Abhängigkeiten zusätzlich zum Modell. Eine dort nicht genannte
+Portgruppe darf die Komponente nicht verwenden.
 
 | Komponente | Fachliche Abhängigkeiten |
 |---|---|
 | ARC-006 | keine |
 | ARC-005, ARC-007, ARC-008, ARC-010 | ARC-006 |
 | ARC-009 | ARC-007, ARC-008, ARC-010 |
-| ARC-003 | Profilbeschreibungen über den Ressourcenport, Projektdatei und Dateiverweise über den Projektport |
-| ARC-004 | ARC-003, ARC-005, ARC-007 bis ARC-011 sowie erforderliche Auftragsports |
-| ARC-011 | Ergebnisport für die Veröffentlichung |
+| ARC-003 | Driving Ports. Driven Ports für Profilbeschreibungen (Ressourcenport) sowie Projektdatei und Dateiverweise (Projektport) |
+| ARC-004 | ARC-003, ARC-005, ARC-007 bis ARC-011 sowie erforderliche Auftragsports aus Driving und Driven Ports |
+| ARC-011 | Driving Ports. Driven Ports für Veröffentlichung und bestätigte Revisionen |
 
 ARC-012 erzeugt die konkreten Adapter und injiziert die benötigten Ports vor dem ersten Auftrag.
 ARC-003 entscheidet anhand der angebotenen Fähigkeiten über die fachliche Zulässigkeit.
