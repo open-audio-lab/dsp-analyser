@@ -16,7 +16,7 @@ Zustand sind die flachen Welle-Dateien; woran gearbeitet wird, sagt das
 `Welle:`-Feld der Slices in `in-progress/`. Ziel, Trigger und
 Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
-Keine.
+- [wave-pegel-im-browser](../wave-pegel-im-browser.md)
 
 Nichts in Arbeit.
 
@@ -29,7 +29,6 @@ und geschätzter Aufwand (S/M/L, kein Termin).
 
 | Welle | Trigger | Wichtigste Slices | Geschätzter Aufwand |
 |---|---|---|---|
-| `wave-pegel-im-browser` | `wave-fundament` liegt in `done/`, der automatische Browsertest ist in einer ADR entschieden | Audioblock mit allen Feldern aus [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock), Pegelmodul mit Vertragstest ([`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen)) und Typprüfung zum Rechnen in Float32, WAV lesen mit Ratengrenze am Eingang und Vertragstest des Ports ([`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren)), Datei im Browser analysieren und Pegel über der Zeit zeigen ([`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse)). Mit der Erprobung der Typprüfung ist über [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) zu entscheiden, vor dem Abschluss des Pegelmoduls | L |
 | `wave-auftrag-im-browser` | `wave-pegel-im-browser` liegt in `done/` | Fortschritt und Abbruch, Dateianalyse über die CLI ([`LH-FA-08`](../../../../spec/lastenheft.md#lh-fa-08--ergebnisse-bereitstellen)), Export mit Vergleich zwischen CLI und Browser ([`LH-QA-75`](../../../../spec/lastenheft.md#lh-qa-75--gleichwertigkeit-und-isolation-der-lokalen-web-gui)), Spektrum ([`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen)) | L |
 
 ## Meilensteine

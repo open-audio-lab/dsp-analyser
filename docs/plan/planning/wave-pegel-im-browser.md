@@ -1,0 +1,111 @@
+# Welle wave-pegel-im-browser: Pegel einer WAV-Datei im Browser
+
+**Lifecycle:** Diese Datei entsteht bei der **Eröffnung** der Welle und liegt
+flach unter `docs/plan/planning/`; bei Closure wandert sie per `git mv` nach
+`done/` (neben ihre `wave-<Kennung>-results.md`). Der Zustand ist die
+Verzeichnis-Position — kein Status-Feld. **Geplante Wellen bekommen noch keine
+Datei:** Sie stehen in der Roadmap unter *Nächste Wellen* und nirgends sonst —
+zwei Positionen, nicht drei.
+
+**Zielmeilenstein:** kein Meilenstein-Bezug.
+
+**Verantwortlich:** Dietmar Burkard. **Datum:** 2026-12-31.
+
+---
+
+## 1. Welle-Ziel
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Wann Arbeit eine Welle braucht.
+
+Der Nutzer öffnet eine lokale WAV-Datei im Browser und sieht ihren Pegel über der Zeit. Die Werte stimmen mit dem
+Referenzauftrag aus
+[`SPEC-050`](../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) überein. Damit
+entsteht der erste durchgehende Weg von der Datei über den Kern bis zur Ansicht
+([`LH-FA-01`](../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren),
+[`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen),
+[`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse)).
+
+Zuerst entsteht der Browsertest, damit jede Änderung an der Oberfläche von Beginn an in beiden Browsern geprüft wird.
+
+## 2. Trigger (Welle startet)
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Roadmap-Regeln — ein Trigger ist **beobachtbar** dann, wenn ein *anderer*
+Mensch ohne Rückfrage sagen kann, ob er eingetreten ist; ein Datum darf erwähnt
+werden, aber nie Trigger sein. Und der **Start**-Trigger ist **kein Ergebnis
+dieser Welle**: Steht er in der Slice-Liste unten, ist er falsch platziert.
+
+- Welle `wave-fundament` liegt in `done/`.
+- [ADR-0009](../adr/0009-automatischer-browsertest.md) ist `Accepted`.
+
+## 3. Closure-Trigger (Welle schließt)
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Wann Arbeit eine Welle braucht — der Trigger muss das *Mehr* gegenüber den
+einzelnen Slice-DoDs benennen; kann er das nicht, liegt keine Welle vor.
+
+- Alle Slices aus §4 liegen in `done/`.
+- In einem frischen Klon läuft `make gates` einschließlich Browsertest grün. Pakete, Werkzeuge und Browser sind über
+  ihre Targets geholt.
+- Das in diesem Klon gebaute Full-Programm zeigt die Referenzdatei aus
+  [`SPEC-050`](../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) in Chromium
+  und Firefox mit den dortigen Sollwerten, ohne externes Netz. Die Datei ist außerhalb des Go-Codes erzeugt.
+- Eine Aufnahme von mindestens zehn Minuten in Stereo mit 48 kHz durchläuft denselben Weg. Dauer und höchster
+  Arbeitsspeicher sind gemessen und stehen in der Closure-Notiz, die Grenze für die Grundanalyse aus
+  [`SPEC-026`](../../../spec/specification.md#spec-026--betriebsgrenzen) ist eingehalten.
+- Nach dem Programmende liegen keine hochgeladenen Dateien mehr im Auftragsbereich.
+- Über [ADR-0003](../adr/0003-wiederholbare-berechnung.md) ist entschieden.
+- Die Closure-Notiz liegt in `wave-pegel-im-browser-results.md`.
+
+## 4. Slices in dieser Welle
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
+§Lifecycle als State Machine — der Zustand eines Slice ist sein
+Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
+
+| Slice | Titel | Bezug |
+|---|---|---|
+| [slice-pegel-browsertest](open/slice-pegel-browsertest.md) | Browsertest als Gate | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0009](../adr/0009-automatischer-browsertest.md) |
+| [slice-pegel-audioblock](open/slice-pegel-audioblock.md) | Audioblock mit geprüftem Zahlenformat | [`LH-FA-27`](../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag), [ADR-0003](../adr/0003-wiederholbare-berechnung.md) |
+| [slice-pegel-modul](open/slice-pegel-modul.md) | Pegelmodul mit Vertragstest | [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen), [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit) |
+| [slice-pegel-lauf](open/slice-pegel-lauf.md) | Messauftrag planen, ausführen und abrufen | [`LH-FA-03`](../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern), [`LH-QA-05`](../../../spec/lastenheft.md#lh-qa-05--reproduzierbarkeit) |
+| [slice-pegel-wav](open/slice-pegel-wav.md) | WAV-Dateien messen | [`LH-FA-01`](../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren) |
+| [slice-pegel-auftrag](open/slice-pegel-auftrag.md) | Datei über den Webzugang analysieren | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
+| [slice-pegel-ansicht](open/slice-pegel-ansicht.md) | Pegel über der Zeit im Browser | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen) |
+
+Die Reihenfolge der Tabelle ist die Reihenfolge der Umsetzung.
+
+## 5. Abhängigkeiten
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Roadmap-Struktur: fünf Abschnitte.
+
+- Blockiert: Welle `wave-auftrag-im-browser`, weil sie Auftragsablauf, API und Ansicht erweitert.
+- Wird blockiert von: keiner offenen Welle.
+
+## 6. Out-of-Scope für diese Welle
+
+Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
+§Wellen-Closure-Prozedur, Eröffnung Schritt 1 — Out-of-Scope gehört zur
+Zielsetzung: Was nicht ausdrücklich ausgeschlossen ist, dehnt die Welle, bis
+der Closure-Trigger unerreichbar wird.
+
+- Fortschritt, Abbruch, Export und Dateianalyse über die CLI: Sie bilden `wave-auftrag-im-browser`.
+- Frequenzspektrum aus [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): ein
+  zweites Modul, geplant in derselben Folgewelle.
+- Weitere Audioformate und Umrechnung der Abtastrate: Der erste durchgehende Weg braucht sie nicht.
+- [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) und
+  [`LH-QA-75`](../../../spec/lastenheft.md#lh-qa-75--gleichwertigkeit-und-isolation-der-lokalen-web-gui) als Ganzes:
+  Beide verlangen Export, Abbruch und den Vergleich mit der CLI.
+- Eine CI: Der Nachweis bleibt der lokale Lauf von `make gates`.
+
+## 7. Closure-Notiz
+
+Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-traceability.md`
+§Herkunfts-Anker für Steering-Loop-Regeln — dort die **Ruheort-Regel**: Die
+beiden Zeiger unten sind so zu schreiben, wie sie vom Ruheort `done/` auflösen,
+nicht vom Schreibort.
+
+- Ergebnis: `wave-pegel-im-browser-results.md`, Geschwister im Ruheort
+- Zähler: Beobachtungs-Register `observations/`, eine Ebene über dem Ruheort
