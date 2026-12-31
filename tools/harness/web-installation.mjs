@@ -1,6 +1,7 @@
 // web-installation — haelt package.json, Lockfile und installierte Pakete gegeneinander.
 //
-// ZUSAGE: Jedes Paket im Lockfile stammt aus der npm-Registry und traegt eine Pruefsumme. Ohne
+// ZUSAGE: Jeder Eintrag im Lockfile zeigt auf das Archiv seines Namens und seiner Fassung in der
+// npm-Registry und traegt eine Pruefsumme. Ohne
 // --lockfile ist zusaetzlich jedes Paket in genau dieser Fassung installiert und kein weiteres.
 //
 // GRENZE: Ein fehlendes optionales Paket ist kein Befund, weil npm Pakete fremder Plattformen
@@ -18,15 +19,16 @@ const gleich = (a, b) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON
 export function pruefeLockfile(ui) {
   const paket = lies(join(ui, 'package.json'));
   const { '': wurzel, ...pakete } = lies(join(ui, 'package-lock.json')).packages;
-  const befunde = [];
+  const befunde = paket.overrides ? ['package.json: overrides stehen nicht im Lockfile und sind nicht zulaessig'] : [];
   for (const feld of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
     if (!gleich(paket[feld], wurzel?.[feld])) {
       befunde.push(`Lockfile passt bei ${feld} nicht zu package.json, Abhilfe: make web-lock`);
     }
   }
   for (const [pfad, p] of Object.entries(pakete)) {
-    if (!p.resolved?.startsWith('https://registry.npmjs.org/')) {
-      befunde.push(`${pfad}: Quelle ist nicht die npm-Registry`);
+    const name = pfad.split('node_modules/').at(-1);
+    if (p.resolved !== `https://registry.npmjs.org/${name}/-/${name.split('/').at(-1)}-${p.version}.tgz`) {
+      befunde.push(`${pfad}: Quelle ist nicht das Archiv dieses Pakets in der npm-Registry`);
     }
     if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(p.integrity ?? '')) {
       befunde.push(`${pfad}: Pruefsumme sha512 fehlt`);

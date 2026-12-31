@@ -35,7 +35,8 @@ Seite ausliefert. Audioanalyse und Bibliothek liegen nicht vor.
   Node und npm in den Versionen aus [`web.mk`](web.mk). Ein frischer Klon braucht vorher
   einmal `make dcheck-fetch acheck-fetch` und danach `make web-install`, beides mit
   Netzzugang. Für `make build`, `make test`, `make core-check`, `make full-check` und
-  `make lint` allein genügt der erste Aufruf, Node ist dafür nicht nötig.
+  `make lint` allein genügt der erste Aufruf. Node und npm dürfen dafür fehlen, eine
+  andere Version ist auch dort ein Befund.
 - `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Bisher
   zeigt sie nur den Namen des Programms und ist noch nicht eingebunden.
 - `make core-check` baut Core ohne CGO für Linux amd64 und arm64, etwa

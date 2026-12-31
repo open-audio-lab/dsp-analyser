@@ -13,7 +13,9 @@ for (const text of [
   'r.createContextualFragment(b)', 'new DOMParser()', '<iframe srcdoc="x">', 'document.write(x)',
   'document\n  .writeln(x)', 'eval(x)', 'globalThis.eval', 'new Function(x)', 'Function(x)',
   '<p style="color: red">', '<p\nstyle = "x">', '<p STYLE=x>', '<p style={x}>', '<svelte:options css="injected" />',
-  "css: 'injected'", '// @ts-ignore', '// @ts-nocheck', '// @ts-expect-error', '<!-- svelte-ignore x -->',
+  "css: 'injected'", 'createRawSnippet(f)', 'document["write"](x)', 'f.contentDocument?.write(x)', 'document?.[`write`]',
+  'warningFilter: f', "@import 'a.css'", 'onwarn() {}', '<p {style}>', '<p>\n  <style>p {}</style></p>',
+  '// @ts-ignore', '// @ts-nocheck', '// @ts-expect-error', '<!-- svelte-ignore x -->',
 ]) {
   test(`Suche meldet ${JSON.stringify(text)}`, () => assert.equal(suche('a.svelte', text).length, 1));
 }
@@ -44,18 +46,22 @@ test('Suche liest alle Dateien außer Paketen und Lockfile', (t) => {
   assert.equal(sucheIn(dir).length, 4);
 });
 
+test('Suche meldet eine Konfiguration von Svelte', (t) =>
+  assert.equal(sucheIn(ablage(t, { 'a.ts': '', 'svelte.config.js': '' })).length, 1));
+
 test('Suche ohne Datei ist ein Befund', (t) => assert.equal(sucheIn(ablage(t, {})).length, 1));
 
 const summe = `sha512-${'A'.repeat(86)}==`;
-const eintrag = (mehr) => ({ version: '1.0.0', resolved: 'https://registry.npmjs.org/a.tgz', integrity: summe, ...mehr });
-const projekt = (t, { a = {}, vermerk = {}, mehr = {}, paket = '1.0.0' } = {}) =>
+const quelle = 'https://registry.npmjs.org/a/-/a-1.0.0.tgz';
+const eintrag = (mehr) => ({ version: '1.0.0', resolved: quelle, integrity: summe, ...mehr });
+const projekt = (t, { a = {}, vermerk = {}, mehr = {}, paket = '1.0.0', felder = {} } = {}) =>
   ablage(t, {
-    'package.json': { devDependencies: { a: paket } },
+    'package.json': { devDependencies: { a: paket }, ...felder },
     'package-lock.json': {
       packages: {
         '': { devDependencies: { a: '1.0.0' } },
         'node_modules/a': eintrag(a),
-        'node_modules/@s/b': eintrag({ optional: true }),
+        'node_modules/@s/b': eintrag({ optional: true, resolved: 'https://registry.npmjs.org/@s/b/-/b-1.0.0.tgz' }),
       },
     },
     'node_modules/.package-lock.json': { packages: { 'node_modules/a': eintrag(vermerk) } },
@@ -71,6 +77,9 @@ test('passende Installation ist ohne Befund', (t) => {
 for (const [name, abweichung] of Object.entries({
   'andere Fassung in package.json': { paket: '2.0.0' },
   'fremde Quelle': { a: { resolved: 'https://example.org/a.tgz' } },
+  'Archiv eines anderen Pakets': { a: { resolved: 'https://registry.npmjs.org/b/-/b-1.0.0.tgz' } },
+  'Archiv einer anderen Fassung': { a: { resolved: 'https://registry.npmjs.org/a/-/a-1.0.1.tgz' } },
+  'overrides': { felder: { overrides: { a: '1.0.0' } } },
   'fehlende Quelle': { a: { resolved: undefined } },
   'fehlende Prüfsumme': { a: { integrity: undefined } },
 })) {

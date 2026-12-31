@@ -1,8 +1,8 @@
 // web-suche — sucht in den Quellen der Web-Oberflaeche nach ausgeschlossenen Namen.
 //
 // ZUSAGE: Gelesen wird jede Datei unter dem Quellverzeichnis ausser node_modules und dem
-// Lockfile. Die Namen stehen in ADR-0006, dazu kommen Kommentare, die Befunde von TypeScript
-// oder Svelte unterdruecken. Ein symbolischer Link ist ein Befund.
+// Lockfile. Die Namen stehen in ADR-0006, dazu kommen createRawSnippet, @import und was Befunde von
+// TypeScript oder Svelte unterdrueckt. Ein symbolischer Link und eine svelte.config.* sind Befunde.
 //
 // GRENZE: Textsuche. Zusammengesetzte Namen erkennt sie nicht, und ein Treffer in einem
 // Kommentar oder Text zaehlt mit. Dateien ausserhalb des Quellverzeichnisses liest sie nicht.
@@ -14,19 +14,24 @@ import { argv, exit } from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 const muster = [
-  ['{@html}', /\{\s*@html/g],
+  ['HTML ohne Maskierung', /\{\s*@html|\bcreateRawSnippet\b/g],
   ['HTML aus Text', /\b(innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|DOMParser)\b/g],
   ['srcdoc', /\bsrcdoc\b/gi],
-  ['document.write', /\bdocument\s*\??\.\s*write/g],
+  ['document.write', /document\s*(\??\.\s*write|(\?\.)?\s*\[\s*["'`]write)/gi],
   ['eval', /(?<![\w$])eval(?![\w$])/g],
   ['Konstruktor Function', /\bnew\s+Function\b|(?<![\w$])Function\s*\(/g],
   ['css="injected"', /\bcss["']?\s*[=:]\s*\{?\s*["'`]?injected/gi],
-  ['Unterdrueckung von Befunden', /@ts-(ignore|nocheck|expect-error)|svelte-ignore/g],
+  ['@import, CSS bindet das Skript ueber import ein', /@import\b/gi],
+  ['Unterdrueckung von Befunden', /@ts-(ignore|nocheck|expect-error)|svelte-ignore|\b(warningFilter|onwarn)\b/g],
 ];
-const stil = ['Stilattribut, zulaessig ist style:', /(?<!\b(?:const|let|var)\s+)(?<![\w:.$-])style\s*=/gi];
+const stile = [
+  ['Stilattribut, zulaessig ist style:', /(?<!\b(?:const|let|var)\s+)(?<![\w:.$-])style\s*=|\{\s*style\s*\}/gi],
+  // Den Stilblock der Komponente erkennt die Suche daran, dass er am Zeilenanfang steht.
+  ['Stilblock in einem Element', /(?<!^)<style\b/gim],
+];
 
 export function suche(datei, text) {
-  const liste = /\.(svelte|html)$/.test(datei) ? [...muster, stil] : muster;
+  const liste = /\.(svelte|html)$/.test(datei) ? [...muster, ...stile] : muster;
   return liste.flatMap(([name, ausdruck]) =>
     [...text.matchAll(ausdruck)].map((t) => `${datei}:${text.slice(0, t.index).split('\n').length}: ${name}`),
   );
@@ -41,6 +46,7 @@ export function sucheIn(wurzel) {
       if (rel === 'node_modules' || rel === 'package-lock.json') return [];
       if (e.isDirectory()) return lauf(pfad);
       if (!e.isFile()) return [`${rel}: keine gewoehnliche Datei`];
+      if (/^svelte\.config\./.test(e.name)) return [`${rel}: Einstellungen gehoeren in vite.config.ts`];
       dateien += 1;
       return suche(rel, readFileSync(pfad, 'utf8'));
     });
