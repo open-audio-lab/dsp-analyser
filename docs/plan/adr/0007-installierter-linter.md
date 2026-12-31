@@ -1,6 +1,6 @@
 # ADR-0007: golangci-lint als installiertes Werkzeug des Hosts
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-31
 
@@ -87,6 +87,7 @@ Wir wählen **das am Host installierte golangci-lint und prüfen vor jedem Lauf 
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-31 | Proposed | — |
+| 2026-12-31 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit

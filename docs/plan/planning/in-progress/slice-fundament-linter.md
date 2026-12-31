@@ -13,7 +13,8 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 
 **Bezug:** [`LH-QA-06`](../../../../spec/lastenheft.md#lh-qa-06--wartbarkeit),
 [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build),
-[ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md)
+[ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md),
+[ADR-0007](../../adr/0007-installierter-linter.md)
 
 **Berührte Spec-Stellen:** SPEC-112 (Spezifikation §7) ·
 [Architektur §2, Hexagonale Architektur](../../../../spec/architecture.md#hexagonale-architektur)
@@ -53,8 +54,9 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] golangci-lint ist mit Version und Prüfsumme je Architektur gepinnt, wird aus dem Archiv der
-  Veröffentlichung geholt und mit Prüfform `exakt` verglichen. Eine falsche Prüfsumme legt nichts ab.
+- [ ] Das installierte golangci-lint ist nach [ADR-0007](../../adr/0007-installierter-linter.md) mit Version und
+  Prüfsumme des Quellmoduls gepinnt und wird mit Prüfform `exakt` verglichen. Bei einer anderen Version oder Prüfsumme
+  startet der Lauf nicht.
 - [ ] `.golangci.yml` entspricht [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), das Schema der gepinnten
   Version nimmt es an, das Lint-Target läuft als Gate.
 - [ ] Eine Textsuche meldet jede Direktive `//nolint`. Die Gegenversuche aus
@@ -86,8 +88,8 @@ Aussagen-Berührung steht hier gar nicht.
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
 | `.golangci.yml` | neu | Profil nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) |
-| `golangci-lint.mk` | neu | Version und Prüfsummen als Pin-Stelle neben `d-check.mk` |
-| `tools/harness/golangci-lint-fetch.sh` | neu | Archiv laden, prüfen, ablegen |
+| `golangci-lint.mk` | neu | Version und Prüfsumme des Quellmoduls als Pin-Stelle neben `d-check.mk` |
+| `tools/harness/lint.sh` | neu | Herkunft, Direktiven und Schema prüfen, dann den Linter starten |
 | `repo.mk`, Inventar und Pin-Liste | update | Targets, Gate und Zeile mit Prüfform `exakt` |
 | Testcode aus den vorigen Slices | update | Befunde des Profils beheben |
 
@@ -101,10 +103,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Bezug und Profil lassen sich nicht in einer Sitzung
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Herkunftsprüfung und Profil lassen sich nicht in einer Sitzung
   prüfen.
-- `in-progress` → `open` (blockiert): Keine veröffentlichte Version von golangci-lint ist mit der gepinnten
-  Go-Version oder einer neueren gebaut.
+- `in-progress` → `open` (blockiert): Das installierte golangci-lint ist mit einer älteren
+  Go-Sprachversion gebaut, als `go.mod` sie nennt.
 
 ## 5. Closure-Trigger
 
@@ -122,8 +124,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Auf dem Entwicklungsrechner liegt eine eigene Fassung von golangci-lint im `PATH`. Nur die Ablage der Harness
-  am Anfang von `PATH` verhindert, dass sie verwendet wird — **Ausgang:** offen bis zur Closure
+- golangci-lint nennt die Prüfsumme seines Quellmoduls selbst. Ein absichtlich verändertes Programm fällt nicht
+  auf — **Ausgang:** offen bis zur Closure
 - Ein Linter des Profils kann in der gepinnten Version umbenannt oder entfallen sein — **Ausgang:** offen bis
   zur Closure
 
