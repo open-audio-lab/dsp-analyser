@@ -1,6 +1,6 @@
 # ADR-0008: pnpm als Paketmanager der Web-Oberfläche
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-31
 
@@ -84,6 +84,7 @@ Wir wählen **pnpm anstelle von npm**.
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-31 | Proposed | — |
+| 2026-12-31 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit
