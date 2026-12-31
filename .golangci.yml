@@ -144,8 +144,8 @@ linters:
         - name: unused-receiver
 
   exclusions:
-    # revive und unused uebergehen erzeugte Dateien trotzdem, tools/harness/lint.sh weist ihre
-    # Kennzeichnung ab.
+    # Mehrere Linter uebergehen erzeugte Dateien trotzdem, etwa revive, unused und staticcheck.
+    # tools/harness/lint.sh weist die Kennzeichnung ab.
     generated: disable
     rules:
       # Why: Tests mit Tabellen sind lang und verzweigt, ohne dass der Entwurf leidet.
@@ -165,4 +165,4 @@ linters:
       # Why: src/bootstrap verbindet das Programm mit Standardausgabe und Standardfehler.
       - linters: [forbidigo]
         path: ^src/bootstrap/
-        text: os\.Std(out|err)
+        text: nur src/bootstrap greift

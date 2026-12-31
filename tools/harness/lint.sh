@@ -37,7 +37,7 @@ fi
 # Was golangci-lint oder seine Linter dazu bringt, Befunde wegzulassen: ihre Direktiven, ein
 # umgeschriebener Dateiname (//line) und die Kennzeichnung als erzeugte Datei.
 muster='//[/[:space:]]*(nolint([^[:alnum:]_-]|$)|revive:(disable|enable)|(gocyclo|gocognit|iface):ignore|lint:(file-)?ignore|permit:|@contextcheck)'
-muster+='|/[/*]line[[:space:]]|code generated .*do not edit'
+muster+='|/[/*]line[[:space:]]|(code generated|created by cgo).*do not edit'
 
 liste="$(find . \( -path ./.git -o -path ./.harness -o -path ./.tmp -o -path ./.claude/worktrees \) -prune \
 	-o \( -type f -o -type l \) -name '*.go' -print)" || exit 2

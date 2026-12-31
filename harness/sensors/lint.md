@@ -33,8 +33,9 @@ Verboten sind alle Direktiven, die golangci-lint oder seine Linter auswerten: `n
 den Dateinamen für die Ausnahmen umschreibt. Eine Ausnahme steht in `.golangci.yml`
 unter `exclusions.rules` und beginnt mit `# Why:`.
 
-**Erzeugter Go-Code** mit der Kennzeichnung `Code generated … DO NOT EDIT.` ist ein
-Befund, weil `revive` und `unused` solche Dateien übergehen. Das Repo enthält keinen.
+**Erzeugter Go-Code** mit der Kennzeichnung `Code generated … DO NOT EDIT.` oder
+`Created by cgo - DO NOT EDIT` ist ein Befund, weil mehrere Linter solche Dateien
+übergehen, etwa `revive`, `unused` und `staticcheck`. Das Repo enthält keinen.
 
 Die Suche liest Text. Dieselben Zeichen in einer Zeichenkette sind ebenfalls ein Befund.
 
@@ -45,14 +46,17 @@ Die Suche liest Text. Dieselben Zeichen in einer Zeichenkette sind ebenfalls ein
 2. **Dateien, die Go beim Bauen übergeht.** Der Linter liest nur Pakete aus `./...` für
    die Plattform des Laufs. Dateien mit anderem Build-Tag und Verzeichnisse mit führendem
    Punkt oder Unterstrich sowie `testdata` prüft nur die Suche nach Direktiven.
-3. **Begründung der Ausnahmen.** Ob eine Regel unter `exclusions.rules` ein `# Why:`
+   Dasselbe gilt für Pakete, die eine `ignore`-Zeile in `go.mod` ausnimmt.
+3. **Dateien mit `import "C"` oder `//go:linkname`.** `unused` meldet darin nicht jede
+   ungenutzte Funktion.
+4. **Begründung der Ausnahmen.** Ob eine Regel unter `exclusions.rules` ein `# Why:`
    trägt und ob es zutrifft, prüft das Review.
-4. **Übereinstimmung mit der Entscheidung.** Eine gelockerte Schwelle in `.golangci.yml`
+5. **Übereinstimmung mit der Entscheidung.** Eine gelockerte Schwelle in `.golangci.yml`
    meldet kein Gate.
-5. **Umwege zur Ausgabe.** Verboten sind die genannten Namen aus `fmt` und `os`, auch bei
+6. **Umwege zur Ausgabe.** Verboten sind die genannten Namen aus `fmt` und `os`, auch bei
    umbenanntem Import. Andere Wege zu denselben Strömen, etwa `os.NewFile`, prüft das Review.
    Beispielfunktionen in Testdateien dürfen `fmt.Println` verwenden.
-6. **Entwurf als Ganzes.** Die Linter melden Anzeichen, etwa Größe und Verzweigung.
+7. **Entwurf als Ganzes.** Die Linter melden Anzeichen, etwa Größe und Verzweigung.
 
 ## Ausgabe und Ausgänge
 

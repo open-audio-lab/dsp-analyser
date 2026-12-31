@@ -54,27 +54,27 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Das installierte golangci-lint ist nach [ADR-0007](../../adr/0007-installierter-linter.md) mit Version und
+- [x] Das installierte golangci-lint ist nach [ADR-0007](../../adr/0007-installierter-linter.md) mit Version und
   Prüfsumme des Quellmoduls gepinnt und wird mit Prüfform `exakt` verglichen. Bei einer anderen Version oder Prüfsumme
   startet der Lauf nicht.
-- [ ] `.golangci.yml` entspricht [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), das Schema der gepinnten
+- [x] `.golangci.yml` entspricht [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), das Schema der gepinnten
   Version nimmt es an, das Lint-Target läuft als Gate.
-- [ ] Eine Textsuche meldet jede Direktive `//nolint` und die eigenen Direktiven der Linter. Die Gegenversuche aus
+- [x] Eine Textsuche meldet jede Direktive `//nolint` und die eigenen Direktiven der Linter. Die Gegenversuche aus
   [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md), die ohne Port und Modul möglich sind, werden rot.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `AGENTS.md` §3.2, `harness/README.md` §Sensors, eine Seite unter `harness/sensors/` und die
+- [x] Doku-Update: `AGENTS.md` §3.2, `harness/README.md` §Sensors, eine Seite unter `harness/sensors/` und die
   Werkzeugtabelle in `spec/specification.md` §7.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
   oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine
   Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -125,9 +125,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - golangci-lint nennt die Prüfsumme seines Quellmoduls selbst. Ein absichtlich verändertes Programm fällt nicht
-  auf — **Ausgang:** offen bis zur Closure
-- Ein Linter des Profils kann in der gepinnten Version umbenannt oder entfallen sein — **Ausgang:** offen bis
-  zur Closure
+  auf —
+  **Ausgang:** weiter offen, `BEO-GES/linter-nennt-pruefsumme-selbst`
+- Ein Linter des Profils kann in der gepinnten Version umbenannt oder entfallen sein —
+  **Ausgang:** entfallen, alle 29 Linter bestehen in 2.15.0, ein unbekannter Name färbt den Lauf rot
 
 ## 7. Closure-Notiz
 
@@ -143,7 +144,20 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure nach der Vorlage ausgefüllt.
+- **Was hat funktioniert:** Alle 29 Linter melden einen Verstoß. Mit anderer Version oder Prüfsumme startet der
+  Linter nicht. Der Lauf braucht kein Netz.
+- **Was ging anders als geplant:** Das neueste Archiv ist mit Go 1.27.4 gebaut. Statt des Archivs dient das
+  installierte Programm nach [ADR-0007](../../adr/0007-installierter-linter.md). Eine leere Freigabeliste sperrte
+  keine fremden Module. Review und Verifikation fanden Kommentare, die Befunde ohne `//nolint` unterdrücken. Erzeugter
+  Go-Code ist deshalb ein Befund.
+- **Steering-Loop-Eintrag:** Sensor geschärft: Zu einem neuen Gate gehört eine Probe, was es still abschaltet, nicht
+  nur, was es meldet. Der Eintrag ist gezählt, nicht verkörpert.
+- **Beobachtungs-Register (`../observations/`):** `BEO-GES/pruefung-laesst-umwege-offen` neu mit Belegen aus zwei
+  Slices, `BEO-GES/linter-nennt-pruefsumme-selbst` neu.
+- **Folge-Slices:** keine neuen. Die Einträge im Profil für Modulvertrag und Vertragstests kommen mit deren Code.
+- **Risiken aus §6:** eines weiter offen im Register, eines entfallen.
+- **Belege:** Reports `2026-12-31-slice-fundament-linter`, `-r2`, `-verifikation` und `-verifikation-r2` unter
+  `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
