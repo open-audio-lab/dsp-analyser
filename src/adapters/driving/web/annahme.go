@@ -18,8 +18,9 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 
 	// Damit geht eine Antwort hinaus, ohne dass net/http vorher den Inhalt der Anfrage liest, und
-	// ein ungelesener Rest gelangt nicht in die nächste Anfrage.
-	if r.ContentLength != 0 {
+	// ein ungelesener Rest gelangt nicht in die nächste Anfrage. Bei HTTP/1.0 übergeht net/http
+	// Transfer-Encoding, die Länge ist dort nicht verlässlich.
+	if r.ContentLength != 0 || !r.ProtoAtLeast(1, 1) {
 		w.Header().Set("Connection", "close")
 	}
 

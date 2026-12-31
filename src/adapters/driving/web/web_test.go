@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"regexp"
 	"strings"
@@ -432,7 +433,11 @@ func TestAustauschAmEnde(t *testing.T) {
 	go func() { _ = l.beenden() }()
 
 	// Die Sitzung endet vor dem Listener.
-	for {
+	for beginn := time.Now(); ; {
+		if time.Since(beginn) > 5*time.Second {
+			t.Fatal("Listener bleibt offen")
+		}
+
 		v, err := (&net.Dialer{}).DialContext(t.Context(), "tcp4", l.host)
 		if err != nil {
 			break
@@ -518,21 +523,26 @@ func TestAblehnungOhneInhalt(t *testing.T) {
 	}
 }
 
-// TestInhaltBeendetVerbindung hängt an einen Inhalt mit defektem Nachsatz eine zweite Anfrage.
-// Der Zugang beantwortet nur die erste.
+// TestInhaltBeendetVerbindung hängt an eine Anfrage mit Inhalt eine zweite. Der Zugang
+// beantwortet nur die erste.
 func TestInhaltBeendetVerbindung(t *testing.T) {
 	l := starte(t)
-	v := l.verbinde(t, "POST /session HTTP/1.1\r\nHost: "+l.host+"\r\nOrigin: http://"+l.host+
-		"\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\ndefekt\r\n\r\nGET / HTTP/1.1\r\nHost: "+l.host+"\r\n\r\n")
+	kopf := "Host: " + l.host + "\r\nOrigin: http://" + l.host + "\r\nTransfer-Encoding: chunked\r\n"
+	zweite := "GET / HTTP/1.1\r\nHost: " + l.host + "\r\n\r\n"
 
-	// Der Server trennt mit ungelesenen Bytes, das Lesen endet dann mit einem Fehler.
-	text, err := io.ReadAll(v)
-	if errors.Is(err, os.ErrDeadlineExceeded) {
-		t.Error("Verbindung bleibt offen")
-	}
+	for name, anfragen := range map[string]string{
+		"defekter Nachsatz": "POST /session HTTP/1.1\r\n" + kopf + "\r\n2\r\n{}\r\n0\r\ndefekt\r\n\r\n" + zweite,
+		"HTTP/1.0":          "POST /session HTTP/1.0\r\n" + kopf + "Connection: keep-alive\r\n\r\n" + zweite,
+	} {
+		// Der Server trennt mit ungelesenen Bytes, das Lesen endet dann mit einem Fehler.
+		text, err := io.ReadAll(l.verbinde(t, anfragen))
+		if errors.Is(err, os.ErrDeadlineExceeded) {
+			t.Errorf("%s: Verbindung bleibt offen", name)
+		}
 
-	if ist := strings.Count(string(text), "HTTP/1.1 "); ist != 1 || !strings.Contains(string(text), "Connection: close") {
-		t.Errorf("Soll eine Antwort mit Connection: close, Ist %q", text)
+		if ist := strings.Count(string(text), "HTTP/1."); ist != 1 || !strings.Contains(string(text), "Connection: close") {
+			t.Errorf("%s: Soll eine Antwort mit Connection: close, Ist %q", name, text)
+		}
 	}
 }
 
@@ -607,6 +617,93 @@ func TestStartfehler(t *testing.T) {
 		t.Error("Listener ist nach gescheiterter Ausgabe offen")
 	}
 
+}
+
+// TestNurEineAdresse wählt eine andere Adresse des eigenen Rechners. Ein Listener auf allen
+// Adressen nähme die Verbindung an.
+func TestNurEineAdresse(t *testing.T) {
+	_, port, _ := net.SplitHostPort(starte(t).host)
+
+	if v, err := (&net.Dialer{}).DialContext(t.Context(), "tcp4", "127.0.0.2:"+port); err == nil {
+		_ = v.Close()
+
+		t.Error("Zugang antwortet auch auf 127.0.0.2")
+	}
+}
+
+// melder reicht die erste Meldung weiter.
+type melder chan string
+
+func (m melder) Write(text []byte) (int, error) {
+	select {
+	case m <- string(text):
+	default:
+	}
+
+	return len(text), nil
+}
+
+// TestBetriebsmeldung nimmt dem Prozess im Betrieb die freien Dateinummern, damit das Annehmen
+// einer Verbindung scheitert.
+func TestBetriebsmeldung(t *testing.T) {
+	var grenze syscall.Rlimit
+	if err := syscall.Getrlimit(syscall.RLIMIT_NOFILE, &grenze); err != nil {
+		t.Fatal(err)
+	}
+
+	gegenstelle, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_STREAM|syscall.SOCK_CLOEXEC, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = syscall.Close(gegenstelle) }()
+
+	ctx, abbruch := context.WithCancel(t.Context())
+	defer abbruch()
+
+	meldungen := make(melder, 1)
+	bereit := make(chan string, 1)
+	ende := make(chan error, 1)
+
+	go func() {
+		ende <- web.Betreiben(ctx, meldungen, func(adresse, _ string) error {
+			bereit <- adresse
+
+			return nil
+		})
+	}()
+
+	ziel, err := netip.ParseAddrPort(strings.TrimSuffix(strings.TrimPrefix(<-bereit, "http://"), "/"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := syscall.Setrlimit(syscall.RLIMIT_NOFILE, &syscall.Rlimit{Cur: 0, Max: grenze.Max}); err != nil {
+		t.Fatal(err)
+	}
+
+	verbunden := syscall.Connect(gegenstelle, &syscall.SockaddrInet4{Port: int(ziel.Port()), Addr: ziel.Addr().As4()})
+
+	var meldung string
+
+	select {
+	case meldung = <-meldungen:
+	case <-time.After(5 * time.Second):
+	}
+
+	if err := syscall.Setrlimit(syscall.RLIMIT_NOFILE, &grenze); err != nil {
+		t.Fatal(err)
+	}
+
+	if verbunden != nil || !strings.HasPrefix(meldung, "dsp-analyser: SPEC-117 LISTEN_FAILED: ") {
+		t.Errorf("Meldung: Ist %q, Verbindung: %v", meldung, verbunden)
+	}
+
+	abbruch()
+
+	if err := <-ende; err != nil {
+		t.Errorf("Ende: %v", err)
+	}
 }
 
 // TestBindefehler nimmt dem Prozess die freien Dateinummern, damit das Binden scheitert.

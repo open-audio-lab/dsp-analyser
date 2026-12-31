@@ -102,6 +102,8 @@ func TestFullOhneTerminal(t *testing.T) {
 
 	defer func() { _ = null.Close() }()
 
+	_, terminal := oeffneTerminal(t)
+
 	var puffer bytes.Buffer
 
 	for name, fall := range map[string]struct {
@@ -122,7 +124,8 @@ func TestFullOhneTerminal(t *testing.T) {
 			defer freigeben()
 
 			befehl := exec.CommandContext(frist, programm, fall.argument)
-			befehl.Stderr = fall.diagnose
+			// Ein Terminal an der Eingabe genügt nicht, der Startcode geht an Standardfehler.
+			befehl.Stdin, befehl.Stderr = terminal, fall.diagnose
 
 			aus, err := befehl.Output()
 
