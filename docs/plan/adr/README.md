@@ -12,6 +12,7 @@ Quelle der Wahrheit sind die ADR-Dateien. Dieser Index ist eine abgeleitete Übe
 | [0006](0006-technik-der-web-oberflaeche.md) | Web-Oberfläche mit Svelte, TypeScript und Vite | Accepted | `LH-FA-156`, `LH-FA-157`, `LH-QA-13`, `LH-RB-02`, `LH-RB-03` |
 | [0007](0007-installierter-linter.md) | golangci-lint als installiertes Werkzeug des Hosts | Accepted (2026-12-31) | `LH-RB-02`, `LH-QA-06` |
 | [0008](0008-pnpm-als-paketmanager.md) | pnpm als Paketmanager der Web-Oberfläche | Accepted (2026-12-31) | `LH-RB-02`, `LH-FA-156` |
+| [0009](0009-automatischer-browsertest.md) | Automatischer Browsertest mit Puppeteer | Proposed | `LH-FA-156`, `LH-QA-13`, `LH-QA-75`, `LH-RB-02` |
 
 ## Konventionen
 
