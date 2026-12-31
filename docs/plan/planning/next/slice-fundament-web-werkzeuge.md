@@ -18,7 +18,7 @@ Zugang), [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und
 
 **Berührte Spec-Stellen:** SPEC-112 (Spezifikation §7) · ARC-019 (Architektur §1)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard mit Claude, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
