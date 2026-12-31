@@ -6,7 +6,7 @@ Rot heißt: Ein Fall der Fallliste ist in Chromium oder Firefox gescheitert oder
 oder die Umgebung des Laufs entspricht nicht den Pins.
 
 Festlegung: `SPEC-120` in [`spec/specification.md`](../../spec/specification.md) §7.
-Gebundene Anforderung: `LH-FA-156`.
+Gebundene Anforderung: `LH-FA-156` · `seit slice-pegel-browsertest`.
 
 Vorher laufen [`make environment-check`](environment-check.md), [`make pin-check`](pin-check.md) und
 `make full-check`. Der letzte baut das Programm, das der Test startet.

@@ -57,27 +57,27 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Ein Make-Target holt die Browser zur gepinnten Playwright-Version und entpackt nur Archive mit dem SHA-256-Wert
+- [x] Ein Make-Target holt die Browser zur gepinnten Playwright-Version und entpackt nur Archive mit dem SHA-256-Wert
   aus dem Repo.
-- [ ] Der Browsertest läuft in `make gates` und prüft die vorhandene Startseite nach der Entscheidung in
+- [x] Der Browsertest läuft in `make gates` und prüft die vorhandene Startseite nach der Entscheidung in
   [ADR-0009](../../adr/0009-automatischer-browsertest.md): Full-Programm, eigener Netzraum, zwei Browser, Breiten 1280
   und 360, Tastatur, Rollen, Fokus und Meldungen.
-- [ ] Je Zusage ist ein Verstoß und ein Umweg rot gesehen, darunter fehlender Browser, falsche Version, falsche
+- [x] Je Zusage ist ein Verstoß und ein Umweg rot gesehen, darunter fehlender Browser, falsche Version, falsche
   Prüfsumme, offenes Netz, unerwartete Meldung und ein übersprungener Test.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `harness/README.md` §Sensors, eine Seite unter `harness/sensors/`, `AGENTS.md` §3.1,
+- [x] Doku-Update: `harness/README.md` §Sensors, eine Seite unter `harness/sensors/`, `AGENTS.md` §3.1,
   Werkzeugtabelle in der Spezifikation, beide READMEs.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -128,12 +128,12 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Der Lauf verlängert `make gates` um etwa 20 s und braucht rund 1,5 GB Arbeitsspeicher — **Ausgang:** offen bis zur
-  Closure
-- Ein Test besteht nur manchmal, weil er auf eine Zeit statt auf einen Zustand wartet — **Ausgang:** offen bis zur
-  Closure
-- Die gesonderte Liste für Testdateien öffnet in der Textsuche einen Umweg für ausgelieferte Quellen — **Ausgang:**
-  offen bis zur Closure
+- Der Lauf verlängert `make gates` um etwa 20 s und braucht rund 1,5 GB Arbeitsspeicher — **Ausgang:** entfallen,
+  der Lauf dauert rund 20 s bei höchstens 1,3 GB, weil nur zwei Fälle zugleich laufen
+- Ein Test besteht nur manchmal, weil er auf eine Zeit statt auf einen Zustand wartet — **Ausgang:** entfallen,
+  gewartet wird auf Zustände. Das zu frühe Programmende ist behoben, 48 von 48 Läufen bestanden
+- Die gesonderte Liste für Testdateien öffnet in der Textsuche einen Umweg für ausgelieferte Quellen —
+  **Ausgang:** entfallen, Suche und Bau lehnen den Browsertest im Bündel ab
 
 ## 7. Closure-Notiz
 
@@ -149,7 +149,22 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Das Vorgehen aus der Probe zur ADR trug ohne Umbau. Alle Gegenproben liefen in Kopien über
+  `make`, das Repo blieb unberührt.
+- **Was ging anders als geplant:** Vier gleichzeitige Fälle überschritten 1,5 GB, jetzt laufen zwei. Die Typprüfung der
+  Tests brauchte zusätzlich `@types/node`. Review und Verifikation fanden vier Lücken, die grün geblieben waren:
+  weiterlaufende Browser nach einem Abbruch, Testquelltext im Bündel, übersehene Meldungen und eine Breite, die nur mit
+  sich selbst verglichen wurde.
+- **Steering-Loop-Eintrag:** Regel geschärft: Soll und Ist einer Prüfung stammen aus verschiedenen Quellen. Der Eintrag
+  ist gezählt, nicht verkörpert. Neuer Sensor: `make browser-check`.
+- **Beobachtungs-Register (`../observations/`):** `BEO-GES/browserverhalten-von-hand` ist bis auf den Screenreader
+  verkörpert. `BEO-GES/pruefung-laesst-umwege-offen` hat den siebten Beleg, den ersten nach der Regel in `AGENTS.md`
+  §3.8, die Closure der Welle prüft deren Wirkung. Neu ist `BEO-GES/guard-uebersieht-praefixe`.
+- **Folge-Slices:** keine neuen. `slice-pegel-ansicht` und `slice-pegel-kurve` ergänzen die Fallliste.
+- **Risiken aus §6:** drei entfallen.
+- **Grenze der Prüfung:** Nach der Nachprüfung sind deren kleine Reste N-1 bis N-4 und N-6 behoben, ein Review dazu gibt
+  es nicht. N-5 ist angenommen: Ein Abbruch von `make browser-fetch` mit SIGTERM wirkt erst, wenn `curl` endet.
+- **Belege:** Reports `2026-12-31-slice-pegel-browsertest`, `-verifikation` und `-nachpruefung` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
