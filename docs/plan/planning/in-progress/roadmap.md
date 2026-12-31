@@ -16,11 +16,9 @@ Zustand sind die flachen Welle-Dateien; woran gearbeitet wird, sagt das
 `Welle:`-Feld der Slices in `in-progress/`. Ziel, Trigger und
 Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
-- <wave-id>
+- [wave-fundament](../wave-fundament.md)
 
 Nichts in Arbeit.
-
-
 
 ## Nächste Wellen
 
@@ -31,19 +29,17 @@ und geschätzter Aufwand (S/M/L, kein Termin).
 
 | Welle | Trigger | Wichtigste Slices | Geschätzter Aufwand |
 |---|---|---|---|
-| <wave-id-a> | <Vorgänger-Welle> done | <…> | S/M/L |
-| <wave-id-b> | <wave-id-a> done + ADR-<NNNN> accepted | <…> | S/M/L |
+| `wave-pegel-im-browser` | `wave-fundament` liegt in `done/`, der automatische Browsertest ist in einer ADR entschieden | Audioblock mit allen Feldern aus [`SPEC-002`](../../../../spec/specification.md#spec-002--audioblock), Pegelmodul mit Vertragstest ([`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen)) und Typprüfung zum Rechnen in Float32, WAV lesen mit Ratengrenze am Eingang und Vertragstest des Ports ([`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren)), Datei im Browser analysieren und Pegel über der Zeit zeigen ([`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse)). Mit der Erprobung der Typprüfung ist über [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) zu entscheiden, vor dem Abschluss des Pegelmoduls | L |
+| `wave-auftrag-im-browser` | `wave-pegel-im-browser` liegt in `done/` | Fortschritt und Abbruch, Dateianalyse über die CLI ([`LH-FA-08`](../../../../spec/lastenheft.md#lh-fa-08--ergebnisse-bereitstellen)), Export mit Vergleich zwischen CLI und Browser ([`LH-QA-75`](../../../../spec/lastenheft.md#lh-qa-75--gleichwertigkeit-und-isolation-der-lokalen-web-gui)), Spektrum ([`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen)) | L |
 
 ## Meilensteine
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 §Welle ≠ Meilenstein ≠ Release.
 
-
-
 | Meilenstein | Welle(n) | Trigger | Status |
 |---|---|---|---|
-| M1 | <wave-id> | <…> | erreicht / offen |
+| — | — | keiner festgelegt | — |
 
 ## Abhängigkeitsgraph
 
@@ -55,15 +51,12 @@ eine Phantom-Welle.
 
 ```mermaid
 flowchart LR
-    W1[Welle 1]
-    W2[Welle 2]
-    W3[Welle 3]
-    W4[Welle 4]
-    
+    W1[wave-fundament]
+    W2[wave-pegel-im-browser]
+    W3[wave-auftrag-im-browser]
+
     W1 --> W2
-    W1 --> W3
-    W2 --> W4
-    W3 --> W4
+    W2 --> W3
 ```
 
 ## Abgeschlossene Wellen
@@ -73,7 +66,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 
 | Welle | Abschluss | Closure-Notiz |
 |---|---|---|
-| <wave-id> | YYYY-MM-DD | `<wave-id>-results.md` |
+| — | — | keine |
 
 ## Historische Trigger-Verschiebungen
 
@@ -82,8 +75,6 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 — das Drift-Log: jede Umplanung mit Datum, Änderung, Grund. Leer heißt starre
 Roadmap, jede Zeile voll heißt treibende.
 
-
-
 | Datum | Was wurde geändert? | Warum? |
 |---|---|---|
-| YYYY-MM-DD | <…> | <…> |
+| — | keine | — |
