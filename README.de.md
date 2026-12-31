@@ -20,7 +20,7 @@ Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
 geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 
 Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und ein
-Go-Modul, das bisher nur Tests von Umgebung und Importform enthält. Eine Implementierung von
+Go-Modul, das bisher nur Tests von Umgebung und Importen enthält. Eine Implementierung von
 Bibliothek, CLI oder Web-GUI liegt nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und

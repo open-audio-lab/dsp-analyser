@@ -21,7 +21,7 @@ Rule for this section: it describes what works **now**, not what is planned.
 No claim of success without runnable evidence.
 
 The repository contains the specification, the harness, an interactive prototype
-and a Go module that so far holds only tests of the environment and the import form. There is no
+and a Go module that so far holds only tests of the environment and the imports. There is no
 implementation of the library, CLI or web GUI yet.
 
 - [Read the specification](spec/specification.md) (German): calculation
