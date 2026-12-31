@@ -49,9 +49,10 @@ Wir wählen **Playwright mit den Browsern, die zur gepinnten Playwright-Version 
 - **Herkunft der Prüfsummen:** Das Repo bildet sie beim Festlegen der Version selbst. Sie belegen, dass jeder Klon
   dieselben Archive verwendet, nicht dass das erste Archiv unverfälscht war.
 - **Prüfling:** Getestet wird das gebaute Full-Programm, gestartet über seine Kommandozeile. Kein Testserver und keine
-  nachgebildete API stehen dazwischen.
+  nachgebildete API stehen dazwischen. Es läuft an einem Pseudoterminal, weil es den Startcode nur an einem Terminal
+  ausgibt. Das Pseudoterminal stellt `script` aus util-linux bereit.
 - **Netz:** Programm und Browser laufen in einem eigenen Netzraum, der nur Loopback enthält. Der Test weist vorab nach,
-  dass eine Adresse außerhalb nicht erreichbar ist.
+  dass eine Adresse außerhalb nicht erreichbar ist. Die Sandbox von Chromium bleibt eingeschaltet.
 - **Umfang je Browser:** Breiten 1280 und 360, reine Tastaturbedienung, Rollen, Beschriftungen und Fokus, keine
   unerwartete Meldung der Seite und kein Verstoß gegen die Content Security Policy. Erwartete Meldungen stehen in einer
   Liste, jede andere ist ein Befund.
@@ -89,8 +90,10 @@ Option B ist die Rückfallstufe.
 - Negativ: `make gates` dauert länger und braucht mehr Arbeitsspeicher.
 - Negativ: Die Browser brauchen Systembibliotheken, die dieser Pin nicht erfasst. Fehlt eine, startet der Browser
   nicht, und das Gate ist rot.
-- Negativ: Der eigene Netzraum setzt voraus, dass der Rechner ihn ohne Administratorrechte zulässt. Muss dafür die
-  Sandbox des Browsers entfallen, lädt er trotzdem nur die eigene Seite, und das externe Netz bleibt gesperrt.
+- Negativ: Netzraum und Sandbox setzen voraus, dass der Rechner sie ohne Administratorrechte zulässt. Sonst ist das
+  Gate rot.
+- Negativ: `script`, `unshare` und `ip` werden Voraussetzungen des Hosts und kommen nach
+  [ADR-0004](0004-pruefung-der-sollwerte.md) ins Inventar.
 - Folgepflicht: Vor der Übergabe zeigt je Browser ein absichtlicher Fehler, dass das Gate rot wird, auch bei fehlendem
   Browser und bei falscher Prüfsumme.
 - Folgepflicht: Die Sensor-Seite nennt, was der Lauf nicht prüft, darunter unverändertes Firefox, Screenreader, arm64
