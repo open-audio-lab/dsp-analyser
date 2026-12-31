@@ -55,30 +55,30 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Node und pnpm sind mit Prüfform `Anwesenheit` im Inventar und mit je einer Pin-Stelle in der Pin-Liste
+- [x] Node und pnpm sind mit Prüfform `Anwesenheit` im Inventar und mit je einer Pin-Stelle in der Pin-Liste
   geführt, `make pin-check` wird bei anderer Version rot. Ein Target installiert genau die Pakete des Lockfiles,
   ein zweites erzeugt und aktualisiert das Lockfile. Beide führen keine Installationsskripte aus, nur sie
   brauchen Netz.
-- [ ] Typprüfung, Komponententests und die Textsuche nach den Ausschlüssen aus
+- [x] Typprüfung, Komponententests und die Textsuche nach den Ausschlüssen aus
   [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) laufen in `make gates`. Je Prüfung wird eine
   Gegenprobe rot. Fehlt die Installation oder passt sie nicht zum Lockfile, endet der Lauf mit Diagnose statt
   mit einem Download.
-- [ ] Das gebaute Bündel liegt im Repo. Ein Gate baut neu und meldet jede Abweichung. Zwei Läufe in
+- [x] Das gebaute Bündel liegt im Repo. Ein Gate baut neu und meldet jede Abweichung. Zwei Läufe in
   verschiedenen Verzeichnissen liefern dieselben Dateien.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `AGENTS.md` §3.1 zum Paketmanager, `harness/README.md` §Sensors, eine Seite unter
+- [x] Doku-Update: `AGENTS.md` §3.1 zum Paketmanager, `harness/README.md` §Sensors, eine Seite unter
   `harness/sensors/` und die Werkzeugtabelle in `spec/specification.md` §7.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/`
   oder eine weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine
   Beobachtung angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -129,9 +129,9 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Das Bündel kann sich zwischen amd64 und arm64 unterscheiden, weil Vite je Plattform eigene Programme mitbringt
-  — **Ausgang:** offen bis zur Closure
+  — **Ausgang:** weiter offen, `BEO-GES/arm64-nur-gebaut`
 - Node stammt auf dem Entwicklungsrechner aus einem Paketmanager. Dessen Aktualisierung färbt die Gates rot, bis
-  Pin oder Installation nachgezogen ist — **Ausgang:** offen bis zur Closure
+  Pin oder Installation nachgezogen ist — **Ausgang:** weiter offen, `BEO-GES/paketmanager-hebt-werkzeug-an`
 
 ## 7. Closure-Notiz
 
@@ -147,7 +147,23 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure nach der Vorlage ausgefüllt.
+- **Was hat funktioniert:** Zwei Bauten an verschiedenen Orten mit getrennten Installationen ergeben dasselbe Bündel.
+  Die Prüfungen laufen ohne Netz.
+- **Was ging anders als geplant:** Der Slice begann mit npm und TypeScript 6. Der Auftraggeber hat auf pnpm
+  ([ADR-0008](../../adr/0008-pnpm-als-paketmanager.md)), TypeScript 7 und die neuesten Fassungen umgestellt. Der Bau
+  konnte Dateien von außerhalb der Quellen aufnehmen, das sperren jetzt der Bau selbst und die Textsuche.
+- **Steering-Loop-Eintrag:** Sensor geschärft: Eine Prüfung nennt das Erlaubte statt des Verbotenen. Verbotslisten
+  für Einbindungen und Einstellungen von pnpm ließen mehrfach neue Wege offen, die Erlaubnislisten nicht. Der Eintrag
+  ist gezählt, nicht verkörpert.
+- **Beobachtungs-Register (`../observations/`):** `BEO-GES/pruefung-laesst-umwege-offen` hat den fünften Beleg und
+  geht in die Closure der Welle. `BEO-GES/paketmanager-hebt-werkzeug-an` und `BEO-GES/arm64-nur-gebaut` haben den
+  zweiten. Neu ist `BEO-GES/typpruefung-experimentell`.
+- **Folge-Slices:** keine neuen. Die Einbettung liefert `slice-fundament-startseite`.
+- **Risiken aus §6:** beide weiter offen im Register.
+- **Grenze der Prüfung:** Die Erlaubnisliste für Einstellungen von pnpm entstand nach der Verifikation. Sie ist durch
+  mitlaufende Tests und Gegenproben belegt, nicht durch ein weiteres Review.
+- **Belege:** Reports `2026-12-31-slice-fundament-web-werkzeuge`, `-r2`, `-r3`, `-r4` und `-verifikation` unter
+  `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
