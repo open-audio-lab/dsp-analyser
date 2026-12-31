@@ -16,7 +16,7 @@ Zustand sind die flachen Welle-Dateien; woran gearbeitet wird, sagt das
 `Welle:`-Feld der Slices in `in-progress/`. Ziel, Trigger und
 Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
-- [wave-fundament](../wave-fundament.md)
+Keine.
 
 Nichts in Arbeit.
 
@@ -66,7 +66,7 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-06-roadmap.md`
 
 | Welle | Abschluss | Closure-Notiz |
 |---|---|---|
-| — | — | keine |
+| `wave-fundament` | 2026-12-31 | [wave-fundament-results](../done/wave-fundament-results.md) |
 
 ## Historische Trigger-Verschiebungen
 

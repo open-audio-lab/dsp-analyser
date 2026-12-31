@@ -181,6 +181,21 @@ Umplanungen, keine Schließungen und keine erreichten Meilensteine.
 Herkunft in **ein** auflösbares Feld (`LH-*`, `ADR-*`, `· seit wave-<Kennung>`).
 Was daneben steht, liest jeder Lauf mit und bezahlt es mit Kontext.
 
+### 3.8 Eine Prüfung nennt das Erlaubte (seit wave-fundament)
+
+Gilt für jedes neue oder geänderte Gate und jeden Test, der eine Regel hält.
+
+- Die Prüfung führt eine Liste des Erlaubten und meldet alles andere. Ist das nicht möglich, stehen die bekannten
+  Umwege in der Sensor-Seite unter „Grenze“.
+- Sie setzt an dem Einstieg an, den das Programm oder `make` verwendet, nicht an einer Hilfsfunktion dahinter.
+- Vor der Übergabe ist je Zusage ein Verstoß rot gesehen, dazu mindestens ein Umweg: andere Schreibweise, anderer
+  Ort oder abgeschaltete Einstellung. Die Probe läuft in einer Kopie des Repos.
+
+**Falsch:** verbotene Namen aufzählen und nur den naheliegenden Verstoß probieren
+**Richtig:** erlaubte Einstellungen aufzählen und auch eine abweichend geschriebene Einstellung probieren
+
+**Begründung:** Eine Prüfung mit Lücken erzeugt Vertrauen, das ihre Zusage nicht trägt.
+
 ## 4. Quality Gates
 
 Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-harness-dateien.md`

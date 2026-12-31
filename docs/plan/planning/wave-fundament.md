@@ -98,7 +98,5 @@ Regeln dieser Sektion: Baseline-Regelwerk `grundlagen-traceability.md`
 beiden Zeiger unten sind so zu schreiben, wie sie vom Ruheort `done/` auflösen,
 nicht vom Schreibort.
 
-Wird bei der Closure gefüllt.
-
 - Ergebnis: `wave-fundament-results.md`, Geschwister im Ruheort
 - Zähler: Beobachtungs-Register `observations/`, eine Ebene über dem Ruheort
