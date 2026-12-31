@@ -22,8 +22,8 @@ No claim of success without runnable evidence.
 
 The repository contains the specification, the harness, an interactive prototype
 and the frame of the command line program `dsp-analyser` in the variants Core and Full.
-Core only shows its help so far. Full also starts the protected local web server, which
-does not deliver a page yet. There is no audio analysis or library.
+Core only shows its help so far. Full also starts the protected local web server. Its
+page can be unlocked with the start code. There is no audio analysis or library.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.
@@ -38,14 +38,15 @@ does not deliver a page yet. There is no audio analysis or library.
   and then `make web-install`, both with network access. For `make build`, `make test`,
   `make core-check`, `make full-check` and `make lint` on their own the first call is
   enough. Node and pnpm may be missing there, but a different version is still a finding.
-- `make web-bundle` rebuilds the [web interface](harness/sensors/web-check.md) (German). So
-  far it only shows the name of the program and is not yet connected.
+- `make web-bundle` rebuilds the [web interface](harness/sensors/web-check.md) (German). Full
+  embeds the result, building Full does not need Node.
 - `make core-check` builds Core without CGO for Linux amd64 and arm64, for example
   `bin/core/linux-amd64/dsp-analyser`. An unknown command ends with a diagnosis and
   exit code 2.
 - `make full-check` builds Full, for example `bin/full/linux-amd64/dsp-analyser`. Its
   command `web` prints a local address and a one-time start code and runs until Ctrl+C.
-  The page for the browser is still missing, the address answers with 404.
+  Open the address in a browser on the same computer and enter the start code. The page
+  then says that this version does not contain an analysis yet.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?

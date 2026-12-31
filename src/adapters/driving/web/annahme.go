@@ -9,13 +9,15 @@ import (
 // annahme prüft jede Anfrage in der Reihenfolge Host, Origin, Sitzung und verteilt sie danach.
 // Anfragen, die net/http nicht lesen kann, erreichen sie nicht.
 type annahme struct {
-	host   string
-	zugang *sitzung
+	host        string
+	zugang      *sitzung
+	oberflaeche seite
 }
 
 func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", inhaltsregeln)
 
 	// Damit geht eine Antwort hinaus, ohne dass net/http vorher den Inhalt der Anfrage liest, und
 	// ein ungelesener Rest gelangt nicht in die nächste Anfrage. Bei HTTP/1.0 übergeht net/http
@@ -30,7 +32,7 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case pfad == "/session":
 		a.oeffneSitzung(w, r)
 	case pfad != "/api" && !strings.HasPrefix(pfad, "/api/"):
-		http.Error(w, "nicht vorhanden", http.StatusNotFound)
+		a.oberflaeche.liefere(w, r)
 	case !a.zugang.gueltig(token(r)):
 		verweigere(w, "Sitzung fehlt oder ist abgelaufen")
 	case pfad == "/api/jobs":

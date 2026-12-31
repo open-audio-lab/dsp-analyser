@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -24,11 +25,21 @@ const (
 	codegrenze = 4 << 10
 )
 
-// Betreiben bindet einen freien Port auf 127.0.0.1, ruft danach bereit mit Adresse und Startcode
+// Betreiben prüft die eingebettete Oberfläche, bindet einen freien Port auf 127.0.0.1, ruft danach bereit mit Adresse und Startcode
 // auf und bedient Anfragen bis zum Ende von ctx. Danach sind Listener und Sitzung beendet, die
 // Rückgabe ist nil. Ein Fehler von bereit beendet den Zugang mit diesem Fehler. Störungen im
 // Betrieb stehen in meldungen.
 func Betreiben(ctx context.Context, meldungen io.Writer, bereit func(adresse, startcode string) error) error {
+	inhalt, err := fs.Sub(buendel, "dist")
+	if err != nil {
+		return fmt.Errorf("eingebettete Oberfläche nicht lesbar: %w", err)
+	}
+
+	oberflaeche, err := ladeSeite(inhalt)
+	if err != nil {
+		return err
+	}
+
 	var binder net.ListenConfig
 
 	lauscher, err := binder.Listen(ctx, bindenetz, bindeziel)
@@ -46,7 +57,7 @@ func Betreiben(ctx context.Context, meldungen io.Writer, bereit func(adresse, st
 	}
 
 	return bediene(ctx, lauscher, zugang, &http.Server{
-		Handler: &annahme{host: host, zugang: zugang},
+		Handler: &annahme{host: host, zugang: zugang, oberflaeche: oberflaeche},
 		// Gilt für Kopf und Inhalt zusammen.
 		ReadTimeout:    lesefrist,
 		IdleTimeout:    leerlauf,

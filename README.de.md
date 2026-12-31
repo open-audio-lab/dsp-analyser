@@ -21,8 +21,8 @@ geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 
 Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und den Rahmen des
 Kommandozeilenprogramms `dsp-analyser` in den Varianten Core und Full. Core zeigt bisher
-nur seine Hilfe. Full startet auch den geschützten lokalen Webserver, der noch keine
-Seite ausliefert. Audioanalyse und Bibliothek liegen nicht vor.
+nur seine Hilfe. Full startet auch den geschützten lokalen Webserver. Seine Seite
+lässt sich mit dem Startcode entsperren. Audioanalyse und Bibliothek liegen nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.
@@ -37,14 +37,15 @@ Seite ausliefert. Audioanalyse und Bibliothek liegen nicht vor.
   Netzzugang. Für `make build`, `make test`, `make core-check`, `make full-check` und
   `make lint` allein genügt der erste Aufruf. Node und pnpm dürfen dafür fehlen, eine
   andere Version ist auch dort ein Befund.
-- `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Bisher
-  zeigt sie nur den Namen des Programms und ist noch nicht eingebunden.
+- `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Full
+  nimmt das Ergebnis auf und lässt sich ohne Node bauen.
 - `make core-check` baut Core ohne CGO für Linux amd64 und arm64, etwa
   `bin/core/linux-amd64/dsp-analyser`. Ein unbekannter Befehl endet mit Diagnose und
   Exitcode 2.
 - `make full-check` baut Full, etwa `bin/full/linux-amd64/dsp-analyser`. Der Befehl
   `web` gibt eine lokale Adresse und einen einmaligen Startcode aus und läuft bis Strg+C.
-  Die Seite für den Browser fehlt noch, die Adresse antwortet mit 404.
+  Die Adresse im Browser desselben Rechners öffnen und den Startcode eingeben. Danach sagt
+  die Seite, dass diese Fassung noch keine Analyse enthält.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?

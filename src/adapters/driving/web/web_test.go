@@ -13,6 +13,7 @@ import (
 	"net/netip"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -64,6 +65,12 @@ func starte(t *testing.T) lauf {
 	select {
 	case z := <-bereit:
 		return lauf{strings.TrimSuffix(strings.TrimPrefix(z[0], "http://"), "/"), z[1], beenden}
+	case err := <-ende:
+		ende <- err
+
+		t.Fatalf("Zugang startet nicht: %v", err)
+
+		return lauf{}
 	case <-time.After(10 * time.Second):
 		t.Fatal("Zugang meldet sich nicht")
 
@@ -121,6 +128,16 @@ func pruefeKopf(t *testing.T, antwort *http.Response) {
 
 	if ist := antwort.Header.Get("Cache-Control"); ist != "no-store" {
 		t.Errorf("Cache-Control: Ist %q", ist)
+	}
+
+	if ist := antwort.Header.Get("X-Content-Type-Options"); ist != "nosniff" {
+		t.Errorf("X-Content-Type-Options: Ist %q", ist)
+	}
+
+	const regeln = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
+		"base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+	if ist := antwort.Header.Values("Content-Security-Policy"); !slices.Equal(ist, []string{regeln}) {
+		t.Errorf("Content-Security-Policy: Ist %q", ist)
 	}
 
 	for name := range antwort.Header {
@@ -294,7 +311,12 @@ func TestSchutzDerRouten(t *testing.T) {
 		"falscher Port":             {anfrage{"GET", jobs, "127.0.0.1:1", mit(), ""}, 403},
 		"Host ohne Port":            {anfrage{"GET", jobs, "127.0.0.1", mit(), ""}, 403},
 		"localhost":                 {anfrage{"GET", jobs, "localhost:" + port, mit(), ""}, 403},
-		"Wurzel":                    {anfrage{"GET", "/", "", nil, ""}, 404},
+		"Wurzel":                    {anfrage{"GET", "/", "", nil, ""}, 200},
+		"Wurzel schreiben":          {anfrage{"POST", "/", "", map[string][]string{"Origin": l.herkunft()}, ""}, 405},
+		"Wurzel schreiben fremd":    {anfrage{"POST", "/", "", nil, ""}, 403},
+		"Datei fremder Host":        {anfrage{"GET", "/lizenzen.txt", "example.org", nil, ""}, 403},
+		"Datei unbekannt":           {anfrage{"GET", "/assets/", "", nil, ""}, 404},
+		"Datei oberhalb":            {anfrage{"GET", "/../web.go", "", nil, ""}, 404},
 		"Wurzel fremder Host":       {anfrage{"GET", "/", "example.org", nil, ""}, 403},
 		"Wurzel fremder Origin":     {anfrage{"GET", "/", "", map[string][]string{"Origin": {"null"}}, ""}, 403},
 		"Sitzung lesen":             {anfrage{"GET", "/session", "", nil, ""}, 405},
@@ -503,7 +525,7 @@ func TestAblehnungOhneInhalt(t *testing.T) {
 		"ohne Token":      {"POST /api/jobs HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 401},
 		"ohne Länge":      {"POST /api/jobs HTTP/1.1\r\n" + lokal + "Transfer-Encoding: chunked\r\n", 401},
 		"fremder Host":    {"POST /session HTTP/1.1\r\nHost: example.org\r\nContent-Length: 1\r\n", 403},
-		"unbekannt":       {"POST / HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 404},
+		"unbekannt":       {"POST /unbekannt HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 404},
 		"falsche Methode": {"PUT /session HTTP/1.1\r\n" + lokal + "Content-Length: 1\r\n", 405},
 	} {
 		beginn := time.Now()

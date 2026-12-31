@@ -65,6 +65,20 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 `tools/harness/web-pruefungen.test.mjs` hält die Gegenproben dazu und läuft in
 `make web-check` mit.
 
+## Eingebettete Dateien
+
+Full nimmt das Bündel mit `embed` auf. Die Go-Tests in
+`src/adapters/driving/web/seite_test.go` laufen in `make test` ohne Node und sind rot, wenn
+
+- HTML oder SVG des Bündels etwas außerhalb der Liste erlaubter Elemente und Attribute enthält
+  oder CSS eine Datei oder Adresse einbindet,
+- eine Datei nicht mit dem erwarteten Inhaltstyp, `nosniff` und der Content Security Policy
+  ausgeliefert wird,
+- der Lizenzhinweis von Svelte fehlt,
+- der Zugang trotz fehlender Pflichtdatei startet.
+
+Eine neue Dateiendung braucht ihren Inhaltstyp in `src/adapters/driving/web/seite.go`.
+
 ## Grenze — was das Grün nicht abdeckt
 
 1. **Verhalten im echten Browser.** Die Komponententests laufen in einer nachgebildeten Seite.
