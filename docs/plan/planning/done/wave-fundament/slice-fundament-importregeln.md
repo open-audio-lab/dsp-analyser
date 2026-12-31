@@ -9,5 +9,4 @@
 **Hervorgegangen:**
   [`BEO-GES/architektur-abschnitte-uneinig`](../../observations/BEO-GES/architektur-abschnitte-uneinig/observation.md)
   ·
-  [`BEO-GES/bootstrap-verwirft-repo-anpassungen`](../../observations/BEO-GES/bootstrap-verwirft-repo-anpassungen/observa
-  tion.md)
+  [`BEO-GES/bootstrap-verwirft-repo-anpassungen`](../../observations/BEO-GES/bootstrap-verwirft-repo-anpassungen/observation.md)

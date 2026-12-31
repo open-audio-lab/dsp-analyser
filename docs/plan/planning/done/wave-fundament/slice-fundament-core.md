@@ -7,7 +7,7 @@
 **Welle:** [wave-fundament](wave-fundament.md)
 **Archiviert mit:** wave-fundament · **Geschlossen:** 2026-12-31
 **Hervorgegangen:**
-  [`BEO-GES/geschlossene-ausgabe-meldet-erfolg`](../../observations/BEO-GES/geschlossene-ausgabe-meldet-erfolg/observati
-  on.md) ·
+  [`BEO-GES/geschlossene-ausgabe-meldet-erfolg`](../../observations/BEO-GES/geschlossene-ausgabe-meldet-erfolg/observation.md)
+  ·
   [`BEO-GES/pruefung-laesst-umwege-offen`](../../observations/BEO-GES/pruefung-laesst-umwege-offen/observation.md) ·
   [slice-fundament-web-sitzung](slice-fundament-web-sitzung.md)

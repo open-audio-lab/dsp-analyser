@@ -109,6 +109,10 @@ installiert.
 | Oberfläche ohne externes Netz | Programm des Klons in einem Netzraum nur mit Loopback, Chromium 159.0.8154.107 und Firefox 162.0.1 bestehen je 43 von 43 Prüfungen |
 | Nicht über die Netzwerkadresse | Listener nur auf 127.0.0.1, alle neun IPv4-Adressen des Rechners lehnen die Verbindung ab |
 
+**Archivierung:** `make archive-welle` hat 7 Slices, den Welle-Plan und 29 Review-Reports in
+`done/wave-fundament/archive.zip` abgelegt. Alle 37 Dateien sind dort byte-gleich mit dem Stand davor. Die Links in vier
+Stubs sind von Hand berichtigt (`BEO-GES/archivwerkzeug-bricht-links`).
+
 **Trigger-Audit**
 
 - Carveouts: 0 offen, `docs/plan/carveouts/` führt keinen.
