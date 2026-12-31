@@ -39,7 +39,8 @@ Jeder Schritt lief in beiden Browsern und beiden Breiten. Alle vier Durchgänge 
 ## Konsole
 
 - Beim Laden, Öffnen und Neuladen steht in keinem der vier Durchgänge eine Meldung zur Seite in der Konsole.
-- Einen abgelehnten Code vermerkt Chromium dort als Antwort mit Status 401. Das ist erwartet.
+- Einen abgelehnten Code vermerkt Chromium dort als Antwort mit Status 401. Nach dem
+  Programmende steht dort auch die abgelehnte Verbindung. Beides ist erwartet.
 - Gegenprobe: Ein eingefügtes Skript im Seitentext und ein Abruf von `https://example.org/` werden in beiden Browsern
   von der Content Security Policy gesperrt und erscheinen in der Konsole. Die Auswertung erkennt solche Meldungen also.
 

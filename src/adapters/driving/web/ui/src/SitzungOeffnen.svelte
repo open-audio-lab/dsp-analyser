@@ -55,7 +55,7 @@
     } else {
       // Ob der Austausch den Code verbraucht hat, ist ohne gültige Antwort offen.
       await melde(
-        `${stoerung(antwort)} Wird der Startcode danach abgelehnt, ist er verbraucht. Dann das Programm neu starten.`,
+        `${stoerung(antwort)} Wird der richtige Startcode danach abgelehnt, ist er verbraucht. Dann das Programm neu starten.`,
         false,
       );
     }

@@ -35,8 +35,8 @@ lässt sich mit dem Startcode entsperren. Audioanalyse und Bibliothek liegen nic
   Node und pnpm in den Versionen aus [`web.mk`](web.mk). Ein frischer Klon braucht vorher
   einmal `make dcheck-fetch acheck-fetch` und danach `make web-install`, beides mit
   Netzzugang. Für `make build`, `make test`, `make core-check`, `make full-check` und
-  `make lint` allein genügt der erste Aufruf. Node und pnpm dürfen dafür fehlen, eine
-  andere Version ist auch dort ein Befund.
+  `make lint` allein genügt der erste Aufruf. Node und pnpm dürfen dafür beide
+  fehlen. Eine andere Version oder pnpm ohne Node ist auch dort ein Befund.
 - `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Full
   nimmt das Ergebnis auf und lässt sich ohne Node bauen.
 - `make core-check` baut Core ohne CGO für Linux amd64 und arm64, etwa

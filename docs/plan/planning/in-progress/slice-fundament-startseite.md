@@ -96,6 +96,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `src/adapters/driving/web/dist` | update | Gebautes Bündel der Ansicht |
 | `src/adapters/driving/web` | update | Einbettung, Inhaltstypen und Content Security Policy nach [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) |
 | Testdateien des Adapters | neu | Prüfungen aus [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md), Nachweis zu [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
+| `spec/specification.md` | update | SPEC-067 und SPEC-117 nennen den Start ohne Pflichtressource, im Review ergänzt |
 | Protokoll des Browserlaufs unter `docs/reviews/` | neu | Nachweis zu [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), Start und Zugang |
 
 ## 4. Trigger

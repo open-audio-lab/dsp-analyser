@@ -37,7 +37,8 @@ page can be unlocked with the start code. There is no audio analysis or library.
   in [`web.mk`](web.mk). A fresh clone first needs a single `make dcheck-fetch acheck-fetch`
   and then `make web-install`, both with network access. For `make build`, `make test`,
   `make core-check`, `make full-check` and `make lint` on their own the first call is
-  enough. Node and pnpm may be missing there, but a different version is still a finding.
+  enough. Both Node and pnpm may be missing there. A different version, or pnpm without
+  Node, is still a finding.
 - `make web-bundle` rebuilds the [web interface](harness/sensors/web-check.md) (German). Full
   embeds the result, building Full does not need Node.
 - `make core-check` builds Core without CGO for Linux amd64 and arm64, for example
