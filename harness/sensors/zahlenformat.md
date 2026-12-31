@@ -67,10 +67,13 @@ aus, nicht die Umgebung des Baus.
    `math/rand` und `math/rand/v2`.
 9. **Zusammengesetzte Typbedingungen in Diensten.** Schließt erst eine zweite Zeile der Bedingung
    Float32 aus, meldet die Prüfung den Typparameter trotzdem. Eine engere Bedingung vermeidet das.
-   `cmp.Ordered` lässt Float32 zu und ist deshalb in Feldern und beim Rechnen ein Befund.
+   `cmp.Ordered` lässt Float32 zu und ist deshalb in Feldern und beim Rechnen ein Befund, in Diensten
+   schon als Bedingung eines eigenen Typparameters.
 10. **Aufruf von `programm-check.sh`.** Entfällt er in `full-check.sh` oder `core-check.sh`, meldet
     das kein Gate.
-11. **Gleiche Ergebnisse.** Die Regeln schließen Ursachen für Abweichungen aus. Eine Wiederholung mit
+11. **Prozessstart über rohe Systemaufrufe und über andere Pakete der Standardbibliothek**, etwa
+    `net/http/cgi`.
+12. **Gleiche Ergebnisse.** Die Regeln schließen Ursachen für Abweichungen aus. Eine Wiederholung mit
     verschiedenen Kernzahlen läuft noch in keinem Gate.
 
 ## Bindung
