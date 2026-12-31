@@ -18,7 +18,7 @@ Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
 - [wave-fundament](../wave-fundament.md)
 
-In Arbeit: [slice-fundament-startseite](slice-fundament-startseite.md)
+In Arbeit: [slice-fundament-startseite](../done/slice-fundament-startseite.md)
 
 ## Nächste Wellen
 
