@@ -19,7 +19,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [Architektur §2, Hexagonale Architektur](../../../../spec/architecture.md#hexagonale-architektur) · SPEC-112
 (Spezifikation §7)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard mit Claude, Zweig `slice-fundament-importregeln`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
