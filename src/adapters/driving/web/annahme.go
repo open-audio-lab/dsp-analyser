@@ -17,11 +17,8 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 
-	// Damit geht eine Antwort hinaus, ohne dass net/http vorher den Inhalt der Anfrage liest.
-	// HTTP/1 unterstützt das immer, andere Protokolle bietet der Zugang nicht an.
-	_ = http.NewResponseController(w).EnableFullDuplex()
-
-	// Ein ungelesener oder defekter Inhalt gelangt so nicht in die nächste Anfrage.
+	// Damit geht eine Antwort hinaus, ohne dass net/http vorher den Inhalt der Anfrage liest, und
+	// ein ungelesener Rest gelangt nicht in die nächste Anfrage.
 	if r.ContentLength != 0 {
 		w.Header().Set("Connection", "close")
 	}
