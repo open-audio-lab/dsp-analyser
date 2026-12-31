@@ -6,13 +6,16 @@
 // GRENZE: Der Test kennt nur samplefähige Module ohne Abhängigkeiten sowie die Arten und Status, die
 // Paket modul führt. Eine zu kleine Latenz fällt nur auf, wenn das Modul in den geprüften Frames
 // misst, eine zu große gar nicht. Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
-// Ob Messwerte stimmen und ob einzelne Ausgaben fehlen, prüft das Modul selbst.
+// Ob Messwerte stimmen und ob Messungen fehlen, prüft das Modul selbst: Hier genügt je Kanal eine im
+// ganzen Lauf. Gleichzeitige Instanzen laufen abwechselnd in einer Goroutine, ein Wettlauf fällt nicht
+// auf.
 package vertrag
 
 import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
@@ -27,6 +30,9 @@ type Probe struct {
 	// OhneTeilstand nimmt die Probe davon aus, nach dem Anderthalbfachen der Latenz und einem Frame
 	// beim Abschließen und Abbrechen Ausgaben zu liefern.
 	OhneTeilstand bool
+	// OhneMessung nimmt die Probe davon aus, je Kanal mindestens eine Messung zu liefern. Das gilt für
+	// Module, die im Testsignal mit Beträgen bis 1 nichts finden.
+	OhneMessung bool
 }
 
 // Pruefe meldet jeden Befund als Testfehler.
@@ -66,11 +72,13 @@ type pruefer struct {
 	plan      modul.Plan
 	operation string
 	befunde   []string
+	// gemeldet zählt die Befunde der laufenden Operation, auch die nicht aufgeführten.
+	gemeldet int
 }
 
 // fall führt eine Prüfung aus. Ein Abbruch des Moduls ist ein Befund.
 func (p *pruefer) fall(operation string, pruefung func()) {
-	p.operation = operation
+	p.operation, p.gemeldet = operation, 0
 
 	defer func() {
 		if grund := recover(); grund != nil {
@@ -81,8 +89,27 @@ func (p *pruefer) fall(operation string, pruefung func()) {
 	pruefung()
 }
 
+// melde hält Zahl und Länge der Befunde je Operation begrenzt. Ein Modul, das an jedem Frame einen
+// Fehler macht, füllt damit nicht den Speicher.
 func (p *pruefer) melde(form string, werte ...any) {
-	p.befunde = append(p.befunde, p.operation+": "+fmt.Sprintf(form, werte...))
+	const (
+		meiste   = 20
+		laengste = 1000
+	)
+
+	p.gemeldet++
+
+	switch {
+	case p.gemeldet == meiste+1:
+		p.befunde = append(p.befunde, p.operation+": weitere Befunde sind nicht aufgeführt")
+	case p.gemeldet <= meiste:
+		befund := p.operation + ": " + fmt.Sprintf(form, werte...)
+		if len(befund) > laengste {
+			befund = strings.ToValidUTF8(befund[:laengste], "") + " … (gekürzt)"
+		}
+
+		p.befunde = append(p.befunde, befund)
+	}
 }
 
 func (p *pruefer) gleich(was string, soll, ist any) {

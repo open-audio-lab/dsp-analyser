@@ -10,9 +10,9 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/umwandlung"
 )
 
-// durchgaenge meldet jeden Nulldurchgang nach oben im ersten Kanal. Zahl und Ort der Messungen hängen
+// durchgaenge meldet jeden Durchgang durch die Schwelle nach oben im ersten Kanal. Zahl und Ort der Messungen hängen
 // vom Signal ab, die Kennungen zählen über eine Lücke hinweg fort, einen Teilstand gibt es nicht.
-type durchgaenge struct{}
+type durchgaenge struct{ schwelle float64 }
 
 func (durchgaenge) Profil() modul.Profil {
 	p := zaehler{}.Profil()
@@ -27,17 +27,20 @@ func (d durchgaenge) Planen(eingang modul.Eingang, werte map[string]float64) (mo
 		return nil, err
 	}
 
-	return durchgangsplan(eingang), nil
+	return durchgangsplan{eingang, d.schwelle}, nil
 }
 
-type durchgangsplan modul.Eingang
+type durchgangsplan struct {
+	eingang  modul.Eingang
+	schwelle float64
+}
 
 func (p durchgangsplan) Angaben() modul.Angaben {
-	return modul.Angaben{Eingang: modul.Eingang(p), Werte: map[string]float64{}, Latenz: 1}
+	return modul.Angaben{Eingang: p.eingang, Werte: map[string]float64{}, Latenz: 1}
 }
 
 func (p durchgangsplan) Starten(ort audio.Ort) (modul.Instanz, error) {
-	l := &durchgangslauf{eingang: modul.Eingang(p)}
+	l := &durchgangslauf{eingang: p.eingang, schwelle: p.schwelle}
 	if err := l.Zuruecksetzen(ort); err != nil {
 		return nil, err
 	}
@@ -46,10 +49,11 @@ func (p durchgangsplan) Starten(ort audio.Ort) (modul.Instanz, error) {
 }
 
 type durchgangslauf struct {
-	eingang modul.Eingang
-	verlauf modul.Verlauf
-	vorher  float64
-	nummer  int
+	eingang  modul.Eingang
+	verlauf  modul.Verlauf
+	schwelle float64
+	vorher   float64
+	nummer   int
 }
 
 func (l *durchgangslauf) ausgabe(art modul.Art, start, ende int64, werte ...modul.Messwert) modul.Ausgabe {
@@ -69,7 +73,7 @@ func (l *durchgangslauf) Verarbeiten(block *audio.Block, ab int) (modul.Fortschr
 	var ausgaben []modul.Ausgabe
 
 	for i, wert := range umwandlung.Anhaengen(nil, block, 0, ab, ab+frames) {
-		if l.vorher < 0 && wert >= 0 {
+		if l.vorher < l.schwelle && wert >= l.schwelle {
 			ort := l.verlauf.Position() + int64(i)
 			position := modul.Gueltig("position", "frames", float64(ort))
 			ausgaben = append(ausgaben, l.ausgabe(modul.ArtMessung, ort, ort+1, position))
@@ -122,4 +126,32 @@ func TestDurchgaenge(t *testing.T) {
 	p := probe()
 	p.OhneTeilstand = true
 	vertrag.Pruefe(t, durchgaenge{}, p)
+}
+
+// TestOhneFund belegt, dass der Vertrag ein Modul zulässt, das im Testsignal nichts findet. Ohne die
+// Ausnahme meldet er die fehlenden Messungen.
+func TestOhneFund(t *testing.T) {
+	p := probe()
+	p.OhneTeilstand = true
+
+	if befunde := vertrag.Befunde(durchgaenge{schwelle: 2}, p); len(befunde) != 2 {
+		t.Errorf("Soll je Kanal einen Befund, Ist %q", befunde)
+	}
+
+	p.OhneMessung = true
+	vertrag.Pruefe(t, durchgaenge{schwelle: 2}, p)
+}
+
+// TestBefundeBegrenzt hält Zahl und Länge der Befunde bei einem Fehler an jedem Frame.
+func TestBefundeBegrenzt(t *testing.T) {
+	befunde := vertrag.Befunde(zaehler{"misst zu spät"}, probe())
+	if len(befunde) > 9*21 {
+		t.Errorf("%d Befunde", len(befunde))
+	}
+
+	for _, befund := range befunde {
+		if len(befund) > 1100 {
+			t.Errorf("Befund mit %d Bytes", len(befund))
+		}
+	}
 }

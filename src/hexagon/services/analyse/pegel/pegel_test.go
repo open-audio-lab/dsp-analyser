@@ -66,6 +66,15 @@ func speise(t *testing.T, instanz modul.Instanz, start int64, signal [][]float64
 	return ausgaben
 }
 
+func neuerBlock(start int64, signal [][]float64) (*audio.Block, error) {
+	kopf := audio.Kopf{Ort: ort(start), Quelle: audio.Zeitbezug{Quellrate: rate}}
+	for i := range signal {
+		kopf.Kanaele = append(kopf.Kanaele, fmt.Sprint(i))
+	}
+
+	return umwandlung.NeuerBlock(kopf, signal)
+}
+
 // uebergib reicht Blöcke der genannten Längen ab der Position start weiter. Es darf in einer eigenen
 // Goroutine laufen.
 func uebergib(instanz modul.Instanz, start int64, signal [][]float64, laengen ...int) ([]modul.Ausgabe, error) {
@@ -73,15 +82,12 @@ func uebergib(instanz modul.Instanz, start int64, signal [][]float64, laengen ..
 
 	von := 0
 	for _, laenge := range laengen {
-		kopf := audio.Kopf{Ort: ort(start + int64(von)), Quelle: audio.Zeitbezug{Quellrate: rate}}
-
 		var teile [][]float64
-		for i, kanal := range signal {
-			kopf.Kanaele = append(kopf.Kanaele, fmt.Sprint(i))
+		for _, kanal := range signal {
 			teile = append(teile, kanal[von:von+laenge])
 		}
 
-		block, err := umwandlung.NeuerBlock(kopf, teile)
+		block, err := neuerBlock(start+int64(von), teile)
 		if err != nil {
 			return nil, err
 		}
@@ -305,6 +311,63 @@ func TestRestfenster(t *testing.T) {
 				fenster(6, 7, 1, 0, 0, fall.vorbehalt),
 			}, append(ist, rest...))
 		})
+	}
+}
+
+// TestBedarf hält die Frames bis zur nächsten Messung, auch in der Pause zwischen zwei Fenstern.
+func TestBedarf(t *testing.T) {
+	for name, fall := range map[string]struct {
+		fenster, hop, frames int
+		verbraucht           int
+		bedarf               int64
+	}{
+		"Fenster offen":   {8, 3, 5, 5, 3},
+		"Fenster fertig":  {8, 3, 9, 8, 3},
+		"vor der Pause":   {5, 9, 7, 5, 9},
+		"ohne Überlappen": {4, 4, 4, 4, 4},
+	} {
+		t.Run(name, func(t *testing.T) {
+			block, err := neuerBlock(0, [][]float64{make([]float64, fall.frames)})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			f, err := starte(t, 1, werte(fall.fenster, fall.hop)).Verarbeiten(block, 0)
+			if err != nil || f.Verbraucht != fall.verbraucht || f.Bedarf != (modul.Bedarf{Frames: fall.bedarf}) {
+				t.Errorf("Soll %d und %d, Ist %+v, Fehler %v", fall.verbraucht, fall.bedarf, f, err)
+			}
+		})
+	}
+}
+
+// TestPufferWaechstNicht belegt die Angabe zum Speicher: Nach dem Start fordert ein Lauf bis kurz vor
+// der ersten Messung keinen Speicher mehr an.
+func TestPufferWaechstNicht(t *testing.T) {
+	plan, err := pegel.Modul{}.Planen(modul.Eingang{Rate: rate, Kanaele: 1}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	block, err := neuerBlock(0, [][]float64{make([]float64, 1023)})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	laeufe := func(verarbeiten bool) float64 {
+		return testing.AllocsPerRun(20, func() {
+			instanz, err := plan.Starten(ort(0))
+			if err == nil && verarbeiten {
+				_, err = instanz.Verarbeiten(block, 0)
+			}
+
+			if err != nil {
+				t.Error(err)
+			}
+		})
+	}
+
+	if start, lauf := laeufe(false), laeufe(true); lauf != start {
+		t.Errorf("Anforderungen: Start %v, mit Verarbeiten %v", start, lauf)
 	}
 }
 

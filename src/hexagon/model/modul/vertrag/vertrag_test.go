@@ -168,7 +168,11 @@ func (l *lauf) stand(vorbehalt string) modul.Ausgabe {
 }
 
 func (l *lauf) Luecke(luecke audio.Luecke) ([]modul.Ausgabe, error) {
-	if ort := luecke.Ort(); l.fehler == "nimmt fremde Lücke" && ort.Abschnitt == "1" {
+	ort := luecke.Ort()
+	if l.fehler == "Lücke woanders" && ort.Abschnitt == "1" ||
+		l.fehler == "Lücke in fremdem Strom" && ort.Strom == "fremd" ||
+		l.fehler == "Lücke mit fremder Rate" && ort.Rate != l.eingang.Rate ||
+		l.fehler == "Lücke zu früh" && ort.Start < l.verlauf.Position() {
 		return nil, nil
 	}
 
@@ -213,7 +217,8 @@ func (l *lauf) Abschliessen() ([]modul.Ausgabe, error) {
 }
 
 func (l *lauf) Abbrechen(grund string, position int64) ([]modul.Ausgabe, error) {
-	if l.fehler == "bricht überall ab" {
+	if l.fehler == "bricht zu spät ab" && position > l.verlauf.Position() ||
+		l.fehler == "bricht zu früh ab" && position < l.verlauf.Position() {
 		position = l.verlauf.Position()
 	}
 
@@ -284,7 +289,8 @@ func TestVerstoesse(t *testing.T) {
 		"Abschluss vorläufig":    "Abschließen: Abschluss mit Vorbehalt",
 		"Intervall zu lang":      "Abschließen: Intervall liegt nicht",
 		"Abbruch ohne Vorbehalt": "Abbrechen: Teilstand ohne Grund",
-		"bricht überall ab":      "Abbrechen: Abbruch an falscher Position",
+		"bricht zu spät ab":      "Abbrechen: Abbruch hinter der Position",
+		"bricht zu früh ab":      "Abbrechen: Abbruch vor der Position",
 		"Rest nach Reset":        "Zurücksetzen: ",
 		"Vorgabe außerhalb":      "Profil: Vorgabe außerhalb",
 		"nimmt frühere Frames":   "Verarbeiten: Frame doppelt",
@@ -293,7 +299,10 @@ func TestVerstoesse(t *testing.T) {
 		"misst zu spät":          "Verarbeiten: Messung kommt später",
 		"Kanal fehlt":            "Verarbeiten: Kanal 1 ohne Messung",
 		"wiederholt Kennung":     "Lücke: Ereigniskennung",
-		"nimmt fremde Lücke":     "Lücke: Lücke in anderem Abschnitt",
+		"Lücke woanders":         "Lücke: anderer Abschnitt",
+		"Lücke in fremdem Strom": "Lücke: anderer Strom",
+		"Lücke mit fremder Rate": "Lücke: andere Rate",
+		"Lücke zu früh":          "Lücke: vor der Position",
 		"Abschluss ohne Rest":    "Abschließen: kein Teilstand",
 		"Abbruch ohne Teilstand": "Abbrechen: kein Teilstand",
 		"Reset verliert Lauf":    "Zurücksetzen: Lauf nach abgelehntem",

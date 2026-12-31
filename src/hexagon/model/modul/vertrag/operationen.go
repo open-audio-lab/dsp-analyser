@@ -4,7 +4,6 @@ import (
 	"errors"
 	"maps"
 	"math"
-	"slices"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -31,9 +30,10 @@ func (p *pruefer) frisch(start, ende int64, s signal) []modul.Ausgabe {
 // ohneKennung liefert die Ausgaben ohne Ereigniskennung. Module vergeben sie frei, auch fortlaufend
 // über eine Lücke hinweg.
 func ohneKennung(ausgaben []modul.Ausgabe) []modul.Ausgabe {
-	kopie := slices.Clone(ausgaben)
-	for i := range kopie {
-		kopie[i].Ereignis = ""
+	kopie := make([]modul.Ausgabe, len(ausgaben))
+	for i, a := range ausgaben {
+		a.Ereignis = ""
+		kopie[i] = a
 	}
 
 	return kopie
@@ -49,8 +49,13 @@ func intervalle(ausgaben []modul.Ausgabe, versatz int64) []modul.Ausgabe {
 	return kopie
 }
 
-// messungen verlangt Messungen für jeden Kanal oder für alle gemeinsam.
+// messungen verlangt Messungen für jeden Kanal oder für alle gemeinsam, sofern die Probe keine
+// Ausnahme nennt.
 func (p *pruefer) messungen(ausgaben []modul.Ausgabe) {
+	if p.probe.OhneMessung {
+		return
+	}
+
 	gemessen := map[int]bool{}
 
 	for _, a := range ausgaben {
@@ -262,20 +267,22 @@ func (p *pruefer) falscheBloecke(t *treiber) {
 
 	versuch("andere Kanalzahl", ort, andere, 0)
 
-	fremd := ort
-	fremd.Abschnitt = "1"
-	versuch("anderer Abschnitt", fremd, kanaele, 0)
+	for was, fremd := range fremdeOrte(ort) {
+		versuch(was, fremd, kanaele, 0)
+	}
+}
 
-	fremd = ort
-	fremd.Strom = "fremd"
-	versuch("anderer Strom", fremd, kanaele, 0)
+// fremdeOrte liefert gültige Orte an derselben Position, die nicht zum Lauf gehören.
+func fremdeOrte(ort audio.Ort) map[string]audio.Ort {
+	abschnitt, strom, rate := ort, ort, ort
+	abschnitt.Abschnitt = "1"
+	strom.Strom = "fremd"
 
-	fremd = ort
-	if fremd.Rate++; fremd.Rate > audio.GroessteRate {
-		fremd.Rate = audio.KleinsteRate
+	if rate.Rate++; rate.Rate > audio.GroessteRate {
+		rate.Rate = audio.KleinsteRate
 	}
 
-	versuch("andere Rate", fremd, kanaele, 0)
+	return map[string]audio.Ort{"anderer Abschnitt": abschnitt, "anderer Strom": strom, "andere Rate": rate}
 }
 
 func neueLuecke(ort audio.Ort) audio.Luecke {
@@ -292,15 +299,16 @@ func (p *pruefer) luecke() {
 	ende := beginn + dauerLuecke
 	t := p.starte(0, signalB).bis(beginn, 7)
 
-	_, err := t.instanz.Luecke(neueLuecke(p.ort(beginn + 1)))
-	p.eingabefehler("Lücke an falscher Position", err)
+	falsch := fremdeOrte(p.ort(beginn))
+	falsch["vor der Position"] = p.ort(beginn - 1)
+	falsch["hinter der Position"] = p.ort(beginn + 1)
 
-	fremd := p.ort(beginn)
-	fremd.Abschnitt = "1"
-	_, err = t.instanz.Luecke(neueLuecke(fremd))
-	p.eingabefehler("Lücke in anderem Abschnitt", err)
+	for was, ort := range falsch {
+		_, err := t.instanz.Luecke(neueLuecke(ort))
+		p.eingabefehler(was, err)
+	}
 
-	_, err = t.instanz.Luecke(audio.Luecke{})
+	_, err :=t.instanz.Luecke(audio.Luecke{})
 	p.eingabefehler("Lücke ohne Inhalt", err)
 
 	ausgaben, err := t.instanz.Luecke(neueLuecke(p.ort(beginn)))
@@ -375,8 +383,11 @@ func (p *pruefer) abbrechen() {
 	_, err := t.instanz.Abbrechen("", t.position)
 	p.eingabefehler("Abbruch ohne Grund", err)
 
+	_, err = t.instanz.Abbrechen(grundAbbruch, t.position-1)
+	p.eingabefehler("Abbruch vor der Position", err)
+
 	_, err = t.instanz.Abbrechen(grundAbbruch, t.position+1)
-	p.eingabefehler("Abbruch an falscher Position", err)
+	p.eingabefehler("Abbruch hinter der Position", err)
 
 	ausgaben, err := t.instanz.Abbrechen(grundAbbruch, t.position)
 	p.keinFehler("gültiger Abbruch", err)
