@@ -673,7 +673,15 @@ func TestBetriebsmeldung(t *testing.T) {
 		})
 	}()
 
-	ziel, err := netip.ParseAddrPort(strings.TrimSuffix(strings.TrimPrefix(<-bereit, "http://"), "/"))
+	var adresse string
+
+	select {
+	case adresse = <-bereit:
+	case err := <-ende:
+		t.Fatalf("Zugang endet vor der Bereitschaft: %v", err)
+	}
+
+	ziel, err := netip.ParseAddrPort(strings.TrimSuffix(strings.TrimPrefix(adresse, "http://"), "/"))
 	if err != nil {
 		t.Fatal(err)
 	}
