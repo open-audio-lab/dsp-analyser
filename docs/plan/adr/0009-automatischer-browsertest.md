@@ -64,11 +64,11 @@ Der Lauf ersetzt weder die Prüfung mit einem Screenreader noch die Abnahme nach
 | Option | Pro | Contra |
 |---|---|---|
 | A — Weiter von Hand | kein weiteres Werkzeug | jede Änderung verlangt zwei Läufe, ein vergessener Lauf fällt nicht auf |
-| B — Playwright | Testläufer, Wartelogik und Fehleraufzeichnung sind enthalten, Zugriff auf den Baum für Hilfstechnik | braucht ein eigenes, verändertes Firefox. Sein Download prüft in Version 1.66.1 keine Prüfsumme |
+| B — Playwright | Testläufer, Wartelogik und Fehleraufzeichnung sind enthalten, Zugriff auf den Baum für Hilfstechnik | der dokumentierte Weg verwendet ein eigenes, verändertes Firefox. Der Kanal `moz-firefox` startet in Version 1.66.1 ein unverändertes, ist aber nicht dokumentiert. Der eigene Download vergleicht nur die Größe, die Archive wären wie bei F selbst zu holen |
 | C — Selenium mit ChromeDriver und geckodriver | standardisiertes Protokoll, unveränderte Browser | zwei Treiber sind zusätzlich zu pinnen und müssen zum Browser passen |
 | D — Eigener kleiner WebDriver-Client | kein fremdes Paket | dieselben Treiber wie bei C, Warten, Eingaben und Fehlerausgabe sind selbst zu schreiben und zu pflegen |
 | E — Browsermodus von Vitest | gleiche Testsprache wie die Komponententests | prüft Komponenten auf einer Testseite, nicht das ausgelieferte Programm. Braucht für echte Browser selbst B oder WebdriverIO |
-| **F — Puppeteer** | eine Schnittstelle für beide unveränderten Browser, keine Treiber | kein eigener Testläufer. In Firefox fehlen der Baum für Hilfstechnik und einzelne Funktionen |
+| **F — Puppeteer** | eine Schnittstelle für beide unveränderten Browser, für Firefox dokumentiert, keine Treiber | kein eigener Testläufer. In Firefox fehlen der Baum für Hilfstechnik und einzelne Funktionen |
 
 Option C ist die Rückfallstufe. Die Archive der Browser und die Fallliste bleiben dabei verwendbar.
 
@@ -99,7 +99,7 @@ Option C ist die Rückfallstufe. Die Archive der Browser und die Fallliste bleib
 ## Re-Evaluierungs-Trigger
 
 - Ein Fall aus den Bedienproben lässt sich mit Puppeteer in Firefox nicht prüfen.
-- Playwright steuert ein unverändertes Firefox.
+- Playwright dokumentiert die Steuerung eines unveränderten Firefox.
 - Google oder Mozilla stellt die Archive für Linux amd64 ein.
 - Der Browsertest dauert länger als alle übrigen Gates zusammen.
 
