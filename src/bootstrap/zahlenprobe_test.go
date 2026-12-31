@@ -23,20 +23,30 @@ func TestZahlenformatGegenproben(t *testing.T) {
 	grund := map[string]string{
 		// Den Aufbau von Core braucht diese Probe nicht.
 		"src/bootstrap/core/core.go": "package core\n\nfunc F() {}\n",
-		modell:                       "package model\n\ntype P struct{ W []float32 }\n",
-		"src/hexagon/model/audio/b.go": "package audio\n\ntype Block struct{ s [][]float32 }\n\n" +
+		modell:                       "package model\n\ntype P struct{ W []float64 }\n",
+		"src/hexagon/model/audio/b.go": "package audio\n\ntype Block struct{ s Puffer }\n\ntype Puffer [][]float32\n\n" +
+			"type Kopf struct{}\n\nfunc NeuerBlock(k Kopf, s [][]float32) (*Block, error) { return &Block{s}, nil }\n\n" +
 			"func (b *Block) Kanal(i int) []float32 { return b.s[i] }\n",
 		"src/hexagon/model/umwandlung/u.go": "package umwandlung\n\n" + audio + "\n\n" +
-			"func Lesen(z []float64, b *audio.Block) []float64 {\n" +
-			"for _, w := range b.Kanal(0) {\nz = append(z, float64(w))\n}\nreturn z\n}\n\n" +
-			"func Schreiben(b *audio.Block, w []float64) {\nfor i := range w {\nb.Kanal(0)[i] = float32(w[i])\n}\n}\n",
+			"func Anhaengen(ziel []float64, block *audio.Block, kanal int) []float64 {\n" +
+			"for _, w := range block.Kanal(kanal) {\nziel = append(ziel, float64(w))\n}\nreturn ziel\n}\n\n" +
+			"func Schreiben(block *audio.Block, kanal int, werte []float64) error {\n" +
+			"for i := range werte {\nblock.Kanal(kanal)[i] = float32(werte[i])\n}\nreturn nil\n}\n\n" +
+			"func NeuerBlock(kopf audio.Kopf, werte [][]float64) (*audio.Block, error) {\n" +
+			"return audio.NeuerBlock(kopf, make([][]float32, len(werte)))\n}\n",
+		"src/hexagon/ports/driven/e.go": "package driven\n\n" + audio + "\n\ntype E struct{ B *audio.Block }\n",
 	}
 
 	for name, fall := range map[string]struct{ pfad, text, soll string }{
 		"nur Block und Umwandlung": {},
 		"Dienst über die Umwandlung": {dienst, audio + "\n" + umwandlung + "\nimport \"slices\"\n\ntype T struct{ zustand []float64 }\n\n" +
-			"func (t *T) F(b *audio.Block) {\nt.zustand = umwandlung.Lesen(t.zustand, b)\n" +
-			"t.zustand[0] = slices.Max(t.zustand) * 0.5\numwandlung.Schreiben(b, t.zustand)\n}", ""},
+			"func (t *T) F(b *audio.Block) error {\nt.zustand = umwandlung.Anhaengen(t.zustand, b, 0)\n" +
+			"t.zustand[0] = slices.Max(t.zustand) * 0.5\nreturn umwandlung.Schreiben(b, 0, t.zustand)\n}", ""},
+		"Dienst legt Block an": {dienst, audio + "\n" + umwandlung + "\n\nfunc F(k audio.Kopf, w [][]float64) (*audio.Block, error) {\n" +
+			"return umwandlung.NeuerBlock(k, w)\n}", ""},
+		"Port mit Block oder Lücke": {port, audio + "\n\ntype O struct {\nB *audio.Block\nL int\n}\n\ntype P interface{ Lies() (O, error) }", ""},
+		"Feld mit Iterator":         {dienst, "import \"iter\"\n" + audio + "\n\ntype T struct{ f iter.Seq[*audio.Block] }", ""},
+		"Typparameter eng":          {modell, "import \"cmp\"\n\nfunc F[Z interface{ cmp.Ordered; ~float64 }](a Z) Z { return a + a }", ""},
 		"Vergleich im Modell":    {modell, "func F(a float32) bool { return a > 0 }", ""},
 		"float64 aus Float32":    {modell, "func F(a float32) float64 { return float64(a) * 2 }", ""},
 		"Block in der Steuerung": {steuerung, audio + "\n\ntype T struct{ b []*audio.Block }", ""},
@@ -63,9 +73,24 @@ func TestZahlenformatGegenproben(t *testing.T) {
 		"im Port":              {port, "func F(a float32) float32 { return a + a }", "rechnet in float32"},
 		"neben der Umwandlung": {neben, "func F(a float64) float32 { return float32(a) }", "wandelt in float32 um"},
 		"Umwandlung mit freiem Ziel": {wandler, "func Runden(a float64) float32 { return float32(a) }",
-			"Umwandlung bietet Runden in Float32 an"},
-		"Umwandlung mit freiem Puffer": {wandler, "type P struct{ W []float32 }", "Umwandlung bietet P in Float32 an"},
+			"Umwandlung bietet Runden als"},
+		"Umwandlung mit freiem Puffer": {wandler, "type P struct{ W []float32 }", "Umwandlung bietet P als"},
+		"Umwandlung generisches Ziel":  {wandler, "func Runden[S ~[]float32](ziel S, werte []float64) {}", "Umwandlung bietet Runden als"},
+		"Umwandlung mit any":           {wandler, "func Runden(a float64) any { return float32(a) }", "Umwandlung bietet Runden als"},
 		"nur arm64":                    {"src/hexagon/model/m_arm64.go", "func G(a float32) float32 { return a * a }", "rechnet in float32"},
+		"lokaler Alias": {modell, "func F[Z float32 | float64](a, b Z) Z {\ntype s = Z\nvar x s = a\nreturn x * s(b)\n}",
+			"wandelt in"},
+		"Assembler": {"src/hexagon/model/m.s", "", "src/hexagon/model enthält Assembler"},
+		"CGO": {"src/hexagon/model/c.go", "import \"C\"\n\nfunc G(a, b float32) float32 { return float32(C.float(a) * C.float(b)) }",
+			"src/hexagon/model/c.go wird in keinem Lauf geprüft"},
+		"unter testdata":      {"src/hexagon/testdata/x/x.go", "func G(a float32) float32 { return a * a }", "x.go wird in keinem Lauf geprüft"},
+		"nur Windows":         {"src/hexagon/model/m_windows.go", "func G(a float32) float32 { return a * a }", "m_windows.go wird in keinem Lauf geprüft"},
+		"Verlauf im Modell":   {modell, "type V struct{ w []float32 }", "w speichert Float32"},
+		"Variable im Modell":  {modell, "var V []float32", "V speichert Float32"},
+		"Verlauf im Port":     {port, "type V struct{ W []float32 }", "W speichert Float32"},
+		"Block im Modell":     {modell, audio + "\n\ntype V struct{ b *audio.Block }", "b speichert einen Block"},
+		"Block aus dem Port":  {dienst, "import \"example.org/probe/src/hexagon/ports/driven\"\n\ntype T struct{ e driven.E }", "e speichert einen Block"},
+		"Block als Parameter": {dienst, audio + "\n\ntype E[B interface{ *audio.Block }] struct{ alt B }", "alt speichert einen Block"},
 
 		"Filterzustand aus Block": {dienst, audio + "\n\nfunc F(b *audio.Block) {\nz := b.Kanal(0)[0]\n_ = z\n}", "z enthält Float32"},
 		"Echo mit Verlauf":        {dienst, "type Echo struct{ verlauf []float32 }", "verlauf enthält Float32"},
@@ -73,7 +98,7 @@ func TestZahlenformatGegenproben(t *testing.T) {
 		"Ring mit Typargument":    {dienst, "type Ring[T any] struct{ w []T }\n\ntype E struct{ r Ring[float32] }", "r enthält Float32"},
 		"generische Funktion": {dienst, audio + "\n\nfunc H[T any](w T) T { return w }\n\nfunc F(b *audio.Block) {\n_ = H(b.Kanal(0))\n}",
 			"H mit Typargument"},
-		"Puffer aus dem Modell": {dienst, "import \"example.org/probe/src/hexagon/model\"\n\ntype E struct{ p model.P }", "p enthält Float32"},
+		"Puffer aus dem Modell": {dienst, audio + "\n\ntype E struct{ p audio.Puffer }", "p enthält Float32"},
 		"Kanal von Samples":     {dienst, "type E struct{ k map[int]chan float32 }", "k enthält Float32"},
 		"Block im Feld":         {dienst, audio + "\n\ntype E struct{ alt map[int]*audio.Block }", "alt speichert einen Block"},
 		"Block eingebettet":     {dienst, audio + "\n\ntype E struct{ *audio.Block }", "Block speichert einen Block"},
@@ -97,13 +122,7 @@ func TestZahlenformatGegenproben(t *testing.T) {
 			wurzel := t.TempDir()
 			schreibeProbe(t, wurzel, dateien)
 
-			var befunde []string
-
-			for _, arch := range []string{"amd64", "arm64"} {
-				l := lauf{arch, "0"}
-				graph := importgraph(t, wurzel, l, "./src/hexagon/...")
-				befunde = append(befunde, neuePruefung(probenmodul, l).typbefunde(graph, zahlenregeln(probenmodul))...)
-			}
+			befunde := kernbefunde(t, wurzel, probenmodul, []lauf{{"amd64", "0"}, {"arm64", "0"}})
 
 			if fall.soll == "" && len(befunde) > 0 {
 				t.Errorf("unerwartete Befunde: %q", befunde)

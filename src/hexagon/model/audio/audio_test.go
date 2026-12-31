@@ -70,6 +70,10 @@ func TestNeuerBlockZulaessig(t *testing.T) {
 
 func TestNeuerBlockAbgelehnt(t *testing.T) {
 	ohne := func(*audio.Kopf) {}
+	rest := func(wert float64) func(*audio.Kopf) {
+		return func(k *audio.Kopf) { k.Quelle.Laufzeitrest = wert }
+	}
+	speicher := make([]float32, 9)
 
 	for name, fall := range map[string]struct {
 		aendere func(*audio.Kopf)
@@ -92,6 +96,12 @@ func TestNeuerBlockAbgelehnt(t *testing.T) {
 		"Ursprung negativ":       {func(k *audio.Kopf) { k.Quelle.Ursprung = -1 }, puffer(2, 4), "Ursprung -1"},
 		"Laufzeit negativ":       {func(k *audio.Kopf) { k.Quelle.Laufzeit = -1 }, puffer(2, 4), "Laufzeit -1"},
 		"Laufzeit zu groß":       {func(k *audio.Kopf) { k.Quelle.Laufzeit = math.MaxInt64 }, puffer(2, 4), "Laufzeit 9223372036854775807"},
+		"Laufzeitrest negativ":   {rest(-0.1), puffer(2, 4), "Laufzeitrest -0.1"},
+		"Laufzeitrest eins":      {rest(1), puffer(2, 4), "Laufzeitrest 1"},
+		"Laufzeitrest NaN":       {rest(math.NaN()), puffer(2, 4), "Laufzeitrest NaN"},
+		"derselbe Puffer":        {ohne, [][]float32{speicher[:4], speicher[:4]}, "Kanal 0 und 1 teilen"},
+		"Puffer überlappt":       {ohne, [][]float32{speicher[:5], speicher[4:]}, "Kanal 0 und 1 teilen"},
+		"überlappt rückwärts":    {ohne, [][]float32{speicher[4:], speicher[:5]}, "Kanal 0 und 1 teilen"},
 		"Start negativ":          {func(k *audio.Kopf) { k.Start = -1 }, puffer(2, 4), "Position -1"},
 		"Ende hinter der Grenze": {func(k *audio.Kopf) { k.Start = 1<<56 - 3 }, puffer(2, 4), "Position"},
 		"Start läuft über":       {func(k *audio.Kopf) { k.Start = math.MaxInt64 }, puffer(2, 4), "Position"},
@@ -152,6 +162,21 @@ func TestBlockBleibtUnveraendert(t *testing.T) {
 	}
 }
 
+// TestAngrenzendePuffer legt beide Kanäle ohne Abstand in denselben Speicher.
+func TestAngrenzendePuffer(t *testing.T) {
+	speicher := make([]float32, 8)
+	if _, err := audio.NeuerBlock(kopf(), [][]float32{speicher[:4], speicher[4:]}); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestNullwertOhneInhalt(t *testing.T) {
+	b := new(audio.Block)
+	if b.Frames() != 0 || b.Kanaele() != 0 {
+		t.Errorf("Ist %d Kanäle mit %d Frames", b.Kanaele(), b.Frames())
+	}
+}
+
 func TestQuellframe(t *testing.T) {
 	for name, fall := range map[string]struct {
 		z      audio.Zeitbezug
@@ -170,6 +195,11 @@ func TestQuellframe(t *testing.T) {
 		"größte Werte":           {audio.Zeitbezug{Ursprung: 1 << 56, Quellrate: 192_000}, 1 << 56, 8_000, 25 << 56, 0},
 		"größte Laufzeit":        {audio.Zeitbezug{Quellrate: 192_000, Laufzeit: 1 << 56}, 0, 8_000, -24 << 56, 0},
 		"lange Aufnahme, 44 kHz": {audio.Zeitbezug{Quellrate: 44_100}, 1<<40 + 1, 48_000, 1010176308020, 0.11875},
+		"Laufzeit 3,25":          {audio.Zeitbezug{Quellrate: 48_000, Laufzeit: 3, Laufzeitrest: 0.25}, 5, 48_000, 1, 0.75},
+		"Rest, halbe Rate":       {audio.Zeitbezug{Quellrate: 24_000, Laufzeitrest: 0.5}, 3, 48_000, 1, 0.25},
+		"Rest, größte Raten":     {audio.Zeitbezug{Quellrate: 192_000, Laufzeitrest: 0.75}, 0, 8_000, -18, 0},
+		"Rest vor dem Ursprung":  {audio.Zeitbezug{Quellrate: 48_000, Laufzeit: 3, Laufzeitrest: 0.25}, 3, 48_000, -1, 0.75},
+		"kleinster Rest":         {audio.Zeitbezug{Quellrate: 48_000, Laufzeitrest: 1e-30}, 7, 48_000, 7, 0},
 	} {
 		t.Run(name, func(t *testing.T) {
 			ganz, anteil := fall.z.Quellframe(fall.frame, fall.rate)

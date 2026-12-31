@@ -1,5 +1,6 @@
-// Package audio enthält den Audioblock und die Lücke nach SPEC-002 (ARC-001). Beide entstehen nur
-// über eine Prüfung, eine Ablehnung ist ein Eingabefehler.
+// Package audio enthält den Audioblock und die Lücke nach SPEC-002 (ARC-001). NeuerBlock und
+// NeueLuecke prüfen ihre Angaben, eine Ablehnung ist ein Eingabefehler. Die Nullwerte beider Typen
+// sind ungeprüft und stehen für keinen Inhalt.
 package audio
 
 import (
@@ -55,7 +56,8 @@ type Block struct {
 }
 
 // NeuerBlock prüft Kopf und Samples. Der Block verwendet die übergebenen Puffer ohne Kopie, der
-// Erzeuger ändert sie bis zur Rückgabe des Blocks nicht.
+// Erzeuger ändert sie bis zur Rückgabe des Blocks nicht. Puffer, die sich überlappen, lehnt die
+// Funktion ab, damit ein geschriebener Kanal keinen anderen ändert.
 func NeuerBlock(kopf Kopf, samples [][]float32) (*Block, error) {
 	if len(samples) != len(kopf.Kanaele) {
 		return nil, ungueltig("%d Puffer passen nicht zu %d Kanalbezeichnungen", len(samples), len(kopf.Kanaele))
@@ -74,6 +76,12 @@ func NeuerBlock(kopf Kopf, samples [][]float32) (*Block, error) {
 		if len(puffer) != frames {
 			return nil, ungueltig("Kanal %d hat %d statt %d Frames", i, len(puffer), frames)
 		}
+
+		for k, frueher := range samples[:i] {
+			if ueberlappen(frueher, puffer) {
+				return nil, ungueltig("Kanal %d und %d teilen sich einen Puffer", k, i)
+			}
+		}
 	}
 
 	for i, puffer := range samples {
@@ -89,6 +97,18 @@ func NeuerBlock(kopf Kopf, samples [][]float32) (*Block, error) {
 	return &Block{kopf, slices.Clone(samples)}, nil
 }
 
+// ueberlappen vergleicht zwei gleich lange Puffer mit mindestens einem Frame. Überlappen sie sich,
+// liegt der Anfang des einen im anderen.
+func ueberlappen(a, b []float32) bool {
+	for i := range a {
+		if &a[i] == &b[0] || &b[i] == &a[0] {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Kopf liefert die Angaben des Blocks. Änderungen am Ergebnis wirken nicht auf den Block.
 func (b *Block) Kopf() Kopf {
 	k := b.kopf
@@ -101,10 +121,16 @@ func (b *Block) Kopf() Kopf {
 func (b *Block) Kanaele() int { return len(b.samples) }
 
 // Frames liefert die gültige Länge je Kanal.
-func (b *Block) Frames() int { return len(b.samples[0]) }
+func (b *Block) Frames() int {
+	if len(b.samples) == 0 {
+		return 0
+	}
+
+	return len(b.samples[0])
+}
 
 // Kanal liefert den Puffer eines Kanals ohne Kopie. Werte schreibt nur das Paket umwandlung hinein,
-// weil es sie prüft.
+// weil es sie prüft. Ein Index außerhalb von 0 bis Kanaele()−1 bricht ab wie bei einem Slice.
 func (b *Block) Kanal(index int) []float32 { return slices.Clip(b.samples[index]) }
 
 // Luecke steht für fehlende Frames mit bekannter Dauer in der Zeitbasis des Abschnitts.

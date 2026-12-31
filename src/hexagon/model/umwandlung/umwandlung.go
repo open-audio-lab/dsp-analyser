@@ -1,5 +1,7 @@
 // Package umwandlung überträgt Samples zwischen Float32 im Audioblock und float64 im Kern (ADR-0003).
-// Gerundet wird einmal, beim Schreiben in den Block.
+// Gerundet wird einmal, beim Schreiben in den Block. Ein Kanalindex folgt audio.Block.Kanal.
+//
+// KOPPLUNG: Jeden nach außen sichtbaren Namen führt angebot in src/bootstrap/zahlenformat_test.go.
 package umwandlung
 
 import (
@@ -17,6 +19,20 @@ func Anhaengen(ziel []float64, block *audio.Block, kanal int) []float64 {
 	}
 
 	return ziel
+}
+
+// NeuerBlock legt einen Block mit eigenem Speicher an und rundet die Werte je Kanal auf Float32. Es
+// gelten die Prüfungen von audio.NeuerBlock, auch für Werte, die gerundet nicht endlich sind.
+func NeuerBlock(kopf audio.Kopf, werte [][]float64) (*audio.Block, error) {
+	samples := make([][]float32, len(werte))
+	for i, kanal := range werte {
+		samples[i] = make([]float32, len(kanal))
+		for j, wert := range kanal {
+			samples[i][j] = float32(wert)
+		}
+	}
+
+	return audio.NeuerBlock(kopf, samples)
 }
 
 // Schreiben rundet die Werte auf Float32 und ersetzt damit einen Kanal des Blocks. Bei falscher Länge

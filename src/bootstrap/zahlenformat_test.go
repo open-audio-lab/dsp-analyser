@@ -7,9 +7,11 @@ import (
 	"go/token"
 	"go/types"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -17,13 +19,24 @@ import (
 const (
 	verzeichnisKern       = "src/hexagon/"
 	verzeichnisDienste    = "src/hexagon/services/"
+	verzeichnisPorts      = "src/hexagon/ports/"
 	verzeichnisUmwandlung = "src/hexagon/model/umwandlung"
-	blocktyp              = "src/hexagon/model/audio.Block"
+	verzeichnisAudio      = "src/hexagon/model/audio"
+	blocktyp              = verzeichnisAudio + ".Block"
 )
 
-// blockhalter sind die Dienste, die Blöcke puffern dürfen: ARC-004 und ARC-005.
+// blockhalter sind die Pakete, die Blöcke puffern dürfen: ARC-004, ARC-005 und das Paket des Blocks.
 func blockhalter() []string {
-	return []string{"src/hexagon/services/steuerung", "src/hexagon/services/zeit"}
+	return []string{"src/hexagon/services/steuerung", "src/hexagon/services/zeit", verzeichnisAudio}
+}
+
+// angebot nennt jeden Namen, den die Umwandlung nach außen anbietet, mit seiner Signatur.
+func angebot() map[string]string {
+	return map[string]string{
+		"Anhaengen":  "func(ziel []float64, block *audio.Block, kanal int) []float64",
+		"Schreiben":  "func(block *audio.Block, kanal int, werte []float64) error",
+		"NeuerBlock": "func(kopf audio.Kopf, werte [][]float64) (*audio.Block, error)",
+	}
 }
 
 // TestZahlenformat hält alle Pakete unter src/hexagon gegen ADR-0003.
@@ -33,25 +46,79 @@ func TestZahlenformat(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	modul := modulpfad(string(gomod))
+	for _, pflicht := range []string{verzeichnisUmwandlung, verzeichnisAudio} {
+		if _, err := os.Stat(filepath.Join("../..", pflicht)); err != nil {
+			t.Error(err)
+		}
+	}
 
-	for _, l := range laeufe() {
-		t.Run(l.arch+" CGO "+l.cgo, func(t *testing.T) {
-			t.Parallel()
+	for _, befund := range kernbefunde(t, "../..", modulpfad(string(gomod)), laeufe()) {
+		t.Error(befund)
+	}
+}
 
-			graph := importgraph(t, "../..", l, "./src/hexagon/...")
+// kernbefunde prüft die Pakete unter src/hexagon in jedem Lauf. Eine Go-Datei, die kein Lauf erreicht,
+// ist ein Befund, ausgenommen Tests.
+func kernbefunde(t *testing.T, wurzel, modul string, alle []lauf) []string {
+	t.Helper()
 
-			for _, pflicht := range []string{verzeichnisUmwandlung, strings.TrimSuffix(blocktyp, ".Block")} {
-				if !slices.ContainsFunc(graph, func(q paket) bool { return q.ImportPath == modul+"/"+pflicht }) {
-					t.Errorf("%s fehlt im Importgraphen", pflicht)
-				}
+	var (
+		gruppe   sync.WaitGroup
+		schloss  sync.Mutex
+		befunde  []string
+		geprueft = map[string]bool{}
+	)
+
+	for _, l := range alle {
+		graph := importgraph(t, wurzel, l, "./"+verzeichnisKern+"...")
+		p := neuePruefung(modul, l)
+
+		var nativ []string
+
+		for _, q := range graph {
+			pfad, _ := p.verzeichnis(q)
+			if !strings.HasPrefix(pfad+"/", verzeichnisKern) {
+				continue
 			}
 
-			for _, befund := range neuePruefung(modul, l).typbefunde(graph, zahlenregeln(modul)) {
-				t.Error(befund)
+			for _, name := range slices.Concat(q.GoFiles, q.CgoFiles) {
+				geprueft[filepath.Join(q.Dir, name)] = true
 			}
+
+			if n := slices.Concat(q.nativ(), q.SFiles); len(n) > 0 {
+				nativ = append(nativ, fmt.Sprintf("%s enthält Assembler oder native Dateien: %v", pfad, n))
+			}
+		}
+
+		gruppe.Go(func() {
+			neue := slices.Concat(nativ, p.typbefunde(graph, zahlenregeln(modul)))
+
+			schloss.Lock()
+			defer schloss.Unlock()
+
+			befunde = append(befunde, neue...)
 		})
 	}
+
+	gruppe.Wait()
+
+	dateien, _ := goDateien(t, wurzel)
+	for i, pfad := range relativ(t, wurzel, dateien) {
+		if !strings.HasPrefix(pfad, verzeichnisKern) || strings.HasSuffix(pfad, "_test.go") {
+			continue
+		}
+
+		absolut, err := filepath.Abs(dateien[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if !geprueft[absolut] {
+			befunde = append(befunde, pfad+" wird in keinem Lauf geprüft")
+		}
+	}
+
+	return befunde
 }
 
 // TestZufallsimport weist beide Zufallspakete in jeder Go-Datei ab, auch in Tests. Ein Paket der
@@ -112,10 +179,17 @@ func zahlenregeln(modul string) func(quelltext, melder) {
 
 		if strings.HasPrefix(q.verzeichnis+"/", verzeichnisDienste) {
 			z.ausdruecke()
+		}
 
-			if !slices.Contains(blockhalter(), q.verzeichnis) {
-				z.blockspeicher()
-			}
+		nie := func(types.Type) bool { return false }
+
+		// Ein Porttyp darf einen Block übergeben. Hält ihn ein Dienst im Feld, fällt es dort auf.
+		if !slices.Contains(blockhalter(), q.verzeichnis) && !strings.HasPrefix(q.verzeichnis+"/", verzeichnisPorts) {
+			z.speicher("speichert einen Block", z.istBlock, nie)
+		}
+
+		if q.verzeichnis != verzeichnisAudio {
+			z.speicher("speichert Float32", schmaleZahl, z.istBlock)
 		}
 	}
 }
@@ -135,12 +209,18 @@ func (z zahlen) verwendungen(paket string, namen ...string) {
 	}
 }
 
-// zieleDerUmwandlung hält Float32 aus den Signaturen der Umwandlung heraus. Einziges Ziel in
-// Float32 ist der Block.
+// zieleDerUmwandlung hält jeden nach außen sichtbaren Namen der Umwandlung gegen das Angebot.
+// Einziges Ziel in Float32 ist damit der Block.
 func (z zahlen) zieleDerUmwandlung() {
+	kurz := func(p *types.Package) string { return p.Name() }
+
 	for name, objekt := range z.info.Defs {
-		if objekt != nil && objekt.Exported() && z.schmal(objekt.Type()) {
-			z.melde(name.Pos(), fmt.Sprintf("Umwandlung bietet %s in Float32 an", name.Name))
+		if objekt == nil || !objekt.Exported() {
+			continue
+		}
+
+		if ist := types.TypeString(objekt.Type(), kurz); ist != angebot()[name.Name] {
+			z.melde(name.Pos(), fmt.Sprintf("Umwandlung bietet %s als %s an", name.Name, ist))
 		}
 	}
 }
@@ -229,16 +309,16 @@ func (z zahlen) ausdruecke() {
 	}
 }
 
-// blockspeicher meldet Felder und Paketvariablen, deren Typ einen Block enthält.
-func (z zahlen) blockspeicher() {
+// speicher meldet Felder und Paketvariablen, deren Typ etwas Gesuchtes enthält.
+func (z zahlen) speicher(text string, gesucht, undurchsichtig func(types.Type) bool) {
 	for name, objekt := range z.info.Defs {
 		v, ok := objekt.(*types.Var)
 		if !ok || !v.IsField() && v.Parent() != v.Pkg().Scope() {
 			continue
 		}
 
-		if enthaelt(v.Type(), z.istBlock, func(types.Type) bool { return false }, false) {
-			z.melde(name.Pos(), name.Name+" speichert einen Block")
+		if enthaelt(v.Type(), gesucht, undurchsichtig, false) {
+			z.melde(name.Pos(), name.Name+" "+text)
 		}
 	}
 }
@@ -254,9 +334,11 @@ func (z zahlen) schmal(typ types.Type) bool { return enthaelt(typ, schmaleZahl, 
 // schmaleZahl erkennt float32 und complex64, davon abgeleitete Typen und Typparameter, die einen
 // davon zulassen.
 func schmaleZahl(typ types.Type) bool {
-	switch typ := typ.(type) {
+	switch typ := types.Unalias(typ).(type) {
 	case *types.TypeParam:
-		return laesstZu(typ.Constraint())
+		zulaessig, begrenzt := laesstZu(typ.Constraint())
+
+		return zulaessig && begrenzt
 	default:
 		b, ok := typ.Underlying().(*types.Basic)
 
@@ -264,25 +346,35 @@ func schmaleZahl(typ types.Type) bool {
 	}
 }
 
-// laesstZu sucht float32 und complex64 in den Typmengen einer Schnittstelle.
-func laesstZu(bedingung types.Type) bool {
+// laesstZu nennt, ob eine Typbedingung float32 oder complex64 zulässt und ob sie die Typen überhaupt
+// begrenzt. Mehrere Zeilen einer Schnittstelle gelten zugleich, die Teile einer Vereinigung wahlweise.
+func laesstZu(bedingung types.Type) (zulaessig, begrenzt bool) {
 	schnittstelle, ok := bedingung.Underlying().(*types.Interface)
 	if !ok {
-		return schmaleZahl(bedingung)
+		return schmaleZahl(bedingung), true
 	}
 
+	zulaessig = true
+
 	for e := range schnittstelle.EmbeddedTypes() {
-		u, ok := e.(*types.Union)
+		u, ok := types.Unalias(e).(*types.Union)
 		if !ok {
 			u = types.NewUnion([]*types.Term{types.NewTerm(false, e)})
 		}
 
-		if enthaeltEiner(u.Len(), func(i int) bool { return laesstZu(u.Term(i).Type()) }) {
-			return true
+		eines, frei := false, false
+
+		for term := range u.Terms() {
+			z, b := laesstZu(term.Type())
+			eines, frei = eines || z, frei || !b
+		}
+
+		if !frei {
+			zulaessig, begrenzt = zulaessig && eines, true
 		}
 	}
 
-	return false
+	return zulaessig, begrenzt
 }
 
 // enthaelt sucht in den Bestandteilen eines Typs. In Typen, die undurchsichtig erfüllen, und in Typen
@@ -325,14 +417,23 @@ func (s suche) in(typ types.Type) bool {
 		return enthaeltEiner(typ.Len(), func(i int) bool { return s.in(typ.At(i).Type()) })
 	case *types.Signature:
 		return s.aufrufe && (s.in(typ.Params()) || s.in(typ.Results()))
+	case *types.TypeParam:
+		return s.in(typ.Constraint())
+	case *types.Union:
+		return enthaeltEiner(typ.Len(), func(i int) bool { return s.in(typ.Term(i).Type()) })
 	case *types.Interface:
-		return s.aufrufe && enthaeltEiner(typ.NumMethods(), func(i int) bool { return s.in(typ.Method(i).Type()) })
+		return enthaeltEiner(typ.NumEmbeddeds(), func(i int) bool { return s.in(typ.EmbeddedType(i)) }) ||
+			s.aufrufe && enthaeltEiner(typ.NumMethods(), func(i int) bool { return s.in(typ.Method(i).Type()) })
 	default:
 		return false
 	}
 }
 
 func (s suche) benannt(typ *types.Named) bool {
+	if _, funktion := typ.Underlying().(*types.Signature); funktion && !s.aufrufe {
+		return false
+	}
+
 	for argument := range typ.TypeArgs().Types() {
 		if s.in(argument) {
 			return true

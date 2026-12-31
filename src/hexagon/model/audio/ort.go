@@ -1,5 +1,7 @@
 package audio
 
+import "math"
+
 // Grenzen nach LH-FA-27. Für die kürzeste Länge gilt SPEC-046: Ein Restblock darf einen Frame haben.
 const (
 	KleinsteRate   = 8_000
@@ -43,8 +45,10 @@ type Zeitbezug struct {
 	Ursprung int64
 	// Quellrate ist die Rate der Originalaufnahme in Hz.
 	Quellrate int
-	// Laufzeit ist die Verzögerung des Abschnitts gegenüber der Quelle in Frames des Abschnitts.
+	// Laufzeit ist die Verzögerung des Abschnitts gegenüber der Quelle in ganzen Frames des Abschnitts.
 	Laufzeit int64
+	// Laufzeitrest ergänzt Laufzeit um einen Bruchteil in [0,1).
+	Laufzeitrest float64
 }
 
 func (z Zeitbezug) pruefe() error {
@@ -55,14 +59,17 @@ func (z Zeitbezug) pruefe() error {
 		return ungueltig("Ursprung %d liegt nicht in 0 bis %d", z.Ursprung, int64(groesstePosition))
 	case z.Laufzeit < 0 || z.Laufzeit > groesstePosition:
 		return ungueltig("Laufzeit %d liegt nicht in 0 bis %d", z.Laufzeit, int64(groesstePosition))
+	case !(z.Laufzeitrest >= 0 && z.Laufzeitrest < 1):
+		return ungueltig("Laufzeitrest %v liegt nicht in [0,1)", z.Laufzeitrest)
 	default:
 		return nil
 	}
 }
 
 // Quellframe liefert zu einem Frame des Abschnitts mit der Rate den ganzen Quellframe und den Anteil
-// in [0,1) bis zum nächsten. Bei gleichen Raten ist der Anteil null. Während der Laufzeit liegt das
-// Ergebnis vor dem Ursprung.
+// in [0,1) bis zum nächsten. Bei gleichen Raten ohne Laufzeitrest ist der Anteil null. Während der
+// Laufzeit liegt das Ergebnis vor dem Ursprung. Zeitbezug, Frame und Rate gehören zu einem geprüften
+// Block, andere Werte wertet die Funktion ohne Prüfung aus.
 func (z Zeitbezug) Quellframe(frame int64, rate int) (ganz int64, anteil float64) {
 	r, q := int64(rate), int64(z.Quellrate)
 	abstand := frame - z.Laufzeit
@@ -73,5 +80,16 @@ func (z Zeitbezug) Quellframe(frame int64, rate int) (ganz int64, anteil float64
 		rest += r
 	}
 
-	return z.Ursprung + volle*q + rest*q/r, float64(rest*q%r) / float64(r)
+	ganz = z.Ursprung + volle*q + rest*q/r
+	anteil = float64(rest*q%r)/float64(r) - z.Laufzeitrest*float64(q)/float64(r)
+
+	unten := math.Floor(anteil)
+	ganz += int64(unten)
+
+	// Ein Betrag unter der Auflösung von float64 vor einem ganzen Frame rundet auf diesen Frame.
+	if anteil -= unten; anteil == 1 {
+		return ganz + 1, 0
+	}
+
+	return ganz, anteil
 }

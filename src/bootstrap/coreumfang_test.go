@@ -46,6 +46,9 @@ type paket struct {
 	}
 
 	CgoFiles, CFiles, CXXFiles, MFiles, FFiles, SwigFiles, SwigCXXFiles, SysoFiles []string
+
+	// SFiles enthält Assembler. Die Prüfung von Core wertet ihn nicht, die des Kerns schon.
+	SFiles []string
 }
 
 func (p paket) nativ() []string {

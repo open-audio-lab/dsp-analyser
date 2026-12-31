@@ -54,6 +54,33 @@ func TestHinUndZurueck(t *testing.T) {
 	}
 }
 
+// TestNeuerBlock gibt beiden Kanälen dieselben Eingangswerte. Der Block hat trotzdem je Kanal
+// eigenen Speicher.
+func TestNeuerBlock(t *testing.T) {
+	k := block(t, make([]float32, 1), make([]float32, 1)).Kopf()
+	werte := []float64{1 + 0x1p-24, -20}
+
+	b, err := umwandlung.NeuerBlock(k, [][]float64{werte, werte})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := umwandlung.Schreiben(b, 0, []float64{7, 8}); err != nil {
+		t.Fatal(err)
+	}
+
+	if ist, soll := b.Kanal(1), []float32{1, -20}; !slices.Equal(ist, soll) {
+		t.Errorf("Soll %v, Ist %v", soll, ist)
+	}
+
+	_, err = umwandlung.NeuerBlock(k, [][]float64{{1, 2}, {3, 1e39}})
+
+	var ist audio.Eingabefehler
+	if !errors.As(err, &ist) || ist.Kanal != 1 || ist.Frame != 101 {
+		t.Errorf("Überlauf: Ist %v", err)
+	}
+}
+
 func TestSchreibenRundet(t *testing.T) {
 	b := block(t, make([]float32, 2))
 
