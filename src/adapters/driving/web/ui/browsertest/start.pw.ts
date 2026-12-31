@@ -92,6 +92,6 @@ test('sperrt ein fremdes Skript und meldet den Verstoß', async ({ page, program
     skript.textContent = 'window.fremd = 1';
     document.head.append(skript);
   });
-  await expect.poll(() => meldungen.alle.join('\n')).toMatch(verstoss);
+  await expect.poll(() => meldungen.alle.some((text) => verstoss.test(text))).toBe(true);
   expect(await page.evaluate(() => 'fremd' in window)).toBe(false);
 });

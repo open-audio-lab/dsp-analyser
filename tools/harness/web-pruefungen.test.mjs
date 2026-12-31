@@ -48,7 +48,7 @@ for (const text of [
 
 for (const text of [
   "test.skip('a')", "test.step.skip('a')", 'test.fixme()', "test.fail('a')", "test.only('a')", 'async ({ playwright }) => {}',
-  'chromium.launch()', 'x.connectOverCDP(y)',
+  'chromium.launch()', 'x.connectOverCDP(y)', 'test.step["skip"](x)', 'test.use({})', 'test.extend({})',
 ]) {
   test(`Suche im Browsertest meldet ${JSON.stringify(text)}`, () => {
     assert.equal(suche('browsertest/a.pw.ts', text).length, 1);
@@ -95,6 +95,12 @@ function ablage(t, dateien) {
   }
   return dir;
 }
+
+test('Suche meldet einen Verweis auf den Browsertest', () => {
+  const text = "new URL('../browsertest/umgebung.ts?inline', import.meta.url)";
+  assert.equal(suche('src/a.ts', text).length, 1);
+  assert.equal(suche('browsertest/umgebung.ts', text).length, 0);
+});
 
 test('Suche liest alle Dateien außer Paketen und Lockfile', (t) => {
   const dir = ablage(t, {

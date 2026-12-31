@@ -36,16 +36,20 @@ const stile = [
   ['Stilblock in einem Element', /(?<!^)<style\b/gim],
 ];
 
+const imBrowsertest = (pfad) => pfad.startsWith('browsertest/');
+
 // Fuer die Faelle des Browsertests. Der Bericht von Playwright zeigt weder einen ausgelassenen Schritt
 // noch einen Browser, den der Fall selbst startet.
 const faelle = [
-  ['ausgelassener Fall oder Schritt', /\.\s*(skip|fixme|fail|only)\b/g],
+  ['ausgelassener Fall oder Schritt', /[.[]\s*["'`]?(skip|fixme|fail|only)\b/g],
+  ['geaenderte Umgebung', /\btest\s*[.[]\s*["'`]?(use|extend)\b/g],
   ['eigener Browser', /\b(playwright|launch\w*|connect\w*)\b/g],
 ];
 
 export function suche(datei, text) {
+  const fremd = imBrowsertest(datei) ? [] : [['Verweis auf den Browsertest', /\bbrowsertest\//g]];
   const mehr = /\.(svelte|html)$/.test(datei) ? stile : /\.pw\.ts$/.test(datei) ? faelle : [];
-  const liste = [...muster, ...mehr];
+  const liste = [...muster, ...fremd, ...mehr];
   return liste.flatMap(([name, ausdruck]) =>
     [...text.matchAll(ausdruck)].map((t) => `${datei}:${text.slice(0, t.index).split('\n').length}: ${name}`),
   );
@@ -62,7 +66,6 @@ const nurDort = {
   'node:child_process': ['browsertest/umgebung.ts'],
   'node:net': ['browsertest/umgebung.ts'],
 };
-const imBrowsertest = (pfad) => pfad.startsWith('browsertest/');
 
 // falscherOrt meldet Tests, die kein Testlaeufer findet, und fremde Dateien im Browsertest.
 export function falscherOrt(datei) {

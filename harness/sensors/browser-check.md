@@ -51,8 +51,8 @@ Gegenproben laufen mit.
 ## Einen Fall ergänzen
 
 - `test` und `expect` kommen aus `umgebung.ts` daneben. Die Einbindung von `@playwright/test` in einer
-  Falldatei meldet `make web-check`, ebenso `skip`, `fixme`, `fail`, `only` und einen selbst
-  gestarteten Browser.
+  Falldatei meldet `make web-check`, ebenso `skip`, `fixme`, `fail`, `only`, `test.use`,
+  `test.extend` und einen selbst gestarteten Browser.
 - Gewartet wird auf einen Zustand der Seite, nicht auf eine Zeit. Wiederholungen sind abgeschaltet.
 - Eine erwartete Meldung trägt der Fall mit `meldungen.erwarte` ein, mit einem Ausdruck, der nur sie
   trifft.
@@ -66,7 +66,7 @@ Gegenproben laufen mit.
 3. **arm64.** Dort endet der Aufruf mit einem Fehler.
 4. **Entfernte und leere Fälle.** Eine Sollliste der Fälle gibt es nicht. Dass einer fehlt oder
    vorzeitig endet, zeigt nur das Review. Eine Meldung, die erst nach dem Ende des Falls entsteht,
-   geht verloren.
+   geht verloren. Öffnet ein Fall ein eigenes Browserprofil, prüft niemand dessen Breite.
 5. **Gelockerte Einstellungen.** Ein Filter wie `grep` in `playwright.config.ts`, eine abgeschaltete
    Sandbox von Chromium und ein zu weiter Ausdruck in `meldungen.erwarte` fallen nur im Review auf.
 6. **Geänderte Dateien eines Browsers.** Die Prüfsumme gilt dem Archiv beim Holen, danach vergleicht

@@ -60,7 +60,7 @@ export const test = basis.extend<
     { auto: true },
   ],
 
-  programm: async ({ context }, use, info) => {
+  programm: async ({ browser, context: _ }, use, info) => {
     // Das Programm nennt den Startcode nur an einem Terminal.
     const prozess = spawn('script', ['-qec', 'exec "$PROGRAMM" web', '/dev/null'], { stdio: 'pipe' });
     let ausgabe = '';
@@ -77,10 +77,10 @@ export const test = basis.extend<
     const code = /Startcode: (\S+)/.exec(ausgabe)?.[1] ?? '';
     expect([adresse, code], 'Adresse und Startcode').not.toContain('');
     await use({ adresse, code, beende });
-    // Eine noch ladende Seite meldete sonst das beendete Programm. Nach einem Fehler bleibt sie für
-    // das Bild offen.
+    // Die Seiten schließen vor dem Programm, damit keine noch lädt, wenn es endet. Nach einem Fehler
+    // bleiben sie für das Bild offen.
     if (info.status === 'passed') {
-      for (const seite of context.pages()) {
+      for (const seite of browser.contexts().flatMap((k) => k.pages())) {
         await seite.evaluate(() => 0);
         await seite.close();
       }
