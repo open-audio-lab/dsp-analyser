@@ -46,6 +46,8 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: 'jsdom',
+    // Die Tests unter browsertest startet make browser-check.
+    include: ['src/**/*.test.ts'],
     allowOnly: false,
     maxWorkers: 2,
   },

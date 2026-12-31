@@ -99,6 +99,10 @@ Prüfsumme des Quellmoduls stehen in `golangci-lint.mk`, das Inventar führt die
 braucht sie. pnpm ist der einzige Paketmanager, den das Repo verwendet, und läuft nur über `make web-install` und
 `make web-lock` ([`harness/sensors/web-check.md`](harness/sensors/web-check.md)).
 
+**Browser.** Den Browsertest startet nur `make browser-check`. Versionen, Adressen und Prüfsummen beider Browser stehen
+in `web.mk` und wechseln nur zusammen mit `@playwright/test`. Geholt werden sie mit `make browser-fetch`, nicht mit
+dem Installationsbefehl von Playwright ([`harness/sensors/browser-check.md`](harness/sensors/browser-check.md)).
+
 **Falsch:** `go install …`, `pnpm install …` oder ein anderer Paketmanager direkt am Host
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`
 

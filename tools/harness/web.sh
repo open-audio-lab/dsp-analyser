@@ -74,6 +74,7 @@ check)
 	rein node --test "$wurzel/tools/harness/web-pruefungen.test.mjs"
 	rein node "$wurzel/tools/harness/web-suche.mjs" "$ui"
 	werkzeug svelte-check/bin/svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
+	werkzeug typescript/bin/tsc -p browsertest
 	werkzeug vitest/vitest.mjs run
 	;;
 bundle-check)

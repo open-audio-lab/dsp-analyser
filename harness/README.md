@@ -56,7 +56,7 @@ Diese Datei dupliziert sie nicht.
 
 | Target | Vertrag | Bindung |
 |---|---|---|
-| `make gates` | Umgebung, Baseline, Doku-Referenzen, Importregeln, Build, Tests, Core ohne CGO, Full, Lint-Profil und Web-Oberfläche, danach der Gate-Nachweis | — |
+| `make gates` | Umgebung, Baseline, Doku-Referenzen, Importregeln, Build, Tests, Core ohne CGO, Full, Lint-Profil und Web-Oberfläche samt Browsertest, danach der Gate-Nachweis | — |
 | [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
 | `make build` | Alle Go-Pakete lassen sich mit der gepinnten Go-Version übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
 | `make test` | Alle Go-Tests bestehen, darunter Go-Version gegen `go.mod`, Schreibweise und Ziel der Importe, [Umfang von Core](sensors/core-check.md) und [eingebettete Web-Dateien](sensors/web-check.md) | `LH-RB-02`, `LH-RB-04`, `LH-QA-06`, `LH-FA-156`, [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md) |
@@ -66,6 +66,7 @@ Diese Datei dupliziert sie nicht.
 | [`make lint`](sensors/lint.md) | Der Go-Code hat keinen Befund nach `.golangci.yml`, kein Kommentar unterdrückt Befunde, golangci-lint stammt aus dem gepinnten Quellstand | [ADR-0005](../docs/plan/adr/0005-solid-nahes-lint-profil.md), [ADR-0007](../docs/plan/adr/0007-installierter-linter.md) |
 | [`make web-check`](sensors/web-check.md) | Quellen der Web-Oberfläche ohne ausgeschlossene Namen, Typfehler und Warnungen, Komponententests bestehen | [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md), [ADR-0008](../docs/plan/adr/0008-pnpm-als-paketmanager.md) |
 | [`make web-bundle-check`](sensors/web-check.md) | Ein neuer Bau ergibt genau das eingecheckte Bündel | [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md), [ADR-0008](../docs/plan/adr/0008-pnpm-als-paketmanager.md) |
+| [`make browser-check`](sensors/browser-check.md) | Die Web-Oberfläche des gebauten Full-Programms besteht die Fallliste in Chromium und Firefox bei zwei Breiten ohne externes Netz | [ADR-0009](../docs/plan/adr/0009-automatischer-browsertest.md) |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 
@@ -75,6 +76,7 @@ Diese Datei dupliziert sie nicht.
 | `make acheck-fetch` | holt a-check ohne Docker nach `.harness/state/bin/` und prüft es gegen den Digest in `a-check.mk`, braucht Netz | kein Gate |
 | `make web-install` | installiert die Pakete der Web-Oberfläche genau nach Lockfile, braucht Netz | kein Gate |
 | `make web-lock` | erzeugt das Lockfile oder passt es an `package.json` an, braucht Netz | kein Gate |
+| `make browser-fetch` | holt die Browser des Browsertests und prüft sie gegen die Prüfsummen in `web.mk`, braucht Netz | kein Gate |
 | `make web-bundle` | baut die Web-Oberfläche in das eingecheckte Bündel | kein Gate |
 
 `make environment-check` ist in diesem Repo ein Gate: Das Fragment stellt es als

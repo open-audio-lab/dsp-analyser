@@ -4,6 +4,8 @@
 // Lockfile. Die Namen stehen in ADR-0006, dazu kommen createRawSnippet, @import und was Befunde von
 // TypeScript oder Svelte unterdrueckt. Ein symbolischer Link und eine svelte.config.* sind Befunde.
 // Skripte, CSS und Konfiguration binden nur Pakete aus package.json und eigene Dateien ein.
+// Node-Module und das Paket des Browsertests stehen nur den Dateien aus nurDort offen. Tests liegen
+// nur dort, wo Vitest oder Playwright sie findet.
 //
 // GRENZE: Textsuche. Zusammengesetzte Namen erkennt sie nicht, und ein Treffer in einem
 // Kommentar oder Text zaehlt mit. Ein Kommentar zwischen import oder from und dem
@@ -43,6 +45,24 @@ export function suche(datei, text) {
 // einbindung findet den Namen hinter import, from und require, auch in CSS (composes, @value).
 const einbindung = /\b(?:from|import|require)\s*\(?\s*(["'`])([^"'`\n]+)\1/g;
 
+// Diese Namen darf nur die genannte Datei einbinden. Ein Test bekommt Playwright ueber umgebung.ts
+// und damit immer deren Pruefungen.
+const nurDort = {
+  '@playwright/test': ['browsertest/umgebung.ts', 'browsertest/playwright.config.ts'],
+  '@types/node': [],
+  'node:child_process': ['browsertest/umgebung.ts'],
+  'node:net': ['browsertest/umgebung.ts'],
+};
+const imBrowsertest = (pfad) => pfad.startsWith('browsertest/');
+
+// falscherOrt meldet Tests, die kein Testlaeufer findet, und fremde Dateien im Browsertest.
+export function falscherOrt(datei) {
+  const zulaessig = imBrowsertest(datei)
+    ? /^browsertest\/([\w-]+\.pw\.ts|umgebung\.ts|playwright\.config\.ts|tsconfig\.json)$/.test(datei)
+    : !/\.(pw|spec|test)\./.test(datei) || /^src\/.+\.test\.ts$/.test(datei);
+  return zulaessig ? [] : [`${datei}: Tests heissen src/**/*.test.ts oder browsertest/*.pw.ts`];
+}
+
 // fremdeEinbindungen meldet jeden Namen, der weder ein Paket aus direkt noch eine Datei unter dem
 // Quellverzeichnis nennt.
 export function fremdeEinbindungen(datei, text, direkt) {
@@ -50,8 +70,11 @@ export function fremdeEinbindungen(datei, text, direkt) {
     .map((t) => t[2])
     .filter((name) => {
       if (name.startsWith('.')) {
-        return /^(\.\.(\/|$)|node_modules\/)/.test(posix.join(posix.dirname(datei), name));
+        const ziel = posix.join(posix.dirname(datei), name);
+        return /^(\.\.(\/|$)|node_modules\/)/.test(ziel) || imBrowsertest(ziel) !== imBrowsertest(datei);
       }
+      const begrenzt = Object.keys(nurDort).find((n) => name === n || name.startsWith(`${n}/`));
+      if (begrenzt) return name !== begrenzt || !nurDort[begrenzt].includes(datei);
       return !direkt.some((paket) => name === paket || name.startsWith(`${paket}/`)) || name.includes('/..');
     })
     .map((name) => `${datei}: Einbindung '${name}', zulaessig sind Pakete aus package.json und eigene Dateien`);
@@ -69,7 +92,7 @@ export function sucheIn(wurzel, direkt = []) {
       if (/^svelte\.config\./.test(e.name)) return [`${rel}: Einstellungen gehoeren in vite.config.ts`];
       dateien += 1;
       const text = readFileSync(pfad, 'utf8');
-      return [...suche(rel, text), ...fremdeEinbindungen(rel, text, direkt)];
+      return [...falscherOrt(rel), ...suche(rel, text), ...fremdeEinbindungen(rel, text, direkt)];
     });
   const befunde = lauf(wurzel);
   return dateien === 0 ? ['keine Datei gefunden'] : befunde;

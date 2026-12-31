@@ -56,11 +56,18 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 - `createRawSnippet`, weil es wie `{@html}` Text als HTML einsetzt
 - jede Einbindung, die weder ein Paket aus `package.json` noch eine Datei unter `ui` nennt,
   in Skripten, CSS und `vite.config.ts`
+- Node-Module und `@playwright/test` außerhalb der Dateien `umgebung.ts` und
+  `playwright.config.ts` unter `ui/browsertest`, dazu jede Einbindung zwischen dem Browsertest und
+  den übrigen Quellen
 - `@import` in CSS. Ein Skript bindet CSS mit `import` ein.
 - ein Stilblock innerhalb eines Elements, weil die Content Security Policy ihn sperrt. Die
   Suche erkennt ihn daran, dass er nicht am Zeilenanfang steht.
 - `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `svelte-ignore`, `warningFilter`, `onwarn`
   und eine Datei `svelte.config.*`, weil sie Befunde unterdrücken können
+
+Komponententests heißen `src/**/*.test.ts`, Browsertests `browsertest/*.pw.ts`. Eine Testdatei
+mit anderem Namen oder Ort ist ein Befund, weil kein Testläufer sie fände. Die Tests im Browser
+prüft `make web-check` nur auf Typfehler und diese Regeln.
 
 `tools/harness/web-pruefungen.test.mjs` hält die Gegenproben dazu und läuft in
 `make web-check` mit.
@@ -83,6 +90,7 @@ Eine neue Dateiendung braucht ihren Inhaltstyp in `src/adapters/driving/web/seit
 ## Grenze — was das Grün nicht abdeckt
 
 1. **Verhalten im echten Browser.** Die Komponententests laufen in einer nachgebildeten Seite.
+   Das echte prüft [`make browser-check`](browser-check.md).
 2. **Zusammengesetzte Namen.** Die Suche liest Text und nur Dateien unter `ui`. Ein Treffer in
    einem Kommentar zählt mit. Nicht erkannt werden `style`
    als Kurzform `{style}` oder in gespreizten Attributen, ein Stilblock am Zeilenanfang in
@@ -93,8 +101,7 @@ Eine neue Dateiendung braucht ihren Inhaltstyp in `src/adapters/driving/web/seit
    Befund. Braucht es der Rechner selbst, scheitert der Bau.
 5. **Neue ausgelieferte Bibliothek.** Kein Gate meldet sie. `dist/lizenzen.txt` nennt jedes
    Paket, dessen Code im Bündel steht, das Review prüft die Änderung.
-6. **Nicht gelaufene Tests.** `skip` ist kein Befund. Als Test gelten Dateien mit `.test.` oder
-   `.spec.` vor der Endung.
+6. **Ausgelassene Tests.** `skip` in einem Komponententest ist kein Befund.
 7. **Gelockerte Einstellungen.** Eine schwächere `tsconfig.json` oder `vite.config.ts` meldet
    kein Gate, das prüft das Review.
 8. **Adressen im JavaScript des Bündels.** Die Laufzeit von Svelte enthält selbst welche als

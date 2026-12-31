@@ -32,9 +32,11 @@ lässt sich mit dem Startcode entsperren. Audioanalyse und Bibliothek liegen nic
 - `make gates` prüft Umgebung, Baseline, Dokumentverweise, Importregeln und
   Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
   [`go.mod`](go.mod), golangci-lint nach [`make lint`](harness/sensors/lint.md) sowie
-  Node und pnpm in den Versionen aus [`web.mk`](web.mk). Ein frischer Klon braucht vorher
-  einmal `make dcheck-fetch acheck-fetch` und danach `make web-install`, beides mit
-  Netzzugang. Für `make build`, `make test`, `make core-check`, `make full-check` und
+  Node und pnpm in den Versionen aus [`web.mk`](web.mk). Der
+  [Browsertest](harness/sensors/browser-check.md) läuft nur unter Linux amd64. Ein frischer
+  Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` und danach
+  `make web-install browser-fetch`, beides mit Netzzugang. Die Browser umfassen rund 340 MB
+  Download. Für `make build`, `make test`, `make core-check`, `make full-check` und
   `make lint` allein genügt der erste Aufruf. Node und pnpm dürfen dafür beide
   fehlen. Eine andere Version oder pnpm ohne Node ist auch dort ein Befund.
 - `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Full
@@ -70,7 +72,7 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
   `make test`, `make core-check`, `make full-check`, `make lint`,
-  `make web-check` und `make web-bundle-check`.
+  `make web-check`, `make web-bundle-check` und `make browser-check`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 

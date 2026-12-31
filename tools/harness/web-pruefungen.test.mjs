@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 import { pruefeInstallation, pruefeLockfile } from './web-installation.mjs';
-import { fremdeEinbindungen, suche, sucheIn } from './web-suche.mjs';
+import { falscherOrt, fremdeEinbindungen, suche, sucheIn } from './web-suche.mjs';
 
 for (const text of [
   '{@html x}', '{ @html x}', 'a.innerHTML = b', 'a.outerHTML', 'a.insertAdjacentHTML(b)', 'a.setHTMLUnsafe(b)',
@@ -43,6 +43,36 @@ for (const text of [
 ]) {
   test(`Einbindung zulässig ${JSON.stringify(text)}`, () =>
     assert.deepEqual(fremdeEinbindungen('src/a.ts', text, ['svelte']), []));
+}
+
+for (const [datei, name] of [
+  ['src/a.ts', '@playwright/test'], ['src/a.ts', '@types/node'], ['src/a.ts', '../browsertest/umgebung'],
+  ['browsertest/a.pw.ts', '@playwright/test'], ['browsertest/a.pw.ts', 'node:child_process'],
+  ['browsertest/umgebung.ts', 'node:fs'], ['browsertest/umgebung.ts', '@playwright/test/reporter'],
+  ['browsertest/playwright.config.ts', 'node:net'], ['browsertest/umgebung.ts', '../src/api'],
+]) {
+  test(`Einbindung gemeldet: ${name} in ${datei}`, () =>
+    assert.equal(fremdeEinbindungen(datei, `import '${name}'`, ['@playwright/test', '@types/node']).length, 1));
+}
+
+for (const [datei, name] of [
+  ['browsertest/umgebung.ts', '@playwright/test'], ['browsertest/umgebung.ts', 'node:child_process'],
+  ['browsertest/umgebung.ts', 'node:net'], ['browsertest/playwright.config.ts', '@playwright/test'],
+  ['browsertest/a.pw.ts', './umgebung'],
+]) {
+  test(`Einbindung zulässig: ${name} in ${datei}`, () =>
+    assert.deepEqual(fremdeEinbindungen(datei, `import '${name}'`, ['@playwright/test']), []));
+}
+
+for (const datei of [
+  'src/a.spec.ts', 'src/a.test.js', 'a.test.ts', 'src/a.pw.ts', 'browsertest/a.ts', 'browsertest/a.test.ts',
+  'browsertest/b/a.pw.ts', 'browsertest/a.pw.js', 'browsertest/package.json',
+]) {
+  test(`Ort gemeldet: ${datei}`, () => assert.equal(falscherOrt(datei).length, 1));
+}
+
+for (const datei of ['src/a.test.ts', 'src/b/a.test.ts', 'src/a.ts', 'browsertest/a.pw.ts', 'browsertest/umgebung.ts']) {
+  test(`Ort zulässig: ${datei}`, () => assert.deepEqual(falscherOrt(datei), []));
 }
 
 function ablage(t, dateien) {

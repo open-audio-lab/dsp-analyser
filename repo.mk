@@ -69,4 +69,4 @@ GATE_CHECKS += arch-check
 
 GATE_CHECKS += lint
 
-GATE_CHECKS += web-check web-bundle-check
+GATE_CHECKS += web-check web-bundle-check browser-check

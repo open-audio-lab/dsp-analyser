@@ -34,8 +34,10 @@ page can be unlocked with the start code. There is no audio analysis or library.
   import rules and the lint profile and runs the build and the tests. It requires Go in the
   version named in [`go.mod`](go.mod), golangci-lint as described for
   [`make lint`](harness/sensors/lint.md) (German), and Node and pnpm in the versions named
-  in [`web.mk`](web.mk). A fresh clone first needs a single `make dcheck-fetch acheck-fetch`
-  and then `make web-install`, both with network access. For `make build`, `make test`,
+  in [`web.mk`](web.mk). The [browser test](harness/sensors/browser-check.md) (German) only
+  runs on Linux amd64. A fresh clone first needs a single `make dcheck-fetch acheck-fetch`
+  and then `make web-install browser-fetch`, both with network access. The browsers are a
+  download of about 340 MB. For `make build`, `make test`,
   `make core-check`, `make full-check` and `make lint` on their own the first call is
   enough. Both Node and pnpm may be missing there. A different version, or pnpm without
   Node, is still a finding.
@@ -72,7 +74,7 @@ is missing, the result is "undetermined".
 - **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
   `make test`, `make core-check`, `make full-check`, `make lint`,
-  `make web-check` and `make web-bundle-check`.
+  `make web-check`, `make web-bundle-check` and `make browser-check`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.
 

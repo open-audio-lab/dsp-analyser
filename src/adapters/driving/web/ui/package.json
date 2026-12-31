@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@sveltejs/ts-content-mapper": "0.2.2",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@types/node": "26.6.12",
     "jsdom": "31.3.0",
     "svelte": "5.64.0",
     "svelte-check": "4.8.2",
