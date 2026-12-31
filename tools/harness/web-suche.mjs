@@ -63,7 +63,7 @@ export function sucheIn(wurzel, direkt = []) {
     readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
       const pfad = join(dir, e.name);
       const rel = relative(wurzel, pfad);
-      if (rel === 'node_modules' || rel === 'package-lock.json') return [];
+      if (rel === 'node_modules' || rel === 'pnpm-lock.yaml') return [];
       if (e.isDirectory()) return lauf(pfad);
       if (!e.isFile()) return [`${rel}: keine gewoehnliche Datei`];
       if (/^svelte\.config\./.test(e.name)) return [`${rel}: Einstellungen gehoeren in vite.config.ts`];

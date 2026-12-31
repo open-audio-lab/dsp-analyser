@@ -8,4 +8,4 @@ go|go.mod|^go ([^[:space:]]+)$
 a-check|a-check.mk|^A_CHECK_IMAGE := [^[:space:]]+:v([^[:space:]]+)$
 golangci-lint|golangci-lint.mk|^GOLANGCI_LINT_VERSION := ([^[:space:]]+)$
 node|web.mk|^NODE_VERSION := ([^[:space:]]+)$
-npm|web.mk|^NPM_VERSION := ([^[:space:]]+)$
+pnpm|web.mk|^PNPM_VERSION := ([^[:space:]]+)$

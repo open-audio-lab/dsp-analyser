@@ -1,12 +1,13 @@
-# web.mk — Pins von Node und npm und die Targets der Web-Oberflaeche, eingebunden von repo.mk.
+# web.mk — Pins von Node und pnpm und die Targets der Web-Oberflaeche, eingebunden von repo.mk.
 #
 # ZUSAGE: Beide Versionen stehen nur hier, make pin-check vergleicht sie mit dem Ist.
 # Netz brauchen nur web-lock und web-install.
 #
-# ABGRENZUNG: Node und npm sind Voraussetzungen des Hosts wie Go. Die Fassungen der Pakete
-# stehen in src/adapters/driving/web/ui/package.json und package-lock.json.
+# ABGRENZUNG: Node und pnpm sind Voraussetzungen des Hosts wie Go. Die Fassungen der Pakete
+# stehen in src/adapters/driving/web/ui/package.json und pnpm-lock.yaml, die Einstellungen von
+# pnpm daneben in pnpm-workspace.yaml.
 NODE_VERSION := 26.15.1
-NPM_VERSION := 11.21.3
+PNPM_VERSION := 12.31.0
 
 .PHONY: web-lock web-install web-bundle web-check web-bundle-check
 web-lock web-install web-bundle web-check web-bundle-check: environment-check pin-check

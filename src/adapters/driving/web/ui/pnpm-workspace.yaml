@@ -1,0 +1,33 @@
+# pnpm-workspace.yaml — Einstellungen von pnpm fuer die Web-Oberflaeche (ADR-0008).
+#
+# ZUSAGE: Kein Paket fuehrt ein Installationsskript aus, und jedes Paket stammt aus der Registry.
+# Einstellungen des Aufrufers gelten nicht, dafuer sorgt tools/harness/web.sh.
+
+# 14 Tage in Minuten. Ohne ausreichend alte Fassung bricht make web-lock ab.
+minimumReleaseAge: 20160
+minimumReleaseAgeIgnoreMissingTime: false
+minimumReleaseAgeExclude:
+  # Direkte Pakete, deren Fassung package.json festlegt.
+  - "@sveltejs/ts-content-mapper@0.2.2"
+  - "@sveltejs/vite-plugin-svelte@7.4.0"
+  - svelte@5.64.0
+  - svelte-check@4.8.2
+  - typescript@7.1.2
+  - vite@8.4.6
+  # Bausteine, deren Fassung vite, typescript und ts-content-mapper vorschreiben.
+  - "@oxc-project/types@0.164.0"
+  - "@rolldown/binding-*@1.6.0"
+  - rolldown@1.6.0
+  - "@typescript/typescript-*@7.1.2"
+  - svelte2tsx@0.7.68
+
+blockExoticSubdeps: true
+strictDepBuilds: true
+
+# Erreichbar ist nur, was ein Paket selbst nennt.
+nodeLinker: isolated
+hoist: false
+
+# Kopien statt Verknuepfungen: Eine geaenderte Datei bleibt in diesem Verzeichnis.
+packageImportMethod: copy
+updateNotifier: false

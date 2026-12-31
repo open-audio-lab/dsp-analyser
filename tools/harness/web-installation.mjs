@@ -1,71 +1,108 @@
 // web-installation — haelt package.json, Lockfile und installierte Pakete gegeneinander.
 //
-// ZUSAGE: Jeder Eintrag im Lockfile zeigt auf das Archiv seines Namens und seiner Fassung in der
-// npm-Registry und traegt eine Pruefsumme. Ohne
-// --lockfile ist zusaetzlich jedes Paket in genau dieser Fassung installiert und kein weiteres.
+// ZUSAGE: Das Lockfile nennt die direkten Pakete in den Fassungen aus package.json, und jedes
+// Paket darin traegt eine Pruefsumme und keine Quelle ausserhalb der Registry. Ohne --lockfile
+// stammt die Installation zusaetzlich aus genau diesem Lockfile, jedes Paket liegt in seiner
+// Fassung vor und kein weiteres.
 //
-// GRENZE: Ein fehlendes optionales Paket ist kein Befund, weil npm Pakete fremder Plattformen
-// auslaesst. Fehlt eines der eigenen Plattform, scheitert das Werkzeug, das es braucht.
+// KOPPLUNG: Gelesen werden pnpm-lock.yaml in Version 9.0 und die Ablage node_modules/.pnpm, wie
+// pnpm sie schreibt. Eine andere Version des Lockfiles ist ein Befund.
+//
+// GRENZE: Ein fehlendes Paket mit os, cpu oder libc ist kein Befund, weil pnpm Pakete fremder
+// Plattformen auslaesst. Den Inhalt der Dateien vergleicht das Skript nicht.
 //
 // AUSGAENGE: 0 passt · 1 Abweichung oder unlesbare Datei.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv, exit } from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-const lies = (pfad) => JSON.parse(readFileSync(pfad, 'utf8'));
-const gleich = (a, b) => JSON.stringify(Object.entries(a ?? {}).sort()) === JSON.stringify(Object.entries(b ?? {}).sort());
+const ohneZitat = (text) => text.replace(/^(['"])(.*)\1$/, '$2');
+
+// abschnitt liefert die Zeilen unter einem Schluessel der obersten Ebene.
+function abschnitt(text, name) {
+  const zeilen = text.split('\n');
+  const start = zeilen.indexOf(`${name}:`);
+  if (start < 0) return [];
+  const ende = zeilen.findIndex((z, i) => i > start && /^\S/.test(z));
+  return zeilen.slice(start + 1, ende < 0 ? undefined : ende);
+}
+
+export function liesLockfile(text) {
+  if (!text.startsWith("lockfileVersion: '9.0'\n") || /^---/m.test(text)) {
+    throw new Error('pnpm-lock.yaml hat nicht die erwartete Form der Version 9.0');
+  }
+  const direkt = {};
+  let name;
+  for (const zeile of abschnitt(text, 'importers')) {
+    name = /^ {6}(\S+):$/.exec(zeile)?.[1] ?? name;
+    const fassung = /^ {8}specifier: (\S+)$/.exec(zeile)?.[1];
+    if (fassung) direkt[ohneZitat(name)] = ohneZitat(fassung);
+  }
+  const pakete = {};
+  let paket;
+  for (const zeile of abschnitt(text, 'packages')) {
+    const schluessel = /^ {2}(\S+):$/.exec(zeile)?.[1];
+    if (schluessel) paket = pakete[ohneZitat(schluessel)] = { quelle: '', plattform: false };
+    else if (/^ {4}resolution: /.test(zeile)) paket.quelle = zeile.trim();
+    else if (/^ {4}(os|cpu|libc): /.test(zeile)) paket.plattform = true;
+  }
+  if (Object.keys(pakete).length === 0) throw new Error('pnpm-lock.yaml nennt kein Paket');
+  return { direkt, pakete };
+}
+
+const lies = (...pfad) => readFileSync(join(...pfad), 'utf8');
+const sortiert = (o) => JSON.stringify(Object.entries(o).sort());
 
 export function pruefeLockfile(ui) {
-  const paket = lies(join(ui, 'package.json'));
-  const { '': wurzel, ...pakete } = lies(join(ui, 'package-lock.json')).packages;
-  const befunde = paket.overrides ? ['package.json: overrides stehen nicht im Lockfile und sind nicht zulaessig'] : [];
-  for (const feld of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
-    if (!gleich(paket[feld], wurzel?.[feld])) {
-      befunde.push(`Lockfile passt bei ${feld} nicht zu package.json, Abhilfe: make web-lock`);
-    }
+  const paket = JSON.parse(lies(ui, 'package.json'));
+  const { direkt, pakete } = liesLockfile(lies(ui, 'pnpm-lock.yaml'));
+  const befunde = [];
+  if (sortiert({ ...paket.dependencies, ...paket.devDependencies, ...paket.optionalDependencies }) !== sortiert(direkt)) {
+    befunde.push('Lockfile passt nicht zu package.json, Abhilfe: make web-lock');
   }
-  for (const [pfad, p] of Object.entries(pakete)) {
-    const name = pfad.split('node_modules/').at(-1);
-    if (p.resolved !== `https://registry.npmjs.org/${name}/-/${name.split('/').at(-1)}-${p.version}.tgz`) {
-      befunde.push(`${pfad}: Quelle ist nicht das Archiv dieses Pakets in der npm-Registry`);
-    }
-    if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(p.integrity ?? '')) {
-      befunde.push(`${pfad}: Pruefsumme sha512 fehlt`);
+  for (const [name, p] of Object.entries(pakete)) {
+    if (!/^resolution: \{integrity: sha512-[A-Za-z0-9+/]{86}==\}$/.test(p.quelle)) {
+      befunde.push(`${name}: Pruefsumme sha512 fehlt oder die Quelle ist nicht die Registry`);
     }
   }
   return befunde;
 }
 
-// installiert liefert die Pfade aller Pakete unter dir/node_modules in der Form des Lockfiles.
-function installiert(ui, basis = 'node_modules') {
-  if (!existsSync(join(ui, basis))) return [];
-  return readdirSync(join(ui, basis))
-    .filter((name) => !name.startsWith('.'))
-    .flatMap((name) => (name.startsWith('@') ? readdirSync(join(ui, basis, name)).map((n) => `${name}/${n}`) : [name]))
-    .map((name) => `${basis}/${name}`)
-    .flatMap((pfad) => [pfad, ...installiert(ui, `${pfad}/node_modules`)]);
-}
-
 export function pruefeInstallation(ui) {
-  const vermerk = join(ui, 'node_modules/.package-lock.json');
-  if (!existsSync(vermerk)) return ['Pakete sind nicht installiert'];
-  const { '': _, ...soll } = lies(join(ui, 'package-lock.json')).packages;
-  const ist = lies(vermerk).packages;
-  const vorhanden = new Set(installiert(ui));
+  const ablage = join(ui, 'node_modules/.pnpm');
+  if (!existsSync(join(ablage, 'lock.yaml'))) return ['Pakete sind nicht installiert'];
+  const lockfile = lies(ui, 'pnpm-lock.yaml');
+  if (lies(ablage, 'lock.yaml') !== lockfile) return ['Installiert ist ein anderer Stand als im Lockfile'];
+
+  const { direkt, pakete } = liesLockfile(lockfile);
+  const vorhanden = new Set();
   const befunde = [];
-  for (const [pfad, p] of Object.entries(soll)) {
-    if (!vorhanden.has(pfad)) {
-      if (!p.optional) befunde.push(`${pfad} fehlt`);
+  for (const dir of readdirSync(ablage).filter((d) => d !== 'lock.yaml' && d !== 'node_modules')) {
+    const [, ordner, fassung] = /^(@?[^@]+)@([^_(]+)/.exec(dir) ?? [];
+    const name = ordner?.replace('+', '/');
+    if (!(`${name}@${fassung}` in pakete)) {
+      befunde.push(`${dir} steht nicht im Lockfile`);
       continue;
     }
-    const fassung = lies(join(ui, pfad, 'package.json')).version;
-    if (fassung !== p.version || ist[pfad]?.version !== p.version || ist[pfad]?.integrity !== p.integrity) {
-      befunde.push(`${pfad}: Soll ${p.version}, Ist ${fassung}, oder die Pruefsumme weicht ab`);
+    vorhanden.add(`${name}@${fassung}`);
+    const inhalt = JSON.parse(lies(ablage, dir, 'node_modules', name, 'package.json'));
+    if (inhalt.name !== name || inhalt.version !== fassung) {
+      befunde.push(`${name}: Soll ${fassung}, Ist ${inhalt.name} ${inhalt.version}`);
     }
   }
-  for (const pfad of vorhanden) {
-    if (!(pfad in soll)) befunde.push(`${pfad} steht nicht im Lockfile`);
+  for (const [name, p] of Object.entries(pakete)) {
+    if (!vorhanden.has(name) && !p.plattform) befunde.push(`${name} fehlt`);
+  }
+  const oben = readdirSync(join(ui, 'node_modules'))
+    .filter((n) => !n.startsWith('.'))
+    .flatMap((n) => (n.startsWith('@') ? readdirSync(join(ui, 'node_modules', n)).map((m) => `${n}/${m}`) : [n]));
+  for (const name of oben) {
+    if (!(name in direkt)) befunde.push(`${name} steht nicht in package.json`);
+    else if (!lstatSync(join(ui, 'node_modules', name)).isSymbolicLink()) befunde.push(`${name} stammt nicht von pnpm`);
+  }
+  for (const name of Object.keys(direkt)) {
+    if (!oben.includes(name)) befunde.push(`${name} fehlt`);
   }
   return befunde;
 }

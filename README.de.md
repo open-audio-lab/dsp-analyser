@@ -32,10 +32,10 @@ Seite ausliefert. Audioanalyse und Bibliothek liegen nicht vor.
 - `make gates` prüft Umgebung, Baseline, Dokumentverweise, Importregeln und
   Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
   [`go.mod`](go.mod), golangci-lint nach [`make lint`](harness/sensors/lint.md) sowie
-  Node und npm in den Versionen aus [`web.mk`](web.mk). Ein frischer Klon braucht vorher
+  Node und pnpm in den Versionen aus [`web.mk`](web.mk). Ein frischer Klon braucht vorher
   einmal `make dcheck-fetch acheck-fetch` und danach `make web-install`, beides mit
   Netzzugang. Für `make build`, `make test`, `make core-check`, `make full-check` und
-  `make lint` allein genügt der erste Aufruf. Node und npm dürfen dafür fehlen, eine
+  `make lint` allein genügt der erste Aufruf. Node und pnpm dürfen dafür fehlen, eine
   andere Version ist auch dort ein Befund.
 - `make web-bundle` baut die [Web-Oberfläche](harness/sensors/web-check.md) neu. Bisher
   zeigt sie nur den Namen des Programms und ist noch nicht eingebunden.

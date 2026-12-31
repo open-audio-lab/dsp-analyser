@@ -20,7 +20,7 @@ Gebundene Anforderung: `LH-FA-156`.
 
 ## Voraussetzung und Ablauf
 
-Node und npm sind Voraussetzungen des Hosts, ihre Versionen stehen in `web.mk`. Das Inventar
+Node und pnpm sind Voraussetzungen des Hosts, ihre Versionen stehen in `web.mk`. Das Inventar
 führt beide als optional, weil reiner Go-Code sie nicht braucht. Fehlt eines, bricht
 `make gates` in diesen Prüfungen ab.
 
@@ -30,12 +30,17 @@ führt beide als optional, weil reiner Go-Code sie nicht braucht. Fehlt eines, b
 | Oberfläche geändert: Bündel neu bauen und mit einchecken | `make web-bundle` | nein |
 | Paket in `package.json` geändert: Lockfile anpassen, dann installieren | `make web-lock web-install` | ja |
 
-- npm läuft nur über diese Targets und führt keine Installationsskripte der Pakete aus.
-- Die Fassungen der direkten Pakete legt `package.json` fest. Für deren Abhängigkeiten wählt
-  `make web-lock` nur Fassungen, die mindestens 14 Tage veröffentlicht sind. Vorhandene
-  Einträge bleiben, solange sie passen. Ohne Lockfile wählt npm alle neu.
-- Jeder Eintrag im Lockfile zeigt auf das Archiv seines Namens und seiner Fassung in der
-  npm-Registry und trägt eine Prüfsumme. `overrides` in `package.json` ist ein Befund.
+- pnpm läuft nur über diese Targets. Seine Einstellungen stehen in
+  `src/adapters/driving/web/ui/pnpm-workspace.yaml`, die des Benutzers gelten nicht.
+- Kein Paket führt ein Installationsskript aus. Verlangt eines danach, bricht die
+  Installation ab.
+- `make web-lock` und `make web-install` lassen nur Fassungen zu, die mindestens 14 Tage
+  veröffentlicht sind. Ausnahmen stehen mit genauer Fassung unter `minimumReleaseAgeExclude`.
+  Wer ein Paket anhebt, passt sie an oder entfernt sie.
+- `svelte-check` prüft Svelte-Dateien mit TypeScript 7 über `@sveltejs/ts-content-mapper`,
+  eingetragen in `tsconfig.json`. Es nennt diese Unterstützung experimentell. Ohne den Eintrag
+  bricht es ab.
+- Jedes Paket im Lockfile stammt aus der npm-Registry und trägt eine Prüfsumme.
 
 ## Ausgeschlossene Namen
 
@@ -62,11 +67,10 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
    einem Kommentar zählt mit. Nicht erkannt werden `style`
    als Kurzform `{style}` oder in gespreizten Attributen, ein Stilblock am Zeilenanfang in
    einem Element und eine Einbindung mit Kommentar vor dem Namen.
-3. **Inhalt der installierten Pakete.** Verglichen werden Fassung und die Prüfsumme, die npm
-   bei der Installation geprüft und vermerkt hat. Eine spätere Änderung an einer Datei fällt
-   nicht auf.
-4. **Pakete anderer Plattformen.** Ein fehlendes optionales Paket ist kein Befund. Braucht es
-   der Rechner selbst, scheitert der Bau.
+3. **Inhalt der installierten Pakete.** Verglichen werden Lockfile und Fassungen. Die
+   Prüfsummen prüft pnpm beim Holen. Eine spätere Änderung an einer Datei fällt nicht auf.
+4. **Pakete anderer Plattformen.** Fehlt ein Paket mit Angabe zur Plattform, ist das kein
+   Befund. Braucht es der Rechner selbst, scheitert der Bau.
 5. **Neue ausgelieferte Bibliothek.** Kein Gate meldet sie. `dist/lizenzen.txt` nennt jedes
    Paket, dessen Code im Bündel steht, das Review prüft die Änderung.
 6. **Nicht gelaufene Tests.** `skip` ist kein Befund. Als Test gelten Dateien mit `.test.` oder
@@ -83,4 +87,5 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 
 ## Bindung
 
-[ADR-0006](../../docs/plan/adr/0006-technik-der-web-oberflaeche.md) · `SPEC-119` · `LH-FA-156`
+[ADR-0006](../../docs/plan/adr/0006-technik-der-web-oberflaeche.md) ·
+[ADR-0008](../../docs/plan/adr/0008-pnpm-als-paketmanager.md) · `SPEC-119` · `LH-FA-156`

@@ -33,11 +33,11 @@ does not deliver a page yet. There is no audio analysis or library.
 - `make gates` checks the environment, the baseline, document references,
   import rules and the lint profile and runs the build and the tests. It requires Go in the
   version named in [`go.mod`](go.mod), golangci-lint as described for
-  [`make lint`](harness/sensors/lint.md) (German), and Node and npm in the versions named
+  [`make lint`](harness/sensors/lint.md) (German), and Node and pnpm in the versions named
   in [`web.mk`](web.mk). A fresh clone first needs a single `make dcheck-fetch acheck-fetch`
   and then `make web-install`, both with network access. For `make build`, `make test`,
   `make core-check`, `make full-check` and `make lint` on their own the first call is
-  enough. Node and npm may be missing there, but a different version is still a finding.
+  enough. Node and pnpm may be missing there, but a different version is still a finding.
 - `make web-bundle` rebuilds the [web interface](harness/sensors/web-check.md) (German). So
   far it only shows the name of the program and is not yet connected.
 - `make core-check` builds Core without CGO for Linux amd64 and arm64, for example

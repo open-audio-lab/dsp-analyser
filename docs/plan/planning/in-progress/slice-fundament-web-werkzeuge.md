@@ -14,7 +14,8 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 **Bezug:** [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) (Start und
 Zugang), [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build),
 [`LH-RB-03`](../../../../spec/lastenheft.md#lh-rb-03--lokale-verarbeitung),
-[ADR-0004](../../adr/0004-pruefung-der-sollwerte.md), [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md)
+[ADR-0004](../../adr/0004-pruefung-der-sollwerte.md), [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md),
+[ADR-0008](../../adr/0008-pnpm-als-paketmanager.md)
 
 **Berührte Spec-Stellen:** SPEC-112 (Spezifikation §7) · ARC-019 (Architektur §1)
 
@@ -54,7 +55,7 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Node und npm sind mit Prüfform `Anwesenheit` im Inventar und mit je einer Pin-Stelle in der Pin-Liste
+- [ ] Node und pnpm sind mit Prüfform `Anwesenheit` im Inventar und mit je einer Pin-Stelle in der Pin-Liste
   geführt, `make pin-check` wird bei anderer Version rot. Ein Target installiert genau die Pakete des Lockfiles,
   ein zweites erzeugt und aktualisiert das Lockfile. Beide führen keine Installationsskripte aus, nur sie
   brauchen Netz.
@@ -90,10 +91,10 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/adapters/driving/web/ui` | neu | Quellen, `package.json`, Lockfile und Konfiguration von Vite, Svelte und TypeScript nach [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) |
-| Direkte Pakete in `package.json` | neu | `svelte` als Laufzeit und Compiler, `vite` und `@sveltejs/vite-plugin-svelte` für den Bau, `typescript` und `svelte-check` für die Typprüfung, `vitest` für Komponententests, `jsdom` für die nachgebildete Seite darin |
+| `src/adapters/driving/web/ui` | neu | Quellen, `package.json`, Lockfile und Konfiguration von pnpm, Vite, Svelte und TypeScript nach [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) und [ADR-0008](../../adr/0008-pnpm-als-paketmanager.md) |
+| Direkte Pakete in `package.json` | neu | `svelte` als Laufzeit und Compiler, `vite` und `@sveltejs/vite-plugin-svelte` für den Bau, `typescript`, `svelte-check` und `@sveltejs/ts-content-mapper` für die Typprüfung, `vitest` für Komponententests, `jsdom` für die nachgebildete Seite darin |
 | `src/adapters/driving/web/dist` | neu | Gebautes Bündel |
-| Pin-Stellen für Node und npm, Inventar und Pin-Liste | neu und update | Die Prüfform `exakt` ruft den Unterbefehl `version` auf, den Node nicht kennt. Mit `Anwesenheit` vergleicht `make pin-check` die Ausgabe von `--version` |
+| Pin-Stellen für Node und pnpm, Inventar und Pin-Liste | neu und update | Die Prüfform `exakt` ruft den Unterbefehl `version` auf, den Node nicht kennt. Mit `Anwesenheit` vergleicht `make pin-check` die Ausgabe von `--version` |
 | `repo.mk` | update | Targets für Lockfile, Installation, Prüfungen, Bau und Abgleich |
 | `.gitignore`, `go.mod`, `.a-check.yml` und `.d-check.yml` | neu und update | `node_modules` ausnehmen. Einzelne Pakete enthalten Go-Dateien, die `a-check` sonst als Paket ohne Schicht meldet |
 

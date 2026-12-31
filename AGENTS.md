@@ -95,11 +95,11 @@ Adapter mit, der sie verwendet.
 **golangci-lint.** Es ist wie Go eine Voraussetzung des Hosts und wird nicht vom Repo installiert. Version und
 Prüfsumme des Quellmoduls stehen in `golangci-lint.mk`, das Inventar führt die Version mit Prüfform `exakt`.
 
-**Node und npm.** Beide sind Voraussetzungen des Hosts, ihre Versionen stehen in `web.mk`. Nur die Web-Oberfläche
-braucht sie. npm ist der einzige Paketmanager, den das Repo verwendet, und läuft nur über `make web-install` und
+**Node und pnpm.** Beide sind Voraussetzungen des Hosts, ihre Versionen stehen in `web.mk`. Nur die Web-Oberfläche
+braucht sie. pnpm ist der einzige Paketmanager, den das Repo verwendet, und läuft nur über `make web-install` und
 `make web-lock` ([`harness/sensors/web-check.md`](harness/sensors/web-check.md)).
 
-**Falsch:** `go install …`, `npm install …` oder ein anderer Paketmanager direkt am Host
+**Falsch:** `go install …`, `pnpm install …` oder ein anderer Paketmanager direkt am Host
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`
 
 **Begründung:** Umgebungs-Zusage — ohne festgelegte und belegbare Umgebung
