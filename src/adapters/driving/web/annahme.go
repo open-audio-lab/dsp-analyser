@@ -21,6 +21,11 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// HTTP/1 unterstützt das immer, andere Protokolle bietet der Zugang nicht an.
 	_ = http.NewResponseController(w).EnableFullDuplex()
 
+	// Ein ungelesener oder defekter Inhalt gelangt so nicht in die nächste Anfrage.
+	if r.ContentLength != 0 {
+		w.Header().Set("Connection", "close")
+	}
+
 	switch pfad := r.URL.Path; {
 	case !a.lokal(r):
 		http.Error(w, "Zugriff nur über die ausgegebene Adresse", http.StatusForbidden)

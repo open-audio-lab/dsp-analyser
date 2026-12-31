@@ -51,7 +51,7 @@ func Betreiben(ctx context.Context, meldungen io.Writer, bereit func(adresse, st
 		ReadTimeout:    lesefrist,
 		IdleTimeout:    leerlauf,
 		MaxHeaderBytes: kopfgrenze,
-		ErrorLog:       log.New(meldungen, "dsp-analyser: ", 0),
+		ErrorLog:       log.New(meldungen, "dsp-analyser: SPEC-117 LISTEN_FAILED: ", 0),
 		// Auch `OPTIONS *` durchläuft damit die Prüfung der Herkunft.
 		DisableGeneralOptionsHandler: true,
 	})

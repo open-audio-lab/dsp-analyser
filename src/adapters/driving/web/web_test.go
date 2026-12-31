@@ -518,6 +518,24 @@ func TestAblehnungOhneInhalt(t *testing.T) {
 	}
 }
 
+// TestInhaltBeendetVerbindung hängt an einen Inhalt mit defektem Nachsatz eine zweite Anfrage.
+// Der Zugang beantwortet nur die erste.
+func TestInhaltBeendetVerbindung(t *testing.T) {
+	l := starte(t)
+	v := l.verbinde(t, "POST /session HTTP/1.1\r\nHost: "+l.host+"\r\nOrigin: http://"+l.host+
+		"\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{}\r\n0\r\ndefekt\r\n\r\nGET / HTTP/1.1\r\nHost: "+l.host+"\r\n\r\n")
+
+	// Der Server trennt mit ungelesenen Bytes, das Lesen endet dann mit einem Fehler.
+	text, err := io.ReadAll(v)
+	if errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Error("Verbindung bleibt offen")
+	}
+
+	if ist := strings.Count(string(text), "HTTP/1.1 "); ist != 1 || !strings.Contains(string(text), "Connection: close") {
+		t.Errorf("Soll eine Antwort mit Connection: close, Ist %q", text)
+	}
+}
+
 // TestLesefrist prüft, dass der Zugang unvollständige Anfragen nach der Lesefrist aufgibt.
 func TestLesefrist(t *testing.T) {
 	t.Parallel()

@@ -12038,7 +12038,7 @@ ganzen Lauf unverändert.
 | SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf        | Verarbeitung mit Modulkennung beenden         |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
-| SPEC-117 | LISTEN_FAILED | Lokaler Zugang lässt sich nicht binden oder bricht im Betrieb ab | Sitzung beenden und Ursache nennen |
+| SPEC-117 | LISTEN_FAILED | Lokaler Zugang lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
 
 ### SPEC-017 — Diagnose
 
