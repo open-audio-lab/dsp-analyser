@@ -1,4 +1,4 @@
-# ADR-0009: Automatischer Browsertest mit Puppeteer
+# ADR-0009: Automatischer Browsertest mit Playwright
 
 **Status:** Proposed
 
@@ -36,71 +36,80 @@ Ein installierter Browser aktualisiert sich auf vielen Systemen selbst. Als gepi
 
 ## Entscheidung
 
-Wir wählen **Puppeteer mit unveränderten, gepinnten Archiven von Chrome for Testing und Firefox**.
+Wir wählen **Playwright mit den Browsern, die zur gepinnten Playwright-Version gehören**.
 
-- **Werkzeug:** Verwendet wird das Paket `puppeteer-core`. Es läuft nur beim Prüfen und kommt nach
-  [ADR-0008](0008-pnpm-als-paketmanager.md) über `package.json` und Lockfile. Es lädt beim Installieren keinen Browser.
-- **Browser:** Chrome for Testing dient als Chromium-Lauf, Firefox als Firefox-Lauf. Ein eigenes Make-Target holt beide
-  Archive von Google und Mozilla in ein Verzeichnis, das Git ignoriert. Version und SHA-256-Wert stehen je
-  Browser im Repo. Ein Archiv mit anderem Wert wird nicht entpackt.
-- **Herkunft der Prüfsummen:** Für Firefox gilt der Wert aus der veröffentlichten Liste von Mozilla. Für Chrome for
-  Testing bildet das Repo den Wert beim Festlegen der Version selbst, weil Google dort keinen SHA-256-Wert nennt.
+- **Werkzeug:** Verwendet wird das Paket `@playwright/test`. Es läuft nur beim Prüfen und kommt nach
+  [ADR-0008](0008-pnpm-als-paketmanager.md) über `package.json` und Lockfile. Das Programm `playwright-cli` dient dem
+  Ausprobieren, gehört nicht zum Prüfweg und ist nicht gepinnt.
+- **Browser:** Der Chromium-Lauf verwendet Chrome for Testing, der Firefox-Lauf den von Playwright angepassten Bau.
+  Beide Versionen gibt die Playwright-Version vor. Neue Browser kommen nur zusammen mit ihr ins Repo.
+- **Bezug:** Ein eigenes Make-Target holt beide Archive in ein Verzeichnis, das Git ignoriert. Version und SHA-256-Wert
+  stehen je Browser im Repo. Ein Archiv mit anderem Wert wird nicht entpackt. Der Download von Playwright wird
+  nicht verwendet, weil er nur die Dateigröße vergleicht.
+- **Herkunft der Prüfsummen:** Das Repo bildet sie beim Festlegen der Version selbst. Sie belegen, dass jeder Klon
+  dieselben Archive verwendet, nicht dass das erste Archiv unverfälscht war.
 - **Prüfling:** Getestet wird das gebaute Full-Programm, gestartet über seine Kommandozeile. Kein Testserver und keine
   nachgebildete API stehen dazwischen.
 - **Netz:** Programm und Browser laufen in einem eigenen Netzraum, der nur Loopback enthält. Der Test weist vorab nach,
   dass eine Adresse außerhalb nicht erreichbar ist.
-- **Umfang je Browser:** Breiten 1280 und 360, reine Tastaturbedienung, keine unerwartete Meldung der Seite und kein
-  Verstoß gegen die Content Security Policy. Erwartete Meldungen stehen in einer Liste, jede andere ist ein Befund.
+- **Umfang je Browser:** Breiten 1280 und 360, reine Tastaturbedienung, Rollen, Beschriftungen und Fokus, keine
+  unerwartete Meldung der Seite und kein Verstoß gegen die Content Security Policy. Erwartete Meldungen stehen in einer
+  Liste, jede andere ist ein Befund.
 - **Gate:** Der Lauf gehört zu `make gates`. Er lädt nichts nach. Fehlt ein Browser oder weicht seine Version ab, ist
   das ein Befund und kein übersprungener Test. Beide Browser laufen mit begrenzter Laufzeit.
 - **Wiederholung:** Ein gescheiterter Test wird nicht automatisch wiederholt. Gewartet wird auf einen Zustand der
   Seite, nicht auf eine feste Zeit.
-
-Der Lauf ersetzt weder die Prüfung mit einem Screenreader noch die Abnahme nach
-[`LH-QA-75`](../../../spec/lastenheft.md#lh-qa-75--gleichwertigkeit-und-isolation-der-lokalen-web-gui).
+- **Abnahme:** Die Abnahme nach
+  [`LH-QA-75`](../../../spec/lastenheft.md#lh-qa-75--gleichwertigkeit-und-isolation-der-lokalen-web-gui) enthält
+  zusätzlich einen Lauf mit einem unveränderten Firefox von Mozilla. Das Gate ersetzt weder diese Abnahme noch die
+  Prüfung mit einem Screenreader.
 
 ## Verglichene Alternativen
 
 | Option | Pro | Contra |
 |---|---|---|
 | A — Weiter von Hand | kein weiteres Werkzeug | jede Änderung verlangt zwei Läufe, ein vergessener Lauf fällt nicht auf |
-| B — Playwright | Testläufer, Wartelogik und Fehleraufzeichnung sind enthalten, Zugriff auf den Baum für Hilfstechnik | der dokumentierte Weg verwendet ein eigenes, verändertes Firefox. Der Kanal `moz-firefox` startet in Version 1.66.1 ein unverändertes, ist aber nicht dokumentiert. Der eigene Download vergleicht nur die Größe, die Archive wären wie bei F selbst zu holen |
+| B — Puppeteer | steuert unverändertes Firefox auf dokumentiertem Weg, keine Treiber | kein eigener Testläufer. In Firefox fehlt der Zugriff auf den Baum für Hilfstechnik |
 | C — Selenium mit ChromeDriver und geckodriver | standardisiertes Protokoll, unveränderte Browser | zwei Treiber sind zusätzlich zu pinnen und müssen zum Browser passen |
 | D — Eigener kleiner WebDriver-Client | kein fremdes Paket | dieselben Treiber wie bei C, Warten, Eingaben und Fehlerausgabe sind selbst zu schreiben und zu pflegen |
-| E — Browsermodus von Vitest | gleiche Testsprache wie die Komponententests | prüft Komponenten auf einer Testseite, nicht das ausgelieferte Programm. Braucht für echte Browser selbst B oder WebdriverIO |
-| **F — Puppeteer** | eine Schnittstelle für beide unveränderten Browser, für Firefox dokumentiert, keine Treiber | kein eigener Testläufer. In Firefox fehlen der Baum für Hilfstechnik und einzelne Funktionen |
+| E — Browsermodus von Vitest | gleiche Testsprache wie die Komponententests | prüft Komponenten auf einer Testseite, nicht das ausgelieferte Programm. Braucht für echte Browser selbst Playwright oder WebdriverIO |
+| F — Playwright mit unverändertem Firefox über den Kanal `moz-firefox` | Vorteile von G mit dem Browser, den Mozilla veröffentlicht | der Kanal ist in Version 1.66.1 nicht dokumentiert, Playwright überspringt dafür Hunderte eigene Tests |
+| **G — Playwright mit seinen eigenen Browsern** | dokumentierter Weg, Testläufer, Wartelogik und Fehleraufzeichnung sind enthalten, Rollen, Beschriftungen und Fokus sind in beiden Browsern prüfbar | Firefox ist verändert. Eine Prüfsumme der Archive ist selbst zu bilden |
 
-Option C ist die Rückfallstufe. Die Archive der Browser und die Fallliste bleiben dabei verwendbar.
+Option B ist die Rückfallstufe.
 
 ## Konsequenzen
 
 - Positiv: Fehler, die nur ein echter Browser zeigt, färben `make gates` rot.
-- Positiv: Geprüft werden dieselben Browser, die Google und Mozilla veröffentlichen.
+- Positiv: Fehlende Beschriftungen, falsche Rollen und verlorener Fokus fallen ohne Screenreader auf.
 - Positiv: Version und Prüfsumme des Browsers stehen im Repo, eine Aktualisierung ist eine sichtbare Änderung.
+- Negativ: Ein Fehler, den nur das unveränderte Firefox zeigt, fällt erst bei der Abnahme auf.
+- Negativ: Eine neue Playwright-Version verlangt neue Archive und neue Prüfsummen.
 - Negativ: Nach einem Klon sind einmal mehrere hundert Megabyte zu laden.
 - Negativ: `make gates` dauert länger und braucht mehr Arbeitsspeicher.
 - Negativ: Die Browser brauchen Systembibliotheken, die dieser Pin nicht erfasst. Fehlt eine, startet der Browser
   nicht, und das Gate ist rot.
 - Negativ: Der eigene Netzraum setzt voraus, dass der Rechner ihn ohne Administratorrechte zulässt. Muss dafür die
   Sandbox des Browsers entfallen, lädt er trotzdem nur die eigene Seite, und das externe Netz bleibt gesperrt.
-- Negativ: Gepinnte Browser veralten. Sie dienen nur dem Test und öffnen keine fremden Seiten.
 - Folgepflicht: Vor der Übergabe zeigt je Browser ein absichtlicher Fehler, dass das Gate rot wird, auch bei fehlendem
   Browser und bei falscher Prüfsumme.
-- Folgepflicht: Die Sensor-Seite nennt, was der Lauf nicht prüft, darunter Screenreader, arm64 und sichtbare Fenster.
+- Folgepflicht: Die Sensor-Seite nennt, was der Lauf nicht prüft, darunter unverändertes Firefox, Screenreader, arm64
+  und sichtbare Fenster.
 
 ## Fitness Function (falls maschinell prüfbar)
 
 | Tooling | Regel | Make-Target |
 |---|---|---|
-| Browsertest mit Puppeteer | Die Fallliste besteht in beiden Browsern und beiden Breiten ohne externes Netz. | besteht nicht, entsteht mit dem Browsertest |
+| Browsertest mit Playwright | Die Fallliste besteht in beiden Browsern und beiden Breiten ohne externes Netz. | besteht nicht, entsteht mit dem Browsertest |
 | Prüfung beim Holen | Das Archiv trägt den festgelegten SHA-256-Wert. | besteht nicht, entsteht mit dem Browsertest |
-| Prüfung vor dem Lauf | Der gestartete Browser meldet die festgelegte Version. | besteht nicht, entsteht mit dem Browsertest |
+| Prüfung vor dem Lauf | Der gestartete Browser meldet die Version, die zur gepinnten Playwright-Version gehört. | besteht nicht, entsteht mit dem Browsertest |
 
 ## Re-Evaluierungs-Trigger
 
-- Ein Fall aus den Bedienproben lässt sich mit Puppeteer in Firefox nicht prüfen.
 - Playwright dokumentiert die Steuerung eines unveränderten Firefox.
-- Google oder Mozilla stellt die Archive für Linux amd64 ein.
+- Die Abnahme mit unverändertem Firefox zeigt einen Fehler, den das Gate nicht gemeldet hat.
+- Ein Fall aus den Bedienproben lässt sich mit Playwright in einem der beiden Browser nicht prüfen.
+- Playwright stellt keine Browser mehr für Linux amd64 bereit.
 - Der Browsertest dauert länger als alle übrigen Gates zusammen.
 
 ## Geschichte
