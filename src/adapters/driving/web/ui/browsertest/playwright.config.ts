@@ -1,20 +1,18 @@
 import { defineConfig } from '@playwright/test';
 
-// KOPPLUNG: tools/harness/browser.sh setzt die Umgebung und hält Namen, Zahl und Ausgang der Fälle
-// mit tools/harness/browser-ergebnis.mjs gegen das Soll.
+// KOPPLUNG: tools/harness/browser.sh setzt die Umgebung. Die Namen der Projekte und den Ausgang
+// jedes Falls hält tools/harness/browser-ergebnis.mjs gegen das Soll.
 function umgebung(name: string): string {
   const wert = process.env[name];
   if (!wert) throw new Error(`${name} fehlt, Aufruf über make browser-check`);
   return wert;
 }
 
-const ausgabe = umgebung('AUSGABE');
-
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.pw.ts',
-  outputDir: `${ausgabe}/dateien`,
-  reporter: [['list'], ['json', { outputFile: `${ausgabe}/ergebnis.json` }]],
+  outputDir: umgebung('AUSGABE'),
+  reporter: [['list'], ['json', { outputFile: umgebung('ERGEBNIS') }]],
   forbidOnly: true,
   retries: 0,
   fullyParallel: true,

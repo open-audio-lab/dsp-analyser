@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { connect } from 'node:net';
 
-import { test as basis, expect, type Page } from '@playwright/test';
+import { test as basis, expect, type BrowserContext, type Page } from '@playwright/test';
 
 export { expect };
 
@@ -65,14 +65,19 @@ export const test = basis.extend<{ programm: Programm; meldungen: Meldungen }, {
   },
 
   meldungen: [
-    async ({ context }, use) => {
+    async ({ browser, context }, use) => {
       const alle: string[] = [];
       const erwartet: RegExp[] = [];
-      context.on('console', (meldung) => alle.push(`${meldung.type()}: ${meldung.text()}`));
-      context.on('weberror', (fehler) => alle.push(`Ausnahme: ${fehler.error().message}`));
+      const ueberwache = (kontext: BrowserContext) => {
+        kontext.on('console', (meldung) => alle.push(`${meldung.type()}: ${meldung.text()}`));
+        kontext.on('weberror', (fehler) => alle.push(`Ausnahme: ${fehler.error().message}`));
+      };
+      ueberwache(context);
+      browser.on('context', ueberwache);
       await use({ alle, erwarte: (form) => erwartet.push(form) });
       // Eine Antwort der Seite kommt nach ihren früheren Meldungen an.
-      for (const seite of context.pages()) await seite.evaluate(() => 0);
+      for (const seite of browser.contexts().flatMap((k) => k.pages())) await seite.evaluate(() => 0);
+      browser.off('context', ueberwache);
       expect(alle.filter((text) => !erwartet.some((form) => form.test(text))), 'unerwartete Meldungen').toEqual([]);
     },
     { auto: true },

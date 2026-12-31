@@ -8,7 +8,8 @@ ein Komponententest scheitert.
 
 `make web-bundle-check` ist rot, wenn ein neuer Bau andere Dateien ergibt als das
 eingecheckte Bündel unter `src/adapters/driving/web/dist`. Rot ist auch ein Bau, dessen
-Module oder Dateien nicht aus `ui` stammen, etwa aus einem höher gelegenen `node_modules`.
+Module oder Dateien nicht aus `ui` stammen, etwa aus einem höher gelegenen `node_modules`,
+oder zum Browsertest gehören.
 Die Gegenproben dazu hält `tools/harness/web-bau.test.mjs`.
 
 Beide sind rot, wenn `package.json`, Lockfile und installierte Pakete nicht zusammenpassen.
@@ -56,9 +57,12 @@ die Ausdrücke stehen in `tools/harness/web-suche.mjs`. Dazu kommen:
 - `createRawSnippet`, weil es wie `{@html}` Text als HTML einsetzt
 - jede Einbindung, die weder ein Paket aus `package.json` noch eine Datei unter `ui` nennt,
   in Skripten, CSS und `vite.config.ts`
-- Node-Module und `@playwright/test` außerhalb der Dateien `umgebung.ts` und
-  `playwright.config.ts` unter `ui/browsertest`, dazu jede Einbindung zwischen dem Browsertest und
-  den übrigen Quellen
+- jedes Node-Modul und `@playwright/test`. Unter `ui/browsertest` darf `umgebung.ts`
+  `@playwright/test`, `node:child_process` und `node:net` einbinden, `playwright.config.ts` nur
+  `@playwright/test`
+- jede Einbindung zwischen dem Browsertest und den übrigen Quellen. Den Browsertest im Bündel
+  lehnt auch der Bau ab.
+- `import.meta.glob`, weil die Suche seine Muster nicht auflöst
 - `@import` in CSS. Ein Skript bindet CSS mit `import` ein.
 - ein Stilblock innerhalb eines Elements, weil die Content Security Policy ihn sperrt. Die
   Suche erkennt ihn daran, dass er nicht am Zeilenanfang steht.

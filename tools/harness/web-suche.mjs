@@ -1,7 +1,7 @@
 // web-suche — sucht in den Quellen der Web-Oberflaeche nach ausgeschlossenen Namen.
 //
 // ZUSAGE: Gelesen wird jede Datei unter dem Quellverzeichnis ausser node_modules und dem
-// Lockfile. Die Namen stehen in ADR-0006, dazu kommen createRawSnippet, @import und was Befunde von
+// Lockfile. Die Namen stehen in ADR-0006, dazu kommen createRawSnippet, @import, import.meta.glob und was Befunde von
 // TypeScript oder Svelte unterdrueckt. Ein symbolischer Link und eine svelte.config.* sind Befunde.
 // Skripte, CSS und Konfiguration binden nur Pakete aus package.json und eigene Dateien ein.
 // Node-Module und das Paket des Browsertests stehen nur den Dateien aus nurDort offen. Tests liegen
@@ -26,6 +26,7 @@ const muster = [
   ['Konstruktor Function', /\bnew\s+Function\b|(?<![\w$])Function\s*\(/g],
   ['css="injected"', /\bcss["']?\s*[=:]\s*\{?\s*["'`]?injected/gi],
   ['@import, CSS bindet das Skript ueber import ein', /@import\b/gi],
+  ['import.meta.glob bindet Dateien ohne pruefbaren Namen ein', /\bimport\s*\.\s*meta\s*(\?\.)?\s*[.[]\s*["'`]?glob/g],
   ['Unterdrueckung von Befunden', /@ts-(ignore|nocheck|expect-error)|svelte-ignore|\b(warningFilter|onwarn)\b/g],
 ];
 const stile = [

@@ -25,8 +25,9 @@ Vorher laufen [`make environment-check`](environment-check.md), [`make pin-check
   Nach einem Wechsel der Pins bleibt der alte Browser liegen und kann gelöscht werden.
 - Die Prüfsummen hat das Repo beim Festlegen selbst gebildet. Sie belegen gleiche Archive in jedem
   Klon, nicht die Herkunft des ersten.
-- Der Lauf dauert rund 20 Sekunden und braucht bis zu 1,3 GB Arbeitsspeicher. Nach 120 Sekunden
-  bricht er ab. Mit ihm enden Programm und Browser.
+- Der Lauf dauert rund 20 Sekunden und braucht bis zu 1,3 GB Arbeitsspeicher. Playwright
+  bricht nach 90 Sekunden ab, das Skript nach 120. Mit dem Lauf enden Programm und Browser, auch
+  nach Strg+C.
 - Bilder gescheiterter Fälle liegen unter `.harness/state/browser/ergebnis`.
 
 ## Was der Lauf prüft
@@ -61,11 +62,13 @@ Gegenproben laufen mit.
 2. **Screenreader und sichtbares Fenster.** Geprüft werden Rollen, Beschriftungen und Fokus in
    Browsern ohne Fenster.
 3. **arm64.** Dort endet der Aufruf mit einem Fehler.
-4. **Gelockerte Einstellungen.** Ein Filter wie `grep` in `playwright.config.ts`, eine abgeschaltete
+4. **Entfernte und leere Fälle.** Eine Sollliste der Fälle gibt es nicht. Dass einer fehlt oder
+   vorzeitig endet, zeigt nur das Review.
+5. **Gelockerte Einstellungen.** Ein Filter wie `grep` in `playwright.config.ts`, eine abgeschaltete
    Sandbox von Chromium und ein zu weiter Ausdruck in `meldungen.erwarte` fallen nur im Review auf.
-5. **Geänderte Dateien eines Browsers.** Die Prüfsumme gilt dem Archiv beim Holen, danach vergleicht
+6. **Geänderte Dateien eines Browsers.** Die Prüfsumme gilt dem Archiv beim Holen, danach vergleicht
    der Lauf nur die Version.
-6. **Verbindungsversuche nach außen.** Der Netzraum verhindert sie. Gemeldet wird ein Versuch nur,
+7. **Verbindungsversuche nach außen.** Der Netzraum verhindert sie. Gemeldet wird ein Versuch nur,
    wenn die Seite ihn in der Konsole zeigt.
 
 ## Ausgänge

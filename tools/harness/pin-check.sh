@@ -11,7 +11,7 @@
 # environment-check. Hier erscheint es nur im Protokoll, mit diesem Verweis.
 #
 # KOPPLUNG: Der Versionsaufruf folgt environment-check — `version` bei der
-# Pruefform exakt, sonst `--version`. d-check wird an der Ablage gelesen, die
+# Pruefform exakt, sonst `--version`, bei ip `-V`. d-check wird an der Ablage gelesen, die
 # docs-check-host faehrt (DCHECK_CARRIER).
 #
 # AUSGAENGE: 0 ohne Befund · 1 Befund, je Fall eine Zeile · 2 Eingabe
@@ -99,6 +99,7 @@ ist_lesen() {
         return 0
     fi
     [ "$2" != "exakt" ] || arg="version"
+    [ "$w" != "ip" ] || arg="-V"
     out="$(GOTOOLCHAIN=local "$ruf" "$arg" 2>/dev/null </dev/null || true)"
     IST="unlesbar"
     if [[ $out =~ [0-9]+(\.[0-9]+)+[^[:space:],\;]* ]]; then

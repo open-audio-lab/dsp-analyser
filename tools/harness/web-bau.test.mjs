@@ -18,15 +18,23 @@ test('Modul von außerhalb bricht den Bau ab', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'web-'));
   t.after(() => rmSync(dir, { recursive: true }));
   writeFileSync(join(dir, 'fremd.js'), 'console.log(7)');
-  await assert.rejects(baue({}, { rolldownOptions: { input: join(dir, 'fremd.js') } }), /außerhalb der Web-Quellen/);
+  await assert.rejects(baue({}, { rolldownOptions: { input: join(dir, 'fremd.js') } }), /gehört nicht zu den ausgelieferten Quellen/);
 });
 
-test('Datei von außerhalb bricht den Bau ab', () => {
-  const plugin = {
-    name: 'fremde-datei',
-    buildStart() {
-      this.emitFile({ type: 'asset', name: 'x.png', originalFileName: '../x.png', source: 'x' });
-    },
-  };
-  return assert.rejects(baue({ plugins: [plugin] }), /außerhalb der Web-Quellen/);
-});
+test('Browsertest als Modul bricht den Bau ab', () =>
+  assert.rejects(
+    baue({}, { rolldownOptions: { input: join(ui, 'browsertest/umgebung.ts?raw') } }),
+    /gehört nicht zu den ausgelieferten Quellen/,
+  ));
+
+for (const originalFileName of ['../x.png', '/x.png', 'browsertest/x.png']) {
+  test(`Datei ${originalFileName} bricht den Bau ab`, () => {
+    const plugin = {
+      name: 'fremde-datei',
+      buildStart() {
+        this.emitFile({ type: 'asset', name: 'x.png', originalFileName, source: 'x' });
+      },
+    };
+    return assert.rejects(baue({ plugins: [plugin] }), /gehört nicht zu den ausgelieferten Quellen/);
+  });
+}

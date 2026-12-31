@@ -3,10 +3,15 @@ import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // nurEigeneDateien bricht den Bau ab, wenn ein Modul oder eine ausgelieferte Datei von außerhalb
-// dieses Verzeichnisses stammt, etwa aus einem node_modules weiter oben. Was CSS
+// dieses Verzeichnisses stammt, etwa aus einem node_modules weiter oben, oder aus dem Browsertest. Was CSS
 // oder diese Konfiguration selbst einbindet, erscheint hier nicht, das prüft web-suche.mjs.
 function nurEigeneDateien(): Plugin {
   let wurzel = '';
+  // Ein Name ohne / am Anfang gilt ab der Wurzel.
+  const fremd = (datei: string) => {
+    const pfad = datei.startsWith('/') ? datei : `${wurzel}${datei}`;
+    return !pfad.startsWith(wurzel) || /^(\.\.|browsertest)\//.test(pfad.slice(wurzel.length));
+  };
 
   return {
     name: 'nur-eigene-dateien',
@@ -17,12 +22,12 @@ function nurEigeneDateien(): Plugin {
     generateBundle(_, bundle) {
       const module = [...this.getModuleIds()]
         .map((id) => id.replace(/^\0+/, '').replace(/[?#].*$/, ''))
-        .filter((datei) => datei.startsWith('/') && !datei.startsWith(wurzel));
+        .filter((datei) => datei.startsWith('/') && fremd(datei));
       const dateien = Object.values(bundle)
         .flatMap((d) => (d.type === 'asset' ? d.originalFileNames : []))
-        .filter((datei) => datei.startsWith('../') || (datei.startsWith('/') && !datei.startsWith(wurzel)));
+        .filter(fremd);
       for (const datei of [...module, ...dateien]) {
-        this.error(`Datei außerhalb der Web-Quellen: ${datei}`);
+        this.error(`Datei gehört nicht zu den ausgelieferten Quellen: ${datei}`);
       }
     },
   };

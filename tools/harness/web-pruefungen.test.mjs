@@ -15,6 +15,7 @@ for (const text of [
   '<p style="color: red">', '<p\nstyle = "x">', '<p STYLE=x>', '<p style={x}>', '<svelte:options css="injected" />',
   "css: 'injected'", 'createRawSnippet(f)', 'document["write"](x)', 'f.contentDocument?.write(x)', 'document?.[`write`]',
   'warningFilter: f', "@import 'a.css'", 'onwarn() {}', '<p>\n  <style>p {}</style></p>',
+  "import.meta.glob('../x')", 'import.meta["glob"](x)',
   '// @ts-ignore', '// @ts-nocheck', '// @ts-expect-error', '<!-- svelte-ignore x -->',
 ]) {
   test(`Suche meldet ${JSON.stringify(text)}`, () => assert.equal(suche('a.svelte', text).length, 1));
