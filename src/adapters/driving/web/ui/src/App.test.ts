@@ -97,6 +97,16 @@ test('sendet weder leere Eingaben noch denselben Code doppelt', async () => {
   sende('  ');
   await finde('Bitte den Startcode eingeben');
   expect(document.activeElement).toBe(feld());
+
+  const aenderung = vi.fn();
+  const beobachter = new MutationObserver(aenderung);
+  const meldung = document.getElementById('startcode-meldung');
+  if (meldung === null) throw new Error('Meldung fehlt');
+  beobachter.observe(meldung, { characterData: true, childList: true, subtree: true });
+  sende('  ');
+  await vi.waitFor(() => expect(aenderung).toHaveBeenCalled());
+  await finde('Bitte den Startcode eingeben');
+  beobachter.disconnect();
   expect(fetchProbe).not.toHaveBeenCalled();
 
   fetchProbe.mockReturnValueOnce(new Promise((fertig) => (antworte = fertig)));
@@ -148,6 +158,31 @@ test('behält das Token bei gestörter Verbindung und verbindet erneut', async (
 
   antworte(json(leererStand));
   await finde('Sitzung aktiv');
+});
+
+test.each([
+  ['beim Neuladen', 'T1', 'Verbindung gestört'],
+  ['beim Austausch', null, 'ist er verbraucht'],
+])('meldet eine ausbleibende Antwort nach zehn Sekunden: %s', async (_, token, soll) => {
+  const frist = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(frist.signal);
+  fetchProbe.mockImplementationOnce(
+    (_pfad, anfrage) =>
+      new Promise((_fertig, scheitere) => {
+        anfrage?.signal?.addEventListener('abort', () => scheitere(new DOMException('Frist', 'TimeoutError')));
+      }),
+  );
+  if (token !== null) sessionStorage.setItem(schluessel, token);
+  zeige();
+  if (token === null) sende('abc');
+  await vi.waitFor(() => expect(fetchProbe).toHaveBeenCalledTimes(1));
+  expect(timeout).toHaveBeenCalledWith(10_000);
+  expect(text()).not.toContain('Keine Antwort vom Programm');
+
+  frist.abort();
+  await finde('Keine Antwort vom Programm');
+  expect(text()).toContain(soll);
+  expect(sessionStorage.getItem(schluessel)).toBe(token);
 });
 
 test.each([

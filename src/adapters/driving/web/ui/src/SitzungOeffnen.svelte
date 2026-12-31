@@ -18,7 +18,7 @@
 
   onMount(() => feld.focus());
 
-  // Die Meldung steht zuvor leer in der Seite, damit auch ein gleicher Text angesagt wird.
+  // Auch ein gleicher Text ändert die Seite, weil die Meldung dazwischen leer ist.
   async function melde(text: string, falsch: boolean): Promise<void> {
     meldung = '';
     codeFalsch = falsch;
@@ -53,7 +53,11 @@
         true,
       );
     } else {
-      await melde(stoerung(antwort), false);
+      // Ob der Austausch den Code verbraucht hat, ist ohne gültige Antwort offen.
+      await melde(
+        `${stoerung(antwort)} Wird der Startcode danach abgelehnt, ist er verbraucht. Dann das Programm neu starten.`,
+        false,
+      );
     }
   }
 </script>
