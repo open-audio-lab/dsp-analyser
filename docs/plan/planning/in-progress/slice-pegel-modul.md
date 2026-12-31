@@ -58,28 +58,28 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Das Modul liefert die Sollwerte aus
+- [x] Das Modul liefert die Sollwerte aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl). Bei Stille
   ist der lineare Pegel null, und der Wert in dBFS fehlt mit Grund. Sinusreferenzen liegen in der Toleranz aus
   [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen).
-- [ ] Die Aufteilungen 63, 961 und 1 sowie 1025 einzelne Frames ergeben dieselben Fenster und Werte. Eine Lücke trennt
+- [x] Die Aufteilungen 63, 961 und 1 sowie 1025 einzelne Frames ergeben dieselben Fenster und Werte. Eine Lücke trennt
   die Historie.
-- [ ] Ein wiederverwendbarer Vertragstest prüft ein Modul gegen Profil und Operationen aus
+- [x] Ein wiederverwendbarer Vertragstest prüft ein Modul gegen Profil und Operationen aus
   [`SPEC-033`](../../../../spec/specification.md#spec-033--blockübergaben-und-modulbindung). Ein absichtlich
   fehlerhaftes Modul je Operation wird gemeldet.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `harness/README.md` §Safety and scope boundaries, weil der Produktcode dann eine Messung enthält.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Doku-Update: `harness/README.md` §Safety and scope boundaries, weil der Produktcode dann eine Messung enthält.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -129,8 +129,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Ergebnisse auf arm64 sind nur gebaut, nicht gerechnet — **Ausgang:** offen bis zur Closure
-- Der Vertragstest passt nur zum Pegelmodul und nicht zum nächsten Modul — **Ausgang:** offen bis zur Closure
+- Ergebnisse auf arm64 sind nur gebaut, nicht gerechnet — **Ausgang:** weiter offen. Register:
+  `BEO-GES/arm64-nur-gebaut`, mit diesem Slice zum dritten Mal belegt
+- Der Vertragstest passt nur zum Pegelmodul und nicht zum nächsten Modul — **Ausgang:** entfallen, er nimmt auch einen
+  Zähler, ein signalabhängiges Modul und ein Modul ohne Fund an. Was er nicht kennt, steht unter „GRENZE“ im Paket.
 
 ## 7. Closure-Notiz
 
@@ -146,7 +148,23 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Der Rechenweg des Moduls hielt allen unabhängigen Nachrechnungen stand, auch mit
+  pseudozufälligen Blöcken, Lücken und Fenstern. Ein zweites Modul als Prüfling zeigte früh, was der Vertrag verlangt.
+- **Was ging anders als geplant:** Der Vertragstest brauchte drei Runden. Die erste Fassung ließ Verstöße durch und
+  lehnte zugleich zulässige Module ab. Offene Fragen zu Fenstern an Lücke und Abbruch und zu den Grenzen der Länge
+  verlangten Ergänzungen der Spezifikation.
+- **Steering-Loop-Eintrag:** Regel geschärft: Ein Vertragstest verwendet keine Angabe des Prüflings als Maß, ohne sie
+  selbst zu prüfen, und besteht neben Verstößen auch zulässige Module anderer Bauart. Der Eintrag ist gezählt, nicht
+  verkörpert. Neuer Sensor: Vertragstest für Analysemodule in `make test`.
+- **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/arbeitsdatei-eingecheckt`. Weitere Belege haben
+  `BEO-GES/arm64-nur-gebaut` (3×), `BEO-GES/pruefung-sperrt-zulaessigen-code` (2×) und
+  `BEO-GES/pruefung-laesst-umwege-offen` (9×). Der erste davon verlangt bei der Closure der Welle einen Ausgang.
+- **Folge-Slices:** keine neuen.
+- **Risiken aus §6:** eines weiter offen im Register, eines entfallen.
+- **Offene fachliche Frage:** Liegen Lücken dichter als eine Fensterlänge, entsteht keine Messung und kein Hinweis auf
+  die nicht ausgewerteten Frames. Das entspricht der Spezifikation, über einen Hinweis entscheidet der Auftraggeber.
+- **Belege:** Reports `2026-12-31-slice-pegel-modul`, `-verifikation`, `-r2`, `-verifikation-r2` und `-r3` unter
+  `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
