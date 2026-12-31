@@ -56,16 +56,18 @@ Diese Datei dupliziert sie nicht.
 
 | Target | Vertrag | Bindung |
 |---|---|---|
-| `make gates` | Umgebung, Baseline, Doku-Referenzen, Build und Tests, danach der Gate-Nachweis | — |
+| `make gates` | Umgebung, Baseline, Doku-Referenzen, Importregeln, Build und Tests, danach der Gate-Nachweis | — |
 | [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
 | `make build` | Alle Go-Pakete lassen sich mit der gepinnten Go-Version übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
-| `make test` | Alle Go-Tests bestehen, darunter der Vergleich der laufenden Go-Version mit `go.mod` | `LH-RB-02` |
+| `make test` | Alle Go-Tests bestehen, darunter der Vergleich der laufenden Go-Version mit `go.mod` und die Schreibweise der Importe | `LH-RB-02`, `LH-QA-06` |
+| [`make arch-check`](sensors/arch-check.md) | Jeder Import im Projekt entspricht einer Kante aus Architektur §2, jede Go-Datei liegt in einer Schicht | [ADR-0001](../docs/plan/adr/0001-schichten-und-go-pakete.md) |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 
 | Target | Tut was | Bindung |
 |---|---|---|
 | `make docs-check` | prüft Doku-Referenzen (d-check) als Einzellauf; in den Gates läuft dieselbe Prüfung als `docs-check-host` | kein Gate |
+| `make acheck-fetch` | holt a-check ohne Docker nach `.harness/state/bin/` und prüft es gegen den Digest in `a-check.mk`, braucht Netz | kein Gate |
 
 `make environment-check` ist in diesem Repo ein Gate: Das Fragment stellt es als
 ersten Check in die Kette von `make gates`. Die Werkzeugtabelle führt es noch als
@@ -77,7 +79,7 @@ Werkzeug-Fragmente, den diese Sektion unten verlinkt.
 
 **Aktueller Lauf-Status:** lokal `make gates`; eine CI besteht nicht.
 **Rote Gates:** keine Ausnahme vereinbart, `docs/plan/carveouts/` führt keinen Eintrag.
-**Nicht behauptet:** Lint, Coverage und Architekturprüfung für Go-Code.
+**Nicht behauptet:** Lint und Coverage für Go-Code.
 
 **Targets der Werkzeug-Fragmente:** [`mk/ai-harness-init.md`](mk/ai-harness-init.md)
 — der Teil dieses Index, den `ai-harness-init` bei jedem Lauf neu schreibt;

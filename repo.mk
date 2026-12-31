@@ -26,6 +26,13 @@
 # das go aufruft.
 export GOTOOLCHAIN := local
 
+# Die Ablage der geholten Werkzeuge steht vor gleichnamigen Programmen des Hosts (ADR-0005).
+# Grenze: GNU make bis 4.3 sucht den Befehl eines einfachen Rezepts im eigenen PATH. Ein Rezept
+# nennt ein geholtes Werkzeug deshalb mit seinem Pfad.
+export PATH := $(CURDIR)/.harness/state/bin:$(PATH)
+
+include a-check.mk
+
 .PHONY: pin-check
 pin-check: ## Sollwerte der Umgebung gegen Pin-Stellen und Ist halten, Protokoll ausgeben — IN gates
 	@DCHECK_CARRIER="$(DCHECK_CARRIER)" bash tools/harness/pin-check.sh
@@ -44,3 +51,5 @@ test: ## Alle Go-Tests ausfuehren — IN gates
 	@go test -count=1 ./...
 
 GATE_CHECKS += build test
+
+GATE_CHECKS += arch-check

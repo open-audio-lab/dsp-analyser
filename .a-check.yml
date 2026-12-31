@@ -1,0 +1,81 @@
+# .a-check.yml — zulaessige Importe zwischen den Schichten, gelesen von make arch-check.
+#
+# KOPPLUNG: Schichten und Kanten bilden die beiden Tabellen in spec/architecture.md §2 ab.
+# Eine Aenderung beginnt dort. Ein neuer Dienst braucht dort seine Komponente und hier eine
+# Schicht mit ihren Kanten.
+#
+# ZUSAGE: Was unter edges fehlt, ist verboten. coverage: fail meldet jede Go-Datei ohne Schicht.
+#
+# GRENZE: a-check liest Importe als Text. Die zulaessige Schreibweise haelt der Go-Test
+# src/bootstrap/importform_test.go. Welchen einzelnen Port ein Dienst verwendet, prueft das Review.
+version: 1
+languages:
+  go: ["**/*.go"]
+# Ablagen der Werkzeuge, wie in .d-check.yml.
+exclude: [".harness/**", ".tmp/**", ".claude/worktrees/**"]
+coverage: fail
+
+layers:
+  model: {globs: ["src/hexagon/model/**"], role: domain}
+  ports-driving: {globs: ["src/hexagon/ports/driving/**"], role: port, direction: inbound}
+  ports-driven: {globs: ["src/hexagon/ports/driven/**"], role: port, direction: outbound}
+  planung: {globs: ["src/hexagon/services/planung/**"], role: app}        # ARC-003
+  steuerung: {globs: ["src/hexagon/services/steuerung/**"], role: app}    # ARC-004
+  zeit: {globs: ["src/hexagon/services/zeit/**"], role: app}              # ARC-005
+  operatoren: {globs: ["src/hexagon/services/operatoren/**"], role: app}  # ARC-006
+  analyse: {globs: ["src/hexagon/services/analyse/**"], role: app}        # ARC-007
+  renderer: {globs: ["src/hexagon/services/renderer/**"], role: app}      # ARC-008
+  suche: {globs: ["src/hexagon/services/suche/**"], role: app}            # ARC-009
+  vergleich: {globs: ["src/hexagon/services/vergleich/**"], role: app}    # ARC-010
+  ergebnisse: {globs: ["src/hexagon/services/ergebnisse/**"], role: app}  # ARC-011
+  adapters-driving: {globs: ["src/adapters/driving/**"], role: adapter, direction: driving}
+  adapters-driven: {globs: ["src/adapters/driven/**"], role: adapter, direction: driven}
+
+edges:
+  # Ports und Adapter
+  - {from: ports-driving, to: model}
+  - {from: ports-driven, to: model}
+  - {from: adapters-driving, to: model}
+  - {from: adapters-driving, to: ports-driving}
+  - {from: adapters-driven, to: model}
+  - {from: adapters-driven, to: ports-driven}
+  # ARC-006
+  - {from: operatoren, to: model}
+  # ARC-005, ARC-007, ARC-008, ARC-010
+  - {from: zeit, to: model}
+  - {from: zeit, to: operatoren}
+  - {from: analyse, to: model}
+  - {from: analyse, to: operatoren}
+  - {from: renderer, to: model}
+  - {from: renderer, to: operatoren}
+  - {from: vergleich, to: model}
+  - {from: vergleich, to: operatoren}
+  # ARC-009
+  - {from: suche, to: model}
+  - {from: suche, to: analyse}
+  - {from: suche, to: renderer}
+  - {from: suche, to: vergleich}
+  # ARC-003
+  - {from: planung, to: model}
+  - {from: planung, to: ports-driving}
+  - {from: planung, to: ports-driven}
+  # ARC-004
+  - {from: steuerung, to: model}
+  - {from: steuerung, to: ports-driving}
+  - {from: steuerung, to: ports-driven}
+  - {from: steuerung, to: planung}
+  - {from: steuerung, to: zeit}
+  - {from: steuerung, to: analyse}
+  - {from: steuerung, to: renderer}
+  - {from: steuerung, to: suche}
+  - {from: steuerung, to: vergleich}
+  - {from: steuerung, to: ergebnisse}
+  # ARC-011
+  - {from: ergebnisse, to: model}
+  - {from: ergebnisse, to: ports-driving}
+  - {from: ergebnisse, to: ports-driven}
+
+# ARC-012 darf alle Schichten verdrahten, keine Schicht darf ARC-012 importieren.
+composition_root: ["src/bootstrap/**"]
+tech:
+  - {pattern: "github.com/open-audio-lab/dsp-analyser/src/bootstrap", adapter: "src/bootstrap"}

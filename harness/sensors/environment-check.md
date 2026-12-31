@@ -14,12 +14,13 @@ Gebundene Anforderung: `LH-RB-02`.
 
 **Inventar:** `tools/harness/environment-inventory.txt` — je Zeile Werkzeug,
 Prüfform, Pflichtgrad, Soll, Kontext und Grund. Pflicht sind bash ab 4.0, git,
-GNU make, sha256sum, d-check und Go.
+GNU make, sha256sum, d-check, Go und a-check.
 
 **Woher das Soll kommt:** Das Inventar trägt den Wert selbst (`manifest:`). Bei Go
 ist er aus `go.mod` abgeschrieben (`abgeleitet:`) und wird genau verglichen. Für
 d-check steht der Digest in `d-check.mk`, der Check prüft nur die Anwesenheit.
-Den Digest prüft `make dcheck-fetch` beim Holen.
+Den Digest prüft `make dcheck-fetch` beim Holen. Für a-check gilt dasselbe mit
+`a-check.mk` und `make acheck-fetch`.
 
 Stehen Inventar und Pin auseinander, meldet das [`make pin-check`](pin-check.md).
 
@@ -32,8 +33,8 @@ Stehen Inventar und Pin auseinander, meldet das [`make pin-check`](pin-check.md)
    des Laufs fest.
 2. **Werkzeuge außerhalb des Inventars.** Das Inventar ist handgepflegt. Die
    Skripte nutzen weitere Werkzeuge, etwa awk und grep, die es nicht nennt.
-3. **Version von d-check.** Dieser Check prüft nur die Anwesenheit, die Version
-   prüft `make pin-check`.
+3. **Version von d-check und a-check.** Dieser Check prüft nur die Anwesenheit, die
+   Version prüft `make pin-check`.
 4. **Native Bibliotheken.** Das Inventar führt keine. Der Pin einer Bibliothek
    kommt mit dem Adapter, der sie verwendet.
 5. **Zusätzlich Vorhandenes.** Weitere Werkzeuge am Host bleiben unbemerkt.
@@ -50,6 +51,9 @@ Stehen Inventar und Pin auseinander, meldet das [`make pin-check`](pin-check.md)
 
 ## Sperren
 
+- **a-check fehlt beim direkten Aufruf des Skripts** — die Ablage
+  `.harness/state/bin` steht nur über `make` im `PATH`. Abhilfe: das Target
+  verwenden.
 - **Bash zu alt** — der Guard steht als erster Befehl des Skripts und nutzt nur
   Builtins. Abhilfe: eine neuere Bash in den `PATH` stellen.
 

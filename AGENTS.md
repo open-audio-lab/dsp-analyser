@@ -78,13 +78,13 @@ adressierbar (ein Beleg sagt, welche es war).
 
 **Prüf-Weg.** Gates, Build und Tests laufen am Host, die vorhandene Umgebung
 wird gegen Pins geprüft (`LH-RB-02`). Die Vorgaben je Werkzeug stehen in
-`tools/harness/environment-inventory.txt`, der Digest von d-check in
-`d-check.mk`. `make environment-check` vergleicht das Inventar mit dem Ist,
+`tools/harness/environment-inventory.txt`, die Digests von d-check und a-check in
+`d-check.mk` und `a-check.mk`. `make environment-check` vergleicht das Inventar mit dem Ist,
 bevor Gates laufen (Grenze und Ausgänge:
 [`harness/sensors/environment-check.md`](harness/sensors/environment-check.md)).
 `make pin-check` hält die Sollwerte gegen ihre Pin-Stellen und gibt das
-Prüfprotokoll mit Soll und Ist aus. Den Digest von d-check prüft
-`make dcheck-fetch` beim Holen.
+Prüfprotokoll mit Soll und Ist aus. Die Digests prüfen
+`make dcheck-fetch` und `make acheck-fetch` beim Holen.
 
 **Go.** Die Pin-Stelle ist die `go`-Direktive in `go.mod`, das Inventar führt den
 Wert mit Prüfform `exakt`. Eine neue Version ändert beide Stellen. Go läuft nur

@@ -14,7 +14,8 @@ Gebundene Anforderung: `LH-RB-02`.
 - `tools/harness/environment-inventory.txt` — das Inventar von
   [`make environment-check`](environment-check.md).
 - `tools/harness/pin-sources.txt` — je Zeile Werkzeug, Datei und Ausdruck, der
-  den Pin liest. Sie nennt d-check mit `d-check.mk` und Go mit `go.mod`.
+  den Pin liest. Sie nennt d-check mit `d-check.mk`, Go mit `go.mod` und
+  a-check mit `a-check.mk`.
 
 Soll-Herkunft und Ausführungsort: [`MR-001`](../conventions.md#mr-001). Wert statt
 Pin-Stelle im Inventar: [`MR-002`](../conventions.md#mr-002).
@@ -24,7 +25,8 @@ Pin-Stelle im Inventar: [`MR-002`](../conventions.md#mr-002).
 1. **Werkzeuge ohne Pin-Stelle.** Sie stehen nur im Protokoll, mit dem Zusatz
    `Urteil: environment-check`. Ob sie ihr Soll tragen, entscheidet dieser Check.
 2. **Gleiche Version, anderer Inhalt.** Verglichen wird die gemeldete Version.
-   Die Prüfsumme von d-check prüft `make dcheck-fetch` beim Holen.
+   Die Prüfsummen von d-check und a-check prüfen `make dcheck-fetch` und
+   `make acheck-fetch` beim Holen.
 3. **Native Bibliotheken.** Die Liste führt keine. Die Zeile kommt mit dem Adapter,
    der sie braucht.
 4. **Pins, die niemand einträgt.** Ein Werkzeug mit Pin, dessen Soll im Inventar

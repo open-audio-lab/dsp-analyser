@@ -20,7 +20,7 @@ Regeln dieser Sektion: ehrlicher Ist-Stand — was **jetzt** läuft, nicht was
 geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 
 Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und ein
-Go-Modul, das bisher nur einen Test der Umgebung enthält. Eine Implementierung von
+Go-Modul, das bisher nur Tests von Umgebung und Importform enthält. Eine Implementierung von
 Bibliothek, CLI oder Web-GUI liegt nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
@@ -28,10 +28,10 @@ Bibliothek, CLI oder Web-GUI liegt nicht vor.
 - [Bedienprototyp](docs/ui/README.md) herunterladen und offline im Browser
   öffnen. Er berechnet Pegel, Filterung und Spektren lokal, die Chorus-Befunde
   sind Beispieldaten.
-- `make gates` prüft Umgebung, Baseline und Dokumentverweise und führt Build und
-  Tests aus. Voraussetzung ist Go in der Version aus [`go.mod`](go.mod). Ein
-  frischer Klon braucht vorher einmal `make dcheck-fetch` mit Netzzugang, auch für
-  `make build` und `make test` allein.
+- `make gates` prüft Umgebung, Baseline, Dokumentverweise und Importregeln und
+  führt Build und Tests aus. Voraussetzung ist Go in der Version aus [`go.mod`](go.mod). Ein
+  frischer Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` mit
+  Netzzugang, auch für `make build` und `make test` allein.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?
@@ -54,7 +54,8 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
 - **Verträge:** [`spec/lastenheft.md`](spec/lastenheft.md) (`LH-*`-IDs mit
   Akzeptanzkriterien).
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
-  `make baseline-verify`, `make docs-check-host`, `make build` und `make test`.
+  `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`
+  und `make test`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
 
