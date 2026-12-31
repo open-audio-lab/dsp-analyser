@@ -32,8 +32,9 @@ führt beide als optional, weil reiner Go-Code sie nicht braucht. Fehlt eines, b
 
 - pnpm läuft nur über diese Targets. Seine Einstellungen stehen in
   `src/adapters/driving/web/ui/pnpm-workspace.yaml`, die des Benutzers gelten nicht,
-  auch nicht `~/.npmrc`. `overrides` und andere Angaben, die Fassungen ändern, sind dort ein
-  Befund.
+  auch nicht `~/.npmrc`. Zugelassen sind nur die Einstellungen aus der Liste in
+  `tools/harness/web-installation.mjs`. Jede andere, etwa `overrides`, und eine Datei
+  `.pnpmfile.*` sind ein Befund.
 - Kein Paket führt ein Installationsskript aus. Verlangt eines danach, bricht die
   Installation ab.
 - `make web-install` löscht `node_modules` und legt es neu an. Scheitert der Lauf, fehlen die

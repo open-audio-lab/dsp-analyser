@@ -120,6 +120,11 @@ test('passende Installation ist ohne Befund', (t) => {
 for (const [name, abweichung] of Object.entries({
   'andere Fassung in package.json': { paket: '2.0.0' },
   'overrides in den Einstellungen': { einstellungen: 'hoist: false\noverrides:\n  a: 2.0.0\n' },
+  'overrides mit Leerzeichen': { einstellungen: 'overrides :\n  a: 2.0.0\n' },
+  'overrides in Anführungszeichen': { einstellungen: '"overrides":\n  a: 2.0.0\n' },
+  'ausgelassene Pakete': { einstellungen: 'ignoredOptionalDependencies:\n  - a\n' },
+  'Einstellungen in einer Zeile': { einstellungen: '{overrides: {a: 2.0.0}}\n' },
+  'Datei .pnpmfile': { mehr: { '.pnpmfile.cjs': '' } },
   'fehlende Prüfsumme': { lock: { quelle: 'engines: {}' } },
   'andere Quelle': { lock: { quelle: summe.replace('}', ', tarball: https://example.org/a.tgz}') } },
   'Quelle aus git': { lock: { quelle: 'resolution: {commit: abc, repo: https://example.org/a, type: git}' } },

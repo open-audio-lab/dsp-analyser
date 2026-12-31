@@ -64,8 +64,8 @@ Diese Datei dupliziert sie nicht.
 | `make full-check` | Full baut für Linux amd64 und arm64, seine Tests bestehen. Auf arm64 laufen keine Tests | `LH-RB-04`, `LH-FA-156` |
 | [`make arch-check`](sensors/arch-check.md) | Jeder Import im Projekt entspricht einer Kante aus Architektur §2, jede Go-Datei liegt in einer Schicht | [ADR-0001](../docs/plan/adr/0001-schichten-und-go-pakete.md) |
 | [`make lint`](sensors/lint.md) | Der Go-Code hat keinen Befund nach `.golangci.yml`, kein Kommentar unterdrückt Befunde, golangci-lint stammt aus dem gepinnten Quellstand | [ADR-0005](../docs/plan/adr/0005-solid-nahes-lint-profil.md), [ADR-0007](../docs/plan/adr/0007-installierter-linter.md) |
-| [`make web-check`](sensors/web-check.md) | Quellen der Web-Oberfläche ohne ausgeschlossene Namen, Typfehler und Warnungen, Komponententests bestehen | [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md) |
-| [`make web-bundle-check`](sensors/web-check.md) | Ein neuer Bau ergibt genau das eingecheckte Bündel | [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md) |
+| [`make web-check`](sensors/web-check.md) | Quellen der Web-Oberfläche ohne ausgeschlossene Namen, Typfehler und Warnungen, Komponententests bestehen | [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md), [ADR-0008](../docs/plan/adr/0008-pnpm-als-paketmanager.md) |
+| [`make web-bundle-check`](sensors/web-check.md) | Ein neuer Bau ergibt genau das eingecheckte Bündel | [ADR-0006](../docs/plan/adr/0006-technik-der-web-oberflaeche.md), [ADR-0008](../docs/plan/adr/0008-pnpm-als-paketmanager.md) |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**
 

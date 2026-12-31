@@ -2,7 +2,7 @@
 //
 // ZUSAGE: Das Lockfile nennt die direkten Pakete in den Fassungen aus package.json, und jedes
 // Paket darin traegt eine Pruefsumme und keine Quelle ausserhalb der Registry. pnpm-workspace.yaml
-// aendert keine Fassungen. Ohne --lockfile
+// enthaelt nur zugelassene Einstellungen, eine .pnpmfile besteht nicht. Ohne --lockfile
 // stammt die Installation zusaetzlich aus genau diesem Lockfile, jedes Paket liegt in seiner
 // Fassung vor und kein weiteres.
 //
@@ -17,6 +17,13 @@ import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { argv, exit } from 'node:process';
 import { fileURLToPath } from 'node:url';
+
+// Zugelassene Einstellungen von pnpm. Keine davon ersetzt eine Fassung aus package.json oder
+// laesst ein Paket weg.
+const einstellungen = new Set([
+  'registries', 'minimumReleaseAge', 'minimumReleaseAgeIgnoreMissingTime', 'minimumReleaseAgeExclude',
+  'blockExoticSubdeps', 'strictDepBuilds', 'nodeLinker', 'hoist', 'packageImportMethod', 'updateNotifier',
+]);
 
 const ohneZitat = (text) => text.replace(/^(['"])(.*)\1$/, '$2');
 
@@ -59,9 +66,13 @@ export function pruefeLockfile(ui) {
   const paket = JSON.parse(lies(ui, 'package.json'));
   const { direkt, pakete } = liesLockfile(lies(ui, 'pnpm-lock.yaml'));
   const befunde = [];
-  const einstellungen = lies(ui, 'pnpm-workspace.yaml');
-  for (const [, , feld] of einstellungen.matchAll(/^(["']?)(overrides|packageExtensions|patchedDependencies|catalogs?|configDependencies)\1:/gm)) {
-    befunde.push(`pnpm-workspace.yaml: ${feld} ist nicht zulaessig, Fassungen stehen in package.json`);
+  for (const zeile of lies(ui, 'pnpm-workspace.yaml').split('\n').filter((z) => /^[^\s#]/.test(z))) {
+    if (!einstellungen.has(/^(\w+):(\s|$)/.exec(zeile)?.[1])) {
+      befunde.push(`pnpm-workspace.yaml: '${zeile}' ist keine zugelassene Einstellung`);
+    }
+  }
+  for (const datei of readdirSync(ui).filter((d) => d.startsWith('.pnpmfile'))) {
+    befunde.push(`${datei} ist nicht zulaessig, die Datei kann Fassungen aendern`);
   }
   if (sortiert({ ...paket.dependencies, ...paket.devDependencies, ...paket.optionalDependencies }) !== sortiert(direkt)) {
     befunde.push('Lockfile passt nicht zu package.json, Abhilfe: make web-lock');

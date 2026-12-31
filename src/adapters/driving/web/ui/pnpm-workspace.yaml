@@ -31,6 +31,7 @@ strictDepBuilds: true
 nodeLinker: isolated
 hoist: false
 
-# Kopien statt Verknuepfungen: Eine geaenderte Datei bleibt in diesem Verzeichnis.
+# Kopien statt Verknuepfungen: svelte-check aendert eine Datei im installierten svelte, die
+# Ablage des Benutzers bleibt davon unberuehrt.
 packageImportMethod: copy
 updateNotifier: false
