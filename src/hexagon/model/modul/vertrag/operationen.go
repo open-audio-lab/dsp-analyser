@@ -4,6 +4,7 @@ import (
 	"errors"
 	"maps"
 	"math"
+	"slices"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -267,8 +268,9 @@ func (p *pruefer) falscheBloecke(t *treiber) {
 
 	versuch("andere Kanalzahl", ort, andere, 0)
 
-	for was, fremd := range fremdeOrte(ort) {
-		versuch(was, fremd, kanaele, 0)
+	fremde := fremdeOrte(ort)
+	for _, was := range slices.Sorted(maps.Keys(fremde)) {
+		versuch(was, fremde[was], kanaele, 0)
 	}
 }
 
@@ -303,12 +305,12 @@ func (p *pruefer) luecke() {
 	falsch["vor der Position"] = p.ort(beginn - 1)
 	falsch["hinter der Position"] = p.ort(beginn + 1)
 
-	for was, ort := range falsch {
-		_, err := t.instanz.Luecke(neueLuecke(ort))
+	for _, was := range slices.Sorted(maps.Keys(falsch)) {
+		_, err := t.instanz.Luecke(neueLuecke(falsch[was]))
 		p.eingabefehler(was, err)
 	}
 
-	_, err :=t.instanz.Luecke(audio.Luecke{})
+	_, err := t.instanz.Luecke(audio.Luecke{})
 	p.eingabefehler("Lücke ohne Inhalt", err)
 
 	ausgaben, err := t.instanz.Luecke(neueLuecke(p.ort(beginn)))

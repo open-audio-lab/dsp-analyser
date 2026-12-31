@@ -340,7 +340,7 @@ func TestBedarf(t *testing.T) {
 	}
 }
 
-// TestPufferWaechstNicht belegt die Angabe zum Speicher: Nach dem Start fordert ein Lauf bis kurz vor
+// TestPufferWaechstNicht zählt Anforderungen, nicht Bytes: Nach dem Start fordert ein Lauf bis kurz vor
 // der ersten Messung keinen Speicher mehr an.
 func TestPufferWaechstNicht(t *testing.T) {
 	plan, err := pegel.Modul{}.Planen(modul.Eingang{Rate: rate, Kanaele: 1}, nil)
