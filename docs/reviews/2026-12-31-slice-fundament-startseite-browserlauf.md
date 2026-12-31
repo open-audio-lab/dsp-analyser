@@ -1,6 +1,6 @@
 # Browserlauf: Sitzung öffnen in Chromium und Firefox
 
-**Gegenstand:** `slice-fundament-startseite`, Liefer-Punkt 3, Stand `683ba9e`.
+**Gegenstand:** `slice-fundament-startseite`, Liefer-Punkt 3, Stand `906b792`.
 **Datum:** 2026-12-31. **Durchgeführt von:** Implementer (Claude), mit einem Skript außerhalb des Repos.
 **Bezug:** [`LH-FA-156`](../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse),
 [`LH-RB-03`](../../spec/lastenheft.md#lh-rb-03--lokale-verarbeitung),
@@ -29,12 +29,12 @@ Jeder Schritt lief in beiden Browsern und beiden Breiten. Alle vier Durchgänge 
 | 1 | `dsp-analyser web` am Terminal starten, Adresse öffnen | Ansicht „Sitzung öffnen“, Feld „Startcode“ beschriftet und fokussiert, Stile geladen, kein waagerechter Überlauf |
 | 2 | Tab | Fokus auf „Sitzung öffnen“, Umrandung sichtbar |
 | 3 | Umschalt+Tab, falschen Code tippen, Enter | Meldung „Startcode ungültig oder verbraucht“, Fokus im Feld |
-| 4 | Startcode mit Strg+V einfügen, Enter | „Sitzung geöffnet“, Kopfzeile „Sitzung aktiv“, Fokus auf der Überschrift |
+| 4 | Startcode mit Strg+V einfügen, Enter | „Sitzung geöffnet“, Kopfzeile „Sitzung aktiv“, sichtbarer Fokus auf der Überschrift |
 | 5 | Adresse und Seiteninhalt lesen | Startcode in keinem von beiden enthalten |
 | 6 | Neu laden | Sitzung bleibt aktiv, kein Codefeld |
 | 7 | Neuer Tab, denselben Code senden | abgelehnt, der erste Tab bleibt nach Neuladen entsperrt |
 | 8 | Token im Tabspeicher durch ein ungültiges ersetzen, neu laden | Hinweis auf Neustart und neue Adresse, Codefeld erscheint |
-| 9 | Programm mit Strg+C beenden, Code senden | Exitcode 0, Meldung „Keine Verbindung zum Programm“ |
+| 9 | Programm mit Strg+C beenden, Code senden | Exitcode 0, Meldung „Keine Antwort vom Programm“ |
 
 ## Konsole
 
@@ -46,6 +46,7 @@ Jeder Schritt lief in beiden Browsern und beiden Breiten. Alle vier Durchgänge 
 ## Nicht geprüft
 
 - Bedienung mit sichtbarem Fenster und mit Screenreader
+- „Erneut verbinden“, gesperrter Tabspeicher und ausbleibende Antwort, dafür bestehen nur Komponententests
 - Breiten unter 360 Pixeln und Vergrößerung
 - linux/arm64
 - Token nach einem Neustart des Programms auf demselben Port, Schritt 8 stellt den Fall über den Tabspeicher nach
