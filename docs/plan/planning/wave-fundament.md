@@ -65,7 +65,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 | [slice-fundament-linter](done/slice-fundament-linter.md) | Lint-Profil als Gate | [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0005](../adr/0005-solid-nahes-lint-profil.md) |
 | [slice-fundament-core](done/slice-fundament-core.md) | Startprogramm von Core mit geprüftem Umfang | [`LH-RB-04`](../../../spec/lastenheft.md#lh-rb-04--build-varianten), [ADR-0002](../adr/0002-trennung-von-core-und-full.md) |
 | [slice-fundament-web-sitzung](done/slice-fundament-web-sitzung.md) | Geschützter lokaler Web-Server | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
-| [slice-fundament-web-werkzeuge](next/slice-fundament-web-werkzeuge.md) | Svelte-Werkzeuge mit geprüftem Bündel | [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0006](../adr/0006-technik-der-web-oberflaeche.md) |
+| [slice-fundament-web-werkzeuge](in-progress/slice-fundament-web-werkzeuge.md) | Svelte-Werkzeuge mit geprüftem Bündel | [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0006](../adr/0006-technik-der-web-oberflaeche.md) |
 | [slice-fundament-startseite](open/slice-fundament-startseite.md) | Startseite im Browser | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0006](../adr/0006-technik-der-web-oberflaeche.md) |
 
 ## 5. Abhängigkeiten
