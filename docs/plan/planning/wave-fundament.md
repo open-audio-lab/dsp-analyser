@@ -61,7 +61,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 | Slice | Titel | Bezug |
 |---|---|---|
 | [slice-fundament-geruest](done/slice-fundament-geruest.md) | Go-Gerüst mit gepinntem Go | [`LH-RB-02`](../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build), [ADR-0004](../adr/0004-pruefung-der-sollwerte.md) |
-| [slice-fundament-importregeln](open/slice-fundament-importregeln.md) | Importregeln als Gate | [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0001](../adr/0001-schichten-und-go-pakete.md) |
+| [slice-fundament-importregeln](next/slice-fundament-importregeln.md) | Importregeln als Gate | [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0001](../adr/0001-schichten-und-go-pakete.md) |
 | [slice-fundament-linter](open/slice-fundament-linter.md) | Lint-Profil als Gate | [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit), [ADR-0005](../adr/0005-solid-nahes-lint-profil.md) |
 | [slice-fundament-core](open/slice-fundament-core.md) | Startprogramm von Core mit geprüftem Umfang | [`LH-RB-04`](../../../spec/lastenheft.md#lh-rb-04--build-varianten), [ADR-0002](../adr/0002-trennung-von-core-und-full.md) |
 | [slice-fundament-web-sitzung](open/slice-fundament-web-sitzung.md) | Geschützter lokaler Web-Server | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
