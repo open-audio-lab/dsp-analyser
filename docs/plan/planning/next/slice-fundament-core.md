@@ -21,7 +21,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 ARC-002 und ARC-012 (Architektur §1) ·
 [Architektur §2, Hexagonale Architektur](../../../../spec/architecture.md#hexagonale-architektur)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard mit Claude, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
