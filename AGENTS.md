@@ -88,8 +88,9 @@ Prüfprotokoll mit Soll und Ist aus. Den Digest von d-check prüft
 
 **Go.** Die Pin-Stelle ist die `go`-Direktive in `go.mod`, das Inventar führt den
 Wert mit Prüfform `exakt`. Eine neue Version ändert beide Stellen. Go läuft nur
-über `make build` und `make test`, direkte Aufrufe sperrt der Command-Guard. Eine
-native Bibliothek bringt ihren Pin mit dem Adapter mit, der sie verwendet.
+über `make`, direkte Aufrufe sperrt der Command-Guard. `make build` und `make test`
+prüfen vorher die Umgebung. Eine native Bibliothek bringt ihren Pin mit dem
+Adapter mit, der sie verwendet.
 
 **Falsch:** `go install …` oder ein Paketmanager am Host
 **Richtig:** Pin oder Inventar ändern, dann `make environment-check pin-check`

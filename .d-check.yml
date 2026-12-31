@@ -274,6 +274,8 @@ planning:
     glob: "wave-*.md"
     results-glob: "wave-*-results.md"
     mode: many
+# In diesem Repo haelt make pin-check die Pin-Stellen gegen Inventar und Ist (ADR-0004),
+# pinsync bleibt aus.
 # Stellen-Abgleich der Umgebungs-Zusage — derselbe Pin an mehreren Stellen
 # (Baseline-Regelwerk `modul-14-docker-harness.md` §Zwei Pruefungen derselben
 # Zusage). Aktivieren, sobald ein Pin an zwei Stellen steht — hier bis dahin

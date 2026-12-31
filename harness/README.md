@@ -58,7 +58,7 @@ Diese Datei dupliziert sie nicht.
 |---|---|---|
 | `make gates` | Umgebung, Baseline, Doku-Referenzen, Build und Tests, danach der Gate-Nachweis | — |
 | [`make pin-check`](sensors/pin-check.md) | Sollwerte der Umgebung stimmen mit Pin-Stelle und Ist überein, Protokoll mit Soll und Ist | [ADR-0004](../docs/plan/adr/0004-pruefung-der-sollwerte.md) |
-| `make build` | Alle Go-Pakete lassen sich übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
+| `make build` | Alle Go-Pakete lassen sich mit der gepinnten Go-Version übersetzen. Pakete, die nur Tests enthalten, übersetzt erst `make test` | `LH-RB-01` |
 | `make test` | Alle Go-Tests bestehen, darunter der Vergleich der laufenden Go-Version mit `go.mod` | `LH-RB-02` |
 
 **Werkzeuge — genannt, weil der Lauf sie braucht, aber kein Gate:**

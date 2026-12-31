@@ -33,6 +33,9 @@ pin-check: ## Sollwerte der Umgebung gegen Pin-Stellen und Ist halten, Protokoll
 GATE_CHECKS += pin-check
 
 .PHONY: build test
+# Beide laufen erst nach gruener Umgebungspruefung, auch beim Einzelaufruf und mit -j.
+build test: environment-check pin-check
+
 build: ## Alle Go-Pakete uebersetzen — IN gates
 	@go build ./...
 

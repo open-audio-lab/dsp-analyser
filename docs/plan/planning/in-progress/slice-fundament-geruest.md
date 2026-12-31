@@ -15,7 +15,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`LH-RB-02`](../../../../spec/lastenheft.md#lh-rb-02--zielplattform-und-build),
 [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md)
 
-**Berührte Spec-Stellen:** SPEC-112 (Spezifikation §7)
+**Berührte Spec-Stellen:** SPEC-112 und SPEC-113 (Spezifikation §7)
 
 **Verantwortlich:** Dietmar Burkard mit Claude, Zweig `slice-fundament-geruest`
 
