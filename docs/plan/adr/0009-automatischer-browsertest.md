@@ -1,6 +1,6 @@
 # ADR-0009: Automatischer Browsertest mit Playwright
 
-**Status:** Proposed
+**Status:** Accepted
 
 **Datum:** 2026-12-31
 
@@ -120,6 +120,7 @@ Option B ist die Rückfallstufe.
 | Datum | Ereignis | Verweis |
 |---|---|---|
 | 2026-12-31 | Proposed | — |
+| 2026-12-31 | Accepted | — |
 
 Nach `Accepted` wird diese Datei **nicht mehr inhaltlich überschrieben**.
 Spätere Korrekturen oder Schärfungen entstehen als neue ADR mit
