@@ -22,7 +22,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui) · ARC-003 und
 ARC-019 (Architektur §1)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -46,6 +46,8 @@ vom Go-Programm.
   Ansicht keine Bedienelemente ohne Wirkung.
 - Planung eines Auftrags — übernimmt `slice-pegel-planung`.
 - Modulsuche und Parameterformular — geplant in `wave-spektrum-im-browser`.
+- Grenzen für Dateigröße und Ergebnisablage im Modulabruf — gelten erst, wenn ein Bauteil sie durchsetzt. Sie ergänzen
+  `slice-pegel-upload` und `slice-pegel-ergebnisziel`. Hier stehen die Grenzen der Module.
 
 ## 2. Definition of Done
 
@@ -92,6 +94,8 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
+| `spec/specification.md` | update | Feldnamen der Antwort in [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156), Anzeigenamen in [`SPEC-001`](../../../../spec/specification.md#spec-001--modulprofil-und-auftrag), weil die Ansicht sie zeigt |
+| `src/hexagon/model/modul` | update | Anzeigenamen für Modul und Parameter, geprüft im Vertragstest |
 | `src/hexagon/ports/driving` | neu | Port für Profile |
 | `src/hexagon/services/planung` | neu | Profilabfrage aus dem gebundenen Angebot (ARC-003) |
 | `src/adapters/driving/web` | update | Route `GET /api/modules` |
