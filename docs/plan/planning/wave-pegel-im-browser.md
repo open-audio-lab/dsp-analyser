@@ -68,7 +68,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 
 | Slice | Titel | Bezug |
 |---|---|---|
-| [slice-pegel-browsertest](next/slice-pegel-browsertest.md) | Browsertest als Gate | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0009](../adr/0009-automatischer-browsertest.md) |
+| [slice-pegel-browsertest](in-progress/slice-pegel-browsertest.md) | Browsertest als Gate | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [ADR-0009](../adr/0009-automatischer-browsertest.md) |
 | [slice-pegel-audioblock](open/slice-pegel-audioblock.md) | Audioblock mit geprüftem Zahlenformat | [`LH-FA-27`](../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag), [ADR-0003](../adr/0003-wiederholbare-berechnung.md) |
 | [slice-pegel-modul](open/slice-pegel-modul.md) | Pegelmodul mit Vertragstest | [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen), [`LH-QA-06`](../../../spec/lastenheft.md#lh-qa-06--wartbarkeit) |
 | [slice-pegel-ergebnisziel](open/slice-pegel-ergebnisziel.md) | Messwerte bestätigt ablegen | [`LH-FA-08`](../../../spec/lastenheft.md#lh-fa-08--ergebnisse-bereitstellen), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
