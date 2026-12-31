@@ -15,7 +15,8 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen),
 [`LH-QA-05`](../../../../spec/lastenheft.md#lh-qa-05--reproduzierbarkeit),
 [`LH-QA-06`](../../../../spec/lastenheft.md#lh-qa-06--wartbarkeit),
-[ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0003](../../adr/0003-wiederholbare-berechnung.md)
+[ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0003](../../adr/0003-wiederholbare-berechnung.md),
+[ADR-0005](../../adr/0005-solid-nahes-lint-profil.md)
 
 **Berührte Spec-Stellen:** [`SPEC-001`](../../../../spec/specification.md#spec-001--modulprofil-und-auftrag),
 [`SPEC-033`](../../../../spec/specification.md#spec-033--blockübergaben-und-modulbindung),
@@ -43,9 +44,9 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 
 - Planung, Lauf und Ergebnisabruf — übernimmt `slice-pegel-lauf`. Hier ruft der Vertragstest das Modul direkt auf.
 - Frequenzspektrum aus [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen) — ein
-  eigenes Modul, geplant in `wave-auftrag-im-browser`.
+  eigenes Modul, geplant in `wave-spektrum-im-browser`.
 - Zählmodul aus [`SPEC-059`](../../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests)
-  — belegt die Erweiterbarkeit zusammen mit dem zweiten Modul, dem Spektrum.
+  — belegt die Erweiterbarkeit zusammen mit dem zweiten Modul, dem Spektrum, in `wave-spektrum-im-browser`.
 
 ## 2. Definition of Done
 
@@ -93,7 +94,8 @@ Aussagen-Berührung steht hier gar nicht.
 |---|---|---|
 | `src/hexagon/services/operatoren` | neu | Effektivwert und Spitzenwert in float64 (ARC-006) |
 | `src/hexagon/services/analyse` | neu | Modul `level` mit Profil, Fenstern und Zustand je Lauf (ARC-007) |
-| `src/hexagon/model` | update | Modulprofil und Messwert mit Einheit, Status und Grund |
+| `src/hexagon/model` | update | Modulprofil, Messwert mit Einheit, Status und Grund, Modulvertrag. Der Vertragstest liegt nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
+| `.golangci.yml` | update | Einträge für den Modulvertrag und das Paket des Vertragstests, wie [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) sie vorsieht |
 | Testdateien | neu | [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Sinus, Stille, nicht endliche Werte. [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl): Sollwerte unabhängig aus den Integercodes berechnet |
 
 ## 4. Trigger

@@ -39,6 +39,7 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
+- Wiederholung mit verschiedenen Werten von `GOMAXPROCS` — braucht einen Lauf, übernimmt `slice-pegel-lauf`.
 - Seed-Ableitung — das Pegelmodul verwendet keinen Zufall. Sie entsteht mit dem ersten Verfahren, das ihn braucht.
 - Zerlegung in parallele Teilaufgaben — die Pegelmessung rechnet in einer festen Reihenfolge. Ein Bedarf ist nicht
   belegt.
@@ -59,8 +60,10 @@ alles unter *Abnahme und Closure* zählt nicht mit.
   [`LH-FA-27`](../../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag) abgelehnt.
 - [ ] Ein Paket im Modell wandelt zwischen Float32 im Block und float64 im Kern um. Werte außerhalb von −1 bis +1
   bleiben erhalten.
-- [ ] Die Typprüfungen zum Zahlenformat aus [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) laufen in `make
-  gates`. Die dort genannten Gegenversuche, abgeleitete Typen und Typparameter werden gemeldet.
+- [ ] Die Prüfungen aus der Fitness Function von [ADR-0003](../../adr/0003-wiederholbare-berechnung.md) laufen in
+  `make gates`, ausgenommen Zufallsfolge und Wiederholung mit `GOMAXPROCS`: Zahlenformat, Import von `math/rand`,
+  `runtime.NumCPU` und `runtime.GOMAXPROCS`, `GOAMD64=v1` im gebauten Programm. Die dort genannten Gegenversuche
+  werden gemeldet.
 
 ### Abnahme und Closure
 

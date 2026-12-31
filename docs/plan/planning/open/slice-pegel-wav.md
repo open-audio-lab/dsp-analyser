@@ -21,8 +21,8 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-026`](../../../../spec/specification.md#spec-026--betriebsgrenzen),
 [`SPEC-039`](../../../../spec/specification.md#spec-039--schutz-und-freigabe-am-eingang),
 [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering),
-[`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) · ARC-004,
-ARC-005 und ARC-013 (Architektur §1 und §3)
+[`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl),
+[`SPEC-089`](../../../../spec/specification.md#6-externe-verträge) · ARC-013 (Architektur §1 und §3)
 
 **Verantwortlich:** —
 
@@ -43,8 +43,8 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- Andere Formate aus [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate) — jedes braucht einen
-  eigenen Decoder mit eigener Prüfung.
+- FLAC, MP3 und PCM RAW aus [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate) — jedes braucht
+  einen eigenen Decoder mit eigener Prüfung, geplant in `wave-dateiformate`.
 - Dateianalyse über die Kommandozeile — geplant in `wave-auftrag-im-browser` zusammen mit dem Vergleich zwischen CLI
   und Browser.
 - Umrechnung der Abtastrate — die Pegelmessung arbeitet mit der Rate der Datei.
@@ -58,16 +58,18 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Der Leser verarbeitet PCM mit 16 und 24 Bit in Mono und Stereo bei 44,1 und 48 kHz. Eine leere Datei ergibt nur
-  den Abschluss, Kontrollfall 01 zu [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren)
-  stimmt.
+- [ ] Der Leser verarbeitet den Mindestumfang für WAV aus
+  [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate): PCM mit 16, 24 und 32 Bit sowie Float32,
+  Mono und Stereo, bei 8, 16, 44,1, 48, 96 und 192 kHz. Er besteht den Vertragstest des Ports, und die Referenzdatei
+  ergibt die Werte aus
+  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl).
 - [ ] Vor dem Lesen der Samples gelten die Grenzen für Größe, Kanäle und Rate aus
   [`SPEC-026`](../../../../spec/specification.md#spec-026--betriebsgrenzen) und
-  [`LH-FA-27`](../../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag). Beschädigte, abgeschnittene
-  und nicht unterstützte Dateien enden mit Format und Position, ohne Absturz und ohne Reservierung nach Angaben des
-  Headers.
-- [ ] Ein Vertragstest prüft den Port „Audio lesen“ mit Speicherquelle und WAV-Leser: gültige Frames, reguläres Ende
-  und technischer Fehler.
+  [`LH-FA-27`](../../../../spec/lastenheft.md#lh-fa-27--einheitlicher-audio-datenvertrag). Keine Reservierung richtet
+  sich ungeprüft nach Angaben des Headers.
+- [ ] Eine leere Datei ergibt nur den Abschluss, Kontrollfall 01 zu
+  [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren) stimmt. Beschädigte, abgeschnittene
+  und nicht unterstützte Dateien enden mit Format und Position, auch im Fuzz-Test ohne Absturz.
 
 ### Abnahme und Closure
 
@@ -75,7 +77,7 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md` und `README.de.md` erst mit der Ansicht, hier keine öffentliche Schnittstelle.
+- [ ] Doku-Update: keine öffentliche Schnittstelle berührt.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
@@ -93,26 +95,23 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/hexagon/ports/driven` | neu | Port „Audio lesen“ nach [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering) |
 | `src/adapters/driven` | neu | WAV-Leser (ARC-013) ohne Fremdmodul |
-| `src/hexagon/services` | update | Lesebetrieb der Auftragssteuerung, je Spur genau eine Betriebsart |
-| Verdrahtung und Erlaubnisliste | update | Bindung in Full, in Core nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) |
-| Testdateien | neu | [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren): Referenzdatei aus [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl), leere Datei, defekte Datei. Zufällig veränderte Header als Fuzz-Test |
+| `src/bootstrap` | update | Bindung in Full, in Core nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md), dazu die Tests, die Leser und Dienst verbinden |
+| Testdateien | neu | [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren) und [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate): Referenzdatei, je Sampleformat und Rate ein Fall, leere und defekte Datei, veränderte Header |
 
 ## 4. Trigger
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-lauf` liegt in `done/`.
+**Start** (`next` → `in-progress`): `slice-pegel-lesebetrieb` liegt in `done/`.
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Leser und Lesebetrieb passen nicht in eine Review-Sitzung.
-  Dann wird 24 Bit mit Stereo ein eigener Slice.
-- `in-progress` → `open` (blockiert): Der Port passt nicht zu
-  [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering), und die
-  Spezifikation ist zuerst zu klären.
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Alle Sampleformate zusammen passen nicht in eine
+  Review-Sitzung. Dann werden 32 Bit und Float32 ein eigener Slice.
+- `in-progress` → `open` (blockiert): Eine verbreitete WAV-Variante ist in
+  [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate) nicht eindeutig geregelt.
 
 ## 5. Closure-Trigger
 

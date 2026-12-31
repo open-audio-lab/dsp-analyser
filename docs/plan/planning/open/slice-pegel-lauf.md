@@ -18,9 +18,10 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [ADR-0003](../../adr/0003-wiederholbare-berechnung.md)
 
 **Berührte Spec-Stellen:** [`SPEC-001`](../../../../spec/specification.md#spec-001--modulprofil-und-auftrag),
-[`SPEC-003`](../../../../spec/specification.md#spec-003--ergebnisdatensatz),
+[`SPEC-033`](../../../../spec/specification.md#spec-033--blockübergaben-und-modulbindung),
 [`SPEC-037`](../../../../spec/specification.md#spec-037--pcm-freigabe-und-modulzustände),
 [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering),
+[`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl),
 [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port),
 [`SPEC-059`](../../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests) · ARC-003,
 ARC-004, ARC-005 und ARC-011 (Architektur §1 und §2)
@@ -40,16 +41,16 @@ des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
 Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
 zusammen mit der Begründungs-Pflicht je Punkt.
 
-**Ziel:** Ein Aufrufer plant über die Driving Ports eine Pegelmessung, übergibt Samples und liest das bestätigte
-Ergebnis.
+**Ziel:** Ein Aufrufer plant über die Driving Ports eine Pegelmessung, übergibt Samples, beobachtet den Lauf und liest
+das bestätigte Ergebnis.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- Öffentliche Go-Bibliothek — den Port verwenden Tests und Verdrahtung. Eine zugesagte Schnittstelle nach
+- Reset eines Laufs — jeder neue Auftrag dieser Welle legt einen neuen Lauf an. Der Reset entsteht mit dem ersten
+  Aufrufer, der ihn braucht.
+- Öffentliche Go-Bibliothek — die Ports verwenden Tests und Verdrahtung. Eine zugesagte Schnittstelle nach
   [`SPEC-022`](../../../../spec/specification.md#spec-022--bibliothek-und-cli) ist ein anderer Vorgang.
-- Lesen aus einer Datei — übernimmt `slice-pegel-wav`.
-- Fortschrittsanzeige und Abbruch durch den Nutzer — geplant in `wave-auftrag-im-browser`. Der Lauf endet hier regulär
-  oder mit Fehler.
+- Lesen aus einer Quelle — übernimmt `slice-pegel-lesebetrieb`.
 
 ## 2. Definition of Done
 
@@ -60,15 +61,17 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Planen, Starten, PCM übergeben, Abschließen und Ergebnis lesen folgen
-  [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering). Der
-  Referenzauftrag ergibt genau zwei Messungen und einen Abschluss.
-- [ ] Die Planung lehnt unbekannte Module, ungültige Parameter und doppelte Modulkennungen mit Diagnose vor dem Start
-  ab. Nicht endliche Samples beenden den Lauf, bestätigte Ergebnisse bleiben als unvollständig gekennzeichnet lesbar.
-- [ ] Rückstau und Schreibfehler am Ergebnisziel verhalten sich wie in der Vertragsprobe aus
+- [ ] „Profile abfragen“, „Auftrag planen“, „PCM übergeben“, „Lauf beobachten“ und „Ergebnis lesen“ sowie Start,
+  Abschluss und Abbruch folgen
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering).
-  Wiederholungen mit `GOMAXPROCS` 1, 3 und 4 sind nach
+  Unbekannte und doppelte Module und ungültige Parameter lehnt die Planung vor dem Start ab.
+- [ ] Der Referenzauftrag aus
+  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) ergibt
+  genau zwei Messungen und einen Abschluss, bei Wiederholungen mit `GOMAXPROCS` 1, 3 und 4 nach
   [`SPEC-059`](../../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests) gleich.
+- [ ] Rückstau, Schreibfehler, erreichte Grenze, nicht endliche Samples und Abbruch ergeben die Zustände aus
+  [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port). Der
+  bestätigte Teilstand bleibt lesbar und ist als unvollständig gekennzeichnet.
 
 ### Abnahme und Closure
 
@@ -76,7 +79,7 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: Architektur nach der Entscheidung zu ARC-004, sonst keine öffentliche Schnittstelle.
+- [ ] Doku-Update: keine öffentliche Schnittstelle berührt.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
@@ -94,24 +97,24 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/hexagon/ports` | neu | Driving Ports für Planung, Lauf, PCM und Ergebnis, Driven Ports für Veröffentlichung und bestätigten Stand |
-| `src/hexagon/services` | neu | Planung, Steuerung, Zeitaufbereitung und Ergebnisse, je Komponente ein Paket nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md) |
-| `src/adapters/driven` | neu | Ergebnisziel im Speicher |
-| Erlaubnisliste von Core | update | Nur falls Core das Speicherziel bindet, nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) |
-| Testdateien | neu | [`LH-FA-03`](../../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern): unbekanntes und doppeltes Modul. [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Referenzauftrag. [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering): Vertragsprobe |
+| `src/hexagon/ports/driving` | neu | Ports für Profile, Planung, Lauf, PCM und Ergebnis |
+| `src/hexagon/services` | neu | Planung, Steuerung, Zeitaufbereitung und Ergebnisse, je Komponente ein Paket nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md). Ihre Tests verwenden Attrappen im eigenen Paket |
+| `.a-check.yml` | update | Nur falls die Architektur die Kante von ARC-004 nach ARC-006 erlaubt |
+| `src/bootstrap` | update | Tests, die Dienste und Ergebnisziel verbinden, weil `make arch-check` auch Testdateien wertet. Erlaubnisliste von Core nur bei Bedarf nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) |
+| Testdateien | neu | [`LH-FA-03`](../../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern): unbekanntes und doppeltes Modul. [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Referenzauftrag. [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port): Zustandstabelle |
 
 ## 4. Trigger
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-modul` liegt in `done/`. Der Auftraggeber hat entschieden, ob ARC-004
-die ARC-006 direkt aufrufen darf (Architektur §2 oder §4).
+**Start** (`next` → `in-progress`): `slice-pegel-ergebnisziel` liegt in `done/`. Architektur §2 und §4 stimmen darin
+überein, ob ARC-004 die ARC-006 direkt aufruft.
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Planung, Steuerung und Ergebnisse passen nicht in eine
-  Review-Sitzung. Dann wird das Verhalten bei Rückstau ein eigener Slice.
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Planung und Lauf passen nicht in eine Review-Sitzung. Dann
+  wird die Planung mit den Profilen ein eigener Slice.
 - `in-progress` → `open` (blockiert): Architektur und
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering)
   widersprechen sich an einer weiteren Stelle.
@@ -133,6 +136,7 @@ dasteht.
 
 - Der Slice führt vier Dienste zugleich ein und wird zu groß — **Ausgang:** offen bis zur Closure
 - Die Dienste nehmen Verhalten späterer Module vorweg, das noch keiner braucht — **Ausgang:** offen bis zur Closure
+- Abbruch und Abschluss treffen gleichzeitig ein und ergeben zwei Endzustände — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 

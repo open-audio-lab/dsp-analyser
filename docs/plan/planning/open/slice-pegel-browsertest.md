@@ -92,6 +92,7 @@ Aussagen-Berührung steht hier gar nicht.
 |---|---|---|
 | `src/adapters/driving/web/ui` | update | Paket `@playwright/test`, Lockfile, Konfiguration und Testdateien. Ein zweites `package.json` entsteht nicht, siehe Re-Evaluierungs-Trigger in [ADR-0008](../../adr/0008-pnpm-als-paketmanager.md) |
 | `tools/harness` | neu / update | Holen mit Prüfsumme, Lauf im Netzraum. Die Textsuche der Web-Quellen erhält für die Testdateien eine eigene Liste erlaubter Node-Module |
+| `vite.config.ts` und `tsconfig.json` der Oberfläche | update | Eigenes Verzeichnis und Suchmuster je Testläufer, damit Vitest die Browsertests nicht mitnimmt. Die Typprüfung erfasst beide |
 | `web.mk`, `Makefile` oder `repo.mk` | update | Pins der Browser, Targets, Aufnahme in `make gates` |
 | `tools/harness/environment-inventory.txt` | update | `script`, `unshare` und `ip` als Voraussetzungen nach [ADR-0004](../../adr/0004-pruefung-der-sollwerte.md) |
 | Testdateien der Startseite | neu | Fälle zu [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse): Zugang mit falschem, richtigem und verbrauchtem Code, Neuladen, Programmende |

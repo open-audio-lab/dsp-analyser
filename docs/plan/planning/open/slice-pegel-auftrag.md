@@ -17,11 +17,12 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [ADR-0001](../../adr/0001-schichten-und-go-pakete.md), [ADR-0002](../../adr/0002-trennung-von-core-und-full.md)
 
 **Berührte Spec-Stellen:** [`SPEC-011`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
-[`SPEC-026`](../../../../spec/specification.md#spec-026--betriebsgrenzen),
-[`SPEC-039`](../../../../spec/specification.md#spec-039--schutz-und-freigabe-am-eingang),
-[`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering),
-[`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156) ·
-ARC-019 (Architektur §1)
+[`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
+[`SPEC-014`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder),
+[`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl),
+[`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port),
+[`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156),
+[`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) · ARC-019 (Architektur §1)
 
 **Verantwortlich:** —
 
@@ -38,16 +39,17 @@ des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
 Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
 zusammen mit der Begründungs-Pflicht je Punkt.
 
-**Ziel:** Eine angemeldete Browsersitzung kann über die lokale API genau eine WAV-Datei analysieren lassen und das
-Ergebnis abholen.
+**Ziel:** Eine angemeldete Browsersitzung kann über die lokale API eine WAV-Datei analysieren lassen und das Ergebnis
+abholen.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- Ereignisstrom, Fortschritt in Prozent und Abbruch — geplant in `wave-auftrag-im-browser`. Bis dahin fragt die
-  Ansicht den Status ab.
-- Export — ebenfalls dort, zusammen mit dem Vergleich zwischen CLI und Browser.
-- Ressourcen und RAW-Metadaten im Auftrag — kein Modul und kein Format dieser Welle braucht sie. Die Planung lehnt sie
+- Ereignisstrom unter `/events` — geplant in `wave-auftrag-im-browser`. Bis dahin fragt die Ansicht den Status ab.
+- Abbruch durch den Nutzer unter `/cancel` — ebenfalls dort. Das Programmende mit Strg+C bricht einen Lauf schon hier
   ab.
+- Export unter `/export` — ebenfalls dort, zusammen mit dem Vergleich zwischen CLI und Browser.
+- RAW-Metadaten und Ressourcen im Auftrag — RAW entsteht in `wave-dateiformate`, Ressourcen mit dem ersten Modul, das
+  eine verlangt. Die Planung lehnt beide mit 422 ab.
 
 ## 2. Definition of Done
 
@@ -60,14 +62,17 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 - [ ] `GET /api/modules`, `GET /api/jobs`, `POST /api/jobs`, `GET /api/jobs/{id}` und `GET /api/jobs/{id}/result`
   folgen
-  [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156),
-  soweit §1 nichts ausnimmt. Der Referenzauftrag liefert die Sollwerte aus
-  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl).
-- [ ] Eine wiederholte Startnummer erzeugt keinen zweiten Lauf. Die zugehörigen Fehlerfälle aus der Tabelle in
-  [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156)
-  liefern den genannten HTTP-Status ohne Kernstart.
-- [ ] Der Upload liegt privat auf der Platte, wird stückweise geschrieben und gezählt und nach Nutzung, Fehler und
-  Programmende entfernt. Eine stockende Übertragung endet, eine langsame, aber fortlaufende nicht.
+  [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156).
+  Der Referenzauftrag liefert die Werte aus
+  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl). Eine
+  wiederholte Startnummer erzeugt auch bei gleichzeitigen Anfragen keinen zweiten Lauf.
+- [ ] Vor der Annahme enden ohne Kernstart: fehlende Sitzung (401), fremde Herkunft (403), fehlendes Feld (400),
+  ungültiges Profil oder Medium (422), zu große Datei (413), falsche oder belegte Startnummer (409). Nach der Annahme
+  stimmen: unbekannter Auftrag (404), laufender Auftrag (409), Teilstand (200), erreichte Ablagegrenze
+  ([`SPEC-014`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) und Decoderfehler
+  ([`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) im Status.
+- [ ] Strg+C während Upload und Messung bricht die Arbeit ab, entfernt die Dateien und endet mit Exitcode 0. Nach der
+  letzten Nutzung ist die Eingabedatei auch im laufenden Programm entfernt.
 
 ### Abnahme und Closure
 
@@ -75,8 +80,7 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md` und `README.de.md`, falls sich der Start ändert, sonst nur Spezifikation bei geklärten
-  Lücken.
+- [ ] Doku-Update: Spezifikation nur bei geklärten Lücken.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
@@ -94,21 +98,21 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/adapters/driving/web` | update | Routen, Upload, Startnummern, eigene Lesefrist für die Mediendatei |
-| `src/bootstrap/full` | update | Bindet Dienste, WAV-Leser und Ergebnisziel an den Webzugang |
-| Testdateien | neu | [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse): Happy Path, Neuladen, Fehlerfälle. [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz): Dateirechte, Aufräumen, keine Nutzdaten in Ausgaben |
+| `src/adapters/driving/web` | update | Routen, Startnummern, Zuordnung der Fehler |
+| `src/bootstrap/full` | update | Bindet Dienste, WAV-Leser und Ergebnisziel an den Webzugang, Abbruch beim Programmende |
+| Testdateien | neu | [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse): Referenzauftrag, Neuladen, jede genannte Fehlerzeile. [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz): keine Nutzdaten in Ausgaben |
 
 ## 4. Trigger
 
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-wav` liegt in `done/`.
+**Start** (`next` → `in-progress`): `slice-pegel-upload` liegt in `done/`.
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): API und Upload passen nicht in eine Review-Sitzung. Dann
-  entsteht der Upload mit seinen Grenzen als eigener Slice.
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Start und Abfrage passen nicht in eine Review-Sitzung. Dann
+  werden Status und Ergebnis ein eigener Slice.
 - `in-progress` → `open` (blockiert): Eine Lücke in
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156)
   verlangt eine Entscheidung des Auftraggebers.
@@ -128,10 +132,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Die längere Lesefrist hält Verbindungen offen und erleichtert das Blockieren des Zugangs — **Ausgang:** offen bis
-  zur Closure
-- Temporäre Dateien bleiben nach einem erzwungenen Programmende liegen — **Ausgang:** offen bis zur Closure
 - Zwei gleichzeitige Starts belegen denselben Platz — **Ausgang:** offen bis zur Closure
+- Ein großes Ergebnis wird als eine Antwort im Speicher aufgebaut — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 
@@ -161,7 +163,7 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** `harness/conventions.md` führt genau eine Sub-Area, den Default für das
 gesamte Repo. Dieser Slice legt keine weitere an.
 
-**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. `BEO-GES/lesefrist-zu-kurz-fuer-upload` (1×)
-löst dieser Slice. Die übrigen Einträge betreffen ihn nicht.
+**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. `BEO-GES/geschlossene-ausgabe-meldet-erfolg`
+(2×) betrifft Ausgaben des Programms. Dieser Slice fügt keine hinzu.
 
 **Modus:** alle berührten Sub-Areas GF.

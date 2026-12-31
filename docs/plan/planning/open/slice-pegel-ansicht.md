@@ -1,4 +1,4 @@
-# Slice slice-pegel-ansicht: Pegel über der Zeit im Browser
+# Slice slice-pegel-ansicht: Datei im Browser messen und Werte lesen
 
 **Lifecycle:** Der Zustand dieses Slice ist das Verzeichnis, in dem diese
 Datei liegt — eines von `open/`, `next/`, `in-progress/`, `done/`. Er
@@ -36,17 +36,16 @@ des Lastenhefts, auf den Slice-Plan angewandt); die vier Klassen des
 Ausschlusses stehen in **eben diesem Abschnitt** des Baseline-Regelwerks,
 zusammen mit der Begründungs-Pflicht je Punkt.
 
-**Ziel:** Der Nutzer wählt im Browser eine WAV-Datei, startet die Messung und sieht RMS und Spitzenwert über der Zeit.
+**Ziel:** Der Nutzer wählt im Browser eine WAV-Datei, startet die Messung und liest RMS und Spitzenwert je Fenster in
+einer Tabelle.
 
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
-- Fortschrittsbalken, Abbruch und Exportmenü — geplant in `wave-auftrag-im-browser`, dort entstehen die Schnittstellen
-  dafür.
-- Zoom, Ausschnitt und weitere Spuren aus
-  [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui) — brauchen
-  mehr als eine Spur, um nützlich zu sein. Diese Ansicht zeigt die ganze Aufnahme.
-- Modulsuche und Parameterformular — mit einem Modul gibt es nichts auszuwählen. Die Vorschau zeigt die wirksamen
-  Vorgaben.
+- Kurve mit Zeitachse und Cursor — übernimmt `slice-pegel-kurve`.
+- Fortschritt in Prozent, Abbruch und Exportmenü — geplant in `wave-auftrag-im-browser`, dort entstehen die
+  Schnittstellen dafür. Bis dahin zeigt die Ansicht die Phase.
+- Modulsuche und Parameterformular — geplant in `wave-spektrum-im-browser`. Mit einem Modul gibt es nichts zu suchen,
+  die Vorschau zeigt seine wirksamen Vorgaben.
 
 ## 2. Definition of Done
 
@@ -57,14 +56,15 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Dateiwahl, Vorschau der wirksamen Werte, Start und Ergebnis folgen
-  [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui), soweit §1
-  nichts ausnimmt. Ungültige Eingaben und abgelehnte Dateien nennen Grund und nächsten Schritt.
-- [ ] Die Pegelspur zeigt je Kanal RMS und Peak mit Zeitachse und Einheit. Der Cursor nennt Zeit und Werte, auch per
-  Tastatur. Stille erscheint als solche und nicht als Zahl in dBFS.
-- [ ] Der Browsertest deckt Auswahl, Start, Ergebnis, Neuladen und eine defekte Datei in beiden Browsern und Breiten
-  ab. Die Werte des Referenzauftrags stimmen mit
-  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) überein.
+- [ ] Einrichten: Dateiwahl und Dateiwechsel, Dateiangaben oder „Noch ungeprüft“, Vorschau der Vorgaben, Grenzen und
+  Start. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
+- [ ] Verlauf: Schrittnavigation, Phase, Verbindungsverlust mit „Erneut verbinden“, Neuladen ohne zweiten Start,
+  fehlgeschlagener Lauf mit Teilstand und „Neue Analyse“ folgen
+  [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui).
+- [ ] Ergebnis: Eine Tabelle nennt Zeit, Kanal, Wert, Einheit und Status und ist per Tastatur bedienbar. Der
+  Browsertest prüft die Referenzdatei mit den Werten aus
+  [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl), Stille,
+  eine defekte Datei und Neuladen in beiden Browsern und Breiten.
 
 ### Abnahme und Closure
 
@@ -91,10 +91,10 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/adapters/driving/web/ui/src` | neu / update | Ansichten für Auswahl, Lauf und Ergebnis, Pegelspur als SVG oder Canvas nach [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) |
+| `src/adapters/driving/web/ui/src` | neu / update | Ansichten Einrichten, Analyse und Ergebnisse |
 | `src/adapters/driving/web/dist` | update | Neu gebautes Bündel |
-| Komponententests | neu | Zuordnung von Frame zu Spalte, Stille, Lücke, Fehlertexte |
-| Browsertest | update | Fälle zu [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) und den Bedienproben aus [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui), soweit sie diese Ansicht betreffen |
+| Komponententests | neu | Zustände der Ansicht, Stille, Fehlertexte |
+| Browsertest | update | Fälle zu [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse) und den Bedienproben aus [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui), soweit sie diese Ansichten betreffen |
 
 ## 4. Trigger
 
@@ -105,10 +105,11 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 
 **Rückführungen:**
 
-- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Formular und Pegelspur passen nicht in eine Review-Sitzung.
-  Dann wird die Pegelspur ein eigener Slice.
-- `in-progress` → `open` (blockiert): Die Darstellung verlangt eine ausgelieferte Bibliothek. Dafür wäre nach
-  [ADR-0006](../../adr/0006-technik-der-web-oberflaeche.md) zuerst eine ADR nötig.
+- `in-progress` → `next` (zu groß, zurück zur Zerlegung): Die drei Ansichten passen nicht in eine Review-Sitzung. Dann
+  wird das Verhalten bei Verbindungsverlust ein eigener Slice.
+- `in-progress` → `open` (blockiert):
+  [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui) verlangt für
+  einen genannten Punkt eine Schnittstelle, die erst die Folgewelle liefert.
 
 ## 5. Closure-Trigger
 
@@ -126,9 +127,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Lange Aufnahmen liefern mehr Messungen, als die Ansicht flüssig zeichnet — **Ausgang:** offen bis zur Closure
-- Die Kurve ist ohne Sehen nicht erfassbar, die Werte brauchen einen zweiten Weg — **Ausgang:** offen bis zur Closure
-- Ohne Fortschrittsanzeige wirkt eine lange Messung wie ein Stillstand — **Ausgang:** offen bis zur Closure
+- Lange Aufnahmen liefern mehr Zeilen, als die Tabelle flüssig zeigt — **Ausgang:** offen bis zur Closure
+- Ohne Prozentangabe wirkt eine lange Messung wie ein Stillstand — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 
