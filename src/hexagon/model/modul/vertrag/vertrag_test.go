@@ -1,6 +1,7 @@
 package vertrag_test
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -24,7 +25,9 @@ func (z zaehler) Profil() modul.Profil {
 		},
 		Parameter: []modul.Parameter{
 			{Schluessel: "scale", Name: "Faktor", Einheit: "1", Vorgabe: 1, Kleinster: 1, Groesster: 4},
+			{Schluessel: "offset", Name: "Oberer Faktor", Einheit: "1", Vorgabe: 4, Kleinster: 1, Groesster: 4},
 		},
+		Bedingungen:  []string{"Faktor höchstens so groß wie oberer Faktor"},
 		Kanaele:      modul.Bereich{Kleinster: 1, Groesster: 8},
 		Raten:        modul.Bereich{Kleinster: 8_000, Groesster: 192_000},
 		Samplefaehig: true,
@@ -47,16 +50,12 @@ func (z zaehler) Profil() modul.Profil {
 	}
 
 	if z.fehler == "Name doppelt" {
-		zweiter := p.Parameter[0]
-		zweiter.Schluessel = "other"
-		p.Parameter = append(p.Parameter, zweiter)
+		p.Parameter[1].Name = p.Parameter[0].Name
+		p.Bedingungen = nil
 	}
 
 	if z.fehler == "Bedingung ohne Namen" {
-		p.Parameter = append(p.Parameter, modul.Parameter{
-			Schluessel: "offset", Name: "Versatz", Einheit: "1", Vorgabe: 1, Kleinster: 1, Groesster: 4,
-		})
-		p.Bedingungen = []string{"Faktor höchstens offset"}
+		p.Bedingungen = []string{"scale höchstens Oberer Faktor"}
 	}
 
 	if z.fehler == "ohne Einheit" {
@@ -83,7 +82,7 @@ type plan struct {
 }
 
 func (p *plan) Angaben() modul.Angaben {
-	werte := map[string]float64{"scale": p.werte["scale"]}
+	werte := maps.Clone(p.werte)
 	if p.fehler == "Werte offen" {
 		werte = p.werte
 	}
@@ -297,7 +296,7 @@ func TestVerstoesse(t *testing.T) {
 		"ohne Anzeigename":       "Profil: Kennung, Name oder Version fehlt",
 		"Parameter namenlos":     "Profil: Parameter ohne eindeutigen Namen",
 		"Name doppelt":           "Profil: Parameter ohne eindeutigen Namen",
-		"Bedingung ohne Namen":   `Profil: Bedingung nennt keine zwei Parameter mit Namen: "Faktor höchstens offset"`,
+		"Bedingung ohne Namen":   `Profil: Bedingung nennt keine zwei Parameter mit Namen: "scale höchstens Oberer Faktor"`,
 		"ohne Einheit":           "Profil: Parameter ohne Einheit",
 		"plant alles":            "Planen: ",
 		"Werte offen":            "Planen: Werte nach Änderung der Rückgabe",

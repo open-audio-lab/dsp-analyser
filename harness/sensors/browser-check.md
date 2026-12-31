@@ -57,7 +57,7 @@ Gegenproben laufen mit.
 - Steht der erwartete Text schon vor der Eingabe auf der Seite, belegt er ihre Wirkung nicht. Der Fall
   wartet dann auf etwas, das erst durch sie entsteht, etwa die Anfrage.
 - `erwartePassendeBreite` meldet Inhalt über dem rechten Rand der Seite und Wörter, die mitten im Wort
-  umbrechen. Jeder Fall ruft es selbst auf.
+  umbrechen. Es läuft nur, wo ein Fall es aufruft. Einen fehlenden Aufruf zeigt nur das Review.
 - Einen Ausfall der API stellt `page.route` nach. Das Ende des Programms prüft ein Fall mit `beende`.
 - Eine erwartete Meldung trägt der Fall mit `meldungen.erwarte` ein, mit einem Ausdruck, der nur sie
   trifft.

@@ -122,14 +122,14 @@ export async function oeffne(seite: Page, programm: Programm): Promise<void> {
   await expect(seite.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
 }
 
-// Prüft, dass nichts über den rechten Rand ragt und kein Wort mitten im Wort umbricht. Am Bindestrich
-// darf es umbrechen.
+// Prüft, dass nichts über den rechten Rand ragt und kein Wort mitten im Wort umbricht. An Binde-,
+// Gedanken- und Schrägstrich und am weichen Trennzeichen darf es umbrechen.
 export async function erwartePassendeBreite(seite: Page): Promise<void> {
   const zerteilt = await seite.evaluate(() => {
     const funde: string[] = [];
     const texte = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let knoten = texte.nextNode(); knoten !== null; knoten = texte.nextNode()) {
-      for (const wort of (knoten.textContent ?? '').matchAll(/[^\s-]+/g)) {
+      for (const wort of (knoten.textContent ?? '').matchAll(/[^\s/\u2010-\u2015\u00ad-]+/g)) {
         const bereich = document.createRange();
         bereich.setStart(knoten, wort.index);
         bereich.setEnd(knoten, wort.index + wort[0].length);

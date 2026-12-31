@@ -9602,7 +9602,7 @@ die Größe 0 und den SHA-256-Wert `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b
 Das Modulprofil benennt Kennung, Version, Signalanschlüsse mit Richtung, Einheiten, gültige Parameterbereiche,
 Kanalbelegungen, Raten, Block- und Samplefähigkeit, Beobachtungsbedarf, Latenz und Abhängigkeiten.
 Modul und Parameter tragen neben der Kennung einen deutschen Anzeigenamen. Regeln zwischen mehreren Parametern
-nennt das Profil als Text mit diesen Namen.
+nennt das Profil als Text, der diese Namen in unveränderter Wortform enthält.
 Der Auftrag bindet diese Profile an Eingaben, effektive Konfiguration, Seeds, Budgets und Ausgabeziele.
 Dateibasierte Auswertungen erhalten abgeschlossene Abschnitte. Laufende Module halten begrenzte Fenster
 und Zustände. Die Ausgabe kann fortlaufend abgeholt werden.

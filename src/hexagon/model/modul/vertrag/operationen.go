@@ -118,18 +118,29 @@ func (p *pruefer) anzeige(profil modul.Profil) {
 	delete(namen, "")
 
 	for _, bedingung := range profil.Bedingungen {
-		genannt := 0
-
-		for name := range namen {
-			if strings.Contains(bedingung, name) {
-				genannt++
-			}
-		}
-
-		if genannt < 2 {
+		if genannte(bedingung, slices.Collect(maps.Keys(namen))) < 2 {
 			p.melde("Bedingung nennt keine zwei Parameter mit Namen: %q", bedingung)
 		}
 	}
+}
+
+// genannte zählt die Namen im Text ohne Rücksicht auf Groß- und Kleinschreibung. Der längste zählt
+// zuerst, ein Name innerhalb eines anderen zählt dort nicht mit.
+func genannte(text string, namen []string) int {
+	slices.SortFunc(namen, func(a, b string) int { return len(b) - len(a) })
+
+	rest, anzahl := strings.ToLower(text), 0
+
+	for _, name := range namen {
+		ohne := strings.ReplaceAll(rest, strings.ToLower(name), "|")
+		if ohne != rest {
+			anzahl++
+		}
+
+		rest = ohne
+	}
+
+	return anzahl
 }
 
 func (p *pruefer) parameter(liste []modul.Parameter) {

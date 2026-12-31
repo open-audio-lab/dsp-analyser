@@ -17,7 +17,7 @@ type durchgaenge struct{ schwelle float64 }
 func (durchgaenge) Profil() modul.Profil {
 	p := zaehler{}.Profil()
 	p.Kennung = "crossings"
-	p.Parameter = nil
+	p.Parameter, p.Bedingungen = nil, nil
 
 	return p
 }
