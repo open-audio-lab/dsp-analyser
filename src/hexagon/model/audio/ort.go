@@ -22,8 +22,8 @@ type Ort struct {
 	Rate      int
 }
 
-// Pruefe hält Kennungen, Rate und das Intervall ab Start mit der Dauer in Frames gegen die Grenzen.
-func (o Ort) Pruefe(dauer int64) error {
+// PruefeOrt hält Kennungen, Rate und das Intervall ab Start mit der Dauer in Frames gegen die Grenzen.
+func PruefeOrt(o Ort, dauer int64) error {
 	switch {
 	case o.Strom == "":
 		return ungueltig("Stromkennung fehlt")

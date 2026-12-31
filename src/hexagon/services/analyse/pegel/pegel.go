@@ -1,5 +1,6 @@
 // Package pegel enthält das Modul level, das RMS- und Spitzenpegel je Kanal und Fenster misst
 // (LH-FA-04, ARC-007). Fensterfolge, Namen der Werte und Kennungen folgen SPEC-050 und SPEC-051.
+// Es gehört nicht zur öffentlichen API (ADR-0001).
 package pegel
 
 import (

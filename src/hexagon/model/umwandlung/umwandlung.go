@@ -1,5 +1,6 @@
 // Package umwandlung überträgt Samples zwischen Float32 im Audioblock und float64 im Kern (ADR-0003).
 // Gerundet wird einmal, beim Schreiben in den Block. Ein Kanalindex folgt audio.Block.Kanal.
+// Es gehört nicht zur öffentlichen API (ADR-0001).
 //
 // KOPPLUNG: Jeden nach außen sichtbaren Namen führt angebot in src/bootstrap/zahlenformat_test.go.
 package umwandlung

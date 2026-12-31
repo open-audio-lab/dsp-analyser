@@ -4,6 +4,7 @@ import (
 	"errors"
 	"maps"
 	"math"
+	"slices"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -12,10 +13,12 @@ import (
 const (
 	grundAbbruch = "Vertragstest"
 	dauerLuecke  = 5
+	// mindestlaenge deckt auch Module ab, die ihre Latenz zu klein angeben.
+	mindestlaenge = 4096
 )
 
 // laenge reicht für mehrere Messintervalle und einen Rest.
-func (p *pruefer) laenge() int64 { return 3*p.plan.Angaben().Latenz + 64 }
+func (p *pruefer) laenge() int64 { return max(3*p.plan.Angaben().Latenz+64, mindestlaenge) }
 
 // mitte liegt innerhalb eines Messintervalls, sofern es länger als ein Frame ist.
 func (p *pruefer) mitte() int64 { return p.plan.Angaben().Latenz*3/2 + 1 }
@@ -23,6 +26,44 @@ func (p *pruefer) mitte() int64 { return p.plan.Angaben().Latenz*3/2 + 1 }
 // frisch liefert die Ausgaben eines eigenen Laufs über [start,ende).
 func (p *pruefer) frisch(start, ende int64, s signal) []modul.Ausgabe {
 	return p.starte(start, s).bis(ende, 1024).schliesse()
+}
+
+// ohneKennung liefert die Ausgaben ohne Ereigniskennung. Module vergeben sie frei, auch fortlaufend
+// über eine Lücke hinweg.
+func ohneKennung(ausgaben []modul.Ausgabe) []modul.Ausgabe {
+	kopie := slices.Clone(ausgaben)
+	for i := range kopie {
+		kopie[i].Ereignis = ""
+	}
+
+	return kopie
+}
+
+// intervalle liefert Art, Kanal und Intervall der Ausgaben, verschoben um den Versatz.
+func intervalle(ausgaben []modul.Ausgabe, versatz int64) []modul.Ausgabe {
+	kopie := make([]modul.Ausgabe, len(ausgaben))
+	for i, a := range ausgaben {
+		kopie[i] = modul.Ausgabe{Art: a.Art, Kanal: a.Kanal, Start: a.Start + versatz, Ende: a.Ende + versatz}
+	}
+
+	return kopie
+}
+
+// messungen verlangt Messungen für jeden Kanal oder für alle gemeinsam.
+func (p *pruefer) messungen(ausgaben []modul.Ausgabe) {
+	gemessen := map[int]bool{}
+
+	for _, a := range ausgaben {
+		if a.Art == modul.ArtMessung {
+			gemessen[a.Kanal] = true
+		}
+	}
+
+	for kanal := range p.probe.Eingang.Kanaele {
+		if !gemessen[kanal] && !gemessen[modul.OhneKanal] {
+			p.melde("Kanal %d ohne Messung", kanal)
+		}
+	}
 }
 
 func (p *pruefer) profil() {
@@ -51,11 +92,20 @@ func (p *pruefer) profil() {
 		p.melde("Anschluss für Eingang oder Ausgang fehlt")
 	}
 
+	p.parameter(profil.Parameter)
+}
+
+func (p *pruefer) parameter(liste []modul.Parameter) {
 	schluessel := map[string]bool{}
 
-	for _, parameter := range profil.Parameter {
+	for _, parameter := range liste {
 		if parameter.Schluessel == "" || parameter.Einheit == "" || schluessel[parameter.Schluessel] {
 			p.melde("Parameter ohne Einheit oder ohne eindeutigen Schlüssel: %+v", parameter)
+		}
+
+		// Die Verneinung weist auch NaN ab.
+		if !(parameter.Vorgabe >= parameter.Kleinster && parameter.Vorgabe <= parameter.Groesster) {
+			p.melde("Vorgabe außerhalb der eigenen Grenzen: %+v", parameter)
 		}
 
 		schluessel[parameter.Schluessel] = true
@@ -163,14 +213,18 @@ func (p *pruefer) starten() {
 	p.frisch(0, p.laenge(), signalB)
 	p.gleich("zweite Instanz desselben Plans", soll, p.frisch(0, p.laenge(), signalA))
 
-	spaeter := p.frisch(1000, 1000+p.laenge(), signalA)
-	if len(spaeter) != len(soll) {
-		p.melde("Start bei Frame 1000 liefert %d statt %d Ausgaben", len(spaeter), len(soll))
-	}
+	// Dasselbe Signal beginnt später. Werte dürfen die Position enthalten und bleiben außen vor.
+	const versatz = 1000
+
+	t := p.starte(versatz, signalA)
+	t.ursprung = versatz
+	spaeter := t.bis(versatz+p.laenge(), 1024).schliesse()
+	p.gleich("Intervalle bei späterem Start", intervalle(soll, versatz), intervalle(spaeter, 0))
 }
 
 func (p *pruefer) verarbeiten() {
 	soll := p.frisch(0, p.laenge(), signalA)
+	p.messungen(soll)
 
 	for _, laengen := range [][]int{{1}, {63, 961, 1}, {5, 6}, {audio.LaengsterBlock}} {
 		p.gleich("andere Blocklängen", soll, p.starte(0, signalA).bis(p.laenge(), laengen...).schliesse())
@@ -186,7 +240,7 @@ func (p *pruefer) falscheBloecke(t *treiber) {
 	kanaele := p.probe.Eingang.Kanaele
 
 	versuch := func(was string, ort audio.Ort, kanaele, ab int) {
-		f, err := t.instanz.Verarbeiten(neuerBlock(ort, kanaele, 4, signalB), ab)
+		f, err := t.instanz.Verarbeiten(neuerBlock(ort, kanaele, 4, signalB, 0), ab)
 		p.eingabefehler(was, err)
 
 		if f.Verbraucht != 0 || len(f.Ausgaben) > 0 {
@@ -197,8 +251,9 @@ func (p *pruefer) falscheBloecke(t *treiber) {
 	ort := p.ort(t.position)
 	versuch("Index vor dem Block", ort, kanaele, -1)
 	versuch("Index hinter dem Block", ort, kanaele, 4)
-	versuch("Frame doppelt", ort, kanaele, 1)
+	versuch("Frame doppelt", p.ort(t.position-1), kanaele, 0)
 	versuch("Position übersprungen", p.ort(t.position+1), kanaele, 0)
+	versuch("Index überspringt einen Frame", ort, kanaele, 1)
 
 	andere := kanaele - 1
 	if andere == 0 {
@@ -240,6 +295,11 @@ func (p *pruefer) luecke() {
 	_, err := t.instanz.Luecke(neueLuecke(p.ort(beginn + 1)))
 	p.eingabefehler("Lücke an falscher Position", err)
 
+	fremd := p.ort(beginn)
+	fremd.Abschnitt = "1"
+	_, err = t.instanz.Luecke(neueLuecke(fremd))
+	p.eingabefehler("Lücke in anderem Abschnitt", err)
+
 	_, err = t.instanz.Luecke(audio.Luecke{})
 	p.eingabefehler("Lücke ohne Inhalt", err)
 
@@ -264,13 +324,24 @@ func (p *pruefer) luecke() {
 	t.position = ende
 	t.nimm(ausgaben)
 
-	danach := p.fuehre(t.instanz, ende, signalA).bis(ende+p.laenge(), 1024).schliesse()
-	p.gleich("Ausgaben nach der Lücke", p.frisch(ende, ende+p.laenge(), signalA), danach)
+	// Derselbe Treiber läuft weiter, damit Kennungen über die Lücke hinweg eindeutig bleiben.
+	t.start, t.signal = ende, signalA
+	vorher := len(t.ausgaben)
+	danach := t.bis(ende+p.laenge(), 1024).schliesse()[vorher:]
+	soll := p.frisch(ende, ende+p.laenge(), signalA)
+	p.gleich("Ausgaben nach der Lücke", ohneKennung(soll), ohneKennung(danach))
+}
+
+// teilstand verlangt mitten im Messintervall Ausgaben, sofern die Probe keine Ausnahme nennt.
+func (p *pruefer) teilstand(ausgaben []modul.Ausgabe) {
+	if len(ausgaben) == 0 && !p.probe.OhneTeilstand {
+		p.melde("kein Teilstand bei Frame %d", p.mitte())
+	}
 }
 
 // beendet verlangt, dass ein beendeter Lauf nichts mehr annimmt und nichts mehr liefert.
 func (p *pruefer) beendet(t *treiber) {
-	f, err := t.instanz.Verarbeiten(neuerBlock(p.ort(t.position), p.probe.Eingang.Kanaele, 4, signalA), 0)
+	f, err := t.instanz.Verarbeiten(neuerBlock(p.ort(t.position), p.probe.Eingang.Kanaele, 4, signalA, 0), 0)
 	p.zustandsfehler("Verarbeiten nach dem Ende", err)
 
 	if f.Verbraucht != 0 {
@@ -293,7 +364,8 @@ func (p *pruefer) abschliessen() {
 	p.beendet(leer)
 
 	t := p.starte(0, signalA).bis(p.mitte(), 7)
-	t.schliesse()
+	vorher := len(t.ausgaben)
+	p.teilstand(t.schliesse()[vorher:])
 	p.beendet(t)
 }
 
@@ -308,6 +380,7 @@ func (p *pruefer) abbrechen() {
 
 	ausgaben, err := t.instanz.Abbrechen(grundAbbruch, t.position)
 	p.keinFehler("gültiger Abbruch", err)
+	p.teilstand(ausgaben)
 	t.nimm(ausgaben)
 
 	for _, a := range ausgaben {
@@ -336,7 +409,9 @@ func (p *pruefer) zuruecksetzen() {
 		p.gleich(was, soll, p.fuehre(t.instanz, 0, signalA).bis(p.laenge(), 1024).schliesse())
 	}
 
-	p.falscheOrte("ungültiger Ort", p.starte(0, signalA).instanz.Zuruecksetzen)
+	t := p.starte(0, signalA).bis(p.mitte(), 7)
+	p.falscheOrte("ungültiger Ort", t.instanz.Zuruecksetzen)
+	p.gleich("Lauf nach abgelehntem Zurücksetzen", soll, t.bis(p.laenge(), 7).schliesse())
 }
 
 func (p *pruefer) gleichzeitig() {

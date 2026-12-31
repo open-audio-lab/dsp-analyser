@@ -9,6 +9,7 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul/vertrag"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/umwandlung"
 )
 
 // zaehler zählt Frames nach SPEC-059. Fehler nennt den eingebauten Verstoß, leer heißt keiner.
@@ -29,6 +30,10 @@ func (z zaehler) Profil() modul.Profil {
 
 	if z.fehler == "ohne Version" {
 		p.Version = ""
+	}
+
+	if z.fehler == "Vorgabe außerhalb" {
+		p.Parameter[0].Vorgabe = 9
 	}
 
 	if z.fehler == "ohne Einheit" {
@@ -84,12 +89,15 @@ type lauf struct {
 	start    int64
 	frames   int64
 	pausiert bool
+	block    *audio.Block
 }
 
 func (l *lauf) Verarbeiten(block *audio.Block, ab int) (modul.Fortschritt, error) {
 	frei, err := l.verlauf.Angebot(block, ab)
 
 	switch {
+	case err != nil && l.fehler == "nimmt frühere Frames" && block.Ort().Start < l.verlauf.Position():
+		return modul.Fortschritt{Verbraucht: 1}, nil
 	case err != nil && l.fehler == "nimmt jeden Block":
 		return modul.Fortschritt{Verbraucht: 1}, nil
 	case err != nil:
@@ -119,6 +127,18 @@ func (l *lauf) Verarbeiten(block *audio.Block, ab int) (modul.Fortschritt, error
 	l.verlauf.Weiter(frames)
 	l.frames += int64(frames)
 
+	switch l.fehler {
+	case "behält Blöcke":
+		l.block = block
+	case "negativer Bedarf":
+		return modul.Fortschritt{Verbraucht: frames, Bedarf: modul.Bedarf{Frames: -7}}, nil
+	case "misst zu spät":
+		a := l.stand("")
+		a.Ereignis += ":" + strconv.FormatInt(a.Ende, 10)
+
+		return modul.Fortschritt{Verbraucht: frames, Ausgaben: []modul.Ausgabe{a}}, nil
+	}
+
 	return modul.Fortschritt{Verbraucht: frames}, nil
 }
 
@@ -128,14 +148,30 @@ func (l *lauf) stand(vorbehalt string) modul.Ausgabe {
 		ende++
 	}
 
+	kennung, kanal, zahl := strconv.FormatInt(l.start, 10), modul.OhneKanal, float64(l.frames)
+
+	switch {
+	case l.fehler == "wiederholt Kennung":
+		kennung = "0"
+	case l.fehler == "Kanal fehlt":
+		kanal = 0
+	case l.block != nil:
+		n := l.block.Frames()
+		zahl = umwandlung.Anhaengen(nil, l.block, 0, n-1, n)[0]
+	}
+
 	return modul.Ausgabe{
-		Ereignis: strconv.FormatInt(l.start, 10), Art: modul.ArtMessung,
-		Start: l.start, Ende: ende, Kanal: modul.OhneKanal,
-		Werte: []modul.Messwert{modul.Gueltig("frames", "frames", float64(l.frames))}, Vorbehalt: vorbehalt,
+		Ereignis: kennung, Art: modul.ArtMessung,
+		Start: l.start, Ende: ende, Kanal: kanal,
+		Werte: []modul.Messwert{modul.Gueltig("frames", "frames", zahl)}, Vorbehalt: vorbehalt,
 	}
 }
 
 func (l *lauf) Luecke(luecke audio.Luecke) ([]modul.Ausgabe, error) {
+	if ort := luecke.Ort(); l.fehler == "nimmt fremde Lücke" && ort.Abschnitt == "1" {
+		return nil, nil
+	}
+
 	vorher := l.stand("")
 
 	start := l.verlauf.Position()
@@ -165,6 +201,10 @@ func (l *lauf) Abschliessen() ([]modul.Ausgabe, error) {
 		return nil, nil
 	}
 
+	if l.fehler == "Abschluss ohne Rest" {
+		return nil, nil
+	}
+
 	if l.fehler == "Abschluss vorläufig" {
 		return []modul.Ausgabe{l.stand("vorläufig")}, nil
 	}
@@ -182,6 +222,10 @@ func (l *lauf) Abbrechen(grund string, position int64) ([]modul.Ausgabe, error) 
 		return nil, err
 	}
 
+	if l.fehler == "Abbruch ohne Teilstand" {
+		return nil, nil
+	}
+
 	if l.fehler == "Abbruch ohne Vorbehalt" {
 		grund = ""
 	}
@@ -192,12 +236,18 @@ func (l *lauf) Abbrechen(grund string, position int64) ([]modul.Ausgabe, error) 
 func (l *lauf) Zuruecksetzen(ort audio.Ort) error {
 	verlauf, err := modul.NeuerVerlauf(l.eingang, ort)
 	if err != nil {
+		if l.fehler == "Reset verliert Lauf" {
+			l.frames = 0
+		}
+
 		return err
 	}
 
 	if l.fehler != "Rest nach Reset" {
 		l.frames = 0
 	}
+
+	l.block = nil
 
 	l.verlauf, l.start = verlauf, ort.Start
 
@@ -236,6 +286,17 @@ func TestVerstoesse(t *testing.T) {
 		"Abbruch ohne Vorbehalt": "Abbrechen: Teilstand ohne Grund",
 		"bricht überall ab":      "Abbrechen: Abbruch an falscher Position",
 		"Rest nach Reset":        "Zurücksetzen: ",
+		"Vorgabe außerhalb":      "Profil: Vorgabe außerhalb",
+		"nimmt frühere Frames":   "Verarbeiten: Frame doppelt",
+		"behält Blöcke":          "Verarbeiten: andere Blocklängen",
+		"negativer Bedarf":       "Verarbeiten: negativer Bedarf",
+		"misst zu spät":          "Verarbeiten: Messung kommt später",
+		"Kanal fehlt":            "Verarbeiten: Kanal 1 ohne Messung",
+		"wiederholt Kennung":     "Lücke: Ereigniskennung",
+		"nimmt fremde Lücke":     "Lücke: Lücke in anderem Abschnitt",
+		"Abschluss ohne Rest":    "Abschließen: kein Teilstand",
+		"Abbruch ohne Teilstand": "Abbrechen: kein Teilstand",
+		"Reset verliert Lauf":    "Zurücksetzen: Lauf nach abgelehntem",
 	} {
 		t.Run(fehler, func(t *testing.T) {
 			befunde := vertrag.Befunde(zaehler{fehler}, probe())

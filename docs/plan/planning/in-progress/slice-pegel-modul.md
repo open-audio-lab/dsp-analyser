@@ -95,7 +95,8 @@ Aussagen-Berührung steht hier gar nicht.
 | `src/hexagon/services/operatoren` | neu | Effektivwert und Spitzenwert in float64 (ARC-006) |
 | `src/hexagon/services/analyse` | neu | Modul `level` mit Profil, Fenstern und Zustand je Lauf (ARC-007) |
 | `src/hexagon/model` | update | Modulprofil, Messwert mit Einheit, Status und Grund, Modulvertrag. Der Vertragstest liegt nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
-| `.golangci.yml` | update | Einträge für den Modulvertrag und das Paket des Vertragstests, wie [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) sie vorsieht |
+| `.golangci.yml` | update | Eintrag für den Modulvertrag, wie [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) ihn vorsieht. Das Paket des Vertragstests hält die Schwellen ein und braucht keine Ausnahme |
+| `spec/specification.md` | update | Fenster an Lücke und Abbruch in [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl), Vorgaben und Grenzen der Fenster in SPEC-121. Beides war offen |
 | Testdateien | neu | [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Sinus, Stille, nicht endliche Werte. [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl): Sollwerte unabhängig aus den Integercodes berechnet |
 
 ## 4. Trigger

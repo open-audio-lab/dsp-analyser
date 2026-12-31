@@ -1,9 +1,10 @@
 // Package modul enthält den Vertrag eines Analysemoduls nach SPEC-033 mit Profil, Plan und Ausgaben.
+// Es gehört nicht zur öffentlichen API (ADR-0001).
 //
 // KOPPLUNG: Jedes Modul besteht den Vertragstest im Paket vertrag darunter (ADR-0005).
 //
-// GRENZE: Ereignisse beim Verarbeiten und ein Seed beim Starten fehlen im Vertrag. Beide kommen mit
-// dem ersten Modul, das sie verwendet.
+// GRENZE: Ereignisse beim Verarbeiten, ein Seed beim Starten, Revisionen einer Ausgabe und der
+// Beobachtungsbedarf im Profil fehlen im Vertrag. Kein Modul im Repo verwendet sie.
 package modul
 
 import "github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
@@ -26,7 +27,8 @@ type Plan interface {
 type Angaben struct {
 	Eingang Eingang
 	Werte   map[string]float64
-	// Latenz ist die Zahl der Frames vom Beginn eines Messintervalls bis zu seiner Ausgabe.
+	// Latenz ist die Zahl der Frames vom Beginn eines Messintervalls bis zu seiner Ausgabe, mindestens
+	// einer. Null heißt, dass Messungen nur an einer Lücke und am Ende des Laufs entstehen.
 	Latenz int64
 	// Speicher ist der Bedarf einer Instanz für Samples in Bytes.
 	Speicher int64
@@ -47,7 +49,7 @@ type Instanz interface {
 	// verbrauchte Frame. Ist der Lauf beendet, liefert es keine Ausgaben.
 	Abbrechen(grund string, position int64) ([]Ausgabe, error)
 	// Zuruecksetzen beginnt am Ort einen unabhängigen Lauf desselben Plans. Dessen Auftragskennung
-	// vergibt die Auftragssteuerung.
+	// vergibt die Auftragssteuerung. Bei einem Fehler läuft der bisherige Lauf unverändert weiter.
 	Zuruecksetzen(ort audio.Ort) error
 }
 

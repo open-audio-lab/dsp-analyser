@@ -22,7 +22,7 @@ func (k Kopf) pruefe(frames int) error {
 		return ungueltig("Blocklänge %d liegt nicht in 1 bis %d Frames", frames, LaengsterBlock)
 	}
 
-	if err := k.Pruefe(int64(frames)); err != nil {
+	if err := PruefeOrt(k.Ort, int64(frames)); err != nil {
 		return err
 	}
 
@@ -148,7 +148,7 @@ func NeueLuecke(ort Ort, dauer int64) (Luecke, error) {
 		return Luecke{}, ungueltig("Dauer der Lücke %d ist kleiner als ein Frame", dauer)
 	}
 
-	if err := ort.Pruefe(dauer); err != nil {
+	if err := PruefeOrt(ort, dauer); err != nil {
 		return Luecke{}, err
 	}
 

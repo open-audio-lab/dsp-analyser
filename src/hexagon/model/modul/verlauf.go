@@ -17,7 +17,7 @@ type Verlauf struct {
 
 // NeuerVerlauf beginnt am Ort. Die Rate des Orts ist die geplante.
 func NeuerVerlauf(eingang Eingang, ort audio.Ort) (Verlauf, error) {
-	if err := ort.Pruefe(0); err != nil {
+	if err := audio.PruefeOrt(ort, 0); err != nil {
 		return Verlauf{}, err
 	}
 

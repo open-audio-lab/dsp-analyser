@@ -1,8 +1,12 @@
 // Package vertrag enthält den Vertragstest für Analysemodule zu den Operationen aus SPEC-033. Jedes
 // Modul ruft Pruefe aus seiner Testdatei auf, nur Testdateien importieren dieses Paket (ADR-0005).
 //
-// GRENZE: Der Test kennt nur samplefähige Module ohne Abhängigkeiten. Ob Messwerte fachlich stimmen,
-// prüft das Modul selbst.
+// Das Paket gehört nicht zur öffentlichen API (ADR-0001).
+//
+// GRENZE: Der Test kennt nur samplefähige Module ohne Abhängigkeiten sowie die Arten und Status, die
+// Paket modul führt. Eine zu kleine Latenz fällt nur auf, wenn das Modul in den geprüften Frames
+// misst, eine zu große gar nicht. Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
+// Ob Messwerte stimmen und ob einzelne Ausgaben fehlen, prüft das Modul selbst.
 package vertrag
 
 import (
@@ -20,6 +24,9 @@ import (
 type Probe struct {
 	Eingang modul.Eingang
 	Werte   map[string]float64
+	// OhneTeilstand nimmt die Probe davon aus, nach dem Anderthalbfachen der Latenz und einem Frame
+	// beim Abschließen und Abbrechen Ausgaben zu liefern.
+	OhneTeilstand bool
 }
 
 // Pruefe meldet jeden Befund als Testfehler.

@@ -27,8 +27,9 @@ func (p *pruefer) ort(start int64) audio.Ort {
 	return audio.Ort{Strom: "vertrag", Abschnitt: "0", Start: start, Rate: p.probe.Eingang.Rate}
 }
 
-// neuerBlock legt einen gültigen Block an. Ein Fehler dabei liegt an der Probe.
-func neuerBlock(ort audio.Ort, kanaele, laenge int, s signal) *audio.Block {
+// neuerBlock legt einen gültigen Block an. Das Signal zählt seine Position ab dem Ursprung. Ein
+// Fehler dabei liegt an der Probe.
+func neuerBlock(ort audio.Ort, kanaele, laenge int, s signal, ursprung int64) *audio.Block {
 	kopf := audio.Kopf{Ort: ort, Quelle: audio.Zeitbezug{Quellrate: ort.Rate}}
 	werte := make([][]float64, kanaele)
 
@@ -37,7 +38,7 @@ func neuerBlock(ort audio.Ort, kanaele, laenge int, s signal) *audio.Block {
 		werte[i] = make([]float64, laenge)
 
 		for j := range werte[i] {
-			werte[i][j] = s.wert(i, ort.Start+int64(j))
+			werte[i][j] = s.wert(i, ort.Start-ursprung+int64(j))
 		}
 	}
 
@@ -63,6 +64,7 @@ type treiber struct {
 	p          *pruefer
 	instanz    modul.Instanz
 	signal     signal
+	ursprung   int64
 	start      int64
 	position   int64
 	ausgaben   []modul.Ausgabe
@@ -87,14 +89,15 @@ func (p *pruefer) fuehre(instanz modul.Instanz, start int64, s signal) *treiber 
 func (t *treiber) bis(ende int64, laengen ...int) *treiber {
 	for i := 0; t.position < ende && !t.steht; i++ {
 		laenge := int(min(int64(laengen[i%len(laengen)]), ende-t.position))
-		t.uebergib(neuerBlock(t.p.ort(t.position), t.p.probe.Eingang.Kanaele, laenge, t.signal))
+		t.uebergib(neuerBlock(t.p.ort(t.position), t.p.probe.Eingang.Kanaele, laenge, t.signal, t.ursprung))
 	}
 
 	return t
 }
 
 // uebergib bietet den Rest erneut an, bis der Block verbraucht ist. Zweimal hintereinander null
-// verbrauchte Frames beenden den Lauf mit einem Befund.
+// verbrauchte Frames beenden den Lauf mit einem Befund. Danach überschreibt es den Block, denn er
+// gilt nur bis zur Rückkehr.
 func (t *treiber) uebergib(block *audio.Block) {
 	vorher := samples(block)
 	pausen := 0
@@ -123,11 +126,17 @@ func (t *treiber) uebergib(block *audio.Block) {
 			pausen = 0
 		}
 
+		if f.Bedarf.Frames < 0 {
+			t.p.melde("negativer Bedarf: %d", f.Bedarf.Frames)
+		}
+
 		if err != nil || t.steht {
 			t.steht = true
 
 			return
 		}
+
+		t.puenktlich(f.Ausgaben)
 
 		ab += f.Verbraucht
 		t.position += int64(f.Verbraucht)
@@ -135,6 +144,31 @@ func (t *treiber) uebergib(block *audio.Block) {
 	}
 
 	t.p.gleich("Samples des Blocks", vorher, samples(block))
+	ueberschreibe(block)
+}
+
+// puenktlich hält Messungen gegen die Latenz des Plans. Die Position ist noch die vor dem Aufruf, der
+// sie lieferte: War die Latenz dort schon erreicht, kommt die Messung zu spät.
+func (t *treiber) puenktlich(ausgaben []modul.Ausgabe) {
+	latenz := t.p.plan.Angaben().Latenz
+
+	for _, a := range ausgaben {
+		if a.Art == modul.ArtMessung && a.Start+latenz <= t.position {
+			t.p.melde("Messung kommt später als die Latenz %d: %+v", latenz, a)
+		}
+	}
+}
+
+// ueberschreibe füllt den Block mit einem Wert, der von seiner Länge abhängt. Ein Modul, das ihn
+// behält, liefert damit bei anderen Blocklängen andere Ergebnisse.
+func ueberschreibe(block *audio.Block) {
+	werte := slices.Repeat([]float64{1 / float64(block.Frames())}, block.Frames())
+
+	for i := range block.Kanaele() {
+		if err := umwandlung.Schreiben(block, i, werte); err != nil {
+			panic(err)
+		}
+	}
 }
 
 // schliesse beendet den Lauf und liefert alle Ausgaben.

@@ -1,4 +1,5 @@
 // Package operatoren enthält Messgrößen und Signaloperatoren (ARC-006). Gerechnet wird in float64.
+// Es gehört nicht zur öffentlichen API (ADR-0001).
 package operatoren
 
 import "math"

@@ -27,8 +27,8 @@ func TestVertrag(t *testing.T) {
 	for name, probe := range map[string]vertrag.Probe{
 		"Vorgaben":       {Eingang: modul.Eingang{Rate: rate, Kanaele: 2}},
 		"Überdeckung":    {Eingang: modul.Eingang{Rate: rate, Kanaele: 3}, Werte: werte(8, 3)},
-		"Hop mit Pausen": {Eingang: modul.Eingang{Rate: 8_000, Kanaele: 1}, Werte: werte(5, 9)},
-		"ein Frame":      {Eingang: modul.Eingang{Rate: 192_000, Kanaele: 8}, Werte: werte(1, 1)},
+		"Hop mit Pausen": {Eingang: modul.Eingang{Rate: 8_000, Kanaele: 1}, Werte: werte(5, 9), OhneTeilstand: true},
+		"ein Frame":      {Eingang: modul.Eingang{Rate: 192_000, Kanaele: 8}, Werte: werte(1, 1), OhneTeilstand: true},
 	} {
 		t.Run(name, func(t *testing.T) { vertrag.Pruefe(t, pegel.Modul{}, probe) })
 	}
@@ -54,10 +54,21 @@ func starte(t *testing.T, kanaele int, w map[string]float64) modul.Instanz {
 	return instanz
 }
 
-// speise übergibt Blöcke der genannten Längen ab der Position start.
+// speise verlangt, dass uebergib gelingt.
 func speise(t *testing.T, instanz modul.Instanz, start int64, signal [][]float64, laengen ...int) []modul.Ausgabe {
 	t.Helper()
 
+	ausgaben, err := uebergib(instanz, start, signal, laengen...)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return ausgaben
+}
+
+// uebergib reicht Blöcke der genannten Längen ab der Position start weiter. Es darf in einer eigenen
+// Goroutine laufen.
+func uebergib(instanz modul.Instanz, start int64, signal [][]float64, laengen ...int) ([]modul.Ausgabe, error) {
 	var ausgaben []modul.Ausgabe
 
 	von := 0
@@ -72,13 +83,13 @@ func speise(t *testing.T, instanz modul.Instanz, start int64, signal [][]float64
 
 		block, err := umwandlung.NeuerBlock(kopf, teile)
 		if err != nil {
-			t.Fatal(err)
+			return nil, err
 		}
 
 		for ab := 0; ab < laenge; {
 			f, err := instanz.Verarbeiten(block, ab)
 			if err != nil || f.Verbraucht < 1 {
-				t.Fatalf("Verbraucht %d, Fehler %v", f.Verbraucht, err)
+				return nil, fmt.Errorf("Verbraucht %d: %w", f.Verbraucht, err)
 			}
 
 			ab += f.Verbraucht
@@ -88,7 +99,7 @@ func speise(t *testing.T, instanz modul.Instanz, start int64, signal [][]float64
 		von += laenge
 	}
 
-	return ausgaben
+	return ausgaben, nil
 }
 
 func schliesse(t *testing.T, instanz modul.Instanz) []modul.Ausgabe {
@@ -245,12 +256,90 @@ func TestLuecke(t *testing.T) {
 	}
 }
 
-// TestSinus hält LH-FA-04 an den Rändern von Frequenz und Pegel gegen die tatsächlichen Samples.
+// TestRestfenster hält Werte, Reihenfolge und Vorbehalt überlappender und verkürzter Fenster nach
+// SPEC-050. Die Sollwerte sind von Hand aus den Samples bestimmt.
+func TestRestfenster(t *testing.T) {
+	signal := [][]float64{{1, 0, 0, 0, 0.5, 0, -0.25}, {0.5, 0.5, 0.5, 0.5, 0, 0, 0}}
+
+	fenster := func(beginn, ende int64, kanal int, rms, spitze float64, vorbehalt string) modul.Ausgabe {
+		pegel := modul.Messwert{Name: "rms_dbfs", Einheit: "dBFS", Status: "undefined", Grund: "silence"}
+		if rms > 0 {
+			pegel = modul.Messwert{Name: "rms_dbfs", Einheit: "dBFS", Zahl: 20 * math.Log10(rms), Status: "valid"}
+		}
+
+		return modul.Ausgabe{
+			Ereignis: fmt.Sprintf("%d:%d", beginn, kanal), Art: "measurement",
+			Start: beginn, Ende: ende, Kanal: kanal, Vorbehalt: vorbehalt,
+			Werte: []modul.Messwert{
+				{Name: "rms", Einheit: "FS", Zahl: rms, Status: "valid"},
+				{Name: "peak", Einheit: "FS", Zahl: spitze, Status: "valid"},
+				pegel,
+			},
+		}
+	}
+
+	for name, fall := range map[string]struct {
+		vorbehalt string
+		beende    func(modul.Instanz) ([]modul.Ausgabe, error)
+	}{
+		"Abschluss": {"", modul.Instanz.Abschliessen},
+		"Abbruch":   {"Test", func(l modul.Instanz) ([]modul.Ausgabe, error) { return l.Abbrechen("Test", 7) }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			l := starte(t, 2, werte(4, 2))
+			ist := speise(t, l, 0, signal, 7)
+
+			rest, err := fall.beende(l)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			vergleiche(t, []modul.Ausgabe{
+				fenster(0, 4, 0, 0.5, 1, ""),
+				fenster(0, 4, 1, 0.5, 0.5, ""),
+				fenster(2, 6, 0, 0.25, 0.5, ""),
+				fenster(2, 6, 1, math.Sqrt(0.125), 0.5, ""),
+				fenster(4, 7, 0, math.Sqrt(0.3125/3), 0.5, fall.vorbehalt),
+				fenster(4, 7, 1, 0, 0, fall.vorbehalt),
+				fenster(6, 7, 0, 0.25, 0.25, fall.vorbehalt),
+				fenster(6, 7, 1, 0, 0, fall.vorbehalt),
+			}, append(ist, rest...))
+		})
+	}
+}
+
+// TestGrenzen hält Vorgabe und Grenzen aus SPEC-121 sowie die Angaben zum Bedarf.
+func TestGrenzen(t *testing.T) {
+	eingang := modul.Eingang{Rate: rate, Kanaele: 2}
+
+	plan, err := pegel.Modul{}.Planen(eingang, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	soll := modul.Angaben{Eingang: eingang, Werte: werte(1024, 1024), Latenz: 1024, Speicher: 1024 * 2 * 8}
+	if ist := plan.Angaben(); !reflect.DeepEqual(ist, soll) {
+		t.Errorf("Soll %+v, Ist %+v", soll, ist)
+	}
+
+	if _, err := (pegel.Modul{}).Planen(eingang, werte(192_000, 192_000)); err != nil {
+		t.Error(err)
+	}
+
+	for _, w := range []map[string]float64{werte(192_001, 192_000), werte(192_000, 192_001), werte(0, 1), werte(1, 0)} {
+		if _, err := (pegel.Modul{}).Planen(eingang, w); err == nil {
+			t.Errorf("%v ist angenommen", w)
+		}
+	}
+}
+
+// TestSinus hält LH-FA-04 an den Rändern von Frequenz und Pegel gegen die tatsächlichen Samples. Der
+// Pegel −120 dBFS liegt außerhalb und zeigt, dass leise Signale nicht als Stille gelten.
 func TestSinus(t *testing.T) {
 	const fenster = 4800
 
 	for _, frequenz := range []float64{100, 997, 10_000} {
-		for _, dbfs := range []float64{-40, -20, -3} {
+		for _, dbfs := range []float64{-120, -40, -20, -3} {
 			amplitude := math.Pow(10, dbfs/20)
 			signal, summe, spitze := make([]float64, fenster), 0.0, 0.0
 
@@ -263,6 +352,10 @@ func TestSinus(t *testing.T) {
 
 			l := starte(t, 1, werte(fenster, fenster))
 			w := speise(t, l, 0, [][]float64{signal}, fenster)[0].Werte
+
+			if soll := 10 * math.Log10(summe); w[2].Status != "valid" || math.Abs(w[2].Zahl-soll) > 0.2 {
+				t.Errorf("%v Hz, %v dBFS: Soll %v dBFS, Ist %+v", frequenz, dbfs, soll, w[2])
+			}
 
 			for i, soll := range []float64{10 * math.Log10(summe), 20 * math.Log10(spitze)} {
 				if ist := 20 * math.Log10(w[i].Zahl); math.Abs(ist-soll) > 0.2 {
@@ -302,12 +395,13 @@ func TestGleichBeiJederKernzahl(t *testing.T) {
 		var (
 			gruppe sync.WaitGroup
 			ist    [laeufe][]modul.Ausgabe
+			fehler [laeufe]error
 		)
 
 		for i := range laeufe {
 			l := starte(t, 1, werte(64, 16))
 
-			gruppe.Go(func() { ist[i] = speise(t, l, 0, [][]float64{signal}, 1000, 1000, 3000) })
+			gruppe.Go(func() { ist[i], fehler[i] = uebergib(l, 0, [][]float64{signal}, 1000, 1000, 3000) })
 		}
 
 		gruppe.Wait()
@@ -318,8 +412,8 @@ func TestGleichBeiJederKernzahl(t *testing.T) {
 		}
 
 		for i := range ist {
-			if len(ist[i]) == 0 || !reflect.DeepEqual(ist[i], soll) {
-				t.Errorf("GOMAXPROCS %d, Lauf %d weicht ab", kerne, i)
+			if fehler[i] != nil || len(ist[i]) == 0 || !reflect.DeepEqual(ist[i], soll) {
+				t.Errorf("GOMAXPROCS %d, Lauf %d weicht ab, Fehler %v", kerne, i, fehler[i])
 			}
 		}
 	}

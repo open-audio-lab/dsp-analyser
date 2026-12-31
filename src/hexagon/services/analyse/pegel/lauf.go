@@ -98,10 +98,21 @@ func (l *lauf) Zuruecksetzen(ort audio.Ort) error {
 
 func (l *lauf) fensterende() int64 { return l.beginn + int64(l.plan.fenster) }
 
-// beginne öffnet das erste Fenster einer leeren Historie an der Position.
+// beginne öffnet das erste Fenster einer leeren Historie an der Position. Jeder Puffer fasst genau ein
+// Fenster und wächst nicht, das ist der Speicher in den Angaben des Plans.
 func (l *lauf) beginne() {
 	l.beginn = l.verlauf.Position()
-	l.kanaele = make([][]float64, l.plan.eingang.Kanaele)
+
+	if l.kanaele == nil {
+		l.kanaele = make([][]float64, l.plan.eingang.Kanaele)
+		for i := range l.kanaele {
+			l.kanaele[i] = make([]float64, 0, l.plan.fenster)
+		}
+	}
+
+	for i := range l.kanaele {
+		l.kanaele[i] = l.kanaele[i][:0]
+	}
 }
 
 func (l *lauf) naechstesFenster() {
