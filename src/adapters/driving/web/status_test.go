@@ -106,19 +106,29 @@ func TestStatus(t *testing.T) {
 	k.zeige(messung.Stand{Phase: messung.Analyse, Position: 4096}, satz)
 	l.verlange(t, lauf1, http.StatusOK, status(2, "analysis", "null", 4096, 1))
 
+	// Auch ein neuer Datensatz oder eine Diagnose allein ist ein neuer Status.
+	k.zeige(messung.Stand{Phase: messung.Analyse, Position: 4096}, satz, satz)
+	l.verlange(t, lauf1, http.StatusOK, status(3, "analysis", "null", 4096, 2))
+
+	k.zeige(messung.Stand{Phase: messung.Analyse, Position: 4096, Diagnose: errors.New("defekt")}, satz, satz)
+
+	if _, text := l.hole(t, lauf1); !strings.HasPrefix(text, `{"id":"lauf-1","sequence":4,`) {
+		t.Errorf("mit Diagnose: Ist %s", text)
+	}
+
 	k.zeige(messung.Stand{Phase: messung.Abbruch, Position: 4096}, satz)
-	l.verlange(t, lauf1, http.StatusOK, status(3, "cancelling", "null", 4096, 1))
+	l.verlange(t, lauf1, http.StatusOK, status(5, "cancelling", "null", 4096, 1))
 
 	// Der Kern ist fertig, die Datei belegt den Platz noch.
 	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Abgebrochen, Position: 4096}, satz)
-	l.verlange(t, lauf1, http.StatusOK, status(3, "cancelling", "null", 4096, 1))
+	l.verlange(t, lauf1, http.StatusOK, status(5, "cancelling", "null", 4096, 1))
 
 	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Vollstaendig, Position: 100_000}, satz, satz)
-	l.verlange(t, lauf1, http.StatusOK, status(4, "completing", "null", 100_000, 2))
+	l.verlange(t, lauf1, http.StatusOK, status(6, "completing", "null", 100_000, 2))
 	l.verlange(t, lauf1+"/result", http.StatusConflict, laeuft)
 
 	l.beendeLauf(t, lauf1)
-	l.verlange(t, lauf1, http.StatusOK, status(5, "finished", `"complete"`, 100_000, 2))
+	l.verlange(t, lauf1, http.StatusOK, status(7, "finished", `"complete"`, 100_000, 2))
 
 	// Nach dem gemeldeten Ende ist der Platz frei.
 	l.beginneLauf(t, 2)
@@ -219,12 +229,15 @@ func TestLaufadressen(t *testing.T) {
 	l := starteAuftraege(t, k)
 	l.beginneLauf(t, 1)
 
-	// Der Kern kennt den Lauf, sein Ergebnis ist beim Ersetzen schon entfernt.
+	// Beim Ersetzen fehlt zuerst das Ergebnis des alten Laufs, danach der Lauf selbst.
 	stand := messung.Stand{Phase: messung.Analyse}
-	k.schloss.Lock()
-	k.stand = &stand
-	k.schloss.Unlock()
-	l.verlange(t, lauf1, http.StatusNotFound, unbekannt)
+
+	for _, teil := range []*kern{{stand: &stand}, {saetze: []ergebnis.Datensatz{{}}}} {
+		k.schloss.Lock()
+		k.stand, k.saetze = teil.stand, teil.saetze
+		k.schloss.Unlock()
+		l.verlange(t, lauf1, http.StatusNotFound, unbekannt)
+	}
 
 	k.zeige(stand)
 
@@ -247,7 +260,8 @@ func TestLaufadressen(t *testing.T) {
 		"andere Kennung":     {anfrage{"GET", "/api/jobs/lauf-2", "", map[string][]string{"Authorization": token}, ""}, 404},
 		"Schrägstrich":       {anfrage{"GET", lauf1 + "/", "", map[string][]string{"Authorization": token}, ""}, 404},
 		"doppeltes Ergebnis": {anfrage{"GET", lauf1 + "/result/result", "", map[string][]string{"Authorization": token}, ""}, 404},
-		"Ereignisse":         {anfrage{"GET", lauf1 + "/events", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"Abbruch":            {anfrage{"POST", lauf1 + "/cancel", "", map[string][]string{"Authorization": token, "Origin": l.herkunft()}, ""}, 404},
+		"Ereignisse":       {anfrage{"GET", lauf1 + "/events", "", map[string][]string{"Authorization": token}, ""}, 404},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if antwort, text := l.sende(t, fall.anfrage); antwort.StatusCode != fall.status {
