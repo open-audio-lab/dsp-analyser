@@ -35,7 +35,8 @@ so far the level measurement. No program can analyse a file yet, and there is no
   import rules and the lint profile and runs the build and the tests. It requires Go in the
   version named in [`go.mod`](go.mod), golangci-lint as described for
   [`make lint`](harness/sensors/lint.md) (German), and Node and pnpm in the versions named
-  in [`web.mk`](web.mk). The [browser test](harness/sensors/browser-check.md) (German) only
+  in [`web.mk`](web.mk). The check for [data races](harness/sensors/race-check.md) (German)
+  requires `gcc`. The [browser test](harness/sensors/browser-check.md) (German) only
   runs on Linux amd64. A fresh clone first needs a single `make dcheck-fetch acheck-fetch`
   and then `make web-install browser-fetch`, both with network access. The browsers are a
   download of about 340 MB. For `make build`, `make test`,
@@ -75,7 +76,7 @@ is missing, the result is "undetermined".
   `LH-*` IDs and acceptance criteria).
 - **Gates:** `make gates` comprises `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test`, `make core-check`, `make full-check`, `make lint`,
+  `make test`, `make race-check`, `make core-check`, `make full-check`, `make lint`,
   `make web-check`, `make web-bundle-check` and `make browser-check`.
 - **Auditability:** decisions in `docs/plan/adr/`, planning in
   `docs/plan/planning/`, reviews in `docs/reviews/`.

@@ -28,6 +28,7 @@ a-check|Anwesenheit|pflicht|manifest:anwesend|make arch-check|Ablage .harness/st
 golangci-lint|exakt|pflicht|abgeleitet:2.15.0|make lint|Voraussetzung des Hosts wie go; Pin-Stelle ist golangci-lint.mk, make pin-check haelt beide gegeneinander, make lint prueft zusaetzlich die Pruefsumme des Quellmoduls
 node|Anwesenheit|optional|manifest:anwesend|make web-check und make web-bundle-check|Voraussetzung des Hosts wie go, fuer reinen Go-Code entbehrlich und deshalb optional; die Version nennt node nur ueber --version, make pin-check haelt sie gegen web.mk; fehlt node, brechen die Web-Targets und damit make gates ab
 pnpm|Anwesenheit|optional|manifest:anwesend|make web-lock und make web-install|wie node, Pin-Stelle ist web.mk
+gcc|Anwesenheit|optional|manifest:anwesend|make race-check|der Race Detector von Go braucht CGO; kein Programm des Repos entsteht damit, deshalb ohne feste Version und optional; fehlt es, bricht make race-check und damit make gates ab
 script|Anwesenheit|optional|manifest:anwesend|make browser-check|Pseudoterminal aus util-linux, das Programm nennt den Startcode nur an einem Terminal; fuer reinen Go-Code entbehrlich und deshalb optional, fehlt es, bricht make browser-check und damit make gates ab
 unshare|Anwesenheit|optional|manifest:anwesend|make browser-check|Netzraum ohne externe Verbindung aus util-linux; optional wie script
 ip|Anwesenheit|optional|manifest:anwesend|make browser-check|schaltet Loopback im Netzraum ein, aus iproute2; optional wie script

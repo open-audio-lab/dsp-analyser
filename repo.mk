@@ -65,6 +65,12 @@ full-check: environment-check pin-check ## Full bauen und testen, Programme unte
 
 GATE_CHECKS += full-check
 
+.PHONY: race-check
+race-check: environment-check pin-check ## Tests der Pakete mit gleichzeitigen Zugriffen auf Datenrennen pruefen — IN gates
+	@bash tools/harness/race-check.sh
+
+GATE_CHECKS += race-check
+
 GATE_CHECKS += arch-check
 
 GATE_CHECKS += lint

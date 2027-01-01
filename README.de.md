@@ -34,7 +34,8 @@ liegt nicht vor.
 - `make gates` prüft Umgebung, Baseline, Dokumentverweise, Importregeln und
   Lint-Profil und führt Build und Tests aus. Voraussetzung sind Go in der Version aus
   [`go.mod`](go.mod), golangci-lint nach [`make lint`](harness/sensors/lint.md) sowie
-  Node und pnpm in den Versionen aus [`web.mk`](web.mk). Der
+  Node und pnpm in den Versionen aus [`web.mk`](web.mk). Die Prüfung auf
+  [Datenrennen](harness/sensors/race-check.md) braucht `gcc`. Der
   [Browsertest](harness/sensors/browser-check.md) läuft nur unter Linux amd64. Ein frischer
   Klon braucht vorher einmal `make dcheck-fetch acheck-fetch` und danach
   `make web-install browser-fetch`, beides mit Netzzugang. Die Browser umfassen rund 340 MB
@@ -74,7 +75,7 @@ Grundlage, lautet das Ergebnis „unbestimmt“.
   Akzeptanzkriterien).
 - **Gates:** `make gates` umfasst `make environment-check`, `make pin-check`,
   `make baseline-verify`, `make docs-check-host`, `make arch-check`, `make build`,
-  `make test`, `make core-check`, `make full-check`, `make lint`,
+  `make test`, `make race-check`, `make core-check`, `make full-check`, `make lint`,
   `make web-check`, `make web-bundle-check` und `make browser-check`.
 - **Auditierbarkeit:** Entscheidungen in `docs/plan/adr/`, Planung in
   `docs/plan/planning/`, Reviews in `docs/reviews/`.
