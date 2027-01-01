@@ -9827,6 +9827,19 @@ Die lokale Browsersitzung hält einen bestätigten Ergebnisstand nach SPEC-067 v
 Ein abgebrochener Lauf behält die Kennung bis zur nächsten Annahme. Der Adapter entfernt nach Prozessabsturz
 verwaiste Auftragsdateien beim nächsten Start nach Prüfung der eigenen Besitzmarke und exklusiver Sperre.
 
+**Auftragsbereich der Browsersitzung.** Das Verzeichnis `dsp-analyser` liegt im Cache-Verzeichnis des Nutzers, also in
+`$XDG_CACHE_HOME` oder ohne diese Angabe in `~/.cache`. Es muss dem Nutzer gehören, und andere Nutzer dürfen darin nicht
+schreiben. Jeder Serverlauf legt darin ein eigenes Verzeichnis mit den Rechten 0700 an. Seine Dateien haben die Rechte
+0600 und eine zufällige Kennung als Namen. Die Besitzmarke ist eine Datei mit festem Inhalt, auf der der Lauf bis zu
+seinem Ende eine exklusive Sperre hält. Unter ihrem Namen erscheint sie erst mit bestehender Sperre. Lässt sich der
+Bereich nicht anlegen oder sperren, startet der lokale Zugang nicht und meldet SPEC-117.
+
+Das Aufräumen beim Start betrifft nur Verzeichnisse mit dem Namen eines Serverlaufs, die dem Nutzer gehören, kein
+symbolischer Link sind, die Besitzmarke mit richtigem Inhalt enthalten und deren Sperre frei ist. Entfernt werden darin
+reguläre Dateien mit der Namensform einer Kennung, danach Besitzmarke und Verzeichnis. Liegt dort noch anderes, bleiben
+dieses, die Besitzmarke und das Verzeichnis stehen. Scheitert das Aufräumen, meldet der Zugang die Ursache mit SPEC-117
+und startet trotzdem.
+
 ### SPEC-025 — Prüfaufträge und Ergebnisvergleich
 
 Der Prüfauftrag trägt Profilkennung, Korpusversion, Eingabeprüfsummen, Generatorversion und Seed, Betriebsart,
@@ -11041,7 +11054,8 @@ SPEC-037 frei. Ein Folgelauf mit identischer Eingabe prüft die Unabhängigkeit 
 
 **Start und Zugriff.** Das Unterkommando `web` bindet im Full-Build einen freien TCP-Port auf 127.0.0.1.
 Erst nach erfolgreicher Bindung erscheint die vollständige Adresse `http://127.0.0.1:<Port>/` im Terminal.
-Bei Bindefehler oder fehlender Pflichtressource meldet die CLI die Ursache mit SPEC-117 und endet mit Exitcode 1.
+Bei Bindefehler, fehlender Pflichtressource oder fehlendem Auftragsbereich nach SPEC-024 meldet die CLI
+die Ursache mit SPEC-117 und endet mit Exitcode 1.
 Der Server liefert die statische Ansicht mit lokal eingebetteten Ressourcen aus.
 Der Listener bleibt bei CLI-Dateianalysen aus.
 Der Start ohne lokale Pflichtressourcen scheitert vor Freigabe. Der Adapter nutzt keine externen Skripte,
@@ -11101,6 +11115,7 @@ Neben `modules` enthält die Antwort in `limits` die Grenzen der Sitzung:
 
 | Feld | Inhalt |
 |---|---|
+| `input_file_bytes` | Größte Mediendatei nach SPEC-026 in Bytes |
 | `result_store_bytes` | Grenze der Ergebnisablage aus SPEC-070 in Bytes |
 
 **Wiederholung eines Starts.** Der Browser liest über `GET /api/jobs` den reservierten Start,
@@ -11152,6 +11167,11 @@ gültiger Planung. Bei unterstütztem RAW verlangt das Formular die Metadaten na
 Auftragsprofil trägt sie im Feld `raw_format` in der Form aus SPEC-110, bei anderen Formaten JSON-null. Diagramme und
 Meldungen behandeln Nutztexte als Text.
 
+**Frist der Übertragung.** Die Annahme der Mediendatei endet, wenn für die Dauer aus SPEC-124 keine Nutzbytes
+eintreffen. Jedes Eintreffen beginnt die Frist neu, eine Gesamtdauer ist nicht begrenzt. Endet die Annahme ohne
+vollständige Datei, auch durch Trennung der Verbindung oder einen Schreibfehler, entfernt der Adapter den Teilinhalt
+sofort.
+
 **Zustände und Fortschritt.** Die Oberfläche unterscheidet Übertragung, Planung, Analyse, Abschlussphase,
 laufenden Abbruch und die Endzustände erfolgreich, abgebrochen oder fehlgeschlagen. Die Ansicht zeigt beim Upload
 die vom Browser versandten Bytes relativ zur Uploadgröße. Die Annahme bestätigt erst der Server.
@@ -11193,6 +11213,8 @@ Bereits heruntergeladene Dateien gehören dem Nutzer.
 | Fremder Host oder Ursprung, fehlender Ursprung bei schreibendem Aufruf | 403 | Null gestartete Aufträge |
 | Fehlendes Feld, defekte Konfiguration oder Medienfehler vor Annahme | 400 bzw. 422 mit fachlicher Diagnose | Fehlerort im Formular, erneuter Versuch möglich |
 | Upload überschreitet die Bytegrenze | 413 | Teilinhalt entfernt, kein Start |
+| Upload stockt länger als SPEC-124 | 408 | Teilinhalt entfernt, kein Start |
+| Upload lässt sich nicht speichern, etwa bei vollem Datenträger | 507 | Teilinhalt entfernt, kein Start |
 | Falsche oder belegte Startnummer | 409 | Kein zusätzlicher Kernstart |
 | Unbekannter oder ersetzter Auftrag | 404 | Keine fremden Ergebniswerte |
 | Lauf noch nicht beendet | 409 bei Ergebnis und Export mit Grund „läuft“ | Weiterhin Statusabfrage möglich |
@@ -12138,6 +12160,7 @@ ganzen Lauf unverändert.
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
 | SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Lücke bis zehn Abschnitte, Abstand 10 dB, RT60 ab 0,1 s, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
 | SPEC-121 | Pegelfenster | Fenster und Hop je 1024 Frames, jeweils 1 bis 192 000 Frames, Fenster höchstens das 64-Fache des Hops | LH-FA-04, Blocklänge aus SPEC-005, längstes Fenster 1 s bei 192 kHz, begrenzter Aufwand je Frame |
+| SPEC-124 | Frist der Übertragung | 30 s ohne eintreffende Nutzbytes | LH-FA-156, Ressourcenschutz nach LH-QA-13 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -12155,7 +12178,7 @@ ganzen Lauf unverändert.
 | SPEC-122 | MODULE_FAILED      | Modul scheitert beim Start oder im Lauf, und die Ursache hat keinen eigenen Code aus dieser Tabelle | Start ablehnen oder Lauf mit Modulkennung beenden |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
-| SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen nicht, lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
+| SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen oder Auftragsbereich nicht, lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
 
 ### SPEC-017 — Diagnose
 
@@ -12238,3 +12261,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | SPEC-123 für die Prüfung auf Datenrennen. |
 | 2027-01-01 | Ablauf und Ende des Lesebetriebs in SPEC-044, Lesefehler und Längengrenze im Lauf in SPEC-052 und SPEC-012, Umfang von SPEC-123. |
 | 2027-01-01 | Regeln zum WAV-Container in LH-FA-26.a. |
+| 2027-01-01 | Ort, Besitzmarke und Aufräumen des Auftragsbereichs in SPEC-024 und SPEC-117, Frist der Übertragung in SPEC-067 und SPEC-124, Feld `input_file_bytes` im Modulabruf. |
