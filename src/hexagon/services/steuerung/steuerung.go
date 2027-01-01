@@ -24,8 +24,8 @@ var (
 // Steuerung hält die Läufe. Alle Aufrufe dürfen gleichzeitig kommen. Aufrufe zum selben Lauf arbeiten
 // nacheinander, Beobachte wartet auf keinen davon.
 //
-// GRENZE: Ein beendeter Lauf bleibt mit seinem letzten Stand im Speicher. Die Zahl gleichzeitiger Läufe
-// begrenzt der Aufrufer.
+// GRENZE: Ein beendeter Lauf bleibt mit seinem letzten Stand im Speicher, ohne seine Modulinstanzen. Die Zahl
+// gleichzeitiger Läufe begrenzt der Aufrufer.
 type Steuerung struct {
 	ergebnisse *ergebnisse.Dienst
 	kennung    func() string

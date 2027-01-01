@@ -3,6 +3,7 @@
 package lauf
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
@@ -32,7 +33,8 @@ type Stand struct {
 	// Ende ist gesetzt, sobald der Lauf beendet ist. Bei ausgefallenem Ziel ist es ergebnis.Fehlerhaft,
 	// ohne dass ein Abschluss im Ergebnis steht.
 	Ende ergebnis.Abschluss
-	// Diagnose nennt, warum ein Lauf nicht vollständig endet. Bei einem Abbruch fehlt sie.
+	// Diagnose nennt, warum ein Lauf nicht vollständig endet. Ein Abbruch hat nur dann eine, wenn dabei
+	// Ausgaben an der Grenze des Ziels entfallen sind.
 	Diagnose error
 }
 
@@ -43,16 +45,23 @@ type Rueckgabe struct {
 	Stand      Stand
 }
 
-// Modulfehler beendet einen Lauf, weil ein Modul gescheitert ist.
+// Modulfehler heißt, dass ein Modul beim Start oder im Lauf gescheitert ist. Die Ursache steht nicht in der
+// Fehlerkette, damit errors.As sie nicht mit der Ablehnung eines Blocks verwechselt.
 type Modulfehler struct {
 	Modul   string
 	Ursache error
 }
 
-func (f Modulfehler) Error() string { return fmt.Sprintf("Modul %s: %v", f.Modul, f.Ursache) }
+// Code liefert Kennung und Namen des Fehlers aus der Spezifikation.
+func (f Modulfehler) Code() string {
+	if s := new(Stillstand); errors.As(f.Ursache, s) {
+		return s.Code()
+	}
 
-// Unwrap liefert die Ursache.
-func (f Modulfehler) Unwrap() error { return f.Ursache }
+	return "SPEC-122 MODULE_FAILED"
+}
+
+func (f Modulfehler) Error() string { return fmt.Sprintf("Modul %s: %v", f.Modul, f.Ursache) }
 
 // Stillstand heißt, dass ein Modul angebotene Frames nicht verbraucht (SPEC-088).
 type Stillstand struct {

@@ -73,9 +73,9 @@ aus, nicht die Umgebung des Baus.
     das kein Gate.
 11. **Prozessstart über rohe Systemaufrufe und über andere Pakete der Standardbibliothek**, etwa
     `net/http/cgi`.
-12. **Gleiche Ergebnisse eines Auftrags.** Die Regeln schließen Ursachen für Abweichungen aus. Einen
-    Vergleich bei `GOMAXPROCS` 1, 3 und 4 gibt es nur für gleichzeitige Läufe des Pegelmoduls, nicht
-    für einen ganzen Auftrag.
+12. **Gleiche Ergebnisse eines Auftrags.** Die Regeln schließen Ursachen für Abweichungen aus. Den
+    Vergleich bei `GOMAXPROCS` 1, 3 und 4 gibt es für das Pegelmodul und für den Referenzauftrag mit
+    diesem einen Modul, nicht für Aufträge mit paralleler Berechnung.
 
 ## Bindung
 

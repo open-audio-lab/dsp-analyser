@@ -135,7 +135,7 @@ Portgruppe darf die Komponente nicht verwenden.
 | ARC-009 | ARC-007, ARC-008, ARC-010 |
 | ARC-003 | Driving Ports. Driven Ports für Profilbeschreibungen (Ressourcenport) sowie Projektdatei und Dateiverweise (Projektport) |
 | ARC-004 | ARC-003 und ARC-005 bis ARC-011 sowie erforderliche Auftragsports aus Driving und Driven Ports |
-| ARC-011 | Driving Ports. Driven Ports für Veröffentlichung und bestätigte Revisionen |
+| ARC-011 | Driving Ports. Driven Ports für Anlegen des Ergebnisstands, Veröffentlichung und bestätigte Revisionen |
 
 ARC-012 erzeugt die konkreten Adapter und injiziert die benötigten Ports vor dem ersten Auftrag.
 ARC-003 entscheidet anhand der angebotenen Fähigkeiten über die fachliche Zulässigkeit.

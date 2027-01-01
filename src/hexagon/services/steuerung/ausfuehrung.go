@@ -21,7 +21,8 @@ type ausfuehrung struct {
 	sperre sync.Mutex
 	achse  *zeit.Achse
 	strom  *ergebnisse.Strom
-	// messungen folgen der Reihenfolge des Plans. Nach jedem Schritt stehen alle an derselben Position.
+	// messungen folgen der Reihenfolge des Plans. Nach jedem Schritt stehen alle an derselben Position. Nach
+	// dem Laufende sind sie leer.
 	messungen []*messung
 	stand     lauf.Stand
 	// ende ist die Art des Abschlusses, sobald die Phase lauf.Analyse vorbei ist. Im Stand steht sie erst
@@ -66,21 +67,27 @@ func (a *ausfuehrung) uebergib(block *audio.Block, ab int) (lauf.Rueckgabe, erro
 }
 
 // schritt verarbeitet Frames bis zur nächsten fälligen Ausgabe eines Moduls. So bleibt bei Rückstau höchstens
-// die Ausgabe eines Schritts zurück, und die Folge der Datensätze hängt nicht von der Blockteilung ab.
-// Scheitert ein Modul, gilt der ganze Schritt als nicht verbraucht.
+// die Ausgabe eines Schritts zurück. Nennt jedes Modul seinen Bedarf, hängt die Folge der Datensätze nicht von
+// der Blockteilung ab. Scheitert ein Modul, endet der Lauf, und die übrigen liefern ihren Teilstand.
 func (a *ausfuehrung) schritt(block *audio.Block, ab int) (int, error) {
 	teil, err := a.achse.Teile(block, ab, a.bedarf())
 	if err != nil {
 		return 0, err
 	}
 
-	if !a.sammle(func(m *messung) ([]modul.Ausgabe, error) { return m.verarbeite(teil) }) {
-		return 0, a.stand.Diagnose
-	}
+	err = a.sammle(func(m *messung) ([]modul.Ausgabe, error) { return m.verarbeite(teil) })
 
 	a.achse.Weiter(teil)
 	a.stand.Position = a.achse.Position()
-	a.stelleZu()
+
+	if err != nil {
+		a.stand.Diagnose = err
+		// Der erste Modulfehler bleibt die Diagnose.
+		_ = a.sammle(a.teilstand)
+		a.beende(lauf.Abschluss, ergebnis.Fehlerhaft)
+	} else {
+		a.stelleZu()
+	}
 
 	return teil.Frames(), nil
 }
@@ -98,28 +105,32 @@ func (a *ausfuehrung) bedarf() int64 {
 	return kleinster
 }
 
-// sammle ruft alle Module auf und reiht ihre Ausgaben ein. Scheitert eines, reiht es keine davon ein und
-// beendet den Lauf.
-func (a *ausfuehrung) sammle(aufruf func(*messung) ([]modul.Ausgabe, error)) bool {
-	gesammelt := make([][]modul.Ausgabe, len(a.messungen))
+// sammle ruft alle Module auf und reiht ihre Ausgaben ein. Ein gescheitertes Modul liefert nichts und scheidet
+// aus. Der Rückgabewert ist der erste Modulfehler.
+func (a *ausfuehrung) sammle(aufruf func(*messung) ([]modul.Ausgabe, error)) error {
+	var (
+		erster error
+		heil   []*messung
+	)
 
-	for i, m := range a.messungen {
+	for _, m := range a.messungen {
 		ausgaben, err := aufruf(m)
-		if err != nil {
-			a.stand.Diagnose = lauf.Modulfehler{Modul: m.kennung, Ursache: err}
-			a.beende(lauf.Abschluss, ergebnis.Fehlerhaft)
-
-			return false
+		if err == nil {
+			a.strom.Uebernimm(m.kennung, ausgaben)
+			heil = append(heil, m)
+		} else if erster == nil {
+			erster = lauf.Modulfehler{Modul: m.kennung, Ursache: err}
 		}
-
-		gesammelt[i] = ausgaben
 	}
 
-	for i, m := range a.messungen {
-		a.strom.Uebernimm(m.kennung, gesammelt[i])
-	}
+	a.messungen = heil
 
-	return true
+	return erster
+}
+
+// teilstand beendet ein Modul vorzeitig und liefert seine angefangenen Messungen als nicht endgültig.
+func (a *ausfuehrung) teilstand(m *messung) ([]modul.Ausgabe, error) {
+	return m.instanz.Abbrechen(abbruchgrund, a.achse.Position())
 }
 
 func (a *ausfuehrung) setzeFort() lauf.Stand {
@@ -138,9 +149,7 @@ func (a *ausfuehrung) schliesse() lauf.Stand {
 }
 
 func (a *ausfuehrung) brichAb() lauf.Stand {
-	return a.endeMit(lauf.Abbruch, ergebnis.Abgebrochen, func(m *messung) ([]modul.Ausgabe, error) {
-		return m.instanz.Abbrechen(abbruchgrund, a.achse.Position())
-	})
+	return a.endeMit(lauf.Abbruch, ergebnis.Abgebrochen, a.teilstand)
 }
 
 // endeMit bildet die letzten Ausgaben genau einmal. Hat der Lauf schon ein Ende, stellt es nur Ausstehendes
@@ -157,16 +166,22 @@ func (a *ausfuehrung) endeMit(phase lauf.Phase, ende ergebnis.Abschluss,
 		return a.stand
 	}
 
-	if a.sammle(letzte) {
-		a.beende(phase, ende)
+	if err := a.sammle(letzte); err != nil {
+		a.stand.Diagnose = err
+		phase, ende = lauf.Abschluss, ergebnis.Fehlerhaft
 	}
+
+	a.beende(phase, ende)
 
 	return a.stand
 }
 
-// beende reiht den Abschluss hinter die ausstehenden Ausgaben und stellt beides zu.
+// beende reiht den Abschluss hinter die ausstehenden Ausgaben und stellt beides zu. Die Modulinstanzen gibt es
+// frei, und die Phase ist schon während der Zustellung zu beobachten.
 func (a *ausfuehrung) beende(phase lauf.Phase, ende ergebnis.Abschluss) {
+	a.messungen = nil
 	a.stand.Phase, a.ende = phase, ende
+	a.zeige()
 	a.strom.Schliesse(ende, a.achse.Position())
 	a.stelleZu()
 }
@@ -187,9 +202,10 @@ func (a *ausfuehrung) stelleZu() {
 	case errors.As(err, new(ergebnis.Grenzfehler)):
 		a.begrenze(err)
 	case err != nil:
-		// Der Ausfall gilt auch dann, wenn schon ein anderes Ende anstand. Verwerfen gibt nur den Speicher
-		// frei, ein beendeter Lauf stellt nichts mehr zu.
+		// Der Ausfall gilt auch dann, wenn schon ein anderes Ende anstand. Ausstehendes und Modulinstanzen
+		// braucht ein beendeter Lauf nicht mehr.
 		a.strom.Verwirf()
+		a.messungen = nil
 		a.stand.Phase, a.stand.Ende, a.stand.Diagnose = lauf.Beendet, ergebnis.Fehlerhaft, err
 	case a.stand.Phase != lauf.Analyse:
 		a.stand.Phase, a.stand.Ende = lauf.Beendet, a.ende
@@ -197,13 +213,16 @@ func (a *ausfuehrung) stelleZu() {
 }
 
 // begrenze ersetzt alles Ausstehende durch den Abschluss. Ein Abbruch oder ein Modulfehler bleibt das Ende,
-// wenn er schon anstand. Den Abschluss selbst lehnt der Strom nie mit einem Grenzfehler ab, der Aufruf von
-// beende endet deshalb nicht wieder hier.
+// wenn er schon anstand. Die Grenze ist die Diagnose, sofern es keine frühere gibt. Den Abschluss selbst lehnt
+// der Strom nie mit einem Grenzfehler ab, der Aufruf von beende endet deshalb nicht wieder hier.
 func (a *ausfuehrung) begrenze(err error) {
 	a.strom.Verwirf()
 
 	if a.stand.Phase == lauf.Analyse || a.ende == ergebnis.Vollstaendig {
 		a.stand.Phase, a.ende = lauf.Abschluss, ergebnis.Unvollstaendig
+	}
+
+	if a.stand.Diagnose == nil {
 		a.stand.Diagnose = err
 	}
 

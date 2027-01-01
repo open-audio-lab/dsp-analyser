@@ -235,8 +235,19 @@ func TestGrenze(t *testing.T) {
 	t.Run("beim Abbruch", func(t *testing.T) {
 		p := startePegel(t, &ziel{antwort: lehneAb(grenze, 1)})
 		p.uebergibt(block(t, 0, 1025), 0, 1025, aktiv(1025), nil)
-		p.ruft(p.BrichAb, beendet(1025, ergebnis.Abgebrochen, nil), nil)
+		p.ruft(p.BrichAb, beendet(1025, ergebnis.Abgebrochen, grenze), grenze)
 		p.enthaelt(erstes, "analysis end [0,1025)cancelled")
+	})
+
+	// Der Modulfehler steht schon fest, als die Grenze die ausstehende Messung ablehnt.
+	t.Run("nach Modulfehler", func(t *testing.T) {
+		z := &ziel{antwort: lehneAb(grenze, 1)}
+		p := starte(t, z, pegelmodul(t, "level", 1024), auftrag.Modulplan{
+			Kennung: "probe", Plan: &probemodul{ende: errors.New("gescheitert"), stumm: true},
+		})
+		p.uebergibt(block(t, 0, 1025), 0, 1025, aktiv(1025), nil)
+		p.ruft(p.Schliesse, beendet(1025, ergebnis.Fehlerhaft, lauf.Modulfehler{}), lauf.Modulfehler{})
+		p.enthaelt(erstes, "analysis end [0,1025)failed")
 	})
 
 	t.Run("mit Rückstau beim Abschluss", func(t *testing.T) {
@@ -386,8 +397,8 @@ func TestDatensatz(t *testing.T) {
 	}
 }
 
-// TestModulfehler hält je Verstoß das Ende des Laufs. Das Pegelmodul läuft davor und hätte im zweiten Schritt
-// eine Ausgabe.
+// TestModulfehler hält je Verstoß das Ende des Laufs. Vor und nach dem gescheiterten Modul läuft ein
+// Pegelmodul. Das erste hat im zweiten Schritt eine Ausgabe, das andere ein angefangenes Fenster.
 func TestModulfehler(t *testing.T) {
 	gescheitert := errors.New("gescheitert")
 	nimm := func(frames int, grund string) (modul.Fortschritt, error) {
@@ -397,19 +408,20 @@ func TestModulfehler(t *testing.T) {
 	for name, fall := range map[string]struct {
 		verarbeite func(aufruf, angeboten int) (modul.Fortschritt, error)
 		ursache    error
+		aufrufe    int
 	}{
-		"Fehler":      {func(int, int) (modul.Fortschritt, error) { return modul.Fortschritt{}, gescheitert }, gescheitert},
-		"ohne Grund":  {func(int, int) (modul.Fortschritt, error) { return nimm(0, "") }, lauf.Stillstand{}},
-		"zweimal mit": {func(int, int) (modul.Fortschritt, error) { return nimm(0, "x") }, lauf.Stillstand{Bedarf: "x"}},
-		"zu viel":     {func(_, n int) (modul.Fortschritt, error) { return nimm(n+1, "") }, nil},
-		"negativ":     {func(int, int) (modul.Fortschritt, error) { return nimm(-1, "") }, nil},
+		"Fehler":      {func(int, int) (modul.Fortschritt, error) { return modul.Fortschritt{}, gescheitert }, gescheitert, 1},
+		"ohne Grund":  {func(int, int) (modul.Fortschritt, error) { return nimm(0, "") }, lauf.Stillstand{}, 2},
+		"zweimal mit": {func(int, int) (modul.Fortschritt, error) { return nimm(0, "x") }, lauf.Stillstand{Bedarf: "x"}, 3},
+		"zu viel":     {func(_, n int) (modul.Fortschritt, error) { return nimm(n+1, "") }, nil, 2},
+		"negativ":     {func(int, int) (modul.Fortschritt, error) { return nimm(-1, "") }, nil, 2},
 		"mitten im Teil": {func(aufruf, _ int) (modul.Fortschritt, error) {
 			if aufruf > 1 {
 				return modul.Fortschritt{}, gescheitert
 			}
 
 			return nimm(1, "")
-		}, gescheitert},
+		}, gescheitert, 2},
 	} {
 		t.Run(name, func(t *testing.T) {
 			m := &probemodul{verarbeite: func(aufruf, angeboten int) (modul.Fortschritt, error) {
@@ -419,20 +431,23 @@ func TestModulfehler(t *testing.T) {
 
 				return fall.verarbeite(aufruf, angeboten)
 			}}
-			p := starte(t, &ziel{}, pegelmodul(t, "level", 1024), auftrag.Modulplan{Kennung: "probe", Plan: m})
-			ende := beendet(1024, ergebnis.Fehlerhaft, lauf.Modulfehler{})
+			p := starte(t, &ziel{}, pegelmodul(t, "level", 1024), auftrag.Modulplan{Kennung: "probe", Plan: m},
+				pegelmodul(t, "lang", 4096))
+			ende := beendet(2048, ergebnis.Fehlerhaft, lauf.Modulfehler{})
 
-			p.uebergibt(block(t, 0, 3000), 0, 1024, ende, lauf.Modulfehler{})
+			p.uebergibt(block(t, 0, 3000), 0, 2048, ende, lauf.Modulfehler{})
 			p.ruft(p.Schliesse, ende, lauf.Modulfehler{})
-			p.enthaelt(erstes, "probe 0 [0,1024)", "analysis end [0,1024)failed")
+			p.enthaelt(erstes, "probe 0 [0,1024)", "level 1024:0 [1024,2048)", "lang 0:0 [0,2048)*",
+				"analysis end [0,2048)failed")
 
-			if a := p.ziel.bestaetigt[2].Ausfuehrung; a != ergebnis.TechnischerFehler {
-				t.Errorf("Abschluss nennt %s", a)
+			// ZUSAGE: Ein gescheitertes Modul erhält keinen weiteren Aufruf, auch keinen Abbruch.
+			if m.aufrufe != fall.aufrufe || m.grund != "" {
+				t.Errorf("Aufrufe: Soll %d, Ist %d, Abbruchgrund %q", fall.aufrufe, m.aufrufe, m.grund)
 			}
 
 			stand, _ := p.Beobachte(p.kennung)
 			if f := new(lauf.Modulfehler); !errors.As(stand.Diagnose, f) || f.Modul != "probe" ||
-				fall.ursache != nil && !errors.Is(f, fall.ursache) {
+				fall.ursache != nil && !errors.Is(f.Ursache, fall.ursache) {
 				t.Errorf("Diagnose %+v", stand.Diagnose)
 			}
 		})
@@ -461,16 +476,41 @@ func TestModulPausiert(t *testing.T) {
 }
 
 func TestModulfehlerAmEnde(t *testing.T) {
-	for name, aufruf := range map[string]func(*probe) func(string) (lauf.Stand, error){
-		"Schliesse": func(p *probe) func(string) (lauf.Stand, error) { return p.Schliesse },
-		"BrichAb":   func(p *probe) func(string) (lauf.Stand, error) { return p.BrichAb },
+	t.Run("zwei Module", func(t *testing.T) {
+		p := starte(t, &ziel{},
+			auftrag.Modulplan{Kennung: "a", Plan: &probemodul{ende: errors.New("gescheitert")}},
+			auftrag.Modulplan{Kennung: "b", Plan: &probemodul{ende: errors.New("gescheitert")}})
+
+		stand, _ := p.Schliesse(p.kennung)
+		if f := new(lauf.Modulfehler); !errors.As(stand.Diagnose, f) || f.Modul != "a" {
+			t.Errorf("Diagnose %v", stand.Diagnose)
+		}
+	})
+
+	// ZUSAGE: Eine bei Rückstau zurückgehaltene Messung bleibt erhalten, wenn danach ein Modul scheitert.
+	t.Run("nach Rückstau", func(t *testing.T) {
+		z := &ziel{antwort: lehneAb(ergebnis.Rueckstau{}, 0)}
+		p := starte(t, z, pegelmodul(t, "level", 1024), auftrag.Modulplan{
+			Kennung: "probe", Plan: &probemodul{ende: errors.New("gescheitert"), stumm: true},
+		})
+		p.uebergibt(block(t, 0, 1024), 0, 1024, blockiert(lauf.Analyse, 1024), nil)
+		p.ruft(p.Schliesse, beendet(1024, ergebnis.Fehlerhaft, lauf.Modulfehler{}), lauf.Modulfehler{})
+		p.enthaelt(erstes, "analysis end [0,1024)failed")
+	})
+
+	for name, fall := range map[string]struct {
+		aufruf func(*probe) func(string) (lauf.Stand, error)
+		rest   string
+	}{
+		"Schliesse": {func(p *probe) func(string) (lauf.Stand, error) { return p.Schliesse }, "level 0:0 [0,10)"},
+		"BrichAb":   {func(p *probe) func(string) (lauf.Stand, error) { return p.BrichAb }, "level 0:0 [0,10)*"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			m := &probemodul{ende: errors.New("gescheitert")}
 			p := starte(t, &ziel{}, pegelmodul(t, "level", 1024), auftrag.Modulplan{Kennung: "probe", Plan: m})
 			p.uebergibt(block(t, 0, 10), 0, 10, aktiv(10), nil)
-			p.ruft(aufruf(p), beendet(10, ergebnis.Fehlerhaft, lauf.Modulfehler{}), lauf.Modulfehler{})
-			p.enthaelt("probe 0 [0,10)", "analysis end [0,10)failed")
+			p.ruft(fall.aufruf(p), beendet(10, ergebnis.Fehlerhaft, lauf.Modulfehler{}), lauf.Modulfehler{})
+			p.enthaelt("probe 0 [0,10)", fall.rest, "analysis end [0,10)failed")
 		})
 	}
 }

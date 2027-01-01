@@ -26,7 +26,7 @@ func aufbau(fehler string) func(auftraege ...string) vertrag.Ergebnisaufbau {
 		a := &attrappe{fehler: fehler, auftraege: auftraege, beendet: map[string]bool{}, ausgefallen: map[string]bool{}}
 
 		return vertrag.Ergebnisaufbau{
-			Ziel: a, Leser: a,
+			Ziel: a, Leser: a, Anlage: a,
 			Rueckstau: func() { a.gestaut = true },
 			Ausfall: func(auftrag string) {
 				a.ausgefallen[auftrag] = true
@@ -43,6 +43,35 @@ func aufbau(fehler string) func(auftraege ...string) vertrag.Ergebnisaufbau {
 			},
 		}
 	}
+}
+
+func (a *attrappe) Eroeffne(auftrag string) error {
+	if slices.Contains(a.auftraege, auftrag) {
+		switch a.fehler {
+		case "leert beim Anlegen":
+			a.liste = slices.DeleteFunc(a.liste, func(d ergebnis.Datensatz) bool { return d.Auftrag == auftrag })
+		case "legt doppelt an":
+			return nil
+		case "legt Abgeschlossenes neu an":
+			if a.beendet[auftrag] {
+				return nil
+			}
+		case "falscher Fehler beim Anlegen":
+			return ergebnis.Grenzfehler{}
+		}
+
+		return ergebnis.Ausgabefehler{Grund: "Stand besteht"}
+	}
+
+	if a.fehler == "legt nichts Neues an" {
+		return ergebnis.Ausgabefehler{Grund: "geht nicht"}
+	}
+
+	if a.fehler != "meldet Anlage ohne Stand" {
+		a.auftraege = append(a.auftraege, auftrag)
+	}
+
+	return nil
 }
 
 func (a *attrappe) Veroeffentliche(d ergebnis.Datensatz) error {
@@ -251,6 +280,10 @@ func (a *attrappe) Stand(auftrag string) (ergebnis.Stand, bool) {
 // TestVerstoesse verlangt zu jedem fehlerhaften Ziel einen Befund unter der Zusage, die es bricht.
 func TestVerstoesse(t *testing.T) {
 	for zusage, verstoesse := range map[string][]string{
+		"Anlage": {
+			"leert beim Anlegen", "legt doppelt an", "legt Abgeschlossenes neu an", "falscher Fehler beim Anlegen",
+			"legt nichts Neues an", "meldet Anlage ohne Stand",
+		},
 		"Bestätigung": {
 			"bricht ab", "ändert den Datensatz", "verwirft still", "übernimmt doppelt", "verwirft Abschluss",
 			"vergisst den Grund", "vergisst die Art des Abschlusses", "ersetzt frühere Revision", "neueste zuerst",
@@ -299,7 +332,10 @@ func TestUnvollstaendigeProbe(t *testing.T) {
 
 	ohneStau := ohne(func(a *vertrag.Ergebnisaufbau) { a.Rueckstau = nil })
 	ohneAusfall := ohne(func(a *vertrag.Ergebnisaufbau) { a.Ausfall = nil })
+	ohneAnlage := ohne(func(a *vertrag.Ergebnisaufbau) { a.Anlage = nil })
 
+	verlange(t, "Anlage", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: ohneAnlage}))
+	verlange(t, "Anlage", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), OhneAnlage: true}))
 	verlange(t, "Rückstau", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: ohneStau}))
 	verlange(t, "Rückstau", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), OhneRueckstau: true}))
 	verlange(t, "Schreibfehler", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: ohneAusfall}))
@@ -314,7 +350,8 @@ func TestUnvollstaendigeProbe(t *testing.T) {
 	verlange(t, "Schreibfehler", vertrag.ErgebniszielBefunde(
 		vertrag.Ergebnisprobe{Neu: aufbau("fällt für andere kurz aus"), GemeinsamerAusfall: true}))
 
-	// ZUSAGE: Ein Ziel, das nie staut, ist mit Angabe der Ausnahme zulässig.
+	// ZUSAGE: Ein Ziel, das nie staut oder keinen Stand anlegt, ist mit Angabe der Ausnahme zulässig.
+	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: ohneAnlage, OhneAnlage: true})
 	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: ohneStau, OhneRueckstau: true})
 }
 

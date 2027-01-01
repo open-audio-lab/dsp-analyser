@@ -161,8 +161,13 @@ type probemodul struct {
 	starten    error
 	verarbeite func(aufruf, angeboten int) (modul.Fortschritt, error)
 	ende       error
+	// stumm unterdrückt die Ausgaben.
+	stumm bool
 
-	aufrufe  int
+	// aufrufe zählt Aufrufe von Verarbeiten ohne Fehler.
+	aufrufe int
+	// grund ist der Abbruchgrund, den die Steuerung genannt hat.
+	grund    string
 	position int64
 	// werte verwendet das Modul für jede Ausgabe erneut.
 	werte []modul.Messwert
@@ -193,7 +198,7 @@ func (p *probemodul) Verarbeiten(b *audio.Block, ab int) (modul.Fortschritt, err
 	start := p.position
 	p.position += int64(f.Verbraucht)
 
-	if f.Verbraucht > 0 {
+	if f.Verbraucht > 0 && !p.stumm {
 		p.werte[0].Zahl = float64(start)
 		f.Ausgaben = []modul.Ausgabe{{
 			Ereignis: strconv.FormatInt(start, 10), Art: modul.ArtMessung, Start: start, Ende: p.position, Werte: p.werte,
@@ -205,4 +210,8 @@ func (p *probemodul) Verarbeiten(b *audio.Block, ab int) (modul.Fortschritt, err
 
 func (p *probemodul) Abschliessen() ([]modul.Ausgabe, error) { return nil, p.ende }
 
-func (p *probemodul) Abbrechen(string, int64) ([]modul.Ausgabe, error) { return nil, p.ende }
+func (p *probemodul) Abbrechen(grund string, _ int64) ([]modul.Ausgabe, error) {
+	p.grund = grund
+
+	return nil, p.ende
+}

@@ -31,7 +31,7 @@ func TestVertrag(t *testing.T) {
 				eroeffne(t, a, auftrag)
 			}
 
-			return vertrag.Ergebnisaufbau{Ziel: a, Leser: a, Ausfall: a.Entferne}
+			return vertrag.Ergebnisaufbau{Ziel: a, Leser: a, Anlage: a, Ausfall: a.Entferne}
 		},
 		OhneRueckstau:        true,
 		OhneStandNachAusfall: true,

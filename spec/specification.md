@@ -10316,9 +10316,14 @@ unabhängig voneinander. Der Dienst übernimmt ausstehende Resultate gemäß SPE
 | Terminaler Zustand, Reset                                 | Historie leeren und neue Analysekennung vergeben                | Bereit gemäß SPEC-033                                |
 
 **Ende durch Grenze oder Fehler.** Weist das Ziel ein Ereignis mit SPEC-014 ab, entfallen alle noch nicht bestätigten
-Ereignisse. Der Dienst bietet den Abschluss an, bei einem regulären Lauf als `incomplete`. Scheitert ein Modul,
-verwirft der Dienst die Ausgaben aller Module aus diesem Schritt und schließt mit `failed`. Fällt das Ziel aus, endet
-der Lauf ohne bestätigten Abschluss. Das Intervall des Abschlusses endet an der bestätigten Eingabeposition.
+Ereignisse. Der Dienst bietet den Abschluss an, bei einem regulären Lauf als `incomplete`. Ein schon feststehendes
+`cancelled` oder `failed` bleibt. Die Diagnose nennt SPEC-014, sofern der Lauf keine frühere hat. Fällt das Ziel aus,
+endet der Lauf ohne bestätigten Abschluss. Das Intervall des Abschlusses endet an der bestätigten Eingabeposition.
+
+Der Dienst verarbeitet Frames in Schritten, die bis zur nächsten fälligen Ausgabe oder zum Ende des Blocks reichen.
+Scheitert ein Modul, endet der Lauf nach diesem Schritt. Ausgaben der übrigen Module bleiben nach SPEC-030 erhalten,
+ihre angefangenen Fenster folgen wie bei einem Abbruch. Danach kommt der Abschluss `failed`, die Diagnose nennt das
+gescheiterte Modul. Scheitert es erst am Laufende, schließen die übrigen Module regulär ab.
 
 Mit dem Laufende stehen die Ausgaben fest. Ein späterer Aufruf von Abschluss oder Abbruch stellt nur noch
 Ausstehendes zu, PCM erhält SPEC-086 auch vor der Bestätigung des Abschlusses. Ein zurückgewiesener Block ändert den
@@ -10331,7 +10336,7 @@ Exitcode 0, auch bei fachlich unbestimmten Werten. Eine überbrückte Lücke nac
 | Exitcode | Anlass                                        | Zugeordnete Codes                                |
 | -------: | --------------------------------------------- | ------------------------------------------------ |
 |        0 | Vollständig bestätigter Abschluss             | keiner, SPEC-013 als Hinweis                     |
-|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105, SPEC-111, SPEC-117 |
+|        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105, SPEC-111, SPEC-117, SPEC-122 |
 |        2 | Ungültige Argumente, Konfiguration, Ressource | SPEC-011, SPEC-016                               |
 |        3 | Unvollständiger Abschluss durch ein Limit     | SPEC-014                                         |
 |        4 | Bestätigter Benutzerabbruch                   | keiner                                           |
@@ -12093,7 +12098,8 @@ ganzen Lauf unverändert.
 | SPEC-016 | INCOMPATIBLE_MODEL | Unbekannte Version oder falsche Prüfsumme              | Import vor Aktivierung ablehnen               |
 | SPEC-086 | INVALID_STATE      | Aufruf im unzulässigen Laufzustand, etwa PCM nach Laufende | Aufruf ohne Verbrauch zurückweisen        |
 | SPEC-087 | EXPORT_PRECISION   | Exportraster verletzt die geforderte Zeitgenauigkeit   | Export vor Freigabe stoppen und Ereignis nennen |
-| SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf        | Verarbeitung mit Modulkennung beenden         |
+| SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf oder verbraucht denselben Rest zweimal nicht | Verarbeitung mit Modulkennung beenden |
+| SPEC-122 | MODULE_FAILED      | Modul scheitert beim Start oder im Lauf, außer nach SPEC-088 | Start ablehnen oder Lauf mit Modulkennung beenden |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
 | SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen nicht, lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
@@ -12174,4 +12180,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-31 | Anzeigenamen im Modulprofil in SPEC-001, Felder des Modulabrufs in SPEC-067. |
 | 2027-01-01 | Zählweise der Ergebnisablage und Feld `limits` im Modulabruf in SPEC-067, Ablehnung bei voller Ablage und nach dem Abschluss in SPEC-044. |
 | 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Feld `result_fit_frames` im Auftragsstatus in SPEC-067, Platz der Ergebnisablage bei der Planung in SPEC-044. |
-| 2027-01-01 | Ende eines Laufs durch Grenze, Modulfehler oder Zielausfall in SPEC-052, wiederholter Stillstand in SPEC-033, Port „Ergebnisstand anlegen“ in SPEC-044. |
+| 2027-01-01 | Ende eines Laufs durch Grenze, Modulfehler oder Zielausfall in SPEC-052, wiederholter Stillstand in SPEC-033, Port „Ergebnisstand anlegen“ in SPEC-044, Code SPEC-122 für ein gescheitertes Modul. |

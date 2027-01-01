@@ -30,6 +30,8 @@ import (
 type Ergebnisaufbau struct {
 	Ziel  driven.Ergebnisziel
 	Leser driven.Ergebnisleser
+	// Anlage legt weitere Stände desselben Ziels an. Fehlt sie, ist Ergebnisprobe.OhneAnlage gesetzt.
+	Anlage driven.Ergebnisanlage
 	// Rueckstau lässt das Ziel den nächsten Datensatz einmal zurückweisen. Fehlt die Funktion, ist
 	// Ergebnisprobe.OhneRueckstau gesetzt.
 	Rueckstau func()
@@ -41,6 +43,8 @@ type Ergebnisaufbau struct {
 type Ergebnisprobe struct {
 	// Neu liefert ein eigenes Ziel, das die genannten Aufträge annimmt und noch keinen Datensatz hat.
 	Neu func(auftraege ...string) Ergebnisaufbau
+	// OhneAnlage gilt für Ziele ohne eigene Ablage, die keinen Stand anlegen.
+	OhneAnlage bool
 	// OhneRueckstau gilt für Ziele, die nie Rückstau melden.
 	OhneRueckstau bool
 	// OhneStandNachAusfall gilt für Ziele, bei denen nur das Entfernen des Stands zum Ausfall führt.
@@ -63,6 +67,7 @@ func PruefeErgebnisziel(t testing.TB, probe Ergebnisprobe) {
 func ErgebniszielBefunde(probe Ergebnisprobe) []string {
 	p := &pruefer{probe: probe}
 
+	p.fall("Anlage", p.anlage)
 	p.fall("Bestätigung", p.bestaetigung)
 	p.fall("Abschluss", p.abschluss)
 	p.fall("Rückstau", p.rueckstau)
@@ -136,6 +141,50 @@ func (p *pruefer) fall(zusage string, pruefung func()) {
 
 func (p *pruefer) melde(form string, werte ...any) {
 	p.befunde = append(p.befunde, p.zusage+": "+fmt.Sprintf(form, werte...))
+}
+
+// anlage verlangt einen leeren Stand zu einem neuen Auftrag. Ein vorhandener Stand bleibt unverändert, ob leer,
+// gefüllt oder abgeschlossen.
+func (p *pruefer) anlage() {
+	l := p.beginne(auftragA)
+
+	switch {
+	case p.probe.OhneAnlage && l.Anlage != nil:
+		p.melde("Probe nennt eine Anlage und nimmt sie zugleich aus")
+
+		return
+	case p.probe.OhneAnlage:
+		return
+	case l.Anlage == nil:
+		p.melde("Probe nennt keine")
+
+		return
+	}
+
+	lehneAnlageAb := func(was string) {
+		if err := l.Anlage.Eroeffne(auftragA); !errors.As(err, new(ergebnis.Ausgabefehler)) {
+			p.melde("%s Stand: Soll Ausgabefehler, Ist %v", was, err)
+		}
+
+		l.stimmt("nach erneuter Anlage")
+	}
+
+	lehneAnlageAb("leerer")
+	l.uebernimm(messung(auftragA, 1, 0))
+	lehneAnlageAb("gefüllter")
+
+	if err := l.Anlage.Eroeffne(auftragB); err != nil {
+		p.melde("neuer Auftrag abgelehnt: %v", err)
+
+		return
+	}
+
+	l.soll[auftragB] = nil
+	l.stimmt("nach Anlage eines weiteren Auftrags")
+	l.uebernimm(messung(auftragB, 1, 0))
+
+	l.uebernimm(abschluss(auftragA, ergebnis.Vollstaendig))
+	lehneAnlageAb("abgeschlossener")
 }
 
 // bestaetigung mischt zwei Aufträge, mehrere Revisionen und Datensätze ohne Werte und ohne Kanal. Nach

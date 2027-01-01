@@ -30,6 +30,8 @@ type Pcmuebergabe interface {
 	//   - modul.Zustandsfehler: Der Lauf nimmt keine Frames mehr an.
 	//   - lauf.Unbekannt: Zu der Kennung gibt es keinen Lauf.
 	//   - sonst die Diagnose, mit der dieser Aufruf den Lauf beendet hat.
+	//
+	// GRENZE: Ereignisse zum Block nach SPEC-044 fehlen. Kein Modul im Repo verarbeitet welche.
 	Uebergib(kennung string, block *audio.Block, ab int) (lauf.Rueckgabe, error)
 	// SetzeFort stellt ausstehende Ausgaben zu, ohne Frames zu übergeben. Der Fehler folgt Laufsteuerung.
 	SetzeFort(kennung string) (lauf.Stand, error)
