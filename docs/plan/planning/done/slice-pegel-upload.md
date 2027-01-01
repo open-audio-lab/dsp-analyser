@@ -151,6 +151,9 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156).
   Neuer Sensor: Programmtest mit SIGKILL und zwei laufenden Programmen in `make test`. Lehre: Ein Test, der das Programm
   startet, setzt jedes Verzeichnis, in das es schreibt.
+- **Nachtrag zum Testclient:** `TestSpeicherfehler` war im Gate-Lauf nach dem Move einmal rot. Der Client kündigte das
+  Ende der Verbindung an, `net/http` trennte deshalb sofort, und die Antwort ging manchmal verloren. Der Client sendet
+  jetzt wie ein Browser. 150 Wiederholungen bestanden, vorher schlugen 2 von 150 fehl.
 - **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/netzlaufwerk-nicht-erprobt` (1×). Weitere Belege
   haben `BEO-GES/spezifikation-ergaenzung-widerspricht-bestand` (4×), `BEO-GES/pruefung-laesst-umwege-offen` (16×),
   `BEO-GES/formatierung-ohne-gate` (3×) und `BEO-GES/probe-trifft-echten-bestand` (2×). Gestrichen ist

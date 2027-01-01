@@ -101,7 +101,12 @@ func (e empfang) sende(t *testing.T, art string, inhalt io.Reader) (int, string)
 
 	r.Header.Set("Content-Type", art)
 
-	antwort, err := (&http.Transport{DisableKeepAlives: true}).RoundTrip(r)
+	// Wie ein Browser kündigt der Client kein Ende der Verbindung an. Mit `Connection: close` trennt
+	// net/http bei ungelesenem Inhalt sofort, und die Antwort kann verloren gehen.
+	transport := &http.Transport{}
+	defer transport.CloseIdleConnections()
+
+	antwort, err := transport.RoundTrip(r)
 	if err != nil {
 		t.Fatal(err)
 	}
