@@ -57,3 +57,28 @@ func TestTeile(t *testing.T) {
 		t.Errorf("verbrauchter Block: %v", err)
 	}
 }
+
+// TestUeberspringe setzt die Position hinter eine anschließende Lücke. Jede andere lässt sie stehen.
+func TestUeberspringe(t *testing.T) {
+	ort := audio.Ort{Strom: "s", Abschnitt: "0", Start: 100, Rate: 48_000}
+
+	achse, err := zeit.NeueAchse(modul.Eingang{Rate: 48_000, Kanaele: 1}, ort)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	anschliessend, err := audio.NeueLuecke(ort, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := achse.Ueberspringe(anschliessend); err != nil || achse.Position() != 120 {
+		t.Errorf("Position %d, %v", achse.Position(), err)
+	}
+
+	for _, luecke := range []audio.Luecke{anschliessend, {}} {
+		if err := achse.Ueberspringe(luecke); !errors.As(err, new(audio.Eingabefehler)) || achse.Position() != 120 {
+			t.Errorf("%+v: Position %d, %v", luecke, achse.Position(), err)
+		}
+	}
+}

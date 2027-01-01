@@ -16,6 +16,8 @@ type messung struct {
 	instanz modul.Instanz
 	// bedarf ist die Zahl der Frames bis zur nächsten Ausgabe. Null heißt, dass keine bekannt ist.
 	bedarf int64
+	// latenz ist der Bedarf bei leerer Historie.
+	latenz int64
 }
 
 func starteMessung(m auftrag.Modulplan, ort audio.Ort) (*messung, error) {
@@ -24,7 +26,31 @@ func starteMessung(m auftrag.Modulplan, ort audio.Ort) (*messung, error) {
 		return nil, err
 	}
 
-	return &messung{kennung: m.Kennung, instanz: instanz, bedarf: m.Plan.Angaben().Latenz}, nil
+	latenz := m.Plan.Angaben().Latenz
+
+	return &messung{kennung: m.Kennung, instanz: instanz, bedarf: latenz, latenz: latenz}, nil
+}
+
+// ueberspringe meldet dem Modul eine Lücke. Seine Historie ist danach leer.
+func (m *messung) ueberspringe(luecke audio.Luecke) ([]modul.Ausgabe, error) {
+	ausgaben, err := m.instanz.Luecke(luecke)
+	if err != nil {
+		return nil, err
+	}
+
+	m.bedarf = m.latenz
+
+	return eigene(ausgaben), nil
+}
+
+// eigene kopiert Ausgaben. Das Modul darf ihren Speicher beim nächsten Aufruf erneut verwenden.
+func eigene(ausgaben []modul.Ausgabe) []modul.Ausgabe {
+	kopien := slices.Clone(ausgaben)
+	for i := range kopien {
+		kopien[i].Werte = slices.Clone(kopien[i].Werte)
+	}
+
+	return kopien
 }
 
 // verarbeite lässt das Modul den ganzen Ausschnitt verbrauchen und sammelt seine Ausgaben. Nach einem Fehler
@@ -51,12 +77,7 @@ func (m *messung) verarbeite(teil *audio.Block) ([]modul.Ausgabe, error) {
 		stand = f.Verbraucht == 0
 		ab += f.Verbraucht
 		m.bedarf = f.Bedarf.Frames
-
-		// Das Modul darf den Speicher seiner Ausgaben beim nächsten Aufruf erneut verwenden.
-		for _, a := range f.Ausgaben {
-			a.Werte = slices.Clone(a.Werte)
-			ausgaben = append(ausgaben, a)
-		}
+		ausgaben = append(ausgaben, eigene(f.Ausgaben)...)
 	}
 
 	return ausgaben, nil

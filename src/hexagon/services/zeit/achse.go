@@ -1,7 +1,7 @@
 // Package zeit ordnet Eingabeblöcke der Zeitachse eines Laufs zu (ARC-005). Es gehört nicht zur
 // öffentlichen API (ADR-0001).
 //
-// GRENZE: Lücken, mehrere Abschnitte und ein festes Raster für blockgebundene Module fehlen. Kein Modul und
+// GRENZE: Mehrere Abschnitte und ein festes Raster für blockgebundene Module fehlen. Kein Modul und
 // kein Aufrufer im Repo verwendet sie.
 package zeit
 
@@ -46,6 +46,9 @@ func (a *Achse) Teile(block *audio.Block, ab int, hoechstens int64) (*audio.Bloc
 
 	return block.Ausschnitt(ab, frames), nil
 }
+
+// Ueberspringe prüft eine Lücke und setzt die Position hinter sie. Bei einem Fehler bleibt die Position.
+func (a *Achse) Ueberspringe(luecke audio.Luecke) error { return a.verlauf.Ueberspringe(luecke) }
 
 // Weiter rückt die Position hinter den Ausschnitt.
 func (a *Achse) Weiter(teil *audio.Block) { a.verlauf.Weiter(teil.Frames()) }

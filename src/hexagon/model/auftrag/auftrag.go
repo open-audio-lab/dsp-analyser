@@ -2,7 +2,7 @@
 // zur öffentlichen API (ADR-0001).
 //
 // GRENZE: Seeds, Ressourcen und Budgets für Zeit und Arbeitsspeicher fehlen, kein Modul im Repo verwendet
-// sie. Betriebsart der Eingabe und Ausgabeziele nach SPEC-044 bindet der Plan nicht.
+// sie. Die Betriebsart der Eingabe nach SPEC-044 bindet der Start des Laufs, Ausgabeziele bindet der Plan nicht.
 package auftrag
 
 import "github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -14,6 +14,7 @@ const (
 	SchluesselAbhaengigkeiten = "dependencies"
 	SchluesselLaenge          = "frame_count"
 	SchluesselErgebnisplatz   = "result_store_bytes"
+	SchluesselBetriebsart     = "input_mode"
 )
 
 // Besondere Angaben in Quellprofil und Auftrag.
@@ -27,7 +28,7 @@ const (
 // Quellprofil beschreibt die Quelle, soweit sie vor dem Start bekannt ist.
 type Quellprofil struct {
 	Eingang modul.Eingang
-	// Laenge ist die Zahl der Frames oder UnbekannteLaenge.
+	// Laenge ist die Zahl der Frames einschließlich Lücken oder UnbekannteLaenge.
 	Laenge int64
 }
 

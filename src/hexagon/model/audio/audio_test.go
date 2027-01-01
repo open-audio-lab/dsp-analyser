@@ -282,6 +282,32 @@ func TestLuecke(t *testing.T) {
 	}
 }
 
+// TestLesung verlangt genau eine Angabe.
+func TestLesung(t *testing.T) {
+	block := new(audio.Block)
+
+	luecke, err := audio.NeueLuecke(kopf().Ort, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, lesung := range []audio.Lesung{{Block: block}, {Luecke: luecke}, {Ende: true}} {
+		if err := lesung.Pruefe(); err != nil {
+			t.Errorf("%+v: %v", lesung, err)
+		}
+	}
+
+	for soll, lesung := range map[string]audio.Lesung{
+		"nennt 0": {},
+		"nennt 2": {Block: block, Ende: true},
+		"nennt 3": {Block: block, Luecke: luecke, Ende: true},
+	} {
+		if f := eingabefehler(t, lesung.Pruefe()); !strings.Contains(f.Error(), soll) {
+			t.Errorf("Soll %q, Ist %q", soll, f)
+		}
+	}
+}
+
 func eingabefehler(t *testing.T, err error) audio.Eingabefehler {
 	t.Helper()
 

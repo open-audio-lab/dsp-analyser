@@ -24,7 +24,9 @@ type ausfuehrung struct {
 	// messungen folgen der Reihenfolge des Plans. Nach jedem Schritt stehen alle an derselben Position. Nach
 	// dem Laufende sind sie leer.
 	messungen []*messung
-	stand     lauf.Stand
+	// eingabe fehlt bei direkter Übergabe. Damit steht die Betriebsart für den ganzen Lauf fest.
+	eingabe *eingabe
+	stand   lauf.Stand
 	// ende ist die Art des Abschlusses, sobald die Phase lauf.Analyse vorbei ist. Im Stand steht sie erst
 	// nach der Bestätigung.
 	ende ergebnis.Abschluss
@@ -43,6 +45,10 @@ func (a *ausfuehrung) uebergib(block *audio.Block, ab int) (lauf.Rueckgabe, erro
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
 
+	if a.eingabe != nil {
+		return lauf.Rueckgabe{Stand: a.stand}, falscheBetriebsart("Frames kommen aus einer Quelle")
+	}
+
 	if a.stand.Phase != lauf.Analyse {
 		return lauf.Rueckgabe{Stand: a.stand}, modul.Zustandsfehler{Aufruf: "PCM übergeben"}
 	}
@@ -53,17 +59,30 @@ func (a *ausfuehrung) uebergib(block *audio.Block, ab int) (lauf.Rueckgabe, erro
 
 	a.stelleZu()
 
+	verbraucht, err := a.verbrauche(block, ab)
+	if err == nil {
+		err = a.stand.Diagnose
+	}
+
+	return lauf.Rueckgabe{Verbraucht: verbraucht, Stand: a.stand}, err
+}
+
+// offen heißt, dass der Lauf weitere Frames verarbeiten kann.
+func (a *ausfuehrung) offen() bool { return a.stand.Phase == lauf.Analyse && !a.stand.Blockiert }
+
+// verbrauche verarbeitet den Block ab dem Index, solange der Lauf offen ist. Ein Fehler betrifft nur den Block.
+func (a *ausfuehrung) verbrauche(block *audio.Block, ab int) (int, error) {
 	verbraucht := 0
-	for ab+verbraucht < block.Frames() && a.stand.Phase == lauf.Analyse && !a.stand.Blockiert {
+	for ab+verbraucht < block.Frames() && a.offen() {
 		frames, err := a.schritt(block, ab+verbraucht)
 		if err != nil {
-			return lauf.Rueckgabe{Verbraucht: verbraucht, Stand: a.stand}, err
+			return verbraucht, err
 		}
 
 		verbraucht += frames
 	}
 
-	return lauf.Rueckgabe{Verbraucht: verbraucht, Stand: a.stand}, a.stand.Diagnose
+	return verbraucht, nil
 }
 
 // schritt verarbeitet Frames bis zur nächsten fälligen Ausgabe eines Moduls. So bleibt bei Rückstau höchstens
@@ -78,18 +97,29 @@ func (a *ausfuehrung) schritt(block *audio.Block, ab int) (int, error) {
 	err = a.sammle(func(m *messung) ([]modul.Ausgabe, error) { return m.verarbeite(teil) })
 
 	a.achse.Weiter(teil)
+	a.beendeSchritt(err)
+
+	return teil.Frames(), nil
+}
+
+// beendeSchritt übernimmt die neue Position und stellt die Ausgaben des Schritts zu. Nach einem Modulfehler
+// endet der Lauf.
+func (a *ausfuehrung) beendeSchritt(err error) {
 	a.stand.Position = a.achse.Position()
 
 	if err != nil {
-		a.stand.Diagnose = err
-		// Der erste Modulfehler bleibt die Diagnose.
-		_ = a.sammle(a.teilstand)
-		a.beende(lauf.Abschluss, ergebnis.Fehlerhaft)
+		a.scheitere(err)
 	} else {
 		a.stelleZu()
 	}
+}
 
-	return teil.Frames(), nil
+// scheitere beendet den Lauf mit dem Teilstand der verbliebenen Module. Die Diagnose bleibt, auch wenn dabei
+// ein weiteres Modul scheitert.
+func (a *ausfuehrung) scheitere(err error) {
+	a.stand.Diagnose = err
+	_ = a.sammle(a.teilstand)
+	a.beende(lauf.Abschluss, ergebnis.Fehlerhaft)
 }
 
 // bedarf ist die kleinste Zahl der Frames bis zu einer Ausgabe oder null, wenn kein Modul eine nennt.
@@ -133,37 +163,50 @@ func (a *ausfuehrung) teilstand(m *messung) ([]modul.Ausgabe, error) {
 	return m.instanz.Abbrechen(abbruchgrund, a.achse.Position())
 }
 
-func (a *ausfuehrung) setzeFort() lauf.Stand {
+func (a *ausfuehrung) setzeFort() (lauf.Stand, error) {
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
 
 	a.stelleZu()
 
-	return a.stand
+	return a.stand, a.stand.Diagnose
 }
 
-func (a *ausfuehrung) schliesse() lauf.Stand {
-	return a.endeMit(lauf.Abschluss, ergebnis.Vollstaendig, func(m *messung) ([]modul.Ausgabe, error) {
-		return m.instanz.Abschliessen()
-	})
+// schliesse gilt bei direkter Übergabe. Im Lesebetrieb meldet nur die Quelle das Ende, danach stellt auch
+// dieser Aufruf Ausstehendes zu.
+func (a *ausfuehrung) schliesse() (lauf.Stand, error) {
+	a.sperre.Lock()
+	defer a.sperre.Unlock()
+
+	if a.eingabe != nil && a.stand.Phase == lauf.Analyse {
+		return a.stand, falscheBetriebsart("das Ende meldet die Quelle")
+	}
+
+	a.endeMit(lauf.Abschluss, ergebnis.Vollstaendig, abschliessen)
+
+	return a.stand, a.stand.Diagnose
 }
 
-func (a *ausfuehrung) brichAb() lauf.Stand {
-	return a.endeMit(lauf.Abbruch, ergebnis.Abgebrochen, a.teilstand)
+func abschliessen(m *messung) ([]modul.Ausgabe, error) { return m.instanz.Abschliessen() }
+
+func (a *ausfuehrung) brichAb() (lauf.Stand, error) {
+	a.sperre.Lock()
+	defer a.sperre.Unlock()
+
+	a.endeMit(lauf.Abbruch, ergebnis.Abgebrochen, a.teilstand)
+
+	return a.stand, a.stand.Diagnose
 }
 
 // endeMit bildet die letzten Ausgaben genau einmal. Hat der Lauf schon ein Ende, stellt es nur Ausstehendes
 // zu. Von zwei gleichzeitigen Aufrufen bestimmt damit der erste das Ende.
 func (a *ausfuehrung) endeMit(phase lauf.Phase, ende ergebnis.Abschluss,
 	letzte func(*messung) ([]modul.Ausgabe, error),
-) lauf.Stand {
-	a.sperre.Lock()
-	defer a.sperre.Unlock()
-
+) {
 	if a.stand.Phase != lauf.Analyse {
 		a.stelleZu()
 
-		return a.stand
+		return
 	}
 
 	if err := a.sammle(letzte); err != nil {
@@ -172,14 +215,21 @@ func (a *ausfuehrung) endeMit(phase lauf.Phase, ende ergebnis.Abschluss,
 	}
 
 	a.beende(phase, ende)
-
-	return a.stand
 }
 
-// beende reiht den Abschluss hinter die ausstehenden Ausgaben und stellt beides zu. Die Modulinstanzen gibt es
-// frei, und die Phase ist schon während der Zustellung zu beobachten.
-func (a *ausfuehrung) beende(phase lauf.Phase, ende ergebnis.Abschluss) {
+// gibFrei gibt Modulinstanzen und Quelle frei. Ein Lauf mit feststehenden Ausgaben braucht beide nicht mehr.
+func (a *ausfuehrung) gibFrei() {
 	a.messungen = nil
+
+	if a.eingabe != nil {
+		a.eingabe.gibFrei()
+	}
+}
+
+// beende reiht den Abschluss hinter die ausstehenden Ausgaben und stellt beides zu. Die Phase ist schon während
+// der Zustellung zu beobachten.
+func (a *ausfuehrung) beende(phase lauf.Phase, ende ergebnis.Abschluss) {
+	a.gibFrei()
 	a.stand.Phase, a.ende = phase, ende
 	a.zeige()
 	a.strom.Schliesse(ende, a.achse.Position())
@@ -202,10 +252,9 @@ func (a *ausfuehrung) stelleZu() {
 	case errors.As(err, new(ergebnis.Grenzfehler)):
 		a.begrenze(err)
 	case err != nil:
-		// Der Ausfall gilt auch dann, wenn schon ein anderes Ende anstand. Ausstehendes und Modulinstanzen
-		// braucht ein beendeter Lauf nicht mehr.
+		// Der Ausfall gilt auch dann, wenn schon ein anderes Ende anstand.
 		a.strom.Verwirf()
-		a.messungen = nil
+		a.gibFrei()
 		a.stand.Phase, a.stand.Ende, a.stand.Diagnose = lauf.Beendet, ergebnis.Fehlerhaft, err
 	case a.stand.Phase != lauf.Analyse:
 		a.stand.Phase, a.stand.Ende = lauf.Beendet, a.ende

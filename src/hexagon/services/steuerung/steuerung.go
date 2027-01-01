@@ -10,6 +10,7 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/auftrag"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/lauf"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driven"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driving"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/ergebnisse"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/zeit"
@@ -40,8 +41,14 @@ func NeueSteuerung(dienst *ergebnisse.Dienst, kennung func() string) *Steuerung 
 	return &Steuerung{ergebnisse: dienst, kennung: kennung, laeufe: map[string]*ausfuehrung{}}
 }
 
-// Starte legt alle Modulinstanzen und danach den Ergebnisstand an.
+// Starte beginnt einen Lauf mit direkter Übergabe.
 func (s *Steuerung) Starte(plan auftrag.Plan, ort audio.Ort) (string, error) {
+	return s.beginne(plan, ort, nil)
+}
+
+// beginne legt alle Modulinstanzen und danach den Ergebnisstand an. Ohne Quelle übergibt der Aufrufer die
+// Frames. Bei einem Fehler gehört die Quelle weiter dem Aufrufer.
+func (s *Steuerung) beginne(plan auftrag.Plan, ort audio.Ort, quelle driven.Audioquelle) (string, error) {
 	if len(plan.Module) == 0 {
 		return "", modul.Konfigurationsfehler{Schluessel: auftrag.SchluesselModule, Grund: "kein Modul gewählt"}
 	}
@@ -52,6 +59,9 @@ func (s *Steuerung) Starte(plan auftrag.Plan, ort audio.Ort) (string, error) {
 	}
 
 	a := &ausfuehrung{achse: achse, stand: lauf.Stand{Phase: lauf.Analyse, Position: ort.Start}}
+	if quelle != nil {
+		a.eingabe = neueEingabe(quelle, plan.Quelle.Laenge, ort.Start)
+	}
 
 	for _, m := range plan.Module {
 		gestartet, err := starteMessung(m, ort)
@@ -116,15 +126,13 @@ func (s *Steuerung) Beobachte(kennung string) (lauf.Stand, bool) {
 	return *a.sicht.Load(), true
 }
 
-func (s *Steuerung) rufe(kennung string, aufruf func(*ausfuehrung) lauf.Stand) (lauf.Stand, error) {
+func (s *Steuerung) rufe(kennung string, aufruf func(*ausfuehrung) (lauf.Stand, error)) (lauf.Stand, error) {
 	a, err := s.suche(kennung)
 	if err != nil {
 		return lauf.Stand{}, err
 	}
 
-	stand := aufruf(a)
-
-	return stand, stand.Diagnose
+	return aufruf(a)
 }
 
 func (s *Steuerung) suche(kennung string) (*ausfuehrung, error) {

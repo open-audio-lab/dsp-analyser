@@ -53,16 +53,32 @@ type Modulfehler struct {
 }
 
 // Code liefert Kennung und Namen des Fehlers aus der Spezifikation. Hat die Ursache einen Code, gilt dieser.
-func (f Modulfehler) Code() string {
-	var ursache interface{ Code() string }
-	if errors.As(f.Ursache, &ursache) {
-		return ursache.Code()
-	}
-
-	return "SPEC-122 MODULE_FAILED"
-}
+func (f Modulfehler) Code() string { return code(f.Ursache, "SPEC-122 MODULE_FAILED") }
 
 func (f Modulfehler) Error() string { return fmt.Sprintf("Modul %s: %v", f.Modul, f.Ursache) }
+
+// Lesefehler beendet einen Lauf im Lesebetrieb. Position ist der erste nicht gelesene Frame. Die Ursache
+// steht wie bei Modulfehler nicht in der Fehlerkette.
+type Lesefehler struct {
+	Position int64
+	Ursache  error
+}
+
+// Code liefert Kennung und Namen des Fehlers aus der Spezifikation. Hat die Ursache einen Code, gilt dieser.
+func (f Lesefehler) Code() string { return code(f.Ursache, "SPEC-012 INVALID_INPUT") }
+
+func (f Lesefehler) Error() string {
+	return fmt.Sprintf("Quelle ab Frame %d: %v", f.Position, f.Ursache)
+}
+
+func code(ursache error, sonst string) string {
+	var eigener interface{ Code() string }
+	if errors.As(ursache, &eigener) {
+		return eigener.Code()
+	}
+
+	return sonst
+}
 
 // Stillstand heißt, dass ein Modul angebotene Frames nicht verbraucht (SPEC-088).
 type Stillstand struct {
