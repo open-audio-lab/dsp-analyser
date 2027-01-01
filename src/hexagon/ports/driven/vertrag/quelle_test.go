@@ -22,6 +22,8 @@ type quellbau struct {
 	start       int64
 	unbekannt   bool
 	ausgefallen bool
+	// voraus ist die Zahl der Frames, die eine Quelle trotz Ausfall noch liefert.
+	voraus int64
 	// offen zählt geöffnete, noch nicht geschlossene Quellen.
 	offen int
 	// letzte ist die zuletzt geöffnete Quelle, puffer gehört beim Verstoß „teilt Puffer“ allen gemeinsam.
@@ -51,10 +53,12 @@ func quellprobe(bau quellbau) vertrag.Quellprobe {
 				Quellen: &b, Verweis: "da", Ausfall: func() { b.ausgefallen = true }, Offen: func() int { return b.offen },
 			}
 		},
-		Ungueltig: func() []vertrag.Quellaufbau {
-			return []vertrag.Quellaufbau{
-				{Quellen: &bau, Verweis: "fehlt", Offen: func() int { return bau.offen }},
-				{Quellen: &bau, Verweis: "zu groß", Offen: func() int { return bau.offen }},
+		Ungueltig: func() []vertrag.Quellablehnung {
+			offen := func() int { return bau.offen }
+
+			return []vertrag.Quellablehnung{
+				{Quellaufbau: vertrag.Quellaufbau{Quellen: &bau, Verweis: "fehlt", Offen: offen}},
+				{Quellaufbau: vertrag.Quellaufbau{Quellen: &bau, Verweis: "zu groß", Offen: offen}, Grenze: true},
 			}
 		},
 	}
@@ -75,7 +79,7 @@ func (b *quellbau) Oeffne(verweis string) (driven.Audioquelle, error) {
 			b.offen++
 		}
 
-		if verweis == "zu groß" {
+		if grenze := verweis == "zu groß"; grenze != (b.fehler == "vertauscht die Ablehnungen") {
 			return nil, modul.Konfigurationsfehler{Schluessel: "input", Grund: "mehr als 4 GiB"}
 		}
 
@@ -155,7 +159,7 @@ func (q *quellattrappe) Lies() (audio.Lesung, error) {
 		return audio.Lesung{}, errors.New("geschlossen")
 	}
 
-	if q.ausgefallen {
+	if q.ausgefallen && q.gelesen >= q.voraus {
 		q.meldungen++
 
 		switch {
@@ -335,6 +339,7 @@ func TestQuellverstoesse(t *testing.T) {
 		"Unabhängigkeit": {"teilt Position", "teilt Puffer"},
 		"Ablehnung": {
 			"nimmt jeden Verweis", "falscher Fehler beim Öffnen", "Quelle trotz Ablehnung", "bleibt nach Ablehnung offen",
+			"vertauscht die Ablehnungen",
 		},
 		"Lesefehler": {
 			"Ende statt Lesefehler", "liest nach Lesefehler weiter", "übergeht den Ausfall", "Ende nach zwei Lesefehlern",
@@ -370,7 +375,7 @@ func TestUnvollstaendigeQuellprobe(t *testing.T) {
 	ohneVerweis.Ungueltig = nil
 	verlange(t, "Ablehnung", vertrag.AudioquellenBefunde(ohneVerweis))
 
-	ohneVerweis.Ungueltig = func() []vertrag.Quellaufbau { return nil }
+	ohneVerweis.Ungueltig = func() []vertrag.Quellablehnung { return nil }
 	verlange(t, "Ablehnung", vertrag.AudioquellenBefunde(ohneVerweis))
 
 	beides := quellprobe(quellbau{blocklaenge: 1024})
@@ -396,6 +401,9 @@ func TestZulaessigeQuellen(t *testing.T) {
 			vertrag.PruefeAudioquellen(t, quellprobe(quellbau{blocklaenge: blocklaenge, start: 480, unbekannt: true}))
 		})
 	}
+
+	// Mit 16 Bit entspricht das einem Puffer von 1 MiB.
+	vertrag.PruefeAudioquellen(t, quellprobe(quellbau{blocklaenge: audio.LaengsterBlock, voraus: 1 << 19}))
 
 	ohne := quellprobe(quellbau{blocklaenge: 1024, fehler: "verschweigt Lücken"})
 	ohne.OhneLuecken = true

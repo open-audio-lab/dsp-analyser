@@ -462,6 +462,51 @@ func TestLaengengrenze(t *testing.T) {
 	}
 }
 
+// TestModulfehlerAnLaengengrenze hält, dass ein Modulfehler im Teilstand wie beim Abbruch den Lauf fehlerhaft
+// macht.
+func TestModulfehlerAnLaengengrenze(t *testing.T) {
+	q := &quelle{laenge: auftrag.UnbekannteLaenge, lesungen: bloecke(t, 0, 5), fehler: audio.Laengengrenze{Grenze: 9}}
+	p := starteQuelle(t, &ziel{}, q, auftrag.Modulplan{Kennung: "probe", Plan: &probemodul{ende: errors.New("x")}})
+
+	p.ruft(p.Lies, beendet(5, ergebnis.Fehlerhaft, lauf.Modulfehler{}), lauf.Modulfehler{})
+}
+
+// TestAbbruchBeimZustellen verlangt den Abbruch, während der Lesebetrieb nach einem Rückstau zustellt. Eine
+// weitere Leseanforderung folgt nicht.
+func TestAbbruchBeimZustellen(t *testing.T) {
+	var gruppe sync.WaitGroup
+
+	abbruch := make(chan struct{})
+	z := &ziel{antwort: func(nummer int, _ ergebnis.Datensatz) error {
+		switch nummer {
+		case 0:
+			return ergebnis.Rueckstau{}
+		case 1:
+			close(abbruch)
+			time.Sleep(300 * time.Millisecond)
+		}
+
+		return nil
+	}}
+	p := startePegelquelle(t, z, &quelle{laenge: 2048, lesungen: bloecke(t, 0, 1024, 1024)})
+	p.ruft(p.Lies, blockiert(lauf.Analyse, 1024), nil)
+
+	gruppe.Go(func() {
+		<-abbruch
+
+		if _, err := p.BrichAb(p.kennung); err != nil {
+			t.Error(err)
+		}
+	})
+
+	stand, err := p.Lies(p.kennung)
+	gruppe.Wait()
+
+	p.stimmt(beendet(1024, ergebnis.Abgebrochen, nil), stand, nil, err)
+	p.gelesen(1, 1)
+	p.enthaelt(erstes, "analysis end [0,1024)cancelled")
+}
+
 // TestAblehnungImBlock hält, dass auch ein vom Modul abgelehnter Block der Quelle den Lauf beendet.
 func TestAblehnungImBlock(t *testing.T) {
 	m := &probemodul{verarbeite: func(aufruf, angeboten int) (modul.Fortschritt, error) {

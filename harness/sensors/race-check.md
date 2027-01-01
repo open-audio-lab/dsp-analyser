@@ -33,7 +33,11 @@ Ein Befund ist auch:
 3. **Übersprungene Tests.** Ein Test, der sich im Lauf selbst überspringt, ist kein Befund.
 4. **Richtige Reihenfolge.** Zugriffe mit Sperre in falscher Reihenfolge sind kein Datenrennen. Das prüfen eigene
    Tests.
-5. **arm64.** Die Tests laufen auf der Plattform des Hosts.
+5. **arm64.** Die Tests laufen auf der Plattform des Hosts. Eine Datei mit `sync` nur für arm64 oder nur ohne CGO
+   bleibt deshalb rot, auch in einem eingetragenen Paket: Der Lauf kann sie nicht prüfen. Wer eine solche Datei braucht,
+   erweitert zuerst die Prüfung.
+6. **Textsuche.** Dateien, die der Lauf übergeht, liest das Skript nur als Text. Rot ist dort auch die bloße
+   Zeichenkette `"sync"`, unbemerkt bleibt ein Importpfad mit Escape-Zeichen.
 
 ## Ausgabe und Ausgänge
 

@@ -112,10 +112,11 @@ func (a *ausfuehrung) lies() (lauf.Stand, bool, error) {
 		return a.stand, false, falscheBetriebsart("Frames kommen vom Aufrufer")
 	}
 
-	if a.abbruch.Load() {
+	a.stelleZu()
+
+	// Der Abbruch kann während der Zustellung eingegangen sein.
+	if a.stand.Phase == lauf.Analyse && a.abbruch.Load() {
 		a.fuehreAbbruchAus()
-	} else {
-		a.stelleZu()
 	}
 
 	if a.offen() && a.eingabe.block == nil {

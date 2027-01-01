@@ -116,11 +116,14 @@ func (a *ausfuehrung) beendeSchritt(err error) {
 	}
 }
 
-// beendeVorzeitig beendet den Lauf mit dem Teilstand der verbliebenen Module. Diagnose und Ende bleiben, auch
-// wenn dabei ein weiteres Modul scheitert.
+// beendeVorzeitig beendet den Lauf mit dem Teilstand der verbliebenen Module. Scheitert dabei ein Modul, ist das
+// Ende fehlerhaft. Die Diagnose nennt dieses Modul, sofern das Ende nicht schon vorher fehlerhaft war.
 func (a *ausfuehrung) beendeVorzeitig(diagnose error, ende ergebnis.Abschluss) {
+	if err := a.sammle(a.teilstand); err != nil && ende != ergebnis.Fehlerhaft {
+		diagnose, ende = err, ergebnis.Fehlerhaft
+	}
+
 	a.stand.Diagnose = diagnose
-	_ = a.sammle(a.teilstand)
 	a.beende(lauf.Abschluss, ende)
 }
 

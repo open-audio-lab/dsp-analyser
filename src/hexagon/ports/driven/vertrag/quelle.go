@@ -52,11 +52,20 @@ type Quellaufbau struct {
 // vorausgelesenFrei ist die Länge der Quelle im Fall „Lesefehler“, mit 16 Bit sind das 2 MiB.
 const vorausgelesenFrei = 1 << 20
 
+// Quellablehnung ist ein Verweis, den das Öffnen ablehnt.
+type Quellablehnung struct {
+	Quellaufbau
+
+	// Grenze heißt, dass die Quelle eine Betriebsgrenze überschreitet. Dann ist der Fehler ein
+	// modul.Konfigurationsfehler, sonst ein audio.Eingabefehler.
+	Grenze bool
+}
+
 // Quellprobe nennt, wie eine Quelle entsteht und wovon sie ausgenommen ist.
 type Quellprobe struct {
 	Neu func(inhalt Quellinhalt) Quellaufbau
 	// Ungueltig liefert Verweise, die das Öffnen ablehnt, etwa auf eine fehlende oder beschädigte Quelle.
-	Ungueltig func() []Quellaufbau
+	Ungueltig func() []Quellablehnung
 	// OhneLuecken gilt für Quellen, deren Format keine Lücken kennt.
 	OhneLuecken bool
 	// OhneRessourcen gilt für Quellen, die nur eigenen Speicher verwenden.
@@ -189,9 +198,9 @@ func (p *quellpruefer) unabhaengigkeit() {
 	erste.liesAlles()
 }
 
-// ablehnung verlangt einen Eingabefehler oder Konfigurationsfehler ohne Quelle.
+// ablehnung verlangt die Fehlerart zum Grund und keine Quelle.
 func (p *quellpruefer) ablehnung() {
-	var faelle []Quellaufbau
+	var faelle []Quellablehnung
 	if p.probe.Ungueltig != nil {
 		faelle = p.probe.Ungueltig()
 	}
@@ -202,15 +211,17 @@ func (p *quellpruefer) ablehnung() {
 
 	for _, fall := range faelle {
 		quelle, err := fall.Quellen.Oeffne(fall.Verweis)
-		if !errors.As(err, new(audio.Eingabefehler)) && !errors.As(err, new(modul.Konfigurationsfehler)) {
-			p.melde("%q: Soll Eingabefehler oder Konfigurationsfehler, Ist %v", fall.Verweis, err)
+		eingabe, grenze := errors.As(err, new(audio.Eingabefehler)), errors.As(err, new(modul.Konfigurationsfehler))
+
+		if grenze != fall.Grenze || eingabe == fall.Grenze {
+			p.melde("%q: Betriebsgrenze %t passt nicht zu %T %v", fall.Verweis, fall.Grenze, err, err)
 		}
 
 		if quelle != nil {
 			p.melde("%q: Quelle trotz Ablehnung", fall.Verweis)
 		}
 
-		p.nichtsOffen(fall, "nach der Ablehnung")
+		p.nichtsOffen(fall.Quellaufbau, "nach der Ablehnung")
 	}
 }
 
