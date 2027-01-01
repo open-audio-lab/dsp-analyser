@@ -10094,6 +10094,12 @@ Bei direkter Übergabe ruft der Driving Adapter den Driving Port für PCM auf. I
 den Driven Port für Quellen Blöcke an. Gleichzeitige Einspeisung auf derselben Spur scheitert mit SPEC-011.
 Ein Adapter für Gerätedaten kann intern einen Puffer verwenden. Verluste folgen SPEC-013 und LH-FA-02.a.
 
+**Lesebetrieb.** Öffnen liefert Quellprofil, Strom, Abschnitt und erste Position. Mit dem Quellprofil plant der Dienst
+den Auftrag und startet den Lauf. Danach fordert er Blöcke an, bis die Quelle das reguläre Ende oder einen Fehler
+meldet. Nur die Quelle bestimmt das reguläre Ende, ein Abschluss durch den Aufrufer scheitert vorher mit SPEC-011.
+Nennt das Quellprofil eine Länge, umfasst sie auch gemeldete Lücken. Endet die Quelle an einer anderen Position, gilt
+das als Lesefehler. Der Dienst gibt die Quelle frei, sobald die Ausgaben feststehen oder der Start scheitert.
+
 **Ausgabehoheit.** Der Dienst weist die Revision vor dem Versand zu. Bei Rückstau bleibt dasselbe Ereignis
 mit demselben Schlüssel aus SPEC-003 offen. Ein Ziel bestätigt die vollständige Übernahme oder signalisiert
 Rückstau vor der ersten Übernahme. Nach einem teilweisen Schreibfehler meldet es SPEC-015. Der Dienst
@@ -10325,6 +10331,10 @@ Scheitert ein Modul, endet der Lauf nach diesem Schritt. Ausgaben der übrigen M
 ihre angefangenen Fenster folgen wie bei einem Abbruch. Danach kommt der Abschluss `failed`, die Diagnose nennt das
 gescheiterte Modul. Der Schritt zählt als verbraucht, auch wenn kein Modul ihn ganz verarbeitet hat. Scheitert ein
 Modul erst am Laufende, schließen die übrigen regulär ab. Scheitern mehrere, nennt die Diagnose das erste.
+
+Meldet die Quelle im Lesebetrieb einen technischen Fehler, folgen die angefangenen Fenster wie bei einem Abbruch und
+danach der Abschluss `failed`. Dasselbe gilt für einen Block oder eine Lücke, die nicht an die letzte Position
+anschließt. Die Diagnose nennt den ersten nicht gelesenen Frame und den Code der Ursache, ohne eigenen Code SPEC-012.
 
 Mit dem Laufende stehen die Ausgaben fest. Ein späterer Aufruf von Abschluss oder Abbruch stellt nur noch
 Ausstehendes zu, PCM erhält SPEC-086 auch vor der Bestätigung des Abschlusses. Ein zurückgewiesener Block ändert den
@@ -12092,7 +12102,7 @@ ganzen Lauf unverändert.
 | ID       | Code               | Bedingung                                              | Aktion                                        |
 | -------- | ------------------ | ------------------------------------------------------ | --------------------------------------------- |
 | SPEC-011 | INVALID_CONFIG     | Unbekannter Schlüssel, ungültiger Graph oder Parameter, fehlende Pflichtreferenz, vor dem Start erkannte Grenzüberschreitung außer bei der Ergebnisablage nach SPEC-067 | Start ablehnen |
-| SPEC-012 | INVALID_INPUT      | Ungültiges Format, leere Referenz, unzulässige Maske oder nicht endliches PCM | Eingabe zurückweisen                          |
+| SPEC-012 | INVALID_INPUT      | Ungültiges Format, unlesbare oder beschädigte Quelle, leere Referenz, unzulässige Maske oder nicht endliches PCM | Eingabe zurückweisen, nach einem Lesefehler im Lauf den Auftrag beenden |
 | SPEC-013 | STREAM_GAP         | Fehlende Frames mit bekanntem Zeitbezug                | Lücke melden und Verlauf trennen              |
 | SPEC-014 | LIMIT_REACHED      | Im Lauf erreichte Zeit-, Speicher-, Längen-, Such- oder Stimmengrenze | Grund und besten gültigen Stand melden        |
 | SPEC-015 | OUTPUT_FAILED      | Ausgabeziel ausgefallen                                | Erfolgsmeldung unterdrücken und Fehler melden |
@@ -12184,3 +12194,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Feld `result_fit_frames` im Auftragsstatus in SPEC-067, Platz der Ergebnisablage bei der Planung in SPEC-044. |
 | 2027-01-01 | Ende eines Laufs durch Grenze, Modulfehler oder Zielausfall in SPEC-052, wiederholter Stillstand in SPEC-033, Port „Ergebnisstand anlegen“ in SPEC-044, Code SPEC-122 für ein gescheitertes Modul. |
 | 2027-01-01 | SPEC-123 für die Prüfung auf Datenrennen. |
+| 2027-01-01 | Ablauf und Ende des Lesebetriebs in SPEC-044, Lesefehler im Lauf in SPEC-052 und SPEC-012. |
