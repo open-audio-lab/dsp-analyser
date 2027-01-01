@@ -54,27 +54,27 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Die Datei liegt unter eigener Kennung in einem privaten Verzeichnis und wird beim Empfang gezählt. Über der
+- [x] Die Datei liegt unter eigener Kennung in einem privaten Verzeichnis und wird beim Empfang gezählt. Über der
   Bytegrenze aus [`SPEC-026`](../../../../spec/specification.md#spec-026--betriebsgrenzen) endet die Annahme mit 413,
   der Teilinhalt ist entfernt.
-- [ ] Eine stockende Übertragung endet nach einer Frist, eine langsame, aber fortlaufende nicht. Abbruch der
+- [x] Eine stockende Übertragung endet nach einer Frist, eine langsame, aber fortlaufende nicht. Abbruch der
   Verbindung entfernt den Teilinhalt.
-- [ ] Nach einem Absturz entfernt der nächste Start verwaiste Dateien nach Prüfung von Besitzmarke und exklusiver
+- [x] Nach einem Absturz entfernt der nächste Start verwaiste Dateien nach Prüfung von Besitzmarke und exklusiver
   Sperre nach [`SPEC-024`](../../../../spec/specification.md#spec-024--lokale-datenhaltung). Dateien eines zweiten
   laufenden Programms und fremde Dateien bleiben unberührt.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: keine öffentliche Schnittstelle berührt.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Doku-Update: Spezifikation und `harness/README.md` nennen Auftragsbereich, Frist und das Feld im Modulabruf.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -120,9 +120,12 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Das Aufräumen löscht Dateien, die nicht dem Programm gehören — **Ausgang:** offen bis zur Closure
-- Die längere Lesefrist hält Verbindungen offen und erleichtert das Blockieren des Zugangs — **Ausgang:** offen bis
-  zur Closure
+- Das Aufräumen löscht Dateien, die nicht dem Programm gehören — **Ausgang:** entfallen für lokale
+  Dateisysteme. Entfernt wird nur, was Name, Besitzer, Marke und freie Sperre ausweisen. Proben mit gleichzeitigen
+  Starts und Abstürzen verloren keine Datei. Netzlaufwerke stehen unter `BEO-GES/netzlaufwerk-nicht-erprobt`.
+- Die längere Lesefrist hält Verbindungen offen und erleichtert das Blockieren des Zugangs — **Ausgang:** entfallen für
+  diesen Slice. Keine Route verwendet die Frist, alle anderen Anfragen behalten fünf Sekunden. Für die Route steht das
+  Risiko in §6 von `slice-pegel-auftrag`.
 
 ## 7. Closure-Notiz
 
@@ -138,7 +141,28 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Jeder Lauf hat ein eigenes Verzeichnis mit gesperrter Marke. Das Aufräumen braucht dadurch
+  keine Absprache zwischen Programmen. Die Verifikation prüfte das echte Programm mit SIGKILL, genau 4 GiB und vollem
+  Datenträger.
+- **Was ging anders als geplant:** Auch SIGTERM und das Schließen des Terminals beenden jetzt geordnet, sonst bliebe
+  der Auftragsbereich bei einem häufigen Bedienschritt liegen. Ohne sicheren Auftragsbereich startet `web` nicht.
+- **Steering-Loop-Eintrag:** Spec-Lücke benannt und geschlossen: Ort, Besitzmarke und Aufräumen in
+  [`SPEC-024`](../../../../spec/specification.md#spec-024--lokale-datenhaltung), Frist und Status 408 und 507 in
+  [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156).
+  Neuer Sensor: Programmtest mit SIGKILL und zwei laufenden Programmen in `make test`. Lehre: Ein Test, der das Programm
+  startet, setzt jedes Verzeichnis, in das es schreibt.
+- **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/netzlaufwerk-nicht-erprobt` (1×). Weitere Belege
+  haben `BEO-GES/spezifikation-ergaenzung-widerspricht-bestand` (4×), `BEO-GES/pruefung-laesst-umwege-offen` (16×),
+  `BEO-GES/formatierung-ohne-gate` (3×) und `BEO-GES/probe-trifft-echten-bestand` (2×). Gestrichen ist
+  `BEO-GES/lesefrist-zu-kurz-fuer-upload`. Über Regeln zu den offenen Einträgen ab 3× entscheidet die Closure der Welle.
+- **Folge-Slices:** keine neuen. `slice-pegel-auftrag` verbindet die Annahme mit `POST /api/jobs` und begrenzt das
+  Formular um die Datei.
+- **Risiken aus §6:** beide entfallen, mit den dort genannten Grenzen.
+- **Nicht geprüft:** NFS und andere Netzlaufwerke, Ausführung auf arm64, Stromausfall, Upload aus einem echten Browser.
+  Nach einem Stromausfall kann eine leere Marke das Aufräumen verhindern. Einen Test zum Besitzer eines
+  Laufverzeichnisses gibt es nicht, die Verifikation hat ihn mit einer eigenen Probe geprüft. Nach der Nachprüfung kamen
+  ein Test zum relativen Pfad und eine genauere Formulierung zur Sperre hinzu, ohne weiteres Review.
+- **Belege:** Reports `2027-01-01-slice-pegel-upload`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
