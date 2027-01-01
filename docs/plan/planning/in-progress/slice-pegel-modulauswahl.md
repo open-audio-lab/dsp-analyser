@@ -58,30 +58,30 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Der Driving Port „Profile abfragen“ folgt
+- [x] Der Driving Port „Profile abfragen“ folgt
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering) und
   liefert die gebundenen Module mit Parametern, Einheiten, Vorgaben und Grenzen aus
   [`SPEC-001`](../../../../spec/specification.md#spec-001--modulprofil-und-auftrag) in fester Reihenfolge.
-- [ ] `GET /api/modules` folgt
+- [x] `GET /api/modules` folgt
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156)
   einschließlich Profilversion und wirksamer Grenzen. Ohne gültige Sitzung endet der Abruf mit 401.
-- [ ] Die Ansicht „Einrichten“ zeigt Modul, Vorgaben und Grenzen nach
+- [x] Die Ansicht „Einrichten“ zeigt Modul, Vorgaben und Grenzen nach
   [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui). Der
   Browsertest prüft sie in beiden Browsern und Breiten, dazu eine verlorene Sitzung und ein beendetes Programm.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md`, `README.de.md` und `harness/README.md` §Safety and scope boundaries zum neuen Stand
+- [x] Doku-Update: `README.md`, `README.de.md` und `harness/README.md` §Safety and scope boundaries zum neuen Stand
   der Oberfläche, Sensor-Seite des Browsertests.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -136,9 +136,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Die Form der Profilantwort passt nur zum Pegelmodul und nicht zum nächsten Modul — **Ausgang:** offen bis zur
-  Closure
-- Die Ansicht wirkt ohne Dateiwahl unfertig — **Ausgang:** offen bis zur Closure
+- Die Form der Profilantwort passt nur zum Pegelmodul und nicht zum nächsten Modul — **Ausgang:** weiter offen.
+  Register: `BEO-GES/profil-ohne-ratenabhaengige-grenzen`
+- Die Ansicht wirkt ohne Dateiwahl unfertig — **Ausgang:** entfallen, der Auftraggeber hat die Ansicht am 2027-01-01
+  in dieser Form bestätigt
 
 ## 7. Closure-Notiz
 
@@ -154,7 +155,25 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Profil, Port, Route und Ansicht passten in eine Review-Sitzung. Der Browserfall liest die
+  Angaben aus dem gebauten Programm und wird bei einer falschen Angabe in allen vier Kombinationen rot.
+- **Was ging anders als geplant:** Anzeigenamen für Modul und Parameter fehlten im Profil und kamen mit Spezifikation
+  und Vertragstest dazu. Wörter der Tabelle zerfielen bei 360 Pixeln, die Tabelle hat deshalb einen eigenen
+  Scrollbereich.
+- **Steering-Loop-Eintrag:** Regel geschärft: Ein Browserfall wartet auf die Wirkung der Handlung, nicht auf Text, der
+  schon vorher auf der Seite steht. Der Eintrag ist gezählt, nicht verkörpert. Benannte Spec-Lücke: Das Profil führt
+  kein Feld für Grenzen, die von der Abtastrate abhängen.
+- **Beobachtungs-Register (`../observations/`):** Neu sind `BEO-GES/profil-ohne-ratenabhaengige-grenzen`,
+  `BEO-GES/formatierung-ohne-gate` und `BEO-GES/rollbereich-ohne-namen`. Weitere Belege haben
+  `BEO-GES/pruefung-sperrt-zulaessigen-code` (3×) und `BEO-GES/pruefung-laesst-umwege-offen` (10×). Der erste davon
+  verlangt bei der Closure der Welle einen Ausgang.
+- **Folge-Slices:** keine neuen. Die Grenzen für Datei und Ergebnisablage ergänzen `slice-pegel-upload` und
+  `slice-pegel-ergebnisziel`.
+- **Risiken aus §6:** eines weiter offen im Register, eines entfallen.
+- **Nicht geprüft:** Ausführung auf arm64, Screenreader und ein unverändertes Firefox. Die Korrekturen zu N-1 bis N-3
+  der Nachprüfung decken die Gates, ein weiteres Review gab es dazu nicht.
+- **Belege:** Reports `2026-12-31-slice-pegel-modulauswahl`, `-verifikation`, `-r2` und `-verifikation-r2` unter
+  `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
