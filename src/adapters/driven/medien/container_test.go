@@ -53,6 +53,17 @@ func ersetze(ab int, werte ...any) []byte {
 	return b
 }
 
+// platzhalter ersetzt die Länge eines Abschnitts durch die unbekannte.
+func platzhalter(abschnitt []byte) []byte {
+	b := slices.Clone(abschnitt)
+	copy(b[4:], le(uint32(0xFFFFFFFF)))
+
+	return b
+}
+
+// offen ist ein Container unbekannter Länge.
+func offen(abschnitte ...[]byte) []byte { return platzhalter(riff(abschnitte...)) }
+
 // TestZulaessigeContainer hält, dass jede Variante dieselben vier Frames ergibt.
 func TestZulaessigeContainer(t *testing.T) {
 	w := einfach()
@@ -81,10 +92,15 @@ func TestZulaessigeContainer(t *testing.T) {
 		"Füllbyte fehlt":              kurz,
 		"Füllbyte nicht gezählt":      ohneZaehlung,
 		"Füllbyte fehlt ungezählt":    beides,
-		"Bytes nach dem Container":    append(riff(form, daten), "TAG und mehr"...),
+		"ID3 nach dem Container":      append(riff(form, daten), "ID3\x04\x00"...),
+		"TAG nach dem Container":      append(riff(form, daten), "TAG"...),
+		"APETAGEX nach dem Container": append(riff(form, daten), "APETAGEX und mehr"...),
+		"Anhang nach Füllbyte":        append(slices.Clone(ohneZaehlung), "TAG"...),
 		"1024 Abschnitte":             riff(form, daten, viele),
 		"leerer Zusatz am Dateiende":  riff(form, daten, abschnitt("junk", nil)),
-		"unbekannte Kennung mit Null": riff(form, abschnitt("\x00\x00\x00\x00", nil), daten),
+		"Länge unbekannt":             offen(form, platzhalter(daten)),
+		"Zusatz vor unbekannter":      offen(liste, form, ungerade, platzhalter(daten)),
+		"nur Container unbekannt":     offen(form, daten, liste),
 	} {
 		q, err := oeffneBytes(b)
 		if err != nil {
@@ -132,6 +148,10 @@ func TestAblehnung(t *testing.T) {
 
 	ganz := w.datei()
 
+	// Das Füllbyte hinter „abc“ zählt der Container nicht, das Byte danach gehört zu nichts.
+	leerUngezaehlt := append(riff(form, abschnitt("data", nil), abschnitt("bext", []byte("abc"))), 1)
+	copy(leerUngezaehlt[4:], le(uint32(len(leerUngezaehlt)-10)))
+
 	for name, fall := range map[string]struct {
 		datei  []byte
 		fehler string
@@ -142,7 +162,17 @@ func TestAblehnung(t *testing.T) {
 		"RF64":                    {append([]byte("RF64"), ganz[4:]...), `Byte 0: Kennung "RF64"`},
 		"kein WAVE":               {ersetze(8, [4]byte{'A', 'V', 'I', ' '}), `Byte 8: Kennung "AVI "`},
 		"Container zu groß":       {ersetze(4, uint32(46)), "Byte 4: Container endet laut Kopf bei Byte 54"},
-		"Platzhalter für Länge":   {ersetze(4, uint32(1<<32-1)), "Byte 4: Container endet"},
+		"nur data unbekannt":      {riff(form, platzhalter(daten)), `Byte 36: Abschnitt "data" nennt 4294967295 Bytes`},
+		"Zusatz unbekannt":        {offen(form, daten, platzhalter(abschnitt("LIST", nil))), `Byte 52: Abschnitt "LIST" nennt`},
+		"unbekannt, angefangen":   {append(offen(form, platzhalter(daten)), 1), "Byte 52: nach 4 ganzen Frames bleiben 1"},
+		"unbekannt, data fehlt":   {offen(form), "Byte 36: data-Abschnitt fehlt"},
+		"veraltete Länge":         {append(ganz[:52:52], 5, 0, 6, 0), "Byte 52: nach dem Container folgen 4 Bytes ohne"},
+		"Stille nach Container":   {append(ganz[:52:52], make([]byte, 16)...), "Byte 52: nach dem Container folgen 16"},
+		"Stille im Container":     {riff(form, daten, make([]byte, 16)), `Byte 52: Kennung "\x00\x00\x00\x00" gehört`},
+		"leer vor Stille":         {riff(form, abschnitt("data", nil), make([]byte, 16)), `Byte 44: Kennung "\x00\x00\x00\x00" gehört`},
+		"Kennung mit Umlaut":      {riff(form, abschnitt("b\xe4rt", nil), daten), `Byte 36: Kennung "b\xe4rt" gehört`},
+		"Kennung mit DEL":         {riff(form, abschnitt("abc\x7f", nil), daten), `Byte 36: Kennung "abc\x7f" gehört`},
+		"leer, Füllbyte am Ende":  {leerUngezaehlt, "Byte 56: nach dem Container folgen 1 Bytes"},
 		"Container zu klein":      {ersetze(4, uint32(3)), "Byte 4: Container endet"},
 		"ein Byte über das Ende":  {ersetze(4, uint32(45)), "Byte 52: 0 Bytes sind kein"},
 		"letztes Byte fehlt":      {ganz[:len(ganz)-1], `Byte 36: Abschnitt "data" nennt 8 Bytes, vorhanden sind 7`},
@@ -160,13 +190,14 @@ func TestAblehnung(t *testing.T) {
 		"8 Bit":                   {ersetze(34, uint16(8)), "Code 1 und 8 Bit"},
 		"kein Kanal":              {ersetze(22, uint16(0)), "Byte 22: 0 Kanäle"},
 		"drei Kanäle":             {ersetze(22, uint16(3)), "Byte 22: 3 Kanäle"},
+		"acht Kanäle":             {ersetze(22, uint16(8)), "Byte 22: 8 Kanäle"},
 		"7999 Hz":                 {ersetze(24, uint32(7999)), "Byte 24: Abtastrate 7999"},
 		"Datenrate falsch":        {ersetze(28, uint32(95_999)), "Byte 28: Datenrate 95999 statt 96000"},
 		"Framegröße falsch":       {ersetze(32, uint16(4)), "Byte 32: Framegröße 4 statt 2"},
-		"leer mit Rest":           {append(leer.datei(), 1, 0), "Byte 44: data-Abschnitt ist leer, nach dem Container folgen 2"},
+		"leer mit Rest":           {append(leer.datei(), 1, 0), "Byte 44: nach dem Container folgen 2 Bytes ohne"},
 		"Extensible ohne Felder":  {ersetze(20, uint16(extensible)), "Byte 20: Extensible hat 16"},
 		"Extensible zu kurz":      {kurz, "Byte 36: Extensible nennt nur 20"},
-		"Extensible Unterformat":  {fremd, "Byte 44: Unterformat"},
+		"Extensible Unterformat":  {fremd, "Byte 44: Format mit Code 65534, 16 Bit und Unterformat"},
 		"Extensible Code 2":       {erweitert(func(w *wav) { w.code = 2 }), "Code 2 und 16 Bit"},
 		"Extensible als Codefeld": {erweitert(func(w *wav) { w.code = extensible }), "Code 65534"},
 		"keine gültigen Bits":     {erweitert(func(w *wav) { w.gueltig = 0 }), "Byte 38: 0 gültige von 16"},
@@ -183,10 +214,16 @@ func TestAblehnung(t *testing.T) {
 		}
 	}
 
+	neunUndZuGross := ersetze(22, uint16(9))
+	copy(neunUndZuGross[4:], le(uint32(1000)))
+
 	for name, fall := range map[string]struct {
 		datei      []byte
 		schluessel string
 	}{
+		// SPEC-064: Das Format entscheidet vor den Größen.
+		"neun Kanäle, Container zu groß": {neunUndZuGross, modul.SchluesselKanaele},
+
 		"neun Kanäle": {ersetze(22, uint16(9)), modul.SchluesselKanaele},
 		"192001 Hz":   {ersetze(24, uint32(192_001)), modul.SchluesselRate},
 		"größte Rate": {ersetze(24, uint32(1<<32-1)), modul.SchluesselRate},
@@ -231,6 +268,9 @@ func saat() [][]byte {
 		w.nach = abschnitt("bext", []byte("abc"))
 		alle = append(alle, w.mit([][]float64{{0.5, -1}, {0.25, 0}}).datei())
 	}
+
+	w := einfach()
+	alle = append(alle, offen(w.formatabschnitt(), platzhalter(abschnitt("data", w.daten))))
 
 	return alle
 }

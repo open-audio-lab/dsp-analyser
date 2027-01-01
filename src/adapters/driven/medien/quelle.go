@@ -51,10 +51,15 @@ func (Dateien) Oeffne(verweis string) (driven.Audioquelle, error) {
 }
 
 func unlesbar(err error) error {
-	return audio.Eingabefehler{Kanal: audio.OhneKanal, Grund: fmt.Sprintf("Datei ist nicht lesbar: %v", ohnePfad(err))}
+	return audio.Eingabefehler{Kanal: audio.OhneKanal, Grund: fmt.Sprintf("Datei ist nicht lesbar: %v", ursache(err))}
 }
 
-func ohnePfad(err error) error {
+// ursache nennt den Grund ohne Pfad. Ein Dateiende an dieser Stelle heißt, dass die Datei kürzer geworden ist.
+func ursache(err error) error {
+	if errors.Is(err, io.EOF) {
+		return errors.New("vorzeitiges Dateiende")
+	}
+
 	if pfadfehler := (*fs.PathError)(nil); errors.As(err, &pfadfehler) {
 		return pfadfehler.Err
 	}
@@ -121,7 +126,7 @@ func (q *quelle) Lies() (audio.Lesung, error) {
 	ab := q.container.daten + q.position*int64(framebytes)
 
 	if n, err := q.datei.ReadAt(roh, ab); n < len(roh) {
-		q.fehler = formatfehler(ab+int64(n), "Lesen scheitert: %v", ohnePfad(err))
+		q.fehler = formatfehler(ab+int64(n), "Lesen scheitert: %v", ursache(err))
 
 		if frames = n / framebytes; frames == 0 {
 			return audio.Lesung{}, q.fehler

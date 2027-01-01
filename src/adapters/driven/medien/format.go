@@ -117,7 +117,8 @@ func liesErweiterung(felder []byte, beginn int64) (erweiterung, error) {
 	}
 
 	if !bytes.Equal(felder[26:laengeExtensible], []byte(unterformat)) {
-		return erweiterung{}, formatfehler(beginn+24, "Unterformat %x ist nicht unterstützt", felder[24:laengeExtensible])
+		return erweiterung{}, formatfehler(beginn+24, "Format mit Code %d, %d Bit und Unterformat %x ist nicht unterstützt",
+			codeExtensible, binary.LittleEndian.Uint16(felder[14:]), felder[24:laengeExtensible])
 	}
 
 	return erweiterung{
@@ -158,7 +159,7 @@ func bezeichnungen(kanaele int, maske uint32) []string {
 	switch {
 	case kanaele == 1:
 		return []string{"M"}
-	case maske == 0 || maske == maskeStereo:
+	case maske == 0 || maske&maskeStereo == maskeStereo:
 		return []string{"L", "R"}
 	default:
 		return []string{"1", "2"}

@@ -1470,15 +1470,22 @@ ab. Alle Zahlen sind Little Endian, auf einen Abschnitt ungerader Länge folgt e
 | Kanäle und Rate | Mono und Stereo ab 8 kHz, mehr Kanäle nach geliefertem Mehrkanalprofil | Kein Kanal, Rate unter 8 kHz, nicht geliefertes Mehrkanalprofil mit Kanalzahl |
 | Framegröße und Datenrate | Passend zu Kanälen, Bitzahl und Rate | Widerspruch |
 | Datenlänge | Ganze Frames innerhalb von Container und Datei | Angefangener Frame mit Zahl der ganzen Frames und der verwaisten Bytes, Daten über Container oder Dateiende hinaus |
-| Größe des Containers | Höchstens bis zum Dateiende. Ein einzelnes fehlendes Füllbyte am Dateiende ist zulässig | Container reicht über das Dateiende hinaus |
-| Bytes nach dem Container | Sie bleiben unbeachtet, wenn der data-Abschnitt Frames enthält | Bei leerem data-Abschnitt, weil dann nicht abgeschlossene Aufnahmen leer erscheinen |
+| Größe des Containers | Höchstens bis zum Dateiende. Ein einzelnes fehlendes Füllbyte am Dateiende ist zulässig | Container reicht über das Dateiende hinaus oder endet vor dem fmt-Abschnitt |
+| Andere Abschnitte | Kennung aus vier druckbaren ASCII-Zeichen, Inhalt innerhalb des Containers | Andere Kennung, etwa aus Nullbytes, angefangener Abschnitt oder Inhalt über den Container hinaus |
+| Bytes nach dem Container | Anhang, der mit `ID3`, `TAG` oder `APETAGEX` beginnt | Alles andere, weil eine nicht abgeschlossene Aufnahme sonst verkürzt oder leer erscheint |
 
-Diese Prüfungen laufen vor dem ersten Sample. Speicher richtet sich nicht nach Größenangaben der Datei. Sind bei
-Extensible weniger Bits gültig als gespeichert, stehen sie linksbündig, die Skalierung folgt der gespeicherten Breite.
+**Unbekannte Länge.** Schreibt ein Programm in eine Pipe, kennt es die Größen beim Schreiben des Kopfes nicht. Nennen
+Container und data-Abschnitt beide den Platzhalter 0xFFFFFFFF, reicht der data-Abschnitt bis zum Dateiende. Dann ist
+ein vorzeitiges Ende der Aufnahme nur an einem angefangenen Frame erkennbar. Mit dem Platzhalter nur im Container
+reicht dieser bis zum Dateiende, nur im data-Abschnitt ist er ein Widerspruch.
+
+Diese Prüfungen laufen vor dem ersten Sample, nach SPEC-064 erst Format, Rate und Kanäle, dann die Größen.
+Speicher richtet sich nicht nach Größenangaben der Datei. Sind bei Extensible weniger Bits gültig als gespeichert,
+stehen sie linksbündig, die Skalierung folgt der gespeicherten Breite.
 Dateien über 4 GiB und mehr als acht Kanäle oder 192 kHz überschreiten die Grenzen aus SPEC-026 und enden mit SPEC-011.
 
 Ein Kanal gilt als Mono. Bei zwei Kanälen ist der erste links und der zweite rechts. Nennt die Kanalmaske bei
-Extensible für zwei Kanäle andere Positionen, tragen sie nur ihre Nummer.
+Extensible Positionen ohne vorn links und vorn rechts, tragen beide Kanäle nur ihre Nummer.
 
 Ein Formatfehler nennt Container und Byteposition. Ein nicht endlicher Wert nennt Kanal und Frame. Wird die Datei
 während des Lesens kürzer, liefert der Leser die noch vollständig gelesenen Frames und danach den Fehler.

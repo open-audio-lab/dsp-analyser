@@ -1,12 +1,14 @@
 package medien_test
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -16,7 +18,6 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driven/medien"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
-	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driven"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driven/vertrag"
 )
 
@@ -110,7 +111,7 @@ func TestFremdeDateien(t *testing.T) {
 		}
 	}
 
-	for _, name := range []string{"s16le", "s24le", "s32le", "f32le"} {
+	for _, name := range []string{"s16le", "s24le", "s32le", "f32le", "pipe-s24le"} {
 		q, err := medien.Dateien{}.Oeffne(filepath.Join("testdata", "ffmpeg-"+name+".wav"))
 		if err != nil {
 			t.Error(err)
@@ -174,6 +175,7 @@ func TestKanalbezeichnungen(t *testing.T) {
 		{1, 0, []string{"M"}},
 		{2, 0, []string{"L", "R"}},
 		{2, 0x3, []string{"L", "R"}},
+		{2, 0x7, []string{"L", "R"}},
 		{2, 0x600, []string{"1", "2"}},
 		{2, 0x1, []string{"1", "2"}},
 	} {
@@ -230,7 +232,7 @@ func TestKuerzerWaehrendDesLesens(t *testing.T) {
 	}
 
 	ist, laengen, _, err := lese(q)
-	if len(ist[0]) != 1 || !slices.Equal(laengen, []int{1}) || err == nil || !strings.Contains(err.Error(), "RIFF/WAVE, Byte 4147:") {
+	if len(ist[0]) != 1 || !slices.Equal(laengen, []int{1}) || err == nil || !strings.Contains(err.Error(), "RIFF/WAVE, Byte 4147: Lesen scheitert: vorzeitiges Dateiende") {
 		t.Errorf("Blöcke %v, %v", laengen, err)
 	}
 
@@ -240,6 +242,56 @@ func TestKuerzerWaehrendDesLesens(t *testing.T) {
 
 	if _, err := q.Lies(); err == nil {
 		t.Error("Lesen gelingt nach einem Fehler wieder")
+	}
+}
+
+// defekt scheitert bei jedem Zugriff ab einer Stelle mit einem Fehler, der den Pfad nennt.
+type defekt struct {
+	speicherdatei
+
+	ab int64
+}
+
+func (d defekt) ReadAt(ziel []byte, ab int64) (int, error) {
+	if ab >= d.ab {
+		return 0, &fs.PathError{Op: "read", Path: "/privat/upload", Err: syscall.EIO}
+	}
+
+	return d.speicherdatei.ReadAt(ziel, ab)
+}
+
+// TestDatentraegerfehler hält, dass kein Lesefehler den Pfad nennt, weder beim Öffnen noch im Lauf.
+func TestDatentraegerfehler(t *testing.T) {
+	b := einfach().datei()
+
+	for _, ab := range []int64{0, 12, 20, 36, 44} {
+		q, err := medien.OeffneInhalt(defekt{speicherdatei{bytes.NewReader(b)}, ab}, int64(len(b)))
+		if (err == nil) != (ab == 44) {
+			t.Errorf("ab Byte %d: %v", ab, err)
+		}
+
+		if err == nil {
+			_, err = q.Lies()
+		}
+
+		if err == nil || strings.Contains(err.Error(), "privat") || !strings.Contains(err.Error(), syscall.EIO.Error()) {
+			t.Errorf("ab Byte %d: %v", ab, err)
+		}
+	}
+}
+
+// TestZeitbezug hält Ort und Quellrate der Blöcke. Nach LH-FA-26.a liegt der Ursprung beim ersten Frame.
+func TestZeitbezug(t *testing.T) {
+	w := einfach()
+	w.rate = 44_100
+
+	lesung, err := mussOeffnen(t, w.datei()).Lies()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if k := lesung.Block.Kopf(); k.Rate != 44_100 || k.Start != 0 || k.Quelle != (audio.Zeitbezug{Quellrate: 44_100}) {
+		t.Errorf("%+v", k)
 	}
 }
 
@@ -278,39 +330,64 @@ func TestBesondereDateien(t *testing.T) {
 	}
 }
 
+// belegung liefert die Bytes, die ein Aufruf anfordert.
+func belegung(aufruf func()) uint64 {
+	var vorher, nachher runtime.MemStats
+
+	runtime.ReadMemStats(&vorher)
+	aufruf()
+	runtime.ReadMemStats(&nachher)
+
+	return nachher.TotalAlloc - vorher.TotalAlloc
+}
+
+func mussEingabefehler(t *testing.T, err error) {
+	t.Helper()
+
+	if !errors.As(err, new(audio.Eingabefehler)) {
+		t.Errorf("%T %v", err, err)
+	}
+}
+
 // TestSpeicherbedarf öffnet und liest dünn belegte Dateien an der Grenze von 4 GiB.
 func TestSpeicherbedarf(t *testing.T) {
 	w := einfach()
 	kopf := w.datei()[:44]
-	copy(kopf[4:], le(uint32(4<<30-10)))
-	copy(kopf[40:], le(uint32(4<<30-46)))
+	copy(kopf[4:], le(uint32(4<<30-8)))
+	copy(kopf[40:], le(uint32(4<<30-44)))
 
 	pfad := schreibe(t, kopf)
 	if err := os.Truncate(pfad, 4<<30); err != nil {
 		t.Fatal(err)
 	}
 
-	var q driven.Audioquelle
-
-	belegt := testing.Benchmark(func(b *testing.B) {
-		b.ReportAllocs()
-
-		for range b.N {
-			var err error
-			if q, err = (medien.Dateien{}).Oeffne(pfad); err != nil {
-				b.Fatal(err)
-			}
-
-			if _, err := q.Lies(); err != nil {
-				b.Fatal(err)
-			}
-
-			q.Schliesse()
+	n := belegung(func() {
+		q, err := (medien.Dateien{}).Oeffne(pfad)
+		if err != nil {
+			t.Fatal(err)
 		}
-	}).AllocedBytesPerOp()
 
-	if belegt == 0 || belegt > 64<<10 {
-		t.Errorf("%d Bytes je Öffnen mit einem Block", belegt)
+		defer q.Schliesse()
+
+		if _, err := q.Lies(); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if n == 0 || n > 64<<10 {
+		t.Errorf("%d Bytes für Öffnen und einen Block", n)
+	}
+
+	langesFormat := einfach().datei()[:20]
+	copy(langesFormat[4:], le(uint32(1<<30-8)))
+	copy(langesFormat[16:], le(uint32(1<<30-20)))
+
+	formatpfad := schreibe(t, langesFormat)
+	if err := os.Truncate(formatpfad, 1<<30); err != nil {
+		t.Fatal(err)
+	}
+
+	if n := belegung(func() { _, err := (medien.Dateien{}).Oeffne(formatpfad); mussEingabefehler(t, err) }); n > 64<<10 {
+		t.Errorf("%d Bytes für einen fmt-Abschnitt mit 1 GiB", n)
 	}
 
 	if err := os.Truncate(pfad, 4<<30+1); err != nil {

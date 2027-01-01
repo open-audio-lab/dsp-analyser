@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -17,6 +18,11 @@ const (
 
 	laengeRIFFKopf      = 12
 	laengeAbschnittKopf = 8
+	// laengeKennungAnhang reicht für die längste Kennung eines Anhangs.
+	laengeKennungAnhang = 8
+
+	// platzhalter steht für eine Größe, die beim Schreiben des Kopfes unbekannt war.
+	platzhalter = 0xFFFFFFFF
 )
 
 // container ist der geprüfte Aufbau einer Datei. Der data-Abschnitt beginnt bei Byte daten und enthält laenge Frames.
@@ -28,16 +34,12 @@ type container struct {
 
 // liesContainer prüft die Regeln zum WAV-Container aus LH-FA-26.a vor dem ersten Sample.
 func liesContainer(datei io.ReaderAt, groesse int64) (container, error) {
-	if groesse > groessteDatei {
-		return container{}, ueberGrenze("bytes", "%d Bytes sind mehr als %d", groesse, int64(groessteDatei))
-	}
-
 	d := &durchgang{datei: datei, groesse: groesse}
 	if err := d.liesKopf(); err != nil {
 		return container{}, err
 	}
 
-	for n := 0; d.position < d.ende; n++ {
+	for n := 0; d.position < d.schluss(); n++ {
 		if n == meisteAbschnitte {
 			return container{}, formatfehler(d.position, "mehr als %d Abschnitte", meisteAbschnitte)
 		}
@@ -47,18 +49,30 @@ func liesContainer(datei io.ReaderAt, groesse int64) (container, error) {
 		}
 	}
 
-	return d.container, d.pruefeSchluss()
+	return d.container, d.pruefeAnhang()
 }
 
 // durchgang ist die Leseposition zwischen zwei Abschnitten.
 type durchgang struct {
-	datei     io.ReaderAt
-	groesse   int64
-	position  int64
-	ende      int64
+	datei    io.ReaderAt
+	groesse  int64
+	position int64
+	// ende ist das Ende des Containers laut Kopf, mit dem Platzhalter das Dateiende.
+	ende int64
+	// offen heißt, dass der Container den Platzhalter nennt.
+	offen     bool
 	container container
 	hatFormat bool
 	hatDaten  bool
+}
+
+// schluss begrenzt den Durchgang. Die Größe des Containers zählt nach SPEC-064 erst nach dem Format.
+func (d *durchgang) schluss() int64 {
+	if !d.hatFormat {
+		return d.groesse
+	}
+
+	return d.ende
 }
 
 func (d *durchgang) liesKopf() error {
@@ -80,11 +94,25 @@ func (d *durchgang) liesKopf() error {
 	}
 
 	d.position = laengeRIFFKopf
-	d.ende = laengeAbschnittKopf + int64(binary.LittleEndian.Uint32(kopf[4:]))
+	d.ende = d.groesse
 
-	// Ein Byte über das Dateiende hinaus kann das fehlende Füllbyte sein. Ist es das nicht, scheitert der letzte
-	// Abschnitt.
-	if d.ende < laengeRIFFKopf || d.ende > d.groesse+1 {
+	if laenge := binary.LittleEndian.Uint32(kopf[4:]); laenge == platzhalter {
+		d.offen = true
+	} else {
+		d.ende = laengeAbschnittKopf + int64(laenge)
+	}
+
+	return nil
+}
+
+// pruefeGroessen folgt auf das Format. Ein Byte über das Dateiende hinaus kann das fehlende Füllbyte sein. Ist es
+// das nicht, scheitert der letzte Abschnitt.
+func (d *durchgang) pruefeGroessen() error {
+	if d.groesse > groessteDatei {
+		return ueberGrenze("bytes", "%d Bytes sind mehr als %d", d.groesse, int64(groessteDatei))
+	}
+
+	if d.ende < d.position || d.ende > d.groesse+1 {
 		return formatfehler(4, "Container endet laut Kopf bei Byte %d, die Datei hat %d", d.ende, d.groesse)
 	}
 
@@ -94,7 +122,7 @@ func (d *durchgang) liesKopf() error {
 func (d *durchgang) liesAbschnitt() error {
 	var kopf [laengeAbschnittKopf]byte
 
-	grenze := min(d.ende, d.groesse)
+	grenze := min(d.schluss(), d.groesse)
 	if grenze-d.position < int64(len(kopf)) {
 		return formatfehler(d.position, "%d Bytes sind kein vollständiger Abschnitt", grenze-d.position)
 	}
@@ -103,16 +131,25 @@ func (d *durchgang) liesAbschnitt() error {
 		return err
 	}
 
+	kennung := string(kopf[:4])
+	if strings.ContainsFunc(kennung, func(r rune) bool { return r < ' ' || r > '~' }) {
+		return formatfehler(d.position, "Kennung %q gehört zu keinem Abschnitt", kennung)
+	}
+
 	beginn := d.position + laengeAbschnittKopf
 	laenge := int64(binary.LittleEndian.Uint32(kopf[4:]))
 
+	if d.offen && kennung == "data" && laenge == platzhalter {
+		laenge = grenze - beginn
+	}
+
 	if laenge > grenze-beginn {
-		return formatfehler(d.position, "Abschnitt %q nennt %d Bytes, vorhanden sind %d", kopf[:4], laenge, grenze-beginn)
+		return formatfehler(d.position, "Abschnitt %q nennt %d Bytes, vorhanden sind %d", kennung, laenge, grenze-beginn)
 	}
 
 	d.position = beginn + laenge + laenge%2
 
-	switch string(kopf[:4]) {
+	switch kennung {
 	case "fmt ":
 		return d.uebernimmFormat(beginn, laenge)
 	case "data":
@@ -135,10 +172,11 @@ func (d *durchgang) uebernimmFormat(beginn, laenge int64) error {
 	}
 
 	var err error
+	if d.container.format, err = liesFormat(felder, beginn); err != nil {
+		return err
+	}
 
-	d.container.format, err = liesFormat(felder, beginn)
-
-	return err
+	return d.pruefeGroessen()
 }
 
 func (d *durchgang) uebernimmDaten(beginn, laenge int64) error {
@@ -162,21 +200,36 @@ func (d *durchgang) uebernimmDaten(beginn, laenge int64) error {
 	return nil
 }
 
-func (d *durchgang) pruefeSchluss() error {
+// pruefeAnhang lässt nach dem Container nur bekannte Anhänge zu. Andere Bytes können Samples einer Aufnahme sein,
+// deren Kopf nicht abgeschlossen ist.
+func (d *durchgang) pruefeAnhang() error {
 	if !d.hatDaten {
 		return formatfehler(d.position, "data-Abschnitt fehlt")
 	}
 
-	if schluss := max(d.position, d.ende); d.container.laenge == 0 && schluss < d.groesse {
-		return formatfehler(schluss, "data-Abschnitt ist leer, nach dem Container folgen %d Bytes", d.groesse-schluss)
+	// Ein nicht mitgezähltes Füllbyte liegt hinter dem Ende laut Kopf.
+	ab := max(d.position, d.ende)
+	if ab >= d.groesse {
+		return nil
 	}
 
-	return nil
+	anfang := make([]byte, min(laengeKennungAnhang, d.groesse-ab))
+	if err := d.lies(anfang, ab); err != nil {
+		return err
+	}
+
+	for _, kennung := range []string{"ID3", "TAG", "APETAGEX"} {
+		if strings.HasPrefix(string(anfang), kennung) {
+			return nil
+		}
+	}
+
+	return formatfehler(ab, "nach dem Container folgen %d Bytes ohne bekannte Kennung", d.groesse-ab)
 }
 
 func (d *durchgang) lies(ziel []byte, ab int64) error {
 	if n, err := d.datei.ReadAt(ziel, ab); n < len(ziel) {
-		return formatfehler(ab+int64(n), "Datei ist nicht lesbar: %v", ohnePfad(err))
+		return formatfehler(ab+int64(n), "Datei ist nicht lesbar: %v", ursache(err))
 	}
 
 	return nil
