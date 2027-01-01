@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"syscall"
 
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driven/medien"
@@ -50,14 +51,25 @@ func betreibeWeb(bereit func(adresse, startcode string) error) error {
 	defer freigeben()
 
 	ergebnisablage := speicher.NeueAblage(speicher.Sitzungsgrenze)
-	laeufe := steuerung.NeueSteuerung(
-		ergebnisse.NeuerDienst(ergebnisablage, ergebnisablage, ergebnisablage), rand.Text)
+	dienst := ergebnisse.NeuerDienst(ergebnisablage, ergebnisablage, ergebnisablage)
+	laeufe := steuerung.NeueSteuerung(dienst, rand.Text)
 
 	zugang := web.Zugang{
 		Profile: angebot, Lesebetrieb: steuerung.NeuerLesebetrieb(laeufe, angebot, medien.Dateien{}),
-		Laufsteuerung: laeufe, Ergebnisgrenze: speicher.Sitzungsgrenze, Dateigrenze: medien.GroessteDatei,
+		Laufsteuerung: laeufe, Laufbeobachtung: laeufe, Ergebnisabruf: dienst, Programmversion: programmversion(),
+		Ergebnisgrenze: speicher.Sitzungsgrenze, Dateigrenze: medien.GroessteDatei,
 		Auftragsbereich: filepath.Join(ablage, "dsp-analyser"), Meldungen: os.Stderr,
 	}
 
 	return zugang.Betreiben(ctx, bereit)
+}
+
+// programmversion liest die Version, die Go beim Bau aus dem Quellstand einträgt. Ohne Angabe ist sie wie bei Go
+// selbst (devel).
+func programmversion() string {
+	if angaben, vorhanden := debug.ReadBuildInfo(); vorhanden && angaben.Main.Version != "" {
+		return angaben.Main.Version
+	}
+
+	return "(devel)"
 }

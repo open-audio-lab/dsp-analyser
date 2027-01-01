@@ -79,12 +79,7 @@ func uebertragungsfehler(err error) ablehnung {
 // startfehler ordnet die Ablehnung durch den Kern dem Formular zu. Was weder Profil noch Datei betrifft,
 // ist eine Störung des Programms.
 func startfehler(err error) error {
-	var codiert interface{ Code() string }
-
-	eigene := ablehnung{http.StatusInternalServerError, fehlerangabe{Message: err.Error()}}
-	if errors.As(err, &codiert) {
-		eigene.angabe.Code = wahlweise(codiert.Code())
-	}
+	eigene := ablehnung{http.StatusInternalServerError, fehlerangabe{Code: codeZu(err), Message: err.Error()}}
 
 	if f := new(modul.Konfigurationsfehler); errors.As(err, f) {
 		eigene.status = http.StatusUnprocessableEntity
@@ -98,6 +93,16 @@ func startfehler(err error) error {
 	}
 
 	return eigene
+}
+
+// codeZu liefert Kennung und Namen des Fehlers aus der Spezifikation, sofern er welche hat.
+func codeZu(err error) *string {
+	var codiert interface{ Code() string }
+	if errors.As(err, &codiert) {
+		return wahlweise(codiert.Code())
+	}
+
+	return nil
 }
 
 // teilZu nennt den Teil, aus dem die Angabe stammt. Rate, Kanäle und Größe kommen aus der Mediendatei.

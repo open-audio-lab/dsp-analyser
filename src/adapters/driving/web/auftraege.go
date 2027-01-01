@@ -35,11 +35,14 @@ type (
 // KOPPLUNG: Die Ergebnisablage des Programms meldet keinen Rückstau. Lies kehrt deshalb erst mit dem Ende
 // des Laufs zurück.
 type auftraege struct {
-	betrieb   driving.Lesebetrieb
-	steuerung driving.Laufsteuerung
-	dateien   *bereich
-	grenzen   grenzangabe
-	meldungen *log.Logger
+	betrieb     driving.Lesebetrieb
+	steuerung   driving.Laufsteuerung
+	beobachtung driving.Laufbeobachtung
+	abruf       driving.Ergebnisabruf
+	dateien     *bereich
+	grenzen     grenzangabe
+	version     string
+	meldungen   *log.Logger
 
 	// arbeit zählt die Belegungen des Platzes. Nach beende kommt keine hinzu.
 	arbeit sync.WaitGroup
@@ -50,6 +53,7 @@ type auftraege struct {
 	reserviert int64
 	// letzter ist der letzte angenommene Lauf, aktiv dessen Kennung, solange er den Platz belegt.
 	letzter *laufangabe
+	verlauf verlauf
 	aktiv   string
 	endet   bool
 }
@@ -193,14 +197,14 @@ func (a *auftraege) starte(r *http.Request, nummer int64) (auftragsstand, error)
 		wunsch.Ersetzt = letzter.ID
 	}
 
-	kennung, _, err := a.betrieb.StarteQuelle(a.dateien.pfad(eingang.datei), wunsch)
+	kennung, plan, err := a.betrieb.StarteQuelle(a.dateien.pfad(eingang.datei), wunsch)
 	if err != nil {
 		a.entferne(eingang.datei)
 
 		return auftragsstand{}, startfehler(err)
 	}
 
-	stand := a.nimmAn(kennung, nummer)
+	stand := a.nimmAn(kennung, nummer, plan)
 
 	go a.fuehreAus(kennung, eingang.datei)
 
@@ -208,12 +212,13 @@ func (a *auftraege) starte(r *http.Request, nummer int64) (auftragsstand, error)
 }
 
 // nimmAn macht aus der Reservierung den laufenden Auftrag. Der Platz bleibt dabei belegt.
-func (a *auftraege) nimmAn(kennung string, nummer int64) auftragsstand {
+func (a *auftraege) nimmAn(kennung string, nummer int64, plan auftrag.Plan) auftragsstand {
 	a.schloss.Lock()
 	defer a.schloss.Unlock()
 
 	a.reserviert, a.aktiv = 0, kennung
 	a.letzter = &laufangabe{ID: kennung, Start: nummer, StatusURL: auftragspfad + "/" + kennung}
+	a.verlauf = verlauf{plan: plan}
 
 	return a.lies()
 }

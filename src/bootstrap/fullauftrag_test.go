@@ -2,9 +2,11 @@ package bootstrap_test
 
 import (
 	"bytes"
+	"debug/buildinfo"
 	"encoding/binary"
 	"encoding/json"
 	"io"
+	"math"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -38,7 +40,8 @@ func starteAuftragsprogramm(t *testing.T) auftragsprogramm {
 	t.Helper()
 
 	ablage := t.TempDir()
-	p := starteWeb(t, baue(t, startFull, runtime.GOARCH), "XDG_CACHE_HOME="+ablage)
+	// Go trägt den Quellstand ein, wenn ein Repo vorhanden ist, sonst (devel).
+	p := starteWeb(t, baue(t, startFull, runtime.GOARCH, "GOFLAGS=-buildvcs=auto"), "XDG_CACHE_HOME="+ablage)
 	code := strings.TrimPrefix(strings.TrimSpace(liesZeile(t, p.anzeige)), "Startcode: ")
 
 	return auftragsprogramm{p, ablage, tausche(t, p.adresse, code), code}
@@ -187,7 +190,9 @@ func TestFullAuftrag(t *testing.T) {
 		t.Fatalf("Soll 202 und 200, Ist %+v und %+v", erste, zweite)
 	}
 
-	p.warteAufDateien(t, 0)
+	p.pruefeReferenz(t)
+	// Ein zweiter Abruf entspricht dem Neuladen der Seite.
+	p.pruefeReferenz(t)
 
 	stand := p.stand(t)
 	if stand.Reserviert != nil || stand.Naechste != 2 || stand.Letzter == nil || stand.Letzter.Start != 1 ||
@@ -221,6 +226,208 @@ func TestFullAuftrag(t *testing.T) {
 	}
 
 	p.warteAufDateien(t, 0)
+	p.beende(t)
+}
+
+// laufstatus ist die Antwort auf GET /api/jobs/{id}, soweit die Proben sie lesen.
+type laufstatus struct {
+	Phase    string
+	Ende     *string `json:"completion_status"`
+	Diagnose *struct {
+		Code, Message string
+	} `json:"diagnosis"`
+	Rate      int `json:"rate_hz"`
+	Frames    int
+	Erwartet  int `json:"expected_frames"`
+	Revision  int
+	Reicht    *int              `json:"result_fit_frames"`
+	Version   string            `json:"build_version"`
+	Versionen map[string]string `json:"module_versions"`
+}
+
+// messsatz ist ein Datensatz des Ergebnisses, soweit die Proben ihn lesen.
+type messsatz struct {
+	Modul  string `json:"module_id"`
+	Art    string `json:"kind"`
+	Kanal  *int   `json:"channel"`
+	Start  int    `json:"start_frame"`
+	Ende   int    `json:"end_frame"`
+	Letzte bool   `json:"final"`
+	Werte  map[string]struct {
+		Zahl   *float64 `json:"value"`
+		Status string
+		Grund  *string `json:"reason"`
+	} `json:"values"`
+	Abschluss *string `json:"completion_status"`
+}
+
+func (p auftragsprogramm) hole(t *testing.T, pfad string, antwort any) {
+	t.Helper()
+
+	sende(t, http.MethodGet, strings.TrimSuffix(p.adresse, "/")+pfad, "",
+		map[string]string{"Authorization": "Bearer " + p.token}, antwort)
+}
+
+// warteAufEnde liest Status und Ergebnis des letzten Laufs, sobald er beendet ist.
+func (p auftragsprogramm) warteAufEnde(t *testing.T) (laufstatus, []messsatz) {
+	t.Helper()
+
+	pfad := p.stand(t).Letzter.Pfad
+
+	for ende := time.Now().Add(8 * time.Second); time.Now().Before(ende); time.Sleep(5 * time.Millisecond) {
+		var status laufstatus
+
+		p.hole(t, pfad, &status)
+
+		if status.Phase != "finished" {
+			continue
+		}
+
+		if ist := p.dateien(t); ist != 0 {
+			t.Errorf("Dateien nach dem gemeldeten Ende: Ist %d", ist)
+		}
+
+		var saetze []messsatz
+
+		p.hole(t, pfad+"/result", &saetze)
+
+		if status.Ende == nil || status.Revision != len(saetze) {
+			t.Fatalf("Status %+v passt nicht zu %d Datensätzen", status, len(saetze))
+		}
+
+		if letzter := saetze[len(saetze)-1]; letzter.Art != "completion" || letzter.Abschluss == nil ||
+			*letzter.Abschluss != *status.Ende || letzter.Ende != status.Frames {
+			t.Errorf("Abschluss: Ist %+v bei Ende %q nach %d Frames", letzter, *status.Ende, status.Frames)
+		}
+
+		return status, saetze
+	}
+
+	t.Fatal("Lauf endet nicht")
+
+	return laufstatus{}, nil
+}
+
+// pruefeReferenz hält die Sollwerte aus SPEC-050 und die Angaben im Status.
+func (p auftragsprogramm) pruefeReferenz(t *testing.T) {
+	t.Helper()
+
+	status, saetze := p.warteAufEnde(t)
+
+	angaben, err := buildinfo.ReadFile(p.befehl.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if *status.Ende != "complete" || status.Diagnose != nil || status.Rate != 48_000 || status.Frames != 1025 ||
+		status.Erwartet != 1025 || status.Reicht != nil || status.Versionen["level"] == "" ||
+		status.Version == "" || status.Version != angaben.Main.Version {
+		t.Errorf("Status: Ist %+v, gebaut als %q", status, angaben.Main.Version)
+	}
+
+	if len(saetze) != 3 {
+		t.Fatalf("Soll 3 Datensätze, Ist %+v", saetze)
+	}
+
+	for i, soll := range []struct {
+		start, ende int
+		rms, spitze float64
+	}{{0, 1024, math.Sqrt(0.125), 0.5}, {1024, 1025, 0, 0}} {
+		ist := saetze[i]
+		if ist.Modul != "level" || ist.Art != "measurement" || ist.Kanal == nil || *ist.Kanal != 0 || !ist.Letzte ||
+			ist.Start != soll.start || ist.Ende != soll.ende || ist.Abschluss != nil {
+			t.Errorf("Messung %d: Ist %+v", i, ist)
+		}
+
+		for name, zahl := range map[string]float64{"rms": soll.rms, "peak": soll.spitze} {
+			if wert := ist.Werte[name]; wert.Zahl == nil || math.Abs(*wert.Zahl-zahl) > 1e-6 {
+				t.Errorf("Messung %d, %s: Soll %v, Ist %+v", i, name, zahl, wert)
+			}
+		}
+	}
+
+	if laut := saetze[0].Werte["rms_dbfs"]; laut.Zahl == nil || math.Abs(*laut.Zahl+9.030899869919436) > 1e-5 {
+		t.Errorf("Pegel: Ist %+v", laut)
+	}
+
+	if still := saetze[1].Werte["rms_dbfs"]; still.Zahl != nil || still.Status != "undefined" ||
+		still.Grund == nil || *still.Grund != "silence" {
+		t.Errorf("Stille: Ist %+v", still)
+	}
+}
+
+// stilleDatei ist die Referenzdatei mit so vielen Nullsamples.
+func stilleDatei(t *testing.T, frames int) io.Reader {
+	t.Helper()
+
+	kopf, err := os.ReadFile(filepath.Join("full", "testdata", "referenz.wav"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Der Kopf hat 44 Bytes und nennt zwei Längen.
+	kopf = kopf[:44]
+	binary.LittleEndian.PutUint32(kopf[4:], uint32(36+2*frames))
+	binary.LittleEndian.PutUint32(kopf[40:], uint32(2*frames))
+
+	return io.MultiReader(bytes.NewReader(kopf), io.LimitReader(nullen{}, int64(2*frames)))
+}
+
+// TestFullAblagegrenze misst jeden Frame einzeln, bis die Ablage nach SPEC-070 voll ist.
+func TestFullAblagegrenze(t *testing.T) {
+	t.Parallel()
+
+	const passend = 113_352
+
+	p := starteAuftragsprogramm(t)
+
+	profil := strings.Replace(pegelprofil, `{}`, `{"window_frames":1,"hop_frames":1}`, 1)
+	if status, text := p.reicheEin(t, 1, stilleDatei(t, 120_000), profil); status != http.StatusAccepted {
+		t.Fatalf("Soll 202, Ist %d: %s", status, text)
+	}
+
+	status, saetze := p.warteAufEnde(t)
+	if *status.Ende != "incomplete" || status.Diagnose == nil || status.Diagnose.Code != "SPEC-014 LIMIT_REACHED" ||
+		status.Reicht == nil || *status.Reicht != passend || status.Erwartet != 120_000 {
+		t.Errorf("Status: Ist %+v mit Diagnose %+v", status, status.Diagnose)
+	}
+
+	if len(saetze) != passend+1 {
+		t.Errorf("Soll %d Messungen und einen Abschluss, Ist %d Datensätze", passend, len(saetze))
+	}
+
+	p.beende(t)
+}
+
+// TestFullLesefehler kürzt die Datei, während das Programm sie misst.
+func TestFullLesefehler(t *testing.T) {
+	t.Parallel()
+
+	p := starteAuftragsprogramm(t)
+
+	if status, text := p.reicheEin(t, 1, stilleDatei(t, 100_000_000), pegelprofil); status != http.StatusAccepted {
+		t.Fatalf("Soll 202, Ist %d: %s", status, text)
+	}
+
+	pfade, err := filepath.Glob(filepath.Join(serverlaeufe(t, p.ablage)[0], "*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, pfad := range pfade {
+		if filepath.Base(pfad) != "besitzmarke" {
+			if err := os.Truncate(pfad, 1000); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	status, _ := p.warteAufEnde(t)
+	if *status.Ende != "failed" || status.Diagnose == nil || status.Diagnose.Code != "SPEC-012 INVALID_INPUT" ||
+		strings.Contains(status.Diagnose.Message, p.ablage) || status.Frames >= status.Erwartet {
+		t.Errorf("Status: Ist %+v mit Diagnose %+v", status, status.Diagnose)
+	}
+
 	p.beende(t)
 }
 
@@ -266,21 +473,9 @@ func TestFullEndeWaehrendUebertragung(t *testing.T) {
 func TestFullEndeWaehrendMessung(t *testing.T) {
 	t.Parallel()
 
-	const bytes16 = 200_000_000
-
-	kopf, err := os.ReadFile(filepath.Join("full", "testdata", "referenz.wav"))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// Die Referenzdatei hat einen Kopf von 44 Bytes. Ihre beiden Längen gelten hier für Nullsamples.
-	kopf = kopf[:44]
-	binary.LittleEndian.PutUint32(kopf[4:], 36+bytes16)
-	binary.LittleEndian.PutUint32(kopf[40:], bytes16)
-
 	p := starteAuftragsprogramm(t)
 
-	status, text := p.reicheEin(t, 1, io.MultiReader(bytes.NewReader(kopf), io.LimitReader(nullen{}, bytes16)), pegelprofil)
+	status, text := p.reicheEin(t, 1, stilleDatei(t, 100_000_000), pegelprofil)
 	if status != http.StatusAccepted {
 		t.Fatalf("Soll 202, Ist %d: %s", status, text)
 	}

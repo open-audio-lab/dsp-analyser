@@ -24,8 +24,8 @@ The repository contains the specification, the harness, an interactive prototype
 and the frame of the command line program `dsp-analyser` in the variants Core and Full.
 Core only shows its help so far. Full also starts the protected local web server. Its
 page can be unlocked with the start code and then lists the available analysis modules,
-so far the level measurement. The server's interface accepts a WAV file and measures it, but
-the result cannot be retrieved yet. A library does not exist yet.
+so far the level measurement. The server's interface accepts a WAV file, measures it and
+delivers the result. The page does not offer this yet. A library does not exist yet.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.

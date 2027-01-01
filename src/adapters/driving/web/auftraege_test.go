@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -56,6 +57,10 @@ type kern struct {
 	starts   []start
 	beendet  int
 	verstoss error
+	// plan gilt für jeden Start. Ohne stand ist jeder Lauf unbekannt, ohne saetze fehlt sein Ergebnis.
+	plan   auftrag.Plan
+	stand  *messung.Stand
+	saetze []ergebnis.Datensatz
 }
 
 func neuerKern() *kern {
@@ -78,7 +83,33 @@ func (k *kern) StarteQuelle(verweis string, wunsch auftrag.Auftrag) (string, auf
 
 	k.starts = append(k.starts, start{verweis, string(inhalt), wunsch})
 
-	return "lauf-" + strconv.Itoa(len(k.starts)), auftrag.Plan{}, k.fehler
+	return "lauf-" + strconv.Itoa(len(k.starts)), k.plan, k.fehler
+}
+
+// zeige setzt, was Beobachte und Ergebnis ab jetzt liefern.
+func (k *kern) zeige(stand messung.Stand, saetze ...ergebnis.Datensatz) {
+	k.schloss.Lock()
+	defer k.schloss.Unlock()
+
+	k.stand, k.saetze = &stand, append([]ergebnis.Datensatz{}, saetze...)
+}
+
+func (k *kern) Beobachte(string) (messung.Stand, bool) {
+	k.schloss.Lock()
+	defer k.schloss.Unlock()
+
+	if k.stand == nil {
+		return messung.Stand{}, false
+	}
+
+	return *k.stand, true
+}
+
+func (k *kern) Ergebnis(string) (ergebnis.Stand, bool) {
+	k.schloss.Lock()
+	defer k.schloss.Unlock()
+
+	return ergebnis.Stand{Anzahl: len(k.saetze), Datensaetze: slices.Values(k.saetze)}, k.saetze != nil
 }
 
 // Lies hält fest, wenn die Datei vor dem Ende des Laufs fehlt.
@@ -145,7 +176,8 @@ func starteAuftraege(t *testing.T, k *kern) auftragslauf {
 	})
 
 	l := starteZugang(t, web.Zugang{
-		Profile: angebot(nil), Lesebetrieb: k, Laufsteuerung: k, Ergebnisgrenze: ergebnisgrenze, Dateigrenze: dateigrenze,
+		Profile: angebot(nil), Lesebetrieb: k, Laufsteuerung: k, Laufbeobachtung: k, Ergebnisabruf: k,
+		Programmversion: "v1.2.3", Ergebnisgrenze: ergebnisgrenze, Dateigrenze: dateigrenze,
 	})
 
 	return auftragslauf{l, k, l.oeffne(t)}

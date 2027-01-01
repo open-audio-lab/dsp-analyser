@@ -41,6 +41,8 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		verweigere(w, "Sitzung fehlt oder ist abgelaufen")
 	case pfad == auftragspfad:
 		a.auftraege.bediene(w, r)
+	case strings.HasPrefix(pfad, auftragspfad+"/"):
+		a.auftraege.bedieneLauf(w, r, strings.TrimPrefix(pfad, auftragspfad+"/"))
 	case pfad == "/api/modules":
 		zeigeModule(w, r, a.profile, a.auftraege.grenzen)
 	default:

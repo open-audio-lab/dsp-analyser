@@ -1,0 +1,309 @@
+package web_test
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/auftrag"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
+	messung "github.com/open-audio-lab/dsp-analyser/src/hexagon/model/lauf"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
+)
+
+// hole liest eine Adresse der Sitzung.
+func (l auftragslauf) hole(t *testing.T, pfad string) (int, string) {
+	t.Helper()
+
+	antwort, text := l.sende(t, anfrage{"GET", pfad, "", map[string][]string{"Authorization": {"Bearer " + l.token}}, ""})
+
+	if ist := antwort.Header.Get("Content-Type"); ist != "application/json" {
+		t.Errorf("%s: Content-Type: Ist %q", pfad, ist)
+	}
+
+	return antwort.StatusCode, text
+}
+
+func (l auftragslauf) verlange(t *testing.T, pfad string, status int, soll string) {
+	t.Helper()
+
+	if ist, text := l.hole(t, pfad); ist != status || text != soll {
+		t.Errorf("%s: Soll %d mit\n%s, Ist %d mit\n%s", pfad, status, soll, ist, text)
+	}
+}
+
+// beginneLauf nimmt einen Auftrag ohne Messung an.
+func (l auftragslauf) beginneLauf(t *testing.T, nummer int) {
+	t.Helper()
+
+	if status, text := l.reicheEin(t, nummer, teil{"file", "x"}, teil{"profile", leeresProfil}); status != http.StatusAccepted {
+		t.Fatalf("Soll 202, Ist %d: %s", status, text)
+	}
+}
+
+// beendeLauf wartet, bis der Platz frei ist.
+func (l auftragslauf) beendeLauf(t *testing.T, pfad string) {
+	t.Helper()
+
+	l.kern.fertig <- struct{}{}
+
+	for ende := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		if _, text := l.hole(t, pfad); strings.Contains(text, `"phase":"finished"`) {
+			return
+		}
+
+		if time.Now().After(ende) {
+			t.Fatal("Lauf endet nicht")
+		}
+	}
+}
+
+func langerPlan() auftrag.Plan {
+	return auftrag.Plan{
+		Quelle:  auftrag.Quellprofil{Eingang: modul.Eingang{Rate: 48_000, Kanaele: 2}, Laenge: 100_000},
+		Module:  []auftrag.Modulplan{{Kennung: "level", Version: "1.0"}, {Kennung: "b", Version: "2.1"}},
+		Hinweis: &auftrag.Platzhinweis{Reicht: 90_000},
+	}
+}
+
+const (
+	laeuft      = `{"code":null,"part":null,"module":null,"field":null,"message":"Auftrag läuft"}`
+	unbekannt   = `{"code":null,"part":null,"module":null,"field":null,"message":"Auftrag ist unbekannt oder ersetzt"}`
+	lauf1       = "/api/jobs/lauf-1"
+	versionen   = `"build_version":"v1.2.3","module_versions":{"b":"2.1","level":"1.0"},"seeds":{}}`
+	ohneAngaben = `"rate_hz":0,"frames":0,"expected_frames":0,"revision":0,"result_fit_frames":null,` +
+		`"build_version":"v1.2.3","module_versions":{},"seeds":{}}`
+)
+
+// TestStatus folgt einem Lauf durch alle Phasen bis zum Ersetzen (LH-FA-156, SPEC-067).
+func TestStatus(t *testing.T) {
+	k := neuerKern()
+	k.plan = langerPlan()
+	l := starteAuftraege(t, k)
+
+	status := func(nummer int, phase, ende string, frames, revision int) string {
+		return fmt.Sprintf(`{"id":"lauf-1","sequence":%d,"phase":"%s","completion_status":%s,"diagnosis":null,`+
+			`"rate_hz":48000,"frames":%d,"expected_frames":100000,"revision":%d,"result_fit_frames":90000,`,
+			nummer, phase, ende, frames, revision) + versionen
+	}
+
+	l.verlange(t, lauf1, http.StatusNotFound, unbekannt)
+	l.beginneLauf(t, 1)
+
+	k.zeige(messung.Stand{Phase: messung.Analyse})
+	l.verlange(t, lauf1, http.StatusOK, status(1, "analysis", "null", 0, 0))
+	l.verlange(t, lauf1, http.StatusOK, status(1, "analysis", "null", 0, 0))
+	l.verlange(t, lauf1+"/result", http.StatusConflict, laeuft)
+
+	satz := ergebnis.Datensatz{Auftrag: "lauf-1"}
+
+	k.zeige(messung.Stand{Phase: messung.Analyse, Position: 4096}, satz)
+	l.verlange(t, lauf1, http.StatusOK, status(2, "analysis", "null", 4096, 1))
+
+	k.zeige(messung.Stand{Phase: messung.Abbruch, Position: 4096}, satz)
+	l.verlange(t, lauf1, http.StatusOK, status(3, "cancelling", "null", 4096, 1))
+
+	// Der Kern ist fertig, die Datei belegt den Platz noch.
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Abgebrochen, Position: 4096}, satz)
+	l.verlange(t, lauf1, http.StatusOK, status(3, "cancelling", "null", 4096, 1))
+
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Vollstaendig, Position: 100_000}, satz, satz)
+	l.verlange(t, lauf1, http.StatusOK, status(4, "completing", "null", 100_000, 2))
+	l.verlange(t, lauf1+"/result", http.StatusConflict, laeuft)
+
+	l.beendeLauf(t, lauf1)
+	l.verlange(t, lauf1, http.StatusOK, status(5, "finished", `"complete"`, 100_000, 2))
+
+	// Nach dem gemeldeten Ende ist der Platz frei.
+	l.beginneLauf(t, 2)
+	l.verlange(t, lauf1, http.StatusNotFound, unbekannt)
+	l.verlange(t, lauf1+"/result", http.StatusNotFound, unbekannt)
+
+	// Die Statusnummer beginnt je Auftrag bei eins.
+	if _, text := l.hole(t, "/api/jobs/lauf-2"); !strings.HasPrefix(text, `{"id":"lauf-2","sequence":1,`) {
+		t.Errorf("zweiter Auftrag: Ist %s", text)
+	}
+
+	k.fertig <- struct{}{}
+}
+
+// TestUnbekannteLaenge hält JSON-null für Länge und Hinweis.
+func TestUnbekannteLaenge(t *testing.T) {
+	k := neuerKern()
+	k.plan.Quelle.Laenge = auftrag.UnbekannteLaenge
+	l := starteAuftraege(t, k)
+	l.beginneLauf(t, 1)
+	k.zeige(messung.Stand{Phase: messung.Analyse})
+
+	if _, text := l.hole(t, lauf1); !strings.Contains(text, `"expected_frames":null,"revision":0,"result_fit_frames":null,`) {
+		t.Errorf("Ist %s", text)
+	}
+}
+
+// TestDiagnose prüft Code und Modul jeder Ursache, aus der ein Lauf vorzeitig endet.
+func TestDiagnose(t *testing.T) {
+	for name, fall := range map[string]struct {
+		fehler error
+		ende   ergebnis.Abschluss
+		soll   string
+	}{
+		"Ablage voll": {ergebnis.Grenzfehler{Bedarf: 592, Frei: 10, Grenze: 5000}, ergebnis.Unvollstaendig,
+			`{"code":"SPEC-014 LIMIT_REACHED","module":null,"message":"Ergebnisablage voll: 592 Bytes nötig, 10 von 5000 frei"}`},
+		"Decoder": {messung.Lesefehler{Position: 7, Ursache: audio.Eingabefehler{Kanal: audio.OhneKanal, Grund: "defekt"}},
+			ergebnis.Fehlerhaft, `{"code":"SPEC-012 INVALID_INPUT","module":null,"message":"Quelle ab Frame 7: defekt"}`},
+		"Modul": {messung.Modulfehler{Modul: "level", Ursache: errors.New("defekt")}, ergebnis.Fehlerhaft,
+			`{"code":"SPEC-122 MODULE_FAILED","module":"level","message":"Modul level: defekt"}`},
+		"ohne Code": {errors.New("defekt"), ergebnis.Fehlerhaft, `{"code":null,"module":null,"message":"defekt"}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			k := neuerKern()
+			l := starteAuftraege(t, k)
+			l.beginneLauf(t, 1)
+			k.zeige(messung.Stand{Phase: messung.Beendet, Ende: fall.ende, Diagnose: fall.fehler})
+			l.beendeLauf(t, lauf1)
+
+			_, text := l.hole(t, lauf1)
+			if soll := fmt.Sprintf(`"completion_status":%q,"diagnosis":%s,`, fall.ende, fall.soll) + ohneAngaben; !strings.HasSuffix(text, soll) {
+				t.Errorf("Soll %s\nIst %s", soll, text)
+			}
+
+			// Ohne bestätigte Daten ist das Ergebnis eine leere Liste.
+			l.verlange(t, lauf1+"/result", http.StatusOK, "[]")
+		})
+	}
+}
+
+// TestErgebnisform hält jedes Feld aus Schema 1.0 (SPEC-003).
+func TestErgebnisform(t *testing.T) {
+	k := neuerKern()
+	l := starteAuftraege(t, k)
+	l.beginneLauf(t, 1)
+
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Abgebrochen},
+		ergebnis.Datensatz{
+			Auftrag: "lauf-1", Modul: "level", Ereignis: "0:1", Art: modul.ArtMessung, Abschnitt: "0", Start: 1024, Ende: 2048,
+			Rate: 48_000, Kanal: 1, Ausfuehrung: ergebnis.Ausgefuehrt, Werte: []modul.Messwert{
+				modul.Gueltig("rms", "FS", 0), modul.Undefiniert("rms_level", "dBFS", "silence"), modul.Gueltig("n", "", 1e-7),
+			},
+		},
+		ergebnis.Datensatz{
+			Auftrag: "lauf-1", Modul: "analysis", Ereignis: "end", Revision: 2, Art: ergebnis.ArtAbschluss, Abschnitt: "0",
+			Ende: 2048, Rate: 48_000, Kanal: modul.OhneKanal, Ausfuehrung: ergebnis.TechnischerFehler, Endgueltig: true,
+			Abschluss: ergebnis.Abgebrochen,
+		},
+	)
+	l.beendeLauf(t, lauf1)
+
+	l.verlange(t, lauf1+"/result", http.StatusOK,
+		`[{"schema_version":"1.0","analysis_id":"lauf-1","module_id":"level","event_id":"0:1","revision":0,`+
+			`"kind":"measurement","section_id":"0","channel":1,"start_frame":1024,"end_frame":2048,"rate_hz":48000,`+
+			`"execution":"executed","detection":null,"confidence":null,"final":false,"model":null,"values":{`+
+			`"n":{"value":1e-7,"unit":null,"status":"valid","reason":null},`+
+			`"rms":{"value":0,"unit":"FS","status":"valid","reason":null},`+
+			`"rms_level":{"value":null,"unit":"dBFS","status":"undefined","reason":"silence"}},"completion_status":null},`+
+			`{"schema_version":"1.0","analysis_id":"lauf-1","module_id":"analysis","event_id":"end","revision":2,`+
+			`"kind":"completion","section_id":"0","channel":null,"start_frame":0,"end_frame":2048,"rate_hz":48000,`+
+			`"execution":"technical_error","detection":null,"confidence":null,"final":true,"model":null,"values":{},`+
+			`"completion_status":"cancelled"}]`)
+}
+
+// TestLaufadressen prüft Adressen und Methoden neben den beiden gültigen Abrufen.
+func TestLaufadressen(t *testing.T) {
+	k := neuerKern()
+	l := starteAuftraege(t, k)
+	l.beginneLauf(t, 1)
+
+	// Der Kern kennt den Lauf, sein Ergebnis ist beim Ersetzen schon entfernt.
+	stand := messung.Stand{Phase: messung.Analyse}
+	k.schloss.Lock()
+	k.stand = &stand
+	k.schloss.Unlock()
+	l.verlange(t, lauf1, http.StatusNotFound, unbekannt)
+
+	k.zeige(stand)
+
+	token := []string{"Bearer " + l.token}
+
+	for name, fall := range map[string]struct {
+		anfrage
+		status int
+	}{
+		"Status HEAD":         {anfrage{"HEAD", lauf1, "", map[string][]string{"Authorization": token}, ""}, 200},
+		"Ergebnis HEAD":       {anfrage{"HEAD", lauf1 + "/result", "", map[string][]string{"Authorization": token}, ""}, 409},
+		"Status ohne Token":   {anfrage{"GET", lauf1, "", nil, ""}, 401},
+		"Ergebnis ohne Token": {anfrage{"GET", lauf1 + "/result", "", nil, ""}, 401},
+		"fremder Origin": {anfrage{"GET", lauf1 + "/result", "",
+			map[string][]string{"Authorization": token, "Origin": {"http://example.org"}}, ""}, 403},
+		"Status schreiben":   {anfrage{"POST", lauf1, "", map[string][]string{"Authorization": token, "Origin": l.herkunft()}, ""}, 405},
+		"Ergebnis schreiben": {anfrage{"DELETE", lauf1 + "/result", "", map[string][]string{"Authorization": token, "Origin": l.herkunft()}, ""}, 405},
+		"ohne Kennung":       {anfrage{"GET", "/api/jobs/", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"nur Ergebnis":       {anfrage{"GET", "/api/jobs//result", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"andere Kennung":     {anfrage{"GET", "/api/jobs/lauf-2", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"Schrägstrich":       {anfrage{"GET", lauf1 + "/", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"doppeltes Ergebnis": {anfrage{"GET", lauf1 + "/result/result", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"Ereignisse":         {anfrage{"GET", lauf1 + "/events", "", map[string][]string{"Authorization": token}, ""}, 404},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if antwort, text := l.sende(t, fall.anfrage); antwort.StatusCode != fall.status {
+				t.Errorf("Soll %d, Ist %d: %s", fall.status, antwort.StatusCode, text)
+			}
+		})
+	}
+}
+
+// TestLangsamerAbruf liest ein großes Ergebnis erst, nachdem die Lesefrist des Servers vorbei ist.
+func TestLangsamerAbruf(t *testing.T) {
+	t.Parallel()
+
+	const anzahl = 60_000
+
+	k := neuerKern()
+	l := starteAuftraege(t, k)
+	l.beginneLauf(t, 1)
+
+	saetze := make([]ergebnis.Datensatz, anzahl)
+	for i := range saetze {
+		saetze[i] = ergebnis.Datensatz{Auftrag: "lauf-1", Modul: "level", Start: int64(i), Art: modul.ArtMessung}
+	}
+
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Vollstaendig}, saetze...)
+	l.beendeLauf(t, lauf1)
+
+	r, err := http.NewRequestWithContext(t.Context(), http.MethodGet, "http://"+l.host+lauf1+"/result", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	r.Header.Set("Authorization", "Bearer "+l.token)
+
+	transport := &http.Transport{}
+	defer transport.CloseIdleConnections()
+
+	antwort, err := transport.RoundTrip(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = antwort.Body.Close() }()
+
+	time.Sleep(6 * time.Second)
+
+	var gelesen []struct {
+		Start int `json:"start_frame"`
+	}
+
+	text, err := io.ReadAll(antwort.Body)
+	if err == nil {
+		err = json.Unmarshal(text, &gelesen)
+	}
+
+	if err != nil || len(gelesen) != anzahl || gelesen[anzahl-1].Start != anzahl-1 {
+		t.Errorf("Ist %d Datensätze in %d Bytes, %v", len(gelesen), len(text), err)
+	}
+}

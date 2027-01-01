@@ -86,13 +86,13 @@ func TestCoreProgramm(t *testing.T) {
 	}
 }
 
-func baue(t *testing.T, start, arch string) string {
+func baue(t *testing.T, start, arch string, umgebung ...string) string {
 	t.Helper()
 
 	programm := filepath.Join(t.TempDir(), "dsp-analyser")
 	bau := exec.CommandContext(t.Context(), "go", "build", "-o", programm, start)
 	bau.Dir = "../.."
-	bau.Env = goUmgebung("CGO_ENABLED=0", "GOOS=linux", "GOARCH="+arch)
+	bau.Env = append(goUmgebung("CGO_ENABLED=0", "GOOS=linux", "GOARCH="+arch), umgebung...)
 
 	if text, err := bau.CombinedOutput(); err != nil {
 		t.Fatalf("Bau für %s gescheitert: %v\n%s", arch, err, text)

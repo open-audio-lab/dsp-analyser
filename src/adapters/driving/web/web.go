@@ -31,9 +31,13 @@ const (
 type Zugang struct {
 	// Profile liefert die Module, die der Zugang anbietet.
 	Profile driving.Profilabfrage
-	// Lesebetrieb und Laufsteuerung führen dieselben Läufe.
-	Lesebetrieb   driving.Lesebetrieb
-	Laufsteuerung driving.Laufsteuerung
+	// Die vier folgenden Ports führen dieselben Läufe.
+	Lesebetrieb     driving.Lesebetrieb
+	Laufsteuerung   driving.Laufsteuerung
+	Laufbeobachtung driving.Laufbeobachtung
+	Ergebnisabruf   driving.Ergebnisabruf
+	// Programmversion steht im Status jedes Auftrags.
+	Programmversion string
 	// Ergebnisgrenze ist die Grenze der Ergebnisablage in Bytes. Jeder Auftrag plant mit ihr, die Ablage
 	// setzt sie durch.
 	Ergebnisgrenze int64
@@ -89,7 +93,8 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 	}
 
 	platz := &auftraege{
-		betrieb: z.Lesebetrieb, steuerung: z.Laufsteuerung, dateien: dateien, meldungen: meldungen, naechste: 1,
+		betrieb: z.Lesebetrieb, steuerung: z.Laufsteuerung, beobachtung: z.Laufbeobachtung, abruf: z.Ergebnisabruf,
+		version: z.Programmversion, dateien: dateien, meldungen: meldungen, naechste: 1,
 		grenzen: grenzangabe{InputFileBytes: z.Dateigrenze, ResultStoreBytes: z.Ergebnisgrenze},
 	}
 
