@@ -32,8 +32,8 @@ func NeueAblage(grenze int64) *Ablage {
 
 // Eroeffne legt einen leeren Stand an und hält den Platz für seinen Abschluss frei. Passt schon der
 // nicht, ist die Ablehnung ein Grenzfehler. Ein vorhandener Stand bleibt unverändert, der Aufruf
-// liefert dann einen Ausgabefehler.
-func (a *Ablage) Eroeffne(auftrag string) error {
+// liefert dann einen Ausgabefehler. Ein ersetzter Stand weicht erst, wenn der neue angenommen ist.
+func (a *Ablage) Eroeffne(auftrag, ersetzt string) error {
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
 
@@ -41,9 +41,19 @@ func (a *Ablage) Eroeffne(auftrag string) error {
 		return ergebnis.Ausgabefehler{Grund: "Ergebnisstand besteht schon: " + auftrag}
 	}
 
-	if err := a.pruefe(ergebnis.Abschlussreserve); err != nil {
-		return err
+	alt := &stand{}
+
+	if ersetzt != "" {
+		if alt = a.staende[ersetzt]; alt == nil {
+			return ergebnis.Ausgabefehler{Grund: "kein Ergebnisstand zu Auftrag " + ersetzt}
+		}
 	}
+
+	if frei := a.grenze - a.belegt + alt.belegt; frei < ergebnis.Abschlussreserve {
+		return ergebnis.Grenzfehler{Bedarf: ergebnis.Abschlussreserve, Frei: frei, Grenze: a.grenze}
+	}
+
+	a.verwirf(ersetzt)
 
 	a.staende[auftrag] = &stand{}
 	a.belege(a.staende[auftrag], ergebnis.Abschlussreserve)
@@ -57,6 +67,10 @@ func (a *Ablage) Entferne(auftrag string) {
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
 
+	a.verwirf(auftrag)
+}
+
+func (a *Ablage) verwirf(auftrag string) {
 	if s, vorhanden := a.staende[auftrag]; vorhanden {
 		a.belegt -= s.belegt
 		delete(a.staende, auftrag)

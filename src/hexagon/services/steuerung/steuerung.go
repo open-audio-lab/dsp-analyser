@@ -25,8 +25,8 @@ var (
 // Steuerung hält die Läufe. Alle Aufrufe dürfen gleichzeitig kommen. Aufrufe zum selben Lauf arbeiten
 // nacheinander, Beobachte wartet auf keinen davon.
 //
-// GRENZE: Ein beendeter Lauf bleibt mit seinem letzten Stand im Speicher, ohne seine Modulinstanzen. Die Zahl
-// gleichzeitiger Läufe begrenzt der Aufrufer.
+// GRENZE: Ein beendeter Lauf bleibt mit seinem letzten Stand im Speicher, ohne seine Modulinstanzen, bis ein
+// neuer ihn ersetzt. Die Zahl gleichzeitiger Läufe begrenzt der Aufrufer.
 type Steuerung struct {
 	ergebnisse *ergebnisse.Dienst
 	kennung    func() string
@@ -77,7 +77,12 @@ func (s *Steuerung) beginne(plan auftrag.Plan, ort audio.Ort, quelle driven.Audi
 		return "", errors.New("leere Auftragskennung")
 	}
 
-	if a.strom, err = s.ergebnisse.Beginne(kennung, ort); err != nil {
+	if err := s.pruefeErsetzen(plan.Ersetzt); err != nil {
+		return "", err
+	}
+
+	// Ersetzen zwei Starts denselben Lauf, lehnt das Ziel den zweiten ab.
+	if a.strom, err = s.ergebnisse.Beginne(kennung, plan.Ersetzt, ort); err != nil {
 		return "", fmt.Errorf("kein Ergebnisstand zum Auftrag: %w", err)
 	}
 
@@ -86,9 +91,29 @@ func (s *Steuerung) beginne(plan auftrag.Plan, ort audio.Ort, quelle driven.Audi
 	s.sperre.Lock()
 	defer s.sperre.Unlock()
 
+	delete(s.laeufe, plan.Ersetzt)
 	s.laeufe[kennung] = a
 
 	return kennung, nil
+}
+
+// pruefeErsetzen verlangt einen beendeten Lauf. Sein Ende ist endgültig, das Ergebnis der Prüfung gilt damit
+// auch danach. Ohne Kennung ersetzt der Plan nichts.
+func (s *Steuerung) pruefeErsetzen(kennung string) error {
+	if kennung == "" {
+		return nil
+	}
+
+	a, err := s.suche(kennung)
+	if err != nil {
+		return err
+	}
+
+	if a.sicht.Load().Phase != lauf.Beendet {
+		return lauf.Aktiv{Kennung: kennung}
+	}
+
+	return nil
 }
 
 // Uebergib verarbeitet Frames eines Blocks.

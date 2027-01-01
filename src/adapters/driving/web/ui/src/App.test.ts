@@ -99,6 +99,19 @@ test('tauscht den Code gegen das Token und lädt Auftragsstand und Module', asyn
   await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Einrichten'));
 });
 
+test.each([
+  ['ein Lauf', { id: 'a', start: 1, status_url: '/api/jobs/a' }, 'Verfügbare Module'],
+  ['nur eine Kennung', 'a', 'unerwartet geantwortet'],
+  ['ein Lauf ohne Adresse', { id: 'a', start: 1 }, 'unerwartet geantwortet'],
+  ['ein Lauf ohne Startnummer', { id: 'a', status_url: '/api/jobs/a' }, 'unerwartet geantwortet'],
+  ['ein Lauf ohne Kennung', { start: 1, status_url: '/api/jobs/a' }, 'unerwartet geantwortet'],
+])('prüft die Form des letzten Laufs: %s', async (_, letzter, soll) => {
+  sessionStorage.setItem(schluessel, 'T1');
+  fetchProbe.mockResolvedValueOnce(json({ reserved_start: null, last_job: letzter, next_start: 2 }));
+  zeige();
+  await finde(soll);
+});
+
 test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand));

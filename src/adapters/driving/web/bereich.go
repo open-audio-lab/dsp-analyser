@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
@@ -161,6 +162,9 @@ func (b *bereich) neueDatei() (*os.File, string, error) {
 
 	return datei, kennung, err
 }
+
+// pfad ist der Ort einer empfangenen Datei. Er geht nur an den Leser im eigenen Programm.
+func (b *bereich) pfad(kennung string) string { return filepath.Join(b.ablage.Name(), b.name, kennung) }
 
 // raeumeAuf entfernt die Verzeichnisse beendeter Läufe. Was nicht alle Merkmale aus SPEC-024 trägt,
 // bleibt unberührt.

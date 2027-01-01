@@ -47,6 +47,8 @@ type Auftrag struct {
 	//
 	// GRENZE: Die Planung rechnet bis 2^60 Bytes ohne Überlauf.
 	Ergebnisplatz int64
+	// Ersetzt ist die Kennung eines beendeten Laufs, an dessen Stelle dieser Auftrag tritt, oder leer.
+	Ersetzt string
 }
 
 // Plan ist ein angenommener Auftrag. Er gehört dem Aufrufer.
@@ -56,6 +58,8 @@ type Plan struct {
 	Module []Modulplan
 	// Hinweis fehlt, wenn die Ergebnisse ganz in den Platz passen, und bei unbekannter Länge.
 	Hinweis *Platzhinweis
+	// Ersetzt übernimmt die Angabe des Auftrags. Ob der Lauf beendet ist, prüft erst der Start.
+	Ersetzt string
 }
 
 // Modulplan ist ein Modul mit Version und geprüften Werten. Die wirksamen Werte nennt Plan.Angaben.

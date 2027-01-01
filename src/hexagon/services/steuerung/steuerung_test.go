@@ -613,6 +613,61 @@ func TestZweiLaeufe(t *testing.T) {
 	p.enthaelt("level 0:0 [0,10)*", "analysis end [0,10)cancelled", erstes, zweites, "analysis end [0,1025)complete")
 }
 
+// TestErsetzen hält, dass nur ein beendeter Lauf weicht und jede Ablehnung ihn bestehen lässt.
+func TestErsetzen(t *testing.T) {
+	p := startePegel(t, &ziel{})
+	neu := plan(pegelmodul(t, "level", 1024))
+	neu.Ersetzt = p.kennung
+
+	lehneAb := func(was string, soll error) {
+		t.Helper()
+
+		if kennung, err := p.Starte(neu, ort(0)); kennung != "" || !hatArt(err, soll) {
+			t.Errorf("%s: Soll %T, Ist %q und %v", was, soll, kennung, err)
+		}
+
+		if _, besteht := p.Beobachte(p.kennung); !besteht {
+			t.Errorf("%s: alter Lauf fehlt", was)
+		}
+	}
+
+	lehneAb("aktiver Lauf", lauf.Aktiv{})
+
+	// Auch ein Lauf mit ausstehendem Abschluss ist nicht beendet.
+	p.ziel.antwort = func(int, ergebnis.Datensatz) error { return ergebnis.Rueckstau{} }
+	p.ruft(p.Schliesse, blockiert(lauf.Abschluss, 0), nil)
+	lehneAb("ausstehender Abschluss", lauf.Aktiv{})
+
+	p.ziel.antwort = nil
+	p.ruft(p.Schliesse, beendet(0, ergebnis.Vollstaendig, nil), nil)
+
+	p.ziel.eroeffne = ergebnis.Grenzfehler{}
+	lehneAb("kein Platz", ergebnis.Grenzfehler{})
+
+	p.ziel.eroeffne, p.ziel.angelegt = nil, nil
+
+	kennung, err := p.Starte(neu, ort(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, besteht := p.Beobachte(p.kennung); besteht {
+		t.Error("ersetzter Lauf besteht")
+	}
+
+	if stand, besteht := p.Beobachte(kennung); !besteht || stand != aktiv(0) {
+		t.Errorf("neuer Lauf: %v, %+v", besteht, stand)
+	}
+
+	if soll := [][2]string{{kennung, p.kennung}}; !reflect.DeepEqual(soll, p.ziel.angelegt) {
+		t.Errorf("angelegt: Soll %q, Ist %q", soll, p.ziel.angelegt)
+	}
+
+	if _, err := p.Starte(neu, ort(0)); !hatArt(err, lauf.Unbekannt{}) {
+		t.Errorf("erneut ersetzt: Ist %v", err)
+	}
+}
+
 // TestGleichzeitigesEnde lässt Abschluss, Abbruch und Übergabe um denselben Lauf laufen. Es gewinnt genau ein
 // Ende, und alle sehen dasselbe.
 func TestGleichzeitigesEnde(t *testing.T) {

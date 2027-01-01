@@ -15,7 +15,7 @@ type annahme struct {
 	zugang      *sitzung
 	oberflaeche seite
 	profile     driving.Profilabfrage
-	grenzen     grenzangabe
+	auftraege   *auftraege
 }
 
 func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -39,10 +39,10 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.oberflaeche.liefere(w, r)
 	case !a.zugang.gueltig(token(r)):
 		verweigere(w, "Sitzung fehlt oder ist abgelaufen")
-	case pfad == "/api/jobs":
-		zeigeAuftraege(w, r)
+	case pfad == auftragspfad:
+		a.auftraege.bediene(w, r)
 	case pfad == "/api/modules":
-		zeigeModule(w, r, a.profile, a.grenzen)
+		zeigeModule(w, r, a.profile, a.auftraege.grenzen)
 	default:
 		http.Error(w, "nicht vorhanden", http.StatusNotFound)
 	}
@@ -109,21 +109,6 @@ func (a *annahme) oeffneSitzung(w http.ResponseWriter, r *http.Request) {
 	antworte(w, struct {
 		Token string `json:"token"`
 	}{wert})
-}
-
-// zeigeAuftraege liefert den leeren Stand: Der Zugang nimmt keine Aufträge an.
-func zeigeAuftraege(w http.ResponseWriter, r *http.Request) {
-	if !lesend(r) {
-		falscheMethode(w, "GET, HEAD")
-
-		return
-	}
-
-	antworte(w, struct {
-		ReservedStart *int    `json:"reserved_start"`
-		LastJob       *string `json:"last_job"`
-		NextStart     int     `json:"next_start"`
-	}{NextStart: 1})
 }
 
 func antworte(w http.ResponseWriter, inhalt any) {

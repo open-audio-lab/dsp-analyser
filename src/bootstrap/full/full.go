@@ -4,6 +4,7 @@ package full
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
 	"os"
 	"os/signal"
@@ -16,7 +17,9 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
 	"github.com/open-audio-lab/dsp-analyser/src/bootstrap/core"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/analyse/pegel"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/ergebnisse"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/planung"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/services/steuerung"
 )
 
 // Ausfuehren startet die Kommandozeile von Full mit Standardausgabe und Standardfehler und
@@ -46,8 +49,13 @@ func betreibeWeb(bereit func(adresse, startcode string) error) error {
 	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer freigeben()
 
+	ergebnisablage := speicher.NeueAblage(speicher.Sitzungsgrenze)
+	laeufe := steuerung.NeueSteuerung(
+		ergebnisse.NeuerDienst(ergebnisablage, ergebnisablage, ergebnisablage), rand.Text)
+
 	zugang := web.Zugang{
-		Profile: angebot, Ergebnisgrenze: speicher.Sitzungsgrenze, Dateigrenze: medien.GroessteDatei,
+		Profile: angebot, Lesebetrieb: steuerung.NeuerLesebetrieb(laeufe, angebot, medien.Dateien{}),
+		Laufsteuerung: laeufe, Ergebnisgrenze: speicher.Sitzungsgrenze, Dateigrenze: medien.GroessteDatei,
 		Auftragsbereich: filepath.Join(ablage, "dsp-analyser"), Meldungen: os.Stderr,
 	}
 

@@ -68,6 +68,7 @@ func ErgebniszielBefunde(probe Ergebnisprobe) []string {
 	p := &pruefer{probe: probe}
 
 	p.fall("Anlage", p.anlage)
+	p.fall("Ersetzen", p.ersetzen)
 	p.fall("Bestätigung", p.bestaetigung)
 	p.fall("Abschluss", p.abschluss)
 	p.fall("Rückstau", p.rueckstau)
@@ -80,6 +81,7 @@ func ErgebniszielBefunde(probe Ergebnisprobe) []string {
 const (
 	auftragA = "a"
 	auftragB = "b"
+	auftragC = "c"
 )
 
 // messung liefert einen Datensatz, der sich in jedem Feld nach Auftrag oder Nummer richtet, soweit
@@ -162,7 +164,7 @@ func (p *pruefer) anlage() {
 	}
 
 	lehneAnlageAb := func(was string) {
-		if err := l.Anlage.Eroeffne(auftragA); !errors.As(err, new(ergebnis.Ausgabefehler)) {
+		if err := l.Anlage.Eroeffne(auftragA, ""); !errors.As(err, new(ergebnis.Ausgabefehler)) {
 			p.melde("%s Stand: Soll Ausgabefehler, Ist %v", was, err)
 		}
 
@@ -173,7 +175,7 @@ func (p *pruefer) anlage() {
 	l.uebernimm(messung(auftragA, 1, 0))
 	lehneAnlageAb("gefüllter")
 
-	if err := l.Anlage.Eroeffne(auftragB); err != nil {
+	if err := l.Anlage.Eroeffne(auftragB, ""); err != nil {
 		p.melde("neuer Auftrag abgelehnt: %v", err)
 
 		return
@@ -185,6 +187,53 @@ func (p *pruefer) anlage() {
 
 	l.uebernimm(abschluss(auftragA, ergebnis.Vollstaendig))
 	lehneAnlageAb("abgeschlossener")
+}
+
+// ersetzen verlangt, dass der neue Stand an die Stelle des genannten tritt und ein dritter unberührt bleibt.
+// Nach einer Ablehnung bestehen alle Stände weiter.
+func (p *pruefer) ersetzen() {
+	l := p.beginne(auftragA, auftragB)
+	if p.probe.OhneAnlage || l.Anlage == nil {
+		return
+	}
+
+	l.uebernimm(messung(auftragA, 1, 0))
+	l.uebernimm(abschluss(auftragA, ergebnis.Vollstaendig))
+	l.uebernimm(messung(auftragB, 1, 0))
+
+	for was, paar := range map[string][2]string{
+		"unbekannter Auftrag": {auftragC, "unbekannt"}, "vorhandener Stand als neuer": {auftragB, auftragA},
+	} {
+		if err := l.Anlage.Eroeffne(paar[0], paar[1]); !errors.As(err, new(ergebnis.Ausgabefehler)) {
+			p.melde("%s: Soll Ausgabefehler, Ist %v", was, err)
+		}
+
+		l.stimmt(was)
+	}
+
+	if _, vorhanden := l.Leser.Stand(auftragC); vorhanden {
+		p.melde("Stand trotz Ablehnung")
+	}
+
+	alt, _ := l.Leser.Stand(auftragA)
+
+	if err := l.Anlage.Eroeffne(auftragC, auftragA); err != nil {
+		p.melde("abgelehnt: %v", err)
+
+		return
+	}
+
+	l.gleich("frühere Sicht auf den ersetzten Stand", l.soll[auftragA], alt)
+	delete(l.soll, auftragA)
+
+	if _, vorhanden := l.Leser.Stand(auftragA); vorhanden {
+		p.melde("ersetzter Stand besteht")
+	}
+
+	l.soll[auftragC] = nil
+	lehneAb[ergebnis.Ausgabefehler](l, "Datensatz zum ersetzten Auftrag", messung(auftragA, 2, 0))
+	l.uebernimm(messung(auftragC, 1, 0))
+	l.uebernimm(messung(auftragB, 2, 0))
 }
 
 // bestaetigung mischt zwei Aufträge, mehrere Revisionen und Datensätze ohne Werte und ohne Kanal. Nach

@@ -23,8 +23,8 @@ Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und den Rah
 Kommandozeilenprogramms `dsp-analyser` in den Varianten Core und Full. Core zeigt bisher
 nur seine Hilfe. Full startet auch den geschützten lokalen Webserver. Seine Seite
 lässt sich mit dem Startcode entsperren und nennt dann die verfügbaren Analysemodule,
-bisher die Pegelmessung. Eine Datei auswerten kann noch kein Programm, eine Bibliothek
-liegt nicht vor.
+bisher die Pegelmessung. Die Schnittstelle des Servers nimmt eine WAV-Datei an und misst sie,
+das Ergebnis lässt sich noch nicht abrufen. Eine Bibliothek liegt nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.

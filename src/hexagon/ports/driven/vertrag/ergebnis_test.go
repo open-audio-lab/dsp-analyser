@@ -45,8 +45,16 @@ func aufbau(fehler string) func(auftraege ...string) vertrag.Ergebnisaufbau {
 	}
 }
 
-func (a *attrappe) Eroeffne(auftrag string) error {
+func (a *attrappe) Eroeffne(auftrag, ersetzt string) error {
+	if ersetzt != "" && !slices.Contains(a.auftraege, auftrag) {
+		return a.ersetze(auftrag, ersetzt)
+	}
+
 	if slices.Contains(a.auftraege, auftrag) {
+		if a.fehler == "entfernt trotz Ablehnung" {
+			a.entferne(ersetzt)
+		}
+
 		switch a.fehler {
 		case "leert beim Anlegen":
 			a.liste = slices.DeleteFunc(a.liste, func(d ergebnis.Datensatz) bool { return d.Auftrag == auftrag })
@@ -72,6 +80,41 @@ func (a *attrappe) Eroeffne(auftrag string) error {
 	}
 
 	return nil
+}
+
+func (a *attrappe) ersetze(auftrag, ersetzt string) error {
+	if !slices.Contains(a.auftraege, ersetzt) && a.fehler != "ersetzt Unbekanntes" {
+		if a.fehler == "legt trotz Ablehnung an" {
+			a.auftraege = append(a.auftraege, auftrag)
+		}
+
+		return ergebnis.Ausgabefehler{Grund: "kein Stand"}
+	}
+
+	switch a.fehler {
+	case "ersetzt nie":
+		return ergebnis.Ausgabefehler{Grund: "geht nicht"}
+	case "behält Ersetztes":
+	case "ersetzt alle":
+		for _, jeder := range slices.Clone(a.auftraege) {
+			a.entferne(jeder)
+		}
+	default:
+		a.entferne(ersetzt)
+	}
+
+	if a.fehler != "ersetzt ohne neuen Stand" {
+		a.auftraege = append(a.auftraege, auftrag)
+	}
+
+	return nil
+}
+
+func (a *attrappe) entferne(auftrag string) {
+	a.auftraege = slices.DeleteFunc(a.auftraege, func(jeder string) bool { return jeder == auftrag })
+	a.liste = slices.DeleteFunc(slices.Clone(a.liste), func(d ergebnis.Datensatz) bool { return d.Auftrag == auftrag })
+	a.beendet[auftrag] = false
+	a.ausgefallen[auftrag] = a.fehler != "nimmt zu Ersetztem"
 }
 
 func (a *attrappe) Veroeffentliche(d ergebnis.Datensatz) error {
@@ -283,6 +326,10 @@ func TestVerstoesse(t *testing.T) {
 		"Anlage": {
 			"leert beim Anlegen", "legt doppelt an", "legt Abgeschlossenes neu an", "falscher Fehler beim Anlegen",
 			"legt nichts Neues an", "meldet Anlage ohne Stand",
+		},
+		"Ersetzen": {
+			"ersetzt nie", "ersetzt Unbekanntes", "legt trotz Ablehnung an", "entfernt trotz Ablehnung",
+			"behält Ersetztes", "ersetzt alle", "ersetzt ohne neuen Stand", "nimmt zu Ersetztem",
 		},
 		"Bestätigung": {
 			"bricht ab", "ändert den Datensatz", "verwirft still", "übernimmt doppelt", "verwirft Abschluss",

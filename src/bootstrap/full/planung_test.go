@@ -111,7 +111,7 @@ func miss(t *testing.T, m auftrag.Modulplan, frames int, grenze int64) error {
 	}
 
 	ablage := speicher.NeueAblage(grenze)
-	if err := ablage.Eroeffne("A"); err != nil {
+	if err := ablage.Eroeffne("A", ""); err != nil {
 		return err
 	}
 

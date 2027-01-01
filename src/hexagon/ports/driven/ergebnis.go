@@ -23,7 +23,11 @@ type Ergebnisziel interface {
 type Ergebnisanlage interface {
 	// Eroeffne legt vor dem ersten Datensatz einen leeren Stand an. Fehlt der Platz dafür, ist die
 	// Ablehnung ein ergebnis.Grenzfehler. Besteht schon ein Stand, ist sie ein ergebnis.Ausgabefehler.
-	Eroeffne(auftrag string) error
+	//
+	// Nennt ersetzt einen Auftrag, entfällt dessen Stand im selben Schritt, und sein Platz zählt als frei.
+	// Besteht dieser Stand nicht, ist die Ablehnung ein ergebnis.Ausgabefehler. Nach jeder Ablehnung sind
+	// alle Stände unverändert.
+	Eroeffne(auftrag, ersetzt string) error
 }
 
 // Ergebnisleser ist die Operation „Ergebnisstand lesen“.

@@ -103,6 +103,7 @@ func plane(t *testing.T, w auftrag.Auftrag) auftrag.Plan {
 func TestBindung(t *testing.T) {
 	w := wunsch("b", "a")
 	w.Module[0].Werte = map[string]float64{"schritt": schritt5}
+	w.Ersetzt = "alt"
 
 	plan := plane(t, w)
 
@@ -113,7 +114,7 @@ func TestBindung(t *testing.T) {
 	// Eine spätere Änderung am Auftrag erreicht den Plan nicht.
 	w.Module[0].Werte["schritt"] = 7
 
-	if plan.Quelle != w.Quelle || plan.Hinweis != nil || len(plan.Module) != 2 {
+	if plan.Quelle != w.Quelle || plan.Ersetzt != "alt" || plan.Hinweis != nil || len(plan.Module) != 2 {
 		t.Fatalf("Ist %+v", plan)
 	}
 

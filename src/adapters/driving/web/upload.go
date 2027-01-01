@@ -90,18 +90,3 @@ func uebertrage(datei *os.File, inhalt io.Reader, grenze int64) error {
 		return err
 	}
 }
-
-// lehneUploadAb ordnet den Fehler der Annahme einem Status aus SPEC-067 zu. Die Antwort nennt weder
-// Pfad noch Kennung.
-func lehneUploadAb(w http.ResponseWriter, err error) {
-	switch {
-	case errors.Is(err, errZuGross):
-		http.Error(w, "Datei ist zu groß", http.StatusRequestEntityTooLarge)
-	case errors.Is(err, errSpeicherung):
-		http.Error(w, "Datei lässt sich nicht speichern", http.StatusInsufficientStorage)
-	case errors.Is(err, os.ErrDeadlineExceeded):
-		http.Error(w, "Übertragung stockt", http.StatusRequestTimeout)
-	default:
-		http.Error(w, "Übertragung ist unvollständig", http.StatusBadRequest)
-	}
-}

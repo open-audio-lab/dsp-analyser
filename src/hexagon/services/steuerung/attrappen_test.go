@@ -26,9 +26,18 @@ type ziel struct {
 	sperre     sync.Mutex
 	angebote   int
 	bestaetigt []ergebnis.Datensatz
+	// angelegt nennt je Anlage den neuen und den ersetzten Auftrag.
+	angelegt [][2]string
 }
 
-func (z *ziel) Eroeffne(string) error { return z.eroeffne }
+func (z *ziel) Eroeffne(auftrag, ersetzt string) error {
+	z.sperre.Lock()
+	defer z.sperre.Unlock()
+
+	z.angelegt = append(z.angelegt, [2]string{auftrag, ersetzt})
+
+	return z.eroeffne
+}
 
 func (z *ziel) Veroeffentliche(d ergebnis.Datensatz) error {
 	z.sperre.Lock()

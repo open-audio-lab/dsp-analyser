@@ -289,7 +289,7 @@ func TestUebertragungsfrist(t *testing.T) {
 				}
 
 				if !strings.HasPrefix(string(antwort), fmt.Sprintf("HTTP/1.1 %d ", soll)) ||
-					stockt && !strings.HasSuffix(string(antwort), "\r\n\r\nÜbertragung stockt\n") {
+					stockt && !strings.HasSuffix(string(antwort), `"message":"Übertragung stockt"}`) {
 					t.Errorf("Soll %d, Ist %q", soll, antwort)
 				}
 
@@ -354,7 +354,7 @@ func TestUnvollstaendigesFormular(t *testing.T) {
 	e := starteEmpfang(t, 1<<20, 5*time.Second)
 
 	status, antwort := e.sende(t, art, bytes.NewReader(text[:len(text)-10]))
-	if status != http.StatusBadRequest || antwort != "Übertragung ist unvollständig\n" {
+	if status != http.StatusBadRequest || antwort != fehlertext("", "Übertragung ist unvollständig") {
 		t.Errorf("Soll 400 mit festem Text, Ist %d: %s", status, antwort)
 	}
 
@@ -381,7 +381,7 @@ func TestSpeicherfehler(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if status != http.StatusInsufficientStorage || text != "Datei lässt sich nicht speichern\n" {
+	if status != http.StatusInsufficientStorage || text != fehlertext("file", "Datei lässt sich nicht speichern") {
 		t.Errorf("Soll 507 mit festem Text, Ist %d: %s", status, text)
 	}
 

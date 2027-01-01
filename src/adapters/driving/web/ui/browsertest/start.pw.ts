@@ -1,5 +1,5 @@
 // Startseite im echten Browser, bedient nur über die Tastatur.
-import { erwartePassendeBreite, expect, test, tippe } from './umgebung';
+import { erwartePassendeBreite, expect, oeffne, test, tippe } from './umgebung';
 
 // Chromium meldet eine abgelehnte Anfrage und eine fehlende Verbindung in der Konsole, Firefox nicht.
 const abgelehnt = /^error: Failed to load resource: the server responded with a status of 401 /;
@@ -79,6 +79,28 @@ test('nennt ein beendetes Programm', async ({ page, programm, meldungen }) => {
   expect(await programm.beende()).toBe(0);
   await tippe(page, programm.code);
   await expect(page.getByRole('alert')).toContainText('Keine Antwort vom Programm');
+});
+
+test('liest eine Ablehnung, während die Seite noch eine große Datei sendet', async ({ page, programm, meldungen }) => {
+  meldungen.erwarte(/^error: Failed to load resource: the server responded with a status of 409 /);
+  await oeffne(page, programm);
+  const antwort = await page.evaluate(async () => {
+    const formular = new FormData();
+    formular.append('file', new Blob([new Uint8Array(64 * 1024 * 1024)]), 'aufnahme.wav');
+    const antwort = await fetch('/api/jobs', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem('dsp-analyser-token') ?? ''}`,
+        'Idempotency-Key': '7',
+      },
+      body: formular,
+    });
+    return { status: antwort.status, inhalt: (await antwort.json()) as unknown };
+  });
+  expect(antwort).toEqual({
+    status: 409,
+    inhalt: { code: null, part: null, module: null, field: null, message: 'Startnummer ist nicht die nächste freie' },
+  });
 });
 
 test('sperrt ein fremdes Skript und meldet den Verstoß', async ({ page, programm, meldungen }) => {

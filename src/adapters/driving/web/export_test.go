@@ -64,6 +64,44 @@ func (b Bereich) Empfange(inhalt io.Reader, grenze int64) (string, error) {
 	return b.b.empfange(inhalt, grenze)
 }
 
+func lehneUploadAb(w http.ResponseWriter, err error) {
+	abgelehnt := uebertragungsfehler(err)
+	antworteGanz(w, abgelehnt.status, abgelehnt.angabe)
+}
+
+// Formular nimmt ein ganzes Auftragsformular an und antwortet mit der Kennung der Datei.
+func (b Bereich) Formular(grenze int64, frist time.Duration) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mitFrist(w, r, frist)
+
+		e, err := b.b.nimmFormular(r, grenze)
+		if err != nil {
+			lehneUploadAb(w, err)
+
+			return
+		}
+
+		_, _ = io.WriteString(w, e.datei)
+	})
+}
+
+// Formularstatus nimmt ein Formular ohne Server an und liefert den Status der Ablehnung, sonst 202.
+func (b Bereich) Formularstatus(r *http.Request, grenze int64) int {
+	if _, err := b.b.nimmFormular(r, grenze); err != nil {
+		return uebertragungsfehler(err).status
+	}
+
+	return http.StatusAccepted
+}
+
+// NachEnde bedient Aufträge, nachdem das Ende des Programms begonnen hat.
+func NachEnde() http.Handler {
+	a := &auftraege{naechste: 1}
+	a.beende()
+
+	return http.HandlerFunc(a.bediene)
+}
+
 // Annahme nimmt den Inhalt einer Anfrage an, bei Multipart den ersten Teil, und antwortet mit der
 // Kennung.
 func (b Bereich) Annahme(grenze int64, frist time.Duration) http.Handler {

@@ -106,3 +106,13 @@ type Unbekannt struct {
 func (Unbekannt) Code() string { return "SPEC-086 INVALID_STATE" }
 
 func (f Unbekannt) Error() string { return fmt.Sprintf("kein Lauf zu Auftrag %q", f.Kennung) }
+
+// Aktiv ist der Versuch, einen Lauf ohne Ende zu ersetzen (SPEC-086).
+type Aktiv struct {
+	Kennung string
+}
+
+// Code liefert Kennung und Namen des Fehlers aus der Spezifikation.
+func (Aktiv) Code() string { return "SPEC-086 INVALID_STATE" }
+
+func (f Aktiv) Error() string { return fmt.Sprintf("Lauf zu Auftrag %q ist nicht beendet", f.Kennung) }

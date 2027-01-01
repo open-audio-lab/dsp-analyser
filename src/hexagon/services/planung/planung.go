@@ -35,7 +35,7 @@ func (a *Angebot) Plane(wunsch auftrag.Auftrag) (auftrag.Plan, error) {
 	gewaehlt := slices.Clone(wunsch.Module)
 	slices.SortStableFunc(gewaehlt, func(x, y auftrag.Modulwahl) int { return cmp.Compare(x.Kennung, y.Kennung) })
 
-	plan := auftrag.Plan{Quelle: wunsch.Quelle}
+	plan := auftrag.Plan{Quelle: wunsch.Quelle, Ersetzt: wunsch.Ersetzt}
 
 	for i, wahl := range gewaehlt {
 		if i > 0 && wahl.Kennung == gewaehlt[i-1].Kennung {

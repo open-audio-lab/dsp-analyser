@@ -31,7 +31,10 @@ const (
 type Zugang struct {
 	// Profile liefert die Module, die der Zugang anbietet.
 	Profile driving.Profilabfrage
-	// Ergebnisgrenze ist die Grenze der Ergebnisablage in Bytes. Der Zugang nennt sie nur, die Ablage
+	// Lesebetrieb und Laufsteuerung führen dieselben Läufe.
+	Lesebetrieb   driving.Lesebetrieb
+	Laufsteuerung driving.Laufsteuerung
+	// Ergebnisgrenze ist die Grenze der Ergebnisablage in Bytes. Jeder Auftrag plant mit ihr, die Ablage
 	// setzt sie durch.
 	Ergebnisgrenze int64
 	// Dateigrenze ist die größte Mediendatei in Bytes.
@@ -44,7 +47,7 @@ type Zugang struct {
 
 // Betreiben prüft die eingebettete Oberfläche, bindet einen freien Port auf 127.0.0.1, ruft danach
 // bereit mit Adresse und Startcode auf und bedient Anfragen bis zum Ende von ctx. Danach sind
-// Listener und Sitzung beendet und die Dateien des Laufs entfernt, die Rückgabe ist nil. Ohne
+// Listener, Sitzung und Messung beendet und die Dateien des Laufs entfernt, die Rückgabe ist nil. Ohne
 // vollständige Oberfläche, ohne Auftragsbereich oder bei einem Fehler von bereit endet der Zugang mit
 // diesem Fehler.
 func (z Zugang) Betreiben(ctx context.Context, bereit func(adresse, startcode string) error) error {
@@ -85,11 +88,13 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 		return errors.Join(err, dateien.schliesse())
 	}
 
-	err = bediene(ctx, lauscher, zugang, &http.Server{
-		Handler: &annahme{
-			host: host, zugang: zugang, oberflaeche: oberflaeche, profile: z.Profile,
-			grenzen: grenzangabe{InputFileBytes: z.Dateigrenze, ResultStoreBytes: z.Ergebnisgrenze},
-		},
+	platz := &auftraege{
+		betrieb: z.Lesebetrieb, steuerung: z.Laufsteuerung, dateien: dateien, meldungen: meldungen, naechste: 1,
+		grenzen: grenzangabe{InputFileBytes: z.Dateigrenze, ResultStoreBytes: z.Ergebnisgrenze},
+	}
+
+	err = bediene(ctx, lauscher, func() { zugang.beenden(); platz.beende() }, &http.Server{
+		Handler: &annahme{host: host, zugang: zugang, oberflaeche: oberflaeche, profile: z.Profile, auftraege: platz},
 		// Gilt für Kopf und Inhalt zusammen.
 		ReadTimeout:    lesefrist,
 		IdleTimeout:    leerlauf,
@@ -98,6 +103,9 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 		// Auch `OPTIONS *` durchläuft damit die Prüfung der Herkunft.
 		DisableGeneralOptionsHandler: true,
 	})
+
+	// Die Messung liest ihre Datei bis zum Ende des Laufs.
+	platz.warte()
 
 	return errors.Join(err, dateien.schliesse())
 }
@@ -117,20 +125,21 @@ func (z Zugang) richteBereichEin(meldungen *log.Logger) (*bereich, error) {
 	return oeffneBereich(ablage)
 }
 
-func bediene(ctx context.Context, lauscher net.Listener, zugang *sitzung, server *http.Server) error {
+// bediene ruft beende auf, bevor der Server endet. Danach ist jede Verbindung getrennt.
+func bediene(ctx context.Context, lauscher net.Listener, beende func(), server *http.Server) error {
 	ende := make(chan error, 1)
 
 	go func() { ende <- server.Serve(lauscher) }()
 
 	select {
 	case err := <-ende:
-		zugang.beenden()
+		beende()
 
-		return fmt.Errorf("lokaler Zugang abgebrochen: %w", err)
+		return errors.Join(fmt.Errorf("lokaler Zugang abgebrochen: %w", err), server.Close())
 	case <-ctx.Done():
 	}
 
-	zugang.beenden()
+	beende()
 
 	frist, freigeben := context.WithTimeout(context.WithoutCancel(ctx), endfrist)
 	defer freigeben()

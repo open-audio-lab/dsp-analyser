@@ -4,9 +4,15 @@ import { liesModule, type Modul } from './module';
 // Danach gilt das Programm als nicht erreichbar.
 const fristMs = 10_000;
 
+export interface Laufangabe {
+  id: string;
+  start: number;
+  status_url: string;
+}
+
 export interface Auftragsstand {
   reserved_start: number | null;
-  last_job: string | null;
+  last_job: Laufangabe | null;
   next_start: number;
 }
 
@@ -30,10 +36,16 @@ export function ladeAuftragsstand(token: string): Promise<Antwort<Auftragsstand>
     const { reserved_start, last_job, next_start } = roh;
     const gueltig =
       (reserved_start === null || typeof reserved_start === 'number') &&
-      (last_job === null || typeof last_job === 'string') &&
+      (last_job === null || istLaufangabe(last_job)) &&
       typeof next_start === 'number';
     return gueltig ? { reserved_start, last_job, next_start } : null;
   });
+}
+
+function istLaufangabe(roh: unknown): roh is Laufangabe {
+  if (typeof roh !== 'object' || roh === null) return false;
+  const { id, start, status_url } = roh as Record<string, unknown>;
+  return typeof id === 'string' && typeof start === 'number' && typeof status_url === 'string';
 }
 
 export function ladeModule(token: string): Promise<Antwort<Modul[]>> {

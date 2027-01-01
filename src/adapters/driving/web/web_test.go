@@ -27,6 +27,7 @@ import (
 type lauf struct {
 	host    string
 	code    string
+	ort     string
 	beenden func() error
 }
 
@@ -39,6 +40,13 @@ func starte(t *testing.T) lauf {
 func starteMit(t *testing.T, profile angebot) lauf {
 	t.Helper()
 
+	return starteZugang(t, web.Zugang{Profile: profile, Ergebnisgrenze: 5_000_000_000, Dateigrenze: 6_000_000_000})
+}
+
+// starteZugang ergänzt Auftragsbereich und Meldungen.
+func starteZugang(t *testing.T, zugang web.Zugang) lauf {
+	t.Helper()
+
 	ctx, abbruch := context.WithCancel(t.Context())
 	bereit := make(chan [2]string, 1)
 	ende := make(chan error, 1)
@@ -47,11 +55,9 @@ func starteMit(t *testing.T, profile angebot) lauf {
 
 	ort := neuerOrt(t)
 
+	zugang.Auftragsbereich, zugang.Meldungen = ort, &meldungen
+
 	go func() {
-		zugang := web.Zugang{
-			Profile: profile, Ergebnisgrenze: 5_000_000_000, Dateigrenze: 6_000_000_000,
-			Auftragsbereich: ort, Meldungen: &meldungen,
-		}
 		ende <- zugang.Betreiben(ctx, func(adresse, code string) error {
 			bereit <- [2]string{adresse, code}
 
@@ -66,7 +72,21 @@ func starteMit(t *testing.T, profile angebot) lauf {
 	})
 
 	t.Cleanup(func() {
-		_ = beenden()
+		beendet := make(chan struct{})
+
+		go func() {
+			defer close(beendet)
+
+			_ = beenden()
+		}()
+
+		select {
+		case <-beendet:
+		case <-time.After(15 * time.Second):
+			t.Error("Zugang endet nicht")
+
+			return
+		}
 
 		// Nach dem Ende schreibt der Zugang nicht mehr.
 		if meldungen.Len() > 0 {
@@ -78,7 +98,7 @@ func starteMit(t *testing.T, profile angebot) lauf {
 
 	select {
 	case z := <-bereit:
-		return lauf{strings.TrimSuffix(strings.TrimPrefix(z[0], "http://"), "/"), z[1], beenden}
+		return lauf{strings.TrimSuffix(strings.TrimPrefix(z[0], "http://"), "/"), z[1], ort, beenden}
 	case err := <-ende:
 		ende <- err
 
@@ -325,7 +345,8 @@ func TestSchutzDerRouten(t *testing.T) {
 		"fremder Origin":            {anfrage{"GET", jobs, "", mit("Origin", "http://example.org"), ""}, 403},
 		"POST ohne Origin":          {anfrage{"POST", jobs, "", mit(), ""}, 403},
 		"POST ohne Token":           {anfrage{"POST", jobs, "", map[string][]string{"Origin": l.herkunft()}, "x"}, 401},
-		"POST noch ohne Aufträge":   {anfrage{"POST", jobs, "", mit("Origin", l.herkunft()[0]), ""}, 405},
+		"POST ohne Startnummer":     {anfrage{"POST", jobs, "", mit("Origin", l.herkunft()[0]), ""}, 400},
+		"falsche Methode":           {anfrage{"PUT", jobs, "", mit("Origin", l.herkunft()[0]), ""}, 405},
 		"Vorabfrage":                {anfrage{"OPTIONS", jobs, "", mit("Origin", "http://example.org"), ""}, 403},
 		"fremder Host":              {anfrage{"GET", jobs, "example.org", mit(), ""}, 403},
 		"falscher Port":             {anfrage{"GET", jobs, "127.0.0.1:1", mit(), ""}, 403},

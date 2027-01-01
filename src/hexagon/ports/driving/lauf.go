@@ -12,8 +12,9 @@ import (
 //
 // ABGRENZUNG: Ein Reset fehlt, ein neuer Auftrag beginnt einen neuen Lauf.
 type Laufsteuerung interface {
-	// Starte beginnt einen Lauf am Ort und liefert seine neue Auftragskennung. Bei einem Fehler besteht
-	// kein Lauf.
+	// Starte beginnt einen Lauf am Ort und liefert seine neue Auftragskennung. Ersetzt der Plan einen
+	// Lauf, ist dessen Kennung danach unbekannt und sein Ergebnis entfernt. Ist er nicht beendet, ist der
+	// Fehler lauf.Aktiv. Bei jedem Fehler besteht kein neuer Lauf, und der genannte bleibt erhalten.
 	Starte(plan auftrag.Plan, ort audio.Ort) (string, error)
 	// Schliesse meldet das reguläre Ende der Eingabe. Solange der Stand blockiert ist, stellt ein erneuter
 	// Aufruf die ausstehenden Ausgaben zu. Ein beendeter Lauf bleibt unverändert. Im Lesebetrieb ist der

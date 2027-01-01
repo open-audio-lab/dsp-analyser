@@ -37,9 +37,10 @@ func NeuerDienst(anlage driven.Ergebnisanlage, ziel driven.Ergebnisziel, leser d
 // Ergebnis liefert die bestätigten Datensätze eines Auftrags.
 func (d *Dienst) Ergebnis(kennung string) (ergebnis.Stand, bool) { return d.leser.Stand(kennung) }
 
-// Beginne legt den Ergebnisstand eines Auftrags an, dessen Eingabe am Ort beginnt.
-func (d *Dienst) Beginne(kennung string, ort audio.Ort) (*Strom, error) {
-	if err := d.anlage.Eroeffne(kennung); err != nil {
+// Beginne legt den Ergebnisstand eines Auftrags an, dessen Eingabe am Ort beginnt. Ein genannter ersetzter
+// Auftrag verliert dabei seinen Stand.
+func (d *Dienst) Beginne(kennung, ersetzt string, ort audio.Ort) (*Strom, error) {
+	if err := d.anlage.Eroeffne(kennung, ersetzt); err != nil {
 		return nil, err
 	}
 

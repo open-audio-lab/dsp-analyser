@@ -63,7 +63,7 @@ func abschluss(auftrag string) ergebnis.Datensatz {
 func eroeffne(t *testing.T, a *speicher.Ablage, auftrag string) {
 	t.Helper()
 
-	if err := a.Eroeffne(auftrag); err != nil {
+	if err := a.Eroeffne(auftrag, ""); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -151,7 +151,7 @@ func TestGemeinsameGrenze(t *testing.T) {
 	uebernimm(t, a, messung("neu", 0))
 	verlangeGrenze(t, a.Veroeffentliche(messung("neu", 1)),
 		ergebnis.Grenzfehler{Bedarf: groesseMessung, Frei: 0, Grenze: grenze})
-	verlangeGrenze(t, a.Eroeffne("dritter"), ergebnis.Grenzfehler{Bedarf: reserve, Frei: 0, Grenze: grenze})
+	verlangeGrenze(t, a.Eroeffne("dritter", ""), ergebnis.Grenzfehler{Bedarf: reserve, Frei: 0, Grenze: grenze})
 
 	if _, vorhanden := a.Stand("dritter"); vorhanden {
 		t.Error("abgelehnter Stand besteht")
@@ -173,6 +173,37 @@ func TestGemeinsameGrenze(t *testing.T) {
 	uebernimm(t, a, messung("neu", 0), messung("neu", 1), messung("neu", 2))
 	verlangeGrenze(t, a.Veroeffentliche(messung("neu", 3)),
 		ergebnis.Grenzfehler{Bedarf: groesseMessung, Frei: groesseAbschluss, Grenze: grenze})
+}
+
+// TestErsetzenInVollerAblage hält, dass der Platz des ersetzten Stands dem neuen ganz zur Verfügung steht.
+// Reicht er trotzdem nicht, bleibt der alte Stand.
+func TestErsetzenInVollerAblage(t *testing.T) {
+	const grenze = reserve + 3*groesseMessung
+
+	a := speicher.NeueAblage(grenze)
+	eroeffne(t, a, "alt")
+	uebernimm(t, a, messung("alt", 0), messung("alt", 1), messung("alt", 2), abschluss("alt"))
+
+	verlangeGrenze(t, a.Eroeffne("neu", ""),
+		ergebnis.Grenzfehler{Bedarf: reserve, Frei: reserve - groesseAbschluss, Grenze: grenze})
+
+	if err := a.Eroeffne("neu", "alt"); err != nil {
+		t.Fatal(err)
+	}
+
+	uebernimm(t, a, messung("neu", 0), messung("neu", 1), messung("neu", 2))
+	verlangeGrenze(t, a.Veroeffentliche(messung("neu", 3)),
+		ergebnis.Grenzfehler{Bedarf: groesseMessung, Frei: 0, Grenze: grenze})
+	uebernimm(t, a, abschluss("neu"))
+
+	// Zwei beendete Stände füllen die Ablage. Der Platz des kleineren reicht nicht für einen neuen.
+	eng := speicher.NeueAblage(reserve + groesseAbschluss)
+	eroeffne(t, eng, "klein")
+	uebernimm(t, eng, abschluss("klein"))
+	eroeffne(t, eng, "gross")
+	verlangeGrenze(t, eng.Eroeffne("neu", "klein"),
+		ergebnis.Grenzfehler{Bedarf: reserve, Frei: groesseAbschluss, Grenze: reserve + groesseAbschluss})
+	verlangeAnzahl(t, eng, "klein", 1)
 }
 
 // TestAbschlussMitWerten hält, dass nur der Teil eines Abschlusses, der über den reservierten Platz
@@ -215,7 +246,7 @@ func TestEroeffneZweimal(t *testing.T) {
 	eroeffne(t, a, "x")
 	uebernimm(t, a, messung("x", 0))
 
-	if err := a.Eroeffne("x"); !errors.As(err, new(ergebnis.Ausgabefehler)) {
+	if err := a.Eroeffne("x", ""); !errors.As(err, new(ergebnis.Ausgabefehler)) {
 		t.Errorf("Ist %v", err)
 	}
 
@@ -295,12 +326,12 @@ func TestGleichzeitigeAuftraege(t *testing.T) {
 	for g := range goroutinen {
 		gruppe.Go(func() {
 			bleibt, geht := strconv.Itoa(g)+" bleibt", strconv.Itoa(g)+" geht"
-			if err := a.Eroeffne(bleibt); err != nil {
+			if err := a.Eroeffne(bleibt, ""); err != nil {
 				t.Error(err)
 			}
 
 			for i := range runden {
-				if err := a.Eroeffne(geht); err != nil {
+				if err := a.Eroeffne(geht, ""); err != nil {
 					t.Error(err)
 				}
 
