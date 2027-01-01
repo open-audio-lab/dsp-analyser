@@ -1457,6 +1457,32 @@ verschachteltes PCM RAW in den Breiten des WAV-Profils. Bei RAW ist die Bytefolg
 RAW werden insbesondere bei 8, 16, 44,1, 48, 96 und 192 kHz geprüft. Eine gültige leere Datei erzeugt
 keine Messwerte.
 
+##### WAV-Container
+
+Der Leser geht die Abschnitte von RIFF/WAVE der Reihe nach durch und verlangt genau einen fmt- und danach genau einen
+data-Abschnitt. Andere Abschnitte überspringt er an jeder Stelle. Eine Datei mit mehr als 1024 Abschnitten lehnt er
+ab. Alle Zahlen sind Little Endian, auf einen Abschnitt ungerader Länge folgt ein Füllbyte.
+
+| Merkmal | Angenommen | Abgelehnt mit SPEC-012 |
+| ------- | ---------- | ---------------------- |
+| Format | Code 1 mit 16, 24 oder 32 Bit, Code 3 mit 32 Bit, Extensible mit einem dieser beiden Formate | Jedes andere Format unter Angabe von Code und Bitzahl |
+| Gültige Bits bei Extensible | 16, 24 oder 32 Bit, höchstens so viele wie gespeichert, bei Float32 genau 32 | Jede andere Zahl |
+| Kanäle und Rate | Mono und Stereo ab 8 kHz, mehr Kanäle nach geliefertem Mehrkanalprofil | Kein Kanal, Rate unter 8 kHz, nicht geliefertes Mehrkanalprofil mit Kanalzahl |
+| Framegröße und Datenrate | Passend zu Kanälen, Bitzahl und Rate | Widerspruch |
+| Datenlänge | Ganze Frames innerhalb von Container und Datei | Angefangener Frame mit Zahl der ganzen Frames und der verwaisten Bytes, Daten über Container oder Dateiende hinaus |
+| Größe des Containers | Höchstens bis zum Dateiende. Ein einzelnes fehlendes Füllbyte am Dateiende ist zulässig | Container reicht über das Dateiende hinaus |
+| Bytes nach dem Container | Sie bleiben unbeachtet, wenn der data-Abschnitt Frames enthält | Bei leerem data-Abschnitt, weil dann nicht abgeschlossene Aufnahmen leer erscheinen |
+
+Diese Prüfungen laufen vor dem ersten Sample. Speicher richtet sich nicht nach Größenangaben der Datei. Sind bei
+Extensible weniger Bits gültig als gespeichert, stehen sie linksbündig, die Skalierung folgt der gespeicherten Breite.
+Dateien über 4 GiB und mehr als acht Kanäle oder 192 kHz überschreiten die Grenzen aus SPEC-026 und enden mit SPEC-011.
+
+Ein Kanal gilt als Mono. Bei zwei Kanälen ist der erste links und der zweite rechts. Nennt die Kanalmaske bei
+Extensible für zwei Kanäle andere Positionen, tragen sie nur ihre Nummer.
+
+Ein Formatfehler nennt Container und Byteposition. Ein nicht endlicher Wert nennt Kanal und Frame. Wird die Datei
+während des Lesens kürzer, liefert der Leser die noch vollständig gelesenen Frames und danach den Fehler.
+
 ##### Dekodierbilanz
 
 Für dekodierte Blockgrößen $N_i$ und deklarierte Randbeschnitte $a,b$ ergibt sich die Nutzlänge
@@ -12199,3 +12225,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | Ende eines Laufs durch Grenze, Modulfehler oder Zielausfall in SPEC-052, wiederholter Stillstand in SPEC-033, Port „Ergebnisstand anlegen“ in SPEC-044, Code SPEC-122 für ein gescheitertes Modul. |
 | 2027-01-01 | SPEC-123 für die Prüfung auf Datenrennen. |
 | 2027-01-01 | Ablauf und Ende des Lesebetriebs in SPEC-044, Lesefehler und Längengrenze im Lauf in SPEC-052 und SPEC-012, Umfang von SPEC-123. |
+| 2027-01-01 | Regeln zum WAV-Container in LH-FA-26.a. |
