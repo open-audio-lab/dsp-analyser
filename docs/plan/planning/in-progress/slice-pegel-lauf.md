@@ -65,28 +65,28 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Start, „PCM übergeben“, „Lauf beobachten“, „Ergebnis lesen“, Abschluss und Abbruch folgen
+- [x] Start, „PCM übergeben“, „Lauf beobachten“, „Ergebnis lesen“, Abschluss und Abbruch folgen
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering).
-- [ ] Der Referenzauftrag aus
+- [x] Der Referenzauftrag aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl) ergibt
   genau zwei Messungen und einen Abschluss, bei Wiederholungen mit `GOMAXPROCS` 1, 3 und 4 nach
   [`SPEC-059`](../../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests) gleich.
-- [ ] Rückstau, Schreibfehler, erreichte Grenze, nicht endliche Samples und Abbruch ergeben die Zustände aus
+- [x] Rückstau, Schreibfehler, erreichte Grenze, nicht endliche Samples und Abbruch ergeben die Zustände aus
   [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port). Der
   bestätigte Teilstand bleibt lesbar und ist als unvollständig gekennzeichnet.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: keine öffentliche Schnittstelle berührt.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Doku-Update: keine öffentliche Schnittstelle berührt.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -137,9 +137,13 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Der Slice führt drei Dienste zugleich ein und wird zu groß — **Ausgang:** offen bis zur Closure
-- Die Dienste nehmen Verhalten späterer Module vorweg, das noch keiner braucht — **Ausgang:** offen bis zur Closure
-- Abbruch und Abschluss treffen gleichzeitig ein und ergeben zwei Endzustände — **Ausgang:** offen bis zur Closure
+- Der Slice führt drei Dienste zugleich ein und wird zu groß — **Ausgang:** entfallen. Lücken, Entfernen alter Stände
+  und Aufruf aus einem Programm liegen in anderen Slices, der Rest passte in ein Review
+- Die Dienste nehmen Verhalten späterer Module vorweg, das noch keiner braucht — **Ausgang:** weiter offen. Mehrere
+  Module und Modulfehler verlangt die Spezifikation, belegt sind sie nur mit einem Probemodul. Register:
+  `BEO-GES/mehrere-module-nur-mit-attrappen`
+- Abbruch und Abschluss treffen gleichzeitig ein und ergeben zwei Endzustände — **Ausgang:** entfallen. Eine Sperre je
+  Lauf lässt das erste Ende gelten, geprüft mit gleichzeitigen Aufrufen und einmal von Hand auf Datenrennen
 
 ## 7. Closure-Notiz
 
@@ -155,7 +159,27 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Die Steuerung rechnet in Schritten bis zur nächsten fälligen Ausgabe. Bei Rückstau bleibt so
+  höchstens ein Schritt zurück, und das Ergebnis hängt nicht von der Blockteilung ab.
+- **Was ging anders als geplant:** Architektur §2 erhielt die Verbindung von ARC-004 zu ARC-006, entschieden vom
+  Auftraggeber vor dem Start. Die Spezifikation regelte das Ende durch Grenze, Modulfehler oder Zielausfall nicht
+  vollständig. Die erste Ergänzung widersprach
+  [`SPEC-030`](../../../../spec/specification.md#spec-030--auftragsgrenzen-und-ablauf), das Review fand
+  es. Jetzt liefern die übrigen Module nach einem Modulfehler ihren Teilstand.
+- **Steering-Loop-Eintrag:** Spec-Lücke benannt und geschlossen: Ende eines Laufs in
+  [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port) und ein Code
+  für gescheiterte Module. Regel geschärft: Eine Ergänzung der Spezifikation wird vor der Umsetzung gegen alle Stellen
+  gelesen, die dasselbe Ereignis regeln. Der Eintrag ist gezählt, nicht verkörpert. Erweiterter Sensor: Vertragstest
+  für Ergebnisziele in `make test` prüft das Anlegen eines Stands.
+- **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/mehrere-module-nur-mit-attrappen`. Weitere Belege
+  haben `BEO-GES/pruefung-laesst-umwege-offen` (13×) und `BEO-GES/datenrennen-ungeprueft` (2×).
+- **Folge-Slices:** keine neuen. `slice-pegel-lesebetrieb` bringt Quelle und Lücken, `slice-pegel-auftrag` das Entfernen
+  alter Stände und den Aufruf aus dem Programm.
+- **Risiken aus §6:** eines weiter offen im Register, zwei entfallen.
+- **Nicht geprüft:** Ausführung auf arm64, Aufträge mit paralleler Berechnung, Wartezeit eines Abbruchs bei starker
+  Überdeckung. Während die Module ihre letzten Ausgaben rechnen, nennt die Beobachtung noch `analysis`. Die Korrekturen
+  nach der Nachprüfung decken Tests und Gates, ein weiteres Review gab es dazu nicht.
+- **Belege:** Reports `2027-01-01-slice-pegel-lauf`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
