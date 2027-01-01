@@ -10069,7 +10069,7 @@ Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kan
 
 | Portrolle | Operation                | Vertrag                                                                             |
 | --------- | ------------------------ | ----------------------------------------------------------------------------------- |
-| Driving   | Auftrag planen           | Modulwahl, Parameter und Quellprofil ergeben Plan oder Diagnose vor Start           |
+| Driving   | Auftrag planen           | Modulwahl, Parameter, Quellprofil und Platz der Ergebnisablage ergeben Plan, auch mit Hinweis, oder Diagnose vor Start |
 | Driving   | Lauf steuern             | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037                    |
 | Driving   | Profile abfragen         | Verfügbare Module, Fähigkeiten und wirksame Vorgaben aus SPEC-001 abrufen |
 | Driving   | Lauf beobachten          | Kennung liefert Phase, bestätigte Eingabeposition und Abschlussgrund nach SPEC-052 |
@@ -10326,7 +10326,9 @@ Exitcode 0, auch bei fachlich unbestimmten Werten. Eine überbrückte Lücke nac
 |        4 | Bestätigter Benutzerabbruch                   | keiner                                           |
 
 Eine Grenze, die schon die Planung überschritten sieht, führt zu SPEC-011 und Exitcode 2. Erst eine im Lauf
-erreichte Grenze führt zu SPEC-014. Bei mehreren Ursachen gilt der Code des ersten verbindlichen Endzustands.
+erreichte Grenze führt zu SPEC-014. Die Ergebnisablage ist davon ausgenommen: Ihre absehbare Überschreitung
+ergibt einen Hinweis im Plan nach SPEC-067, der Auftrag darf starten. Bei mehreren Ursachen gilt der Code des ersten
+verbindlichen Endzustands.
 
 **Fehlerprobe.** Der Schreiber übernimmt zunächst nur einen Teil einer Zeile und scheitert anschließend.
 Der Dienst beendet den Versand genau dort. Die Rückgabe meldet SPEC-015 und Exitcode 1 an der CLI.
@@ -11048,9 +11050,9 @@ die Nummer atomar vor dem Lesen der Datei und erhöht den Zähler um eins. Bei f
 
 **Speicher und Medien.** Für eine Datei reserviert der Adapter höchstens das deklarierte Dateilimit aus
 SPEC-026. Uploads werden stückweise in ein privates Verzeichnis geschrieben. Das Basisprofil begrenzt
-die laufende und die noch verfügbare Ergebnisablage gemeinsam auf 64 MiB je Sitzung. Vor Freigabe des
-Folgeplans berücksichtigt die Planung den bestehenden Stand beim Ressourcennachweis. Modulgrenzen und die
-RSS-Grenzen des Auftrags gelten zusätzlich. Die Ansicht zeigt die wirksamen Grenzen vor dem Versand.
+die laufende und die noch verfügbare Ergebnisablage gemeinsam auf 64 MiB je Sitzung. Die Planung rechnet mit dem
+Platz ab der Annahme, der dabei ersetzte Stand zählt als frei. Modulgrenzen und die RSS-Grenzen des Auftrags gelten
+zusätzlich. Die Ansicht zeigt die wirksamen Grenzen vor dem Versand.
 Der Modulabruf liefert diese Grenzen zusammen mit der Profilversion. Bei vorzeitigem Ende bleibt der
 zuletzt bestätigte Teilstand gemäß SPEC-052 bis zum nächsten angenommenen Auftrag zugänglich.
 
@@ -11060,6 +11062,12 @@ Zählung hängt nur vom Inhalt ab und ist auf jedem Rechner gleich. Der belegte 
 Von Beginn eines Auftrags an sind 4096 Byte für seinen Abschluss reserviert. Ein Abschluss bis zu dieser Größe passt
 damit immer, danach zählt er mit seiner eigenen Größe. Eine Pegelmessung mit drei Werten zählt 592 Byte. Bei 48 kHz,
 zwei Kanälen und den Vorgaben aus SPEC-121 fasst eine leere Ablage 113 352 Messungen, das sind gut 20 Minuten.
+
+**Lange Aufnahmen.** Passen die erwarteten Ergebnisse einer Aufnahme bekannter Länge nicht in die Ablage, lehnt die
+Planung den Auftrag nicht ab. Der Plan trägt einen Hinweis mit der größten Länge ab Beginn der Aufnahme, deren
+Ergebnisse vollständig hineinpassen. Der Auftragsstatus nennt den Hinweis ab der Annahme. Die erwartete Zahl setzt
+einen Lauf ohne Lücken voraus. Im Lauf gilt die Grenze wie bei unbekannter Länge: Der Auftrag endet mit SPEC-014 und
+dem bestätigten Teilstand.
 
 Für konfigurierte Grenzwerte gelten die kleineren wirksamen Grenzen je Ressource. Der Modulabruf enthält
 die geltenden Limits. Ein blockierter oder geschlossener Ereignisstrom belegt keinen Ausführungsplatz.
@@ -12066,7 +12074,7 @@ ganzen Lauf unverändert.
 
 | ID       | Code               | Bedingung                                              | Aktion                                        |
 | -------- | ------------------ | ------------------------------------------------------ | --------------------------------------------- |
-| SPEC-011 | INVALID_CONFIG     | Unbekannter Schlüssel, ungültiger Graph oder Parameter, fehlende Pflichtreferenz, vor dem Start erkannte Grenzüberschreitung | Start ablehnen |
+| SPEC-011 | INVALID_CONFIG     | Unbekannter Schlüssel, ungültiger Graph oder Parameter, fehlende Pflichtreferenz, vor dem Start erkannte Grenzüberschreitung außer bei der Ergebnisablage nach SPEC-067 | Start ablehnen |
 | SPEC-012 | INVALID_INPUT      | Ungültiges Format, leere Referenz, unzulässige Maske oder nicht endliches PCM | Eingabe zurückweisen                          |
 | SPEC-013 | STREAM_GAP         | Fehlende Frames mit bekanntem Zeitbezug                | Lücke melden und Verlauf trennen              |
 | SPEC-014 | LIMIT_REACHED      | Im Lauf erreichte Zeit-, Speicher-, Längen-, Such- oder Stimmengrenze | Grund und besten gültigen Stand melden        |
@@ -12154,3 +12162,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-31 | Vorgaben und Grenzen der Pegelfenster in SPEC-121, Fenster an Lücke und Abbruch in SPEC-050. |
 | 2026-12-31 | Anzeigenamen im Modulprofil in SPEC-001, Felder des Modulabrufs in SPEC-067. |
 | 2027-01-01 | Zählweise der Ergebnisablage und Feld `limits` im Modulabruf in SPEC-067, Ablehnung bei voller Ablage und nach dem Abschluss in SPEC-044. |
+| 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Platz der Ergebnisablage bei der Planung in SPEC-044. |
