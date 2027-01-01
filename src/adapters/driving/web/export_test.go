@@ -6,6 +6,7 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -45,6 +46,18 @@ func (b Bereich) Schliesse() error { return b.b.schliesse() }
 
 // StuerzeAb gibt wie das Betriebssystem beim Prozessende nur Dateinummern und Sperre frei.
 func (b Bereich) StuerzeAb() error { return b.b.gibFrei() }
+
+// LegeRohmarke legt die Marke im Verzeichnis an, wie sie vor dem Umbenennen ist.
+func LegeRohmarke(verzeichnis string) (io.Closer, error) {
+	wurzel, err := os.OpenRoot(verzeichnis)
+	if err != nil {
+		return nil, err
+	}
+
+	marke, err := legeRohmarke(wurzel)
+
+	return marke, errors.Join(err, wurzel.Close())
+}
 
 // Empfange nimmt einen Inhalt ohne HTTP an.
 func (b Bereich) Empfange(inhalt io.Reader, grenze int64) (string, error) {

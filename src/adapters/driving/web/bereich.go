@@ -38,7 +38,7 @@ type bereich struct {
 }
 
 // oeffneAblage legt das gemeinsame Verzeichnis aller Läufe bei Bedarf an. Es gehört dem Nutzer, und
-// andere Nutzer dürfen darin nicht schreiben, sonst könnten sie Verzeichnisse unterschieben.
+// andere Nutzer dürfen darin nicht schreiben. Alle Verzeichnisse darin stammen damit vom Nutzer.
 func oeffneAblage(ort string) (*os.Root, error) {
 	if err := os.MkdirAll(ort, verzeichnisrechte); err != nil {
 		return nil, fmt.Errorf("lokaler Auftragsbereich nicht angelegt: %w", err)
@@ -83,21 +83,31 @@ func (b *bereich) richteEin() (err error) {
 		return err
 	}
 
-	if b.marke, err = b.wurzel.OpenFile(rohmarke, os.O_WRONLY|os.O_CREATE|os.O_EXCL, dateirechte); err != nil {
-		return err
-	}
-
-	if err = sperre(b.marke); err != nil {
-		return fmt.Errorf("exklusive Sperre: %w", err)
-	}
-
-	if _, err = b.marke.WriteString(markeninhalt); err != nil {
+	if b.marke, err = legeRohmarke(b.wurzel); err != nil {
 		return err
 	}
 
 	// Ein zweites Programm räumt nur Verzeichnisse mit fertiger Marke auf. Die Sperre gehört zur
 	// Datei und bleibt beim Umbenennen bestehen.
 	return b.wurzel.Rename(rohmarke, markenname)
+}
+
+// legeRohmarke liefert die gesperrte und beschriebene Marke unter ihrem vorläufigen Namen.
+func legeRohmarke(wurzel *os.Root) (*os.File, error) {
+	marke, err := wurzel.OpenFile(rohmarke, os.O_WRONLY|os.O_CREATE|os.O_EXCL, dateirechte)
+	if err != nil {
+		return nil, err
+	}
+
+	if err = sperre(marke); err != nil {
+		return nil, errors.Join(fmt.Errorf("exklusive Sperre: %w", err), marke.Close())
+	}
+
+	if _, err = marke.WriteString(markeninhalt); err != nil {
+		return nil, errors.Join(err, marke.Close())
+	}
+
+	return marke, nil
 }
 
 // verwirf entfernt ein Verzeichnis, dessen Einrichtung gescheitert ist.
@@ -117,7 +127,7 @@ func (b *bereich) gibFrei() error {
 	var fehler []error
 
 	if b.marke != nil {
-		fehler = append(fehler, b.marke.Close())
+		fehler = append(fehler, schliesseMarke(b.marke))
 	}
 
 	if b.wurzel != nil {
@@ -133,7 +143,7 @@ func (b *bereich) schliesse() error {
 	b.schloss.Lock()
 	defer b.schloss.Unlock()
 
-	if err := errors.Join(leere(b.ablage, b.name, b.wurzel), b.gibFrei()); err != nil {
+	if err := errors.Join(leere(b.ablage, b.name, b.wurzel, b.marke), b.gibFrei()); err != nil {
 		return fmt.Errorf("lokaler Auftragsbereich nicht entfernt: %w", err)
 	}
 
@@ -195,12 +205,13 @@ func raeumeLauf(ablage *os.Root, name string) error {
 		return err
 	}
 
-	marke, err := wurzel.Open(markenname)
+	// NFS vergibt die exklusive Sperre nur auf eine zum Schreiben geöffnete Datei.
+	marke, err := wurzel.OpenFile(markenname, os.O_RDWR, 0)
 	if err != nil {
 		return err
 	}
 
-	defer func() { _ = marke.Close() }()
+	defer func() { _ = schliesseMarke(marke) }()
 
 	err = sperre(marke)
 	if errors.Is(err, syscall.EWOULDBLOCK) {
@@ -216,12 +227,13 @@ func raeumeLauf(ablage *os.Root, name string) error {
 		return err
 	}
 
-	return leere(ablage, name, wurzel)
+	return leere(ablage, name, wurzel, marke)
 }
 
 // leere entfernt die empfangenen Dateien eines Laufs, danach Marke und Verzeichnis. Solange
-// anderes darin liegt, bleiben diese beiden stehen.
-func leere(ablage *os.Root, name string, wurzel *os.Root) error {
+// anderes darin liegt, bleiben diese beiden stehen. Die Marke ist vor ihrem Entfernen geschlossen,
+// weil NFS eine offene Datei beim Löschen nur umbenennt und das Verzeichnis dann nicht leer ist.
+func leere(ablage *os.Root, name string, wurzel *os.Root, marke *os.File) error {
 	eintraege, err := fs.ReadDir(wurzel.FS(), ".")
 	if err != nil {
 		return err
@@ -245,11 +257,20 @@ func leere(ablage *os.Root, name string, wurzel *os.Root) error {
 		return nil
 	}
 
-	if err := entferneDatei(wurzel, markenname); err != nil {
+	if err := errors.Join(schliesseMarke(marke), entferneDatei(wurzel, markenname)); err != nil {
 		return err
 	}
 
 	return entferneDatei(ablage, name)
+}
+
+// schliesseMarke gibt die Sperre frei. Eine schon geschlossene Marke ist kein Fehler.
+func schliesseMarke(marke *os.File) error {
+	if err := marke.Close(); err != nil && !errors.Is(err, fs.ErrClosed) {
+		return err
+	}
+
+	return nil
 }
 
 func entferneDatei(wurzel *os.Root, name string) error {

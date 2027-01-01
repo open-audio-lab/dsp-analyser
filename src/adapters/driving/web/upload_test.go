@@ -255,7 +255,7 @@ func TestUebertragungsfrist(t *testing.T) {
 				t.Parallel()
 
 				e := starteEmpfang(t, 1<<20, frist)
-				v := verbindeMit(t, e.adresse, "POST / HTTP/1.1\r\nHost: x\r\n"+form.kopf+"\r\n\r\n")
+				v := verbindeMit(t, e.adresse, "POST / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"+form.kopf+"\r\n\r\n")
 
 				anzahl, soll := stuecke, http.StatusOK
 				if stockt {
@@ -278,8 +278,14 @@ func TestUebertragungsfrist(t *testing.T) {
 					}
 				}
 
-				if ist := liesStatus(t, v); ist != soll {
-					t.Errorf("Soll %d, Ist %d", soll, ist)
+				antwort, err := io.ReadAll(v)
+				if err != nil && len(antwort) == 0 {
+					t.Fatal(err)
+				}
+
+				if !strings.HasPrefix(string(antwort), fmt.Sprintf("HTTP/1.1 %d ", soll)) ||
+					stockt && !strings.HasSuffix(string(antwort), "\r\n\r\nÜbertragung stockt\n") {
+					t.Errorf("Soll %d, Ist %q", soll, antwort)
 				}
 
 				if dauer := time.Since(beginn); stockt && (dauer < frist/2 || dauer > 5*time.Second) {
@@ -342,8 +348,9 @@ func TestUnvollstaendigesFormular(t *testing.T) {
 	art, text := multipartInhalt(t, []byte("abc"))
 	e := starteEmpfang(t, 1<<20, 5*time.Second)
 
-	if status, _ := e.sende(t, art, bytes.NewReader(text[:len(text)-10])); status != http.StatusBadRequest {
-		t.Errorf("Soll 400, Ist %d", status)
+	status, antwort := e.sende(t, art, bytes.NewReader(text[:len(text)-10]))
+	if status != http.StatusBadRequest || antwort != "Übertragung ist unvollständig\n" {
+		t.Errorf("Soll 400 mit festem Text, Ist %d: %s", status, antwort)
 	}
 
 	pruefeVerzeichnis(t, e.lauf, "besitzmarke")
@@ -369,8 +376,8 @@ func TestSpeicherfehler(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if status != http.StatusInsufficientStorage || strings.Contains(text, e.lauf) {
-		t.Errorf("Soll 507 ohne Pfad, Ist %d: %s", status, text)
+	if status != http.StatusInsufficientStorage || text != "Datei lässt sich nicht speichern\n" {
+		t.Errorf("Soll 507 mit festem Text, Ist %d: %s", status, text)
 	}
 
 	pruefeVerzeichnis(t, e.lauf, "besitzmarke")
@@ -388,6 +395,25 @@ func TestLesefehlerAnDerGrenze(t *testing.T) {
 	}
 
 	pruefeVerzeichnis(t, filepath.Join(ort, b.Name()), "besitzmarke")
+
+	if err := b.Schliesse(); err != nil {
+		t.Error(err)
+	}
+}
+
+// TestGrenzeBegrenztLesen bietet weit mehr an, als erlaubt ist. Gelesen wird nur ein Byte über der
+// Grenze, mehr gelangt damit auch nicht auf den Datenträger.
+func TestGrenzeBegrenztLesen(t *testing.T) {
+	b := oeffneBereich(t, neuerOrt(t))
+	quelle := strings.NewReader(strings.Repeat("x", 1<<20))
+
+	if kennung, err := b.Empfange(quelle, 1000); err == nil {
+		t.Errorf("Datei %s über der Grenze angenommen", kennung)
+	}
+
+	if ist := 1<<20 - quelle.Len(); ist != 1001 {
+		t.Errorf("gelesen: Soll 1001 Bytes, Ist %d", ist)
+	}
 
 	if err := b.Schliesse(); err != nil {
 		t.Error(err)

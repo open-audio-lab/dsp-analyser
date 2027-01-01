@@ -9828,9 +9828,10 @@ Ein abgebrochener Lauf behält die Kennung bis zur nächsten Annahme. Der Adapte
 verwaiste Auftragsdateien beim nächsten Start nach Prüfung der eigenen Besitzmarke und exklusiver Sperre.
 
 **Auftragsbereich der Browsersitzung.** Das Verzeichnis `dsp-analyser` liegt im Cache-Verzeichnis des Nutzers, also in
-`$XDG_CACHE_HOME` oder ohne diese Angabe in `~/.cache`. Es muss dem Nutzer gehören, und andere Nutzer dürfen darin nicht
-schreiben. Jeder Serverlauf legt darin ein eigenes Verzeichnis mit den Rechten 0700 an. Seine Dateien haben die Rechte
-0600 und eine zufällige Kennung als Namen. Die Besitzmarke ist eine Datei mit festem Inhalt, auf der der Lauf bis zu
+`$XDG_CACHE_HOME` oder ohne diese Angabe in `~/.cache`. Ein relativer Pfad in `$XDG_CACHE_HOME` ist
+ungültig. Das Verzeichnis muss dem Nutzer gehören, und andere Nutzer dürfen darin nicht schreiben. Jeder Serverlauf
+legt darin ein eigenes Verzeichnis mit den Rechten 0700 an. Seine Dateien haben die Rechte 0600 und eine zufällige
+Kennung als Namen. Die Besitzmarke ist eine Datei mit festem Inhalt, auf der der Lauf bis zu
 seinem Ende eine exklusive Sperre hält. Unter ihrem Namen erscheint sie erst mit bestehender Sperre. Lässt sich der
 Bereich nicht anlegen oder sperren, startet der lokale Zugang nicht und meldet SPEC-117.
 
@@ -11202,7 +11203,8 @@ führt einen solchen Lauf als fehlgeschlagen mit dem Grund „Limit erreicht“.
 Die Eingabedatei wird nach der letzten Nutzung freigegeben. Ein neuer angenommener Lauf ersetzt den alten
 Ergebnisstand und entfernt dessen Bindung. Ein kontrolliertes Serverende per Strg+C sperrt neue Starts,
 bricht aktive Arbeit ab, schließt Ereignisströme und entfernt temporäre Dateien und Sitzungszugang. Es endet mit
-Exitcode 0. SIGTERM und das Schließen des Terminals wirken ebenso.
+Exitcode 0. SIGTERM und das Schließen des Terminals wirken ebenso. Lassen sich die temporären Dateien nicht entfernen,
+meldet der Zugang SPEC-117 und endet mit Exitcode 1.
 Bereits heruntergeladene Dateien gehören dem Nutzer.
 
 **Fehlerzuordnung und Kontrolle gemäß LH-QA-75**
@@ -12178,7 +12180,7 @@ ganzen Lauf unverändert.
 | SPEC-122 | MODULE_FAILED      | Modul scheitert beim Start oder im Lauf, und die Ursache hat keinen eigenen Code aus dieser Tabelle | Start ablehnen oder Lauf mit Modulkennung beenden |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
-| SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen oder Auftragsbereich nicht, lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
+| SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen oder Auftragsbereich nicht, lässt sich nicht binden, ist im Betrieb gestört, bricht ab oder kann temporäre Dateien nicht entfernen | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |
 
 ### SPEC-017 — Diagnose
 

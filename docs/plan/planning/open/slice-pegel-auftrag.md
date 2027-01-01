@@ -131,6 +131,9 @@ dasteht.
 
 - Zwei gleichzeitige Starts belegen denselben Platz — **Ausgang:** offen bis zur Closure
 - Die Messung startet, bevor die Datei vollständig geprüft ist — **Ausgang:** offen bis zur Closure
+- Die Bytegrenze zählt nur den Dateiteil, und jedes Byte des Formulars beginnt die Frist neu. Ein großes oder endloses
+  Formular vor oder nach der Datei belegt den Platz ohne Grenze. Ein Stillstand im Kopf eines Teils endet mit 400
+  statt 408 — **Ausgang:** offen bis zur Closure
 - Der letzte Stand bleibt nach der Annahme in der Ablage und lässt dem neuen Lauf kaum Platz. Die Planung rechnet den
   ersetzten Stand als frei, er muss deshalb weichen, bevor der neue beginnt — **Ausgang:** offen bis zur Closure
 

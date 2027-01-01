@@ -1,12 +1,14 @@
 package web_test
 
 import (
+	"context"
 	"errors"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
@@ -138,6 +140,94 @@ func TestFremdesBleibt(t *testing.T) {
 
 	if err := b.Schliesse(); err != nil {
 		t.Error(err)
+	}
+}
+
+// TestMarkeErstMitSperre prüft den Stand vor dem Umbenennen: Die Marke ist gesperrt und beschrieben,
+// trägt aber noch nicht den Namen, nach dem andere Programme suchen.
+func TestMarkeErstMitSperre(t *testing.T) {
+	ort := t.TempDir()
+
+	gelegt, err := web.LegeRohmarke(ort)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = gelegt.Close() }()
+
+	pruefeVerzeichnis(t, ort, "besitzmarke.neu")
+
+	datei, err := os.OpenFile(filepath.Join(ort, "besitzmarke.neu"), os.O_RDWR, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = datei.Close() }()
+
+	if inhalt, err := io.ReadAll(datei); err != nil || string(inhalt) != marke {
+		t.Errorf("Inhalt: Ist %q, Fehler %v", inhalt, err)
+	}
+
+	if err := syscall.Flock(int(datei.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); !errors.Is(err, syscall.EWOULDBLOCK) {
+		t.Errorf("Sperre ist frei: %v", err)
+	}
+}
+
+// TestEinrichtungScheitert lässt das Schreiben der Marke scheitern. Es bleibt kein Verzeichnis.
+func TestEinrichtungScheitert(t *testing.T) {
+	ort := neuerOrt(t)
+
+	var grenze syscall.Rlimit
+	if err := syscall.Getrlimit(syscall.RLIMIT_FSIZE, &grenze); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := syscall.Setrlimit(syscall.RLIMIT_FSIZE, &syscall.Rlimit{Cur: 0, Max: grenze.Max}); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := web.OeffneBereich(ort)
+
+	if zurueck := syscall.Setrlimit(syscall.RLIMIT_FSIZE, &grenze); zurueck != nil {
+		t.Fatal(zurueck)
+	}
+
+	if !errors.Is(err, syscall.EFBIG) {
+		t.Errorf("Soll %v, Ist %v", syscall.EFBIG, err)
+	}
+
+	pruefeVerzeichnis(t, ort)
+}
+
+// TestEndeScheitert nimmt dem Lauf das Schreibrecht an seinem Verzeichnis. Der Zugang endet mit
+// einem Fehler, weil Dateien liegen bleiben können.
+func TestEndeScheitert(t *testing.T) {
+	ort := neuerOrt(t)
+	ctx, abbruch := context.WithCancel(t.Context())
+
+	defer abbruch()
+
+	var verzeichnis string
+
+	zugang := web.Zugang{Profile: angebot(nil), Auftragsbereich: ort, Meldungen: io.Discard}
+
+	err := zugang.Betreiben(ctx, func(string, string) error {
+		eintraege, err := os.ReadDir(ort)
+		if err != nil || len(eintraege) != 1 {
+			return errors.New("Verzeichnis des Laufs fehlt")
+		}
+
+		verzeichnis = filepath.Join(ort, eintraege[0].Name())
+		abbruch()
+
+		return os.Chmod(verzeichnis, 0o500)
+	})
+	if err == nil || !strings.HasPrefix(err.Error(), "lokaler Auftragsbereich nicht entfernt: ") {
+		t.Errorf("Ist %v", err)
+	}
+
+	if err := os.Chmod(verzeichnis, 0o700); err != nil {
+		t.Fatal(err)
 	}
 }
 

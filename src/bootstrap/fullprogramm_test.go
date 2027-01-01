@@ -130,7 +130,7 @@ func serverlaeufe(t *testing.T, ablage string) []string {
 }
 
 // TestFullAbsturz beendet ein Programm mit SIGKILL. Der nächste Start entfernt dessen Datei, nicht
-// aber die eines laufenden Programms. Das Schließen des Terminals beendet geordnet (LH-QA-13).
+// aber die eines laufenden Programms. Geschlossenes Terminal und SIGTERM beenden geordnet (LH-QA-13).
 func TestFullAbsturz(t *testing.T) {
 	programm, ablage := baue(t, startFull, runtime.GOARCH), t.TempDir()
 	umgebung := "XDG_CACHE_HOME=" + ablage
@@ -167,13 +167,17 @@ func TestFullAbsturz(t *testing.T) {
 		t.Errorf("Datei des laufenden Programms: %v, Verzeichnisse %v", err, serverlaeufe(t, ablage))
 	}
 
-	for _, p := range []webprogramm{laufend, zweites} {
-		if err := p.leitung.Close(); err != nil {
-			t.Fatal(err)
-		}
+	if err := laufend.leitung.Close(); err != nil {
+		t.Fatal(err)
+	}
 
+	if err := zweites.befehl.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+
+	for ende, p := range map[string]webprogramm{"Terminal geschlossen": laufend, "SIGTERM": zweites} {
 		if err := p.befehl.Wait(); err != nil {
-			t.Errorf("Ende mit dem Terminal: Soll Exitcode 0, Ist %v", err)
+			t.Errorf("%s: Soll Exitcode 0, Ist %v", ende, err)
 		}
 	}
 
