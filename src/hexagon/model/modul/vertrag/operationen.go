@@ -237,42 +237,50 @@ func (p *pruefer) abgelehnt(schluessel string, eingang modul.Eingang, werte map[
 	}
 }
 
-// umfang vergleicht die Angabe des Plans mit Läufen verschiedener Länge. Für Längen darüber hinaus
-// verlangt es nur, dass sie nicht kleiner wird.
+// umfang vergleicht die Angabe des Plans mit Läufen verschiedener Länge und verlangt, dass sie mit der
+// Länge nicht kleiner wird: bis zur Probenlänge an jedem Frame, darüber um jede Verdopplung.
 func (p *pruefer) umfang() {
 	latenz := p.plan.Angaben().Latenz
-	laengen := []int64{0, 1, 2, latenz, latenz + 1, p.mitte(), mindestlaenge, p.laenge()}
+	laengen := []int64{0, 1, 2, latenz, latenz + 1, p.mitte(), mindestlaenge, p.laenge(), 3 * p.laenge()}
 	slices.Sort(laengen)
+
+	for _, frames := range slices.Compact(laengen) {
+		p.ausreichend(frames, signalA)
+		p.ausreichend(frames, signalB)
+	}
 
 	var vorher modul.Umfang
 
-	nimm := func(frames int64) modul.Umfang {
+	wachsend := func(frames int64) {
 		u := p.plan.Umfang(frames)
 		if u.Ausgaben < vorher.Ausgaben || u.Werte < vorher.Werte {
 			p.melde("bei %d Frames %+v nach %+v bei weniger Frames", frames, u, vorher)
 		}
 
 		vorher = u
-
-		return u
 	}
 
-	for _, frames := range slices.Compact(laengen) {
-		hoechstens := nimm(frames)
-
-		var ist modul.Umfang
-		for _, a := range p.frisch(0, frames, signalA) {
-			ist.Ausgaben++
-			ist.Werte += int64(len(a.Werte))
-		}
-
-		if ist.Ausgaben > hoechstens.Ausgaben || ist.Werte > hoechstens.Werte {
-			p.melde("bei %d Frames angegeben %+v, geliefert %+v", frames, hoechstens, ist)
-		}
+	for frames := range p.laenge() + 1 {
+		wachsend(frames)
 	}
 
 	for frames := 2 * p.laenge(); frames < 1<<40; frames *= 2 {
-		nimm(frames)
+		wachsend(frames - 1)
+		wachsend(frames)
+		wachsend(frames + 1)
+	}
+}
+
+// ausreichend verlangt, dass ein Lauf höchstens den angegebenen Umfang liefert.
+func (p *pruefer) ausreichend(frames int64, s signal) {
+	var ist modul.Umfang
+	for _, a := range p.frisch(0, frames, s) {
+		ist.Ausgaben++
+		ist.Werte += int64(len(a.Werte))
+	}
+
+	if soll := p.plan.Umfang(frames); ist.Ausgaben > soll.Ausgaben || ist.Werte > soll.Werte {
+		p.melde("bei %d Frames angegeben %+v, geliefert %+v", frames, soll, ist)
 	}
 }
 

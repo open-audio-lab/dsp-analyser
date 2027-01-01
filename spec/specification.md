@@ -11008,7 +11008,7 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 | GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
 | GET /jobs | Reservierter Start in `reserved_start`, letzter angenommener Lauf in `last_job`, nächste freie Startnummer in `next_start`. Leere Einträge sind JSON-null |
 | POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil mit dieser `id`. Antwort 202 mit Kennung und Statusadresse nach Annahme |
-| GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
+| GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Bei langen Aufnahmen in `result_fit_frames` die Länge in Frames aus dem Hinweis des Plans, sonst JSON-null. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
 | GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
 | POST /jobs/{id}/cancel | 202 bei angenommenem Abbruch, bei bereits terminalem Lauf 200 mit bestehendem Endstand |
 | GET /jobs/{id}/result | Freigegebene Datensätze aus SPEC-003 mit Zeitachse, Modulstatus und `completion_status`. Nach abgebrochenem, unvollständigem oder fehlgeschlagenem Lauf der bestätigte Teilstand |
@@ -12162,4 +12162,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-31 | Vorgaben und Grenzen der Pegelfenster in SPEC-121, Fenster an Lücke und Abbruch in SPEC-050. |
 | 2026-12-31 | Anzeigenamen im Modulprofil in SPEC-001, Felder des Modulabrufs in SPEC-067. |
 | 2027-01-01 | Zählweise der Ergebnisablage und Feld `limits` im Modulabruf in SPEC-067, Ablehnung bei voller Ablage und nach dem Abschluss in SPEC-044. |
-| 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Platz der Ergebnisablage bei der Planung in SPEC-044. |
+| 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Feld `result_fit_frames` im Auftragsstatus in SPEC-067, Platz der Ergebnisablage bei der Planung in SPEC-044. |

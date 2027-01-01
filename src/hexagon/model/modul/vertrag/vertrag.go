@@ -5,7 +5,11 @@
 //
 // GRENZE: Der Test kennt nur samplefähige Module ohne Abhängigkeiten sowie die Arten und Status, die
 // Paket modul führt. Eine zu kleine Latenz fällt nur auf, wenn das Modul in den geprüften Frames
-// misst, eine zu große gar nicht. Ebenso fällt ein zu großer Umfang nicht auf. Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
+// misst, eine zu große gar nicht. Den Umfang vergleicht er mit Läufen über höchstens das Dreifache der
+// Probenlänge und mit zwei Signalen. Ob er bei langen Aufnahmen oder für jedes Signal reicht, prüft das
+// Modul selbst, ein zu großer fällt nicht auf. Texte über ergebnis.FreierText meldet er nicht.
+//
+// Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
 // Ob Messwerte stimmen und ob Messungen fehlen, prüft das Modul selbst: Hier genügt je Kanal eine im
 // ganzen Lauf. Gleichzeitige Instanzen laufen abwechselnd in einer Goroutine, ein Wettlauf fällt nicht
 // auf.

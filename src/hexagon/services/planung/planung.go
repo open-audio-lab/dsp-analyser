@@ -24,6 +24,10 @@ func (a *Angebot) Plane(wunsch auftrag.Auftrag) (auftrag.Plan, error) {
 		return auftrag.Plan{}, abgelehnt("", auftrag.SchluesselLaenge, "%d Frames sind negativ", wunsch.Quelle.Laenge)
 	}
 
+	if wunsch.Ergebnisplatz < 0 && wunsch.Ergebnisplatz != auftrag.OhneGrenze {
+		return auftrag.Plan{}, abgelehnt("", auftrag.SchluesselErgebnisplatz, "%d Bytes sind negativ", wunsch.Ergebnisplatz)
+	}
+
 	if len(wunsch.Module) == 0 {
 		return auftrag.Plan{}, abgelehnt("", auftrag.SchluesselModule, "kein Modul gewählt")
 	}
@@ -62,7 +66,7 @@ func (a *Angebot) binde(eingang modul.Eingang, wahl auftrag.Modulwahl) (auftrag.
 	profil := a.module[stelle].Profil()
 	if len(profil.Abhaengigkeiten) > 0 {
 		return auftrag.Modulplan{}, abgelehnt(wahl.Kennung, auftrag.SchluesselAbhaengigkeiten,
-			"nicht verfügbare Vorleistung: %s", strings.Join(profil.Abhaengigkeiten, ", "))
+			"Vorleistung wird nicht unterstützt: %s", strings.Join(profil.Abhaengigkeiten, ", "))
 	}
 
 	plan, err := a.module[stelle].Planen(eingang, wahl.Werte)

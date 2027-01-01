@@ -1,8 +1,8 @@
 // Package auftrag enthält den Messauftrag und den daraus gebundenen Plan nach SPEC-001. Es gehört nicht
 // zur öffentlichen API (ADR-0001).
 //
-// GRENZE: Seeds, Ressourcen und Budgets für Zeit und Arbeitsspeicher fehlen. Kein Modul im Repo
-// verwendet sie.
+// GRENZE: Seeds, Ressourcen und Budgets für Zeit und Arbeitsspeicher fehlen, kein Modul im Repo verwendet
+// sie. Betriebsart der Eingabe und Ausgabeziele nach SPEC-044 bindet der Plan nicht.
 package auftrag
 
 import "github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
@@ -13,6 +13,7 @@ const (
 	SchluesselModule          = "modules"
 	SchluesselAbhaengigkeiten = "dependencies"
 	SchluesselLaenge          = "frame_count"
+	SchluesselErgebnisplatz   = "result_store_bytes"
 )
 
 // Besondere Angaben in Quellprofil und Auftrag.
@@ -42,6 +43,8 @@ type Auftrag struct {
 	Module []Modulwahl
 	// Ergebnisplatz sind die Bytes, die der Ergebnisstand dieses Auftrags ab der Annahme belegen darf,
 	// oder OhneGrenze. Ein Stand, den der Auftrag bei der Annahme ersetzt, zählt als frei (SPEC-067).
+	//
+	// GRENZE: Die Planung rechnet bis 2^60 Bytes ohne Überlauf.
 	Ergebnisplatz int64
 }
 
@@ -64,7 +67,8 @@ type Modulplan struct {
 // Platzhinweis heißt, dass die Ergebnisse der ganzen Quelle nicht in den Platz passen. Der Auftrag darf
 // trotzdem starten und endet an der Grenze mit einem Teilstand (SPEC-067).
 type Platzhinweis struct {
-	// Reicht ist die größte Zahl der Frames ab Beginn der Quelle, deren Ergebnisse ganz in den Platz
-	// passen. Null heißt, dass für keinen Frame Platz ist.
+	// Reicht ist die größte Zahl der Frames ab Beginn der Quelle, deren Ergebnisse nach dem Umfang der
+	// Module ganz in den Platz passen. Nennt ein Modul nur eine Obergrenze, kann auch mehr passen. Bei
+	// null passt kein Frame, unter ergebnis.Abschlussreserve nicht einmal der Abschluss.
 	Reicht int64
 }

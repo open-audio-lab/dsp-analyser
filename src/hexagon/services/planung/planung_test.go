@@ -166,6 +166,7 @@ func TestAblehnung(t *testing.T) {
 		"Rate zu hoch":         {mit(func(w *auftrag.Auftrag) { w.Quelle.Eingang.Rate = 48_001 }, "a"), "a", "rate_hz"},
 		"zu viele Kanäle":      {mit(func(w *auftrag.Auftrag) { w.Quelle.Eingang.Kanaele = 3 }, "a"), "a", "channels"},
 		"negative Länge":       {mit(func(w *auftrag.Auftrag) { w.Quelle.Laenge = -2 }, "a"), "", "frame_count"},
+		"negativer Platz":      {mit(func(w *auftrag.Auftrag) { w.Ergebnisplatz = -2 }, "a"), "", "result_store_bytes"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			plan, err := angebot(t).Plane(fall.wunsch)
@@ -202,6 +203,7 @@ func TestPlatzhinweis(t *testing.T) {
 		"leere Quelle zu groß":  {[]string{"a"}, 0, reserve - 1, 0},
 		"ein Frame":             {[]string{"a"}, 1, reserve, ganz},
 		"größte Länge":          {[]string{"a"}, math.MaxInt64, reserve + 50*ausgabe, 509},
+		"größter Platz":         {[]string{"a", "b"}, math.MaxInt64, 1 << 60, (1<<60-reserve)/(2*ausgabe)*10 + 9},
 		"unbekannte Länge":      {[]string{"a"}, auftrag.UnbekannteLaenge, 0, ganz},
 		"ohne Grenze":           {[]string{"a"}, math.MaxInt64, auftrag.OhneGrenze, ganz},
 		"kein Platz angegeben":  {[]string{"a"}, 1000, 0, 0},
@@ -230,7 +232,7 @@ func TestFehlertexte(t *testing.T) {
 		{"modules: kein Modul gewählt", wunsch()},
 		{"Modul x, modules: unbekanntes Modul", wunsch("x")},
 		{"Modul a, modules: mehrfach gewählt", wunsch("a", "a")},
-		{"Modul c, dependencies: nicht verfügbare Vorleistung: a", wunsch("c")},
+		{"Modul c, dependencies: Vorleistung wird nicht unterstützt: a", wunsch("c")},
 	} {
 		if _, err := angebot(t).Plane(fall.wunsch); err == nil || err.Error() != fall.soll {
 			t.Errorf("Soll %q, Ist %v", fall.soll, err)

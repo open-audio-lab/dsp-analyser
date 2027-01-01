@@ -37,7 +37,10 @@ type Angaben struct {
 	Speicher int64
 }
 
-// Umfang zählt Ausgaben und die Messwerte darin.
+// Umfang zählt Ausgaben und die Messwerte darin. Die Planung berechnet daraus den Platz für Ergebnisse.
+//
+// GRENZE: Texte über 64 Byte belegen nach SPEC-067 zusätzlichen Platz, den der Umfang nicht nennt. Ein
+// Lauf mit solchen Texten erreicht die Grenze früher als geplant.
 type Umfang struct {
 	Ausgaben int64
 	Werte    int64

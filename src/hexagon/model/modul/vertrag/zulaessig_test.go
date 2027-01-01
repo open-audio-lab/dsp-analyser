@@ -1,7 +1,9 @@
 package vertrag_test
 
 import (
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
@@ -12,7 +14,11 @@ import (
 
 // durchgaenge meldet jeden Durchgang durch die Schwelle nach oben im ersten Kanal. Zahl und Ort der Messungen hängen
 // vom Signal ab, die Kennungen zählen über eine Lücke hinweg fort, einen Teilstand gibt es nicht.
-type durchgaenge struct{ schwelle float64 }
+type durchgaenge struct {
+	schwelle float64
+	// umfang ersetzt die Obergrenze des Moduls.
+	umfang func(frames int64) int64
+}
 
 func (durchgaenge) Profil() modul.Profil {
 	p := zaehler{}.Profil()
@@ -27,12 +33,13 @@ func (d durchgaenge) Planen(eingang modul.Eingang, werte map[string]float64) (mo
 		return nil, err
 	}
 
-	return durchgangsplan{eingang, d.schwelle}, nil
+	return durchgangsplan{eingang, d.schwelle, d.umfang}, nil
 }
 
 type durchgangsplan struct {
 	eingang  modul.Eingang
 	schwelle float64
+	umfang   func(frames int64) int64
 }
 
 func (p durchgangsplan) Angaben() modul.Angaben {
@@ -41,6 +48,10 @@ func (p durchgangsplan) Angaben() modul.Angaben {
 
 // Umfang ist eine Obergrenze, denn die Zahl der Durchgänge ergibt erst das Signal.
 func (p durchgangsplan) Umfang(frames int64) modul.Umfang {
+	if p.umfang != nil {
+		frames = p.umfang(frames)
+	}
+
 	return modul.Umfang{Ausgaben: frames, Werte: frames}
 }
 
@@ -131,6 +142,39 @@ func TestDurchgaenge(t *testing.T) {
 	p := probe()
 	p.OhneTeilstand = true
 	vertrag.Pruefe(t, durchgaenge{}, p)
+}
+
+// TestUmfangZuKlein verlangt einen Befund, wenn die Obergrenze nur bei einer Länge oder einem Signal
+// nicht stimmt.
+func TestUmfangZuKlein(t *testing.T) {
+	p := probe()
+	p.OhneTeilstand = true
+
+	for name, fall := range map[string]struct {
+		umfang func(frames int64) int64
+		soll   string
+	}{
+		"endet nach der Probenlänge": {
+			func(frames int64) int64 { return min(frames, 1500) }, "Umfang: bei 12288 Frames angegeben",
+		},
+		"reicht nur für ein Signal": {
+			func(frames int64) int64 { return frames/7 + 2 }, "Umfang: bei 4096 Frames angegeben",
+		},
+		"fällt an einem Frame": {
+			func(frames int64) int64 {
+				if frames == 3000 {
+					return 2000
+				}
+
+				return frames
+			}, "Umfang: bei 3000 Frames {",
+		},
+	} {
+		befunde := vertrag.Befunde(durchgaenge{umfang: fall.umfang}, p)
+		if !slices.ContainsFunc(befunde, func(b string) bool { return strings.HasPrefix(b, fall.soll) }) {
+			t.Errorf("%s: Soll %q, Ist %q", name, fall.soll, befunde)
+		}
+	}
 }
 
 // TestOhneFund belegt, dass der Vertrag ein Modul zulässt, das im Testsignal nichts findet. Ohne die
