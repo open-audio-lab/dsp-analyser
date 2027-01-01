@@ -24,7 +24,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl),
 [`SPEC-089`](../../../../spec/specification.md#6-externe-verträge) · ARC-013 (Architektur §1 und §3)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -101,7 +101,9 @@ Aussagen-Berührung steht hier gar nicht.
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
 | `src/adapters/driven` | neu | WAV-Leser (ARC-013) ohne Fremdmodul |
-| `src/bootstrap` | update | Bindung in Full, in Core nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md), dazu die Tests, die Leser und Dienst verbinden |
+| `src/bootstrap/full` | update | Tests, die Leser und Dienst verbinden, und die Referenzdatei. Dateiformate gehören nach [`LH-RB-04`](../../../../spec/lastenheft.md#lh-rb-04--build-varianten) zu Full, Core bleibt nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) unverändert. Im Programm bindet den Leser erst `slice-pegel-auftrag`, der ihn verwendet |
+| `spec/specification.md` | update | Regeln zum WAV-Container in LH-FA-26.a |
+| `repo.mk`, `harness/README.md` | update | Target für den Fuzz-Test, Werkzeug ohne Gate-Rolle |
 | Testdateien | neu | [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren) und [`LH-FA-26`](../../../../spec/lastenheft.md#lh-fa-26--audio-dateiformate): Referenzdatei, je Sampleformat und Rate ein Fall, leere und defekte Datei, veränderte Header |
 
 ## 4. Trigger
@@ -167,6 +169,8 @@ nicht mehr.
 gesamte Repo. Dieser Slice legt keine weitere an.
 
 **Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. `BEO-GES/arm64-nur-gebaut` (2×) gilt auch
-hier. Die übrigen Einträge betreffen diesen Slice nicht.
+hier. `BEO-GES/spezifikation-ergaenzung-widerspricht-bestand` (2×) gilt für die Regeln zum WAV-Container, sie sind vor
+der Umsetzung gegen alle Stellen zu Dateiende, Formatfehlern und Grenzen gelesen.
+`BEO-GES/pruefung-sperrt-zulaessigen-code` betrifft den Vertragstest, den hier die erste echte Quelle durchläuft.
 
 **Modus:** alle berührten Sub-Areas GF.
