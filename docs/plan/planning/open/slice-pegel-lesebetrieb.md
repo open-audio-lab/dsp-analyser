@@ -21,7 +21,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port) · ARC-004 und
 ARC-005 (Architektur §1)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -46,6 +46,10 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 - Prüfsumme und Größe der ganzen Datei am Ende — gehören zur Projektdatei nach
   [`SPEC-110`](../../../../spec/specification.md#spec-110--projektdatei). Kein Auftrag dieser Welle bindet eine
   Prüfsumme.
+- Livequelle mit Warteschlange und Verlust unbekannter Dauer — kein Adapter dieser Welle liest ein Gerät. Ein Abbruch
+  wartet hier auf die laufende Leseanforderung.
+- Wechsel von Abschnitt oder Format innerhalb einer Quelle — der Dienst beendet den Lauf mit einem Lesefehler. Eine
+  WAV-Datei hat genau einen Abschnitt.
 
 ## 2. Definition of Done
 
@@ -91,7 +95,8 @@ Aussagen-Berührung steht hier gar nicht.
 |---|---|---|
 | `src/hexagon/ports/driven` | update | Port „Audio lesen“ mit Vertragstest nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
 | `src/hexagon/services/steuerung` und `src/hexagon/services/zeit` | update | Lesebetrieb, Lücken auf der Zeitachse, Ende nach einem Lesefehler |
-| `.golangci.yml` | update | Eintrag für das Paket des Vertragstests |
+| `src/hexagon/ports/driving` und `src/hexagon/model/lauf` | update | Operation „Lauf steuern“ für den Lesebetrieb, Diagnose eines Lesefehlers |
+| `src/bootstrap/full` | update | Vertragsprobe mit Planung, Pegelmodul und Ablage, weil `make arch-check` auch Testdateien wertet |
 | Testdateien | neu | [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering): Vertragsprobe. [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren): Lücke, leere Quelle, Fehler mitten im Lesen |
 
 ## 4. Trigger
@@ -155,6 +160,8 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** `harness/conventions.md` führt genau eine Sub-Area, den Default für das
 gesamte Repo. Dieser Slice legt keine weitere an.
 
-**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Kein offener Eintrag betrifft diesen Slice.
+**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Der Vertragstest für
+Quellen fällt unter `BEO-GES/pruefung-laesst-umwege-offen` und `BEO-GES/pruefung-sperrt-zulaessigen-code`, er besteht
+deshalb auch mit zulässigen Quellen anderer Bauart. `BEO-GES/mehrere-module-nur-mit-attrappen` gilt auch für Lücken.
 
 **Modus:** alle berührten Sub-Areas GF.
