@@ -1,6 +1,6 @@
 # Architektur — Modularer DSP-Analyser
 
-**Status:** Aktiv. **Letzte Änderung:** 2026-12-31.
+**Status:** Aktiv. **Letzte Änderung:** 2027-01-01.
 
 Die Sicht leitet sich aus der [Spezifikation](specification.md) und dem [Lastenheft](lastenheft.md) ab.
 Sie zeigt, wie ein Auftrag lokale Analyse, Klangerzeugung und Modellvergleich verbindet.
@@ -134,7 +134,7 @@ Portgruppe darf die Komponente nicht verwenden.
 | ARC-005, ARC-007, ARC-008, ARC-010 | ARC-006 |
 | ARC-009 | ARC-007, ARC-008, ARC-010 |
 | ARC-003 | Driving Ports. Driven Ports für Profilbeschreibungen (Ressourcenport) sowie Projektdatei und Dateiverweise (Projektport) |
-| ARC-004 | ARC-003, ARC-005, ARC-007 bis ARC-011 sowie erforderliche Auftragsports aus Driving und Driven Ports |
+| ARC-004 | ARC-003 und ARC-005 bis ARC-011 sowie erforderliche Auftragsports aus Driving und Driven Ports |
 | ARC-011 | Driving Ports. Driven Ports für Veröffentlichung und bestätigte Revisionen |
 
 ARC-012 erzeugt die konkreten Adapter und injiziert die benötigten Ports vor dem ersten Auftrag.

@@ -65,6 +65,7 @@ edges:
   - {from: steuerung, to: ports-driven}
   - {from: steuerung, to: planung}
   - {from: steuerung, to: zeit}
+  - {from: steuerung, to: operatoren}
   - {from: steuerung, to: analyse}
   - {from: steuerung, to: renderer}
   - {from: steuerung, to: suche}
