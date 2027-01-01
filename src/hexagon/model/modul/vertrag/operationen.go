@@ -237,6 +237,45 @@ func (p *pruefer) abgelehnt(schluessel string, eingang modul.Eingang, werte map[
 	}
 }
 
+// umfang vergleicht die Angabe des Plans mit Läufen verschiedener Länge. Für Längen darüber hinaus
+// verlangt es nur, dass sie nicht kleiner wird.
+func (p *pruefer) umfang() {
+	latenz := p.plan.Angaben().Latenz
+	laengen := []int64{0, 1, 2, latenz, latenz + 1, p.mitte(), mindestlaenge, p.laenge()}
+	slices.Sort(laengen)
+
+	var vorher modul.Umfang
+
+	nimm := func(frames int64) modul.Umfang {
+		u := p.plan.Umfang(frames)
+		if u.Ausgaben < vorher.Ausgaben || u.Werte < vorher.Werte {
+			p.melde("bei %d Frames %+v nach %+v bei weniger Frames", frames, u, vorher)
+		}
+
+		vorher = u
+
+		return u
+	}
+
+	for _, frames := range slices.Compact(laengen) {
+		hoechstens := nimm(frames)
+
+		var ist modul.Umfang
+		for _, a := range p.frisch(0, frames, signalA) {
+			ist.Ausgaben++
+			ist.Werte += int64(len(a.Werte))
+		}
+
+		if ist.Ausgaben > hoechstens.Ausgaben || ist.Werte > hoechstens.Werte {
+			p.melde("bei %d Frames angegeben %+v, geliefert %+v", frames, hoechstens, ist)
+		}
+	}
+
+	for frames := 2 * p.laenge(); frames < 1<<40; frames *= 2 {
+		nimm(frames)
+	}
+}
+
 func (p *pruefer) falscheOrte(was string, versuch func(audio.Ort) error) {
 	for _, aendere := range []func(*audio.Ort){
 		func(o *audio.Ort) { o.Strom = "" },

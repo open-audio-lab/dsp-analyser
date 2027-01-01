@@ -5,7 +5,7 @@
 //
 // GRENZE: Der Test kennt nur samplefähige Module ohne Abhängigkeiten sowie die Arten und Status, die
 // Paket modul führt. Eine zu kleine Latenz fällt nur auf, wenn das Modul in den geprüften Frames
-// misst, eine zu große gar nicht. Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
+// misst, eine zu große gar nicht. Ebenso fällt ein zu großer Umfang nicht auf. Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
 // Ob Messwerte stimmen und ob Messungen fehlen, prüft das Modul selbst: Hier genügt je Kanal eine im
 // ganzen Lauf. Gleichzeitige Instanzen laufen abwechselnd in einer Goroutine, ein Wettlauf fällt nicht
 // auf.
@@ -55,6 +55,7 @@ func Befunde(m modul.Modul, probe Probe) []string {
 		return append(p.befunde, "Planen: kein Plan, die übrigen Operationen sind nicht geprüft")
 	}
 
+	p.fall("Umfang", p.umfang)
 	p.fall("Starten", p.starten)
 	p.fall("Verarbeiten", p.verarbeiten)
 	p.fall("Lücke", p.luecke)

@@ -24,7 +24,9 @@ const (
 )
 
 const (
-	bytesJeSample           = 8
+	bytesJeSample = 8
+	// KOPPLUNG: So viele Werte liefert messwerte.
+	werteJeMessung          = 3
 	einheitFrames           = "frames"
 	einheitVollaussteuerung = "FS"
 )
@@ -92,6 +94,18 @@ func (p plan) Angaben() modul.Angaben {
 		Latenz:   int64(p.fenster),
 		Speicher: int64(p.fenster) * int64(p.eingang.Kanaele) * bytesJeSample,
 	}
+}
+
+// Umfang zählt jedes Fenster, das vor dem Ende beginnt, auch die Restfenster.
+func (p plan) Umfang(frames int64) modul.Umfang {
+	fenster := frames / int64(p.hop)
+	if frames%int64(p.hop) > 0 {
+		fenster++
+	}
+
+	messungen := fenster * int64(p.eingang.Kanaele)
+
+	return modul.Umfang{Ausgaben: messungen, Werte: messungen * werteJeMessung}
 }
 
 func (p plan) Starten(ort audio.Ort) (modul.Instanz, error) {

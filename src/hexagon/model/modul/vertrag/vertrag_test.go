@@ -90,6 +90,24 @@ func (p *plan) Angaben() modul.Angaben {
 	return modul.Angaben{Eingang: p.eingang, Werte: werte}
 }
 
+// Umfang ist die eine Messung am Ende, auch nach null Frames.
+func (p *plan) Umfang(frames int64) modul.Umfang {
+	switch {
+	case p.fehler == "Umfang ohne Ausgaben":
+		return modul.Umfang{Werte: 1}
+	case p.fehler == "Umfang ohne Werte":
+		return modul.Umfang{Ausgaben: 1}
+	case p.fehler == "leerer Lauf fehlt" && frames == 0:
+		return modul.Umfang{}
+	case p.fehler == "Umfang schrumpft":
+		return modul.Umfang{Ausgaben: 1 << 50, Werte: 1<<50 - frames}
+	case p.fehler == "Umfang läuft über" && frames > 1<<31:
+		return modul.Umfang{Ausgaben: -1, Werte: -1}
+	default:
+		return modul.Umfang{Ausgaben: 1, Werte: 1}
+	}
+}
+
 func (p *plan) Starten(ort audio.Ort) (modul.Instanz, error) {
 	l := &lauf{fehler: p.fehler, eingang: p.eingang}
 	if p.fehler == "geteilte Instanz" {
@@ -300,6 +318,11 @@ func TestVerstoesse(t *testing.T) {
 		"ohne Einheit":           "Profil: Parameter ohne Einheit",
 		"plant alles":            "Planen: ",
 		"Werte offen":            "Planen: Werte nach Änderung der Rückgabe",
+		"Umfang ohne Ausgaben":   "Umfang: bei 0 Frames angegeben",
+		"Umfang ohne Werte":      "Umfang: bei 0 Frames angegeben",
+		"leerer Lauf fehlt":      "Umfang: bei 0 Frames angegeben",
+		"Umfang schrumpft":       "Umfang: bei 1 Frames {",
+		"Umfang läuft über":      "Umfang: bei ",
 		"startet überall":        "Starten: ungültiger Ort",
 		"geteilte Instanz":       "Gleichzeitig: ",
 		"Abbruch des Programms":  "Verarbeiten: Modul bricht ab",

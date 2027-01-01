@@ -417,6 +417,36 @@ func TestGrenzen(t *testing.T) {
 	}
 }
 
+// TestUmfang verlangt genau die gelieferte Zahl an Messungen und Werten, auch mit Restfenstern.
+func TestUmfang(t *testing.T) {
+	for _, w := range []map[string]float64{werte(4, 4), werte(8, 3), werte(5, 9), werte(1, 1)} {
+		for frames := range 40 {
+			signal := [][]float64{make([]float64, frames), make([]float64, frames)}
+			instanz := starte(t, 2, w)
+
+			var ausgaben []modul.Ausgabe
+			if frames > 0 {
+				ausgaben = speise(t, instanz, 0, signal, frames)
+			}
+
+			var ist modul.Umfang
+			for _, a := range append(ausgaben, schliesse(t, instanz)...) {
+				ist.Ausgaben++
+				ist.Werte += int64(len(a.Werte))
+			}
+
+			plan, err := pegel.Modul{}.Planen(modul.Eingang{Rate: rate, Kanaele: 2}, w)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if soll := plan.Umfang(int64(frames)); ist != soll {
+				t.Errorf("%v mit %d Frames: Plan %+v, Lauf %+v", w, frames, soll, ist)
+			}
+		}
+	}
+}
+
 // TestSinus hält LH-FA-04 an den Rändern von Frequenz und Pegel gegen die tatsächlichen Samples. Der
 // Pegel −120 dBFS liegt außerhalb und zeigt, dass leise Signale nicht als Stille gelten.
 func TestSinus(t *testing.T) {

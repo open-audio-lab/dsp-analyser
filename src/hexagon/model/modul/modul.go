@@ -19,6 +19,9 @@ type Modul interface {
 // Plan ist ein geprüfter, unveränderlicher Plan. Aus ihm entstehen beliebig viele Instanzen.
 type Plan interface {
 	Angaben() Angaben
+	// Umfang nennt, wie viel ein Lauf ohne Lücke über so viele Frames höchstens liefert, bei null
+	// Frames den Abschluss eines leeren Laufs. Mit mehr Frames wird er nicht kleiner.
+	Umfang(frames int64) Umfang
 	// Starten liefert eine Instanz mit leerer Historie, deren erster Frame am Ort liegt.
 	Starten(ort audio.Ort) (Instanz, error)
 }
@@ -32,6 +35,12 @@ type Angaben struct {
 	Latenz int64
 	// Speicher ist der Bedarf einer Instanz für Samples in Bytes.
 	Speicher int64
+}
+
+// Umfang zählt Ausgaben und die Messwerte darin.
+type Umfang struct {
+	Ausgaben int64
+	Werte    int64
 }
 
 // Instanz ist ein Lauf mit eigener Historie. Nach Abschliessen oder Abbrechen ist er beendet, bis

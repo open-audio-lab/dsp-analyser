@@ -1,5 +1,7 @@
 package ergebnis
 
+import "github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
+
 // Zählweise der Ergebnisablage nach SPEC-067 in Bytes.
 const (
 	GroesseDatensatz = 256
@@ -21,6 +23,12 @@ func (d Datensatz) Groesse() int64 {
 	}
 
 	return int64(summe)
+}
+
+// GroesseUmfang liefert die Bytes, mit denen die Ausgaben eines Moduls zählen, wenn kein Text länger als
+// FreierText ist.
+func GroesseUmfang(u modul.Umfang) int64 {
+	return u.Ausgaben*GroesseDatensatz + u.Werte*GroesseWert
 }
 
 func ueberhang(texte ...string) int {

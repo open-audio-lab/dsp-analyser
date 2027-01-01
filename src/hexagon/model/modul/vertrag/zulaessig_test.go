@@ -39,6 +39,11 @@ func (p durchgangsplan) Angaben() modul.Angaben {
 	return modul.Angaben{Eingang: p.eingang, Werte: map[string]float64{}, Latenz: 1}
 }
 
+// Umfang ist eine Obergrenze, denn die Zahl der Durchgänge ergibt erst das Signal.
+func (p durchgangsplan) Umfang(frames int64) modul.Umfang {
+	return modul.Umfang{Ausgaben: frames, Werte: frames}
+}
+
 func (p durchgangsplan) Starten(ort audio.Ort) (modul.Instanz, error) {
 	l := &durchgangslauf{eingang: p.eingang, schwelle: p.schwelle}
 	if err := l.Zuruecksetzen(ort); err != nil {
@@ -145,7 +150,7 @@ func TestOhneFund(t *testing.T) {
 // TestBefundeBegrenzt hält Zahl und Länge der Befunde bei einem Fehler an jedem Frame.
 func TestBefundeBegrenzt(t *testing.T) {
 	befunde := vertrag.Befunde(zaehler{"misst zu spät"}, probe())
-	if len(befunde) > 9*21 {
+	if len(befunde) > 10*21 {
 		t.Errorf("%d Befunde", len(befunde))
 	}
 
