@@ -74,6 +74,6 @@ func (d Datensatz) Kopie() Datensatz {
 type Stand struct {
 	Anzahl int
 	// Datensaetze liefert alle bestätigten Revisionen in der Reihenfolge ihrer Bestätigung, bei jedem
-	// Durchlauf dieselben. Jeder Datensatz gehört dem Aufrufer.
+	// Durchlauf dieselben. Durchläufe dürfen sich überschneiden. Jeder Datensatz gehört dem Aufrufer.
 	Datensaetze iter.Seq[Datensatz]
 }

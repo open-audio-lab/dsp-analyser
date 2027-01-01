@@ -6,7 +6,8 @@
 // GRENZE: Jeder Auftrag erhält weniger als zehn kurze Datensätze mit Messungen, Lücke und Abschluss.
 // Speichergrenzen und gleichzeitige Zugriffe prüft der Adapter selbst. Wie ein Ziel seine Ausgabe
 // schreibt, sieht der Test nur über den Ergebnisleser. Die Reihenfolge der Werte in einem Datensatz ist
-// frei, denn SPEC-003 führt sie nach Namen.
+// frei, denn SPEC-003 führt sie nach Namen. Lücken mit Kanal oder Werten und technische Fehler außerhalb
+// des Abschlusses kommen nicht vor.
 package vertrag
 
 import (
@@ -235,11 +236,12 @@ func (p *pruefer) ausfallBei(erster ergebnis.Datensatz) {
 
 	l.gleich("Sicht von vor dem Ausfall", l.soll[auftragA], vorher)
 
-	anderer := messung(auftragB, 2, 0)
-	if p.probe.GemeinsamerAusfall {
-		lehneAb[ergebnis.Ausgabefehler](l, "anderer Auftrag nach gemeinsamem Ausfall", anderer)
-	} else {
-		l.uebernimm(anderer)
+	for _, d := range []ergebnis.Datensatz{messung(auftragB, 2, 0), abschluss(auftragB, ergebnis.Vollstaendig)} {
+		if p.probe.GemeinsamerAusfall {
+			lehneAb[ergebnis.Ausgabefehler](l, "anderer Auftrag nach gemeinsamem Ausfall", d)
+		} else {
+			l.uebernimm(d)
+		}
 	}
 }
 
@@ -329,12 +331,13 @@ func (l *lauf) uebernimm(d ergebnis.Datensatz) {
 	l.stimmt("nach " + string(d.Art) + " " + d.Ereignis)
 }
 
-// veroeffentliche übergibt den Datensatz selbst, nicht eine Kopie. Das Ziel darf ihn nicht ändern.
+// veroeffentliche übergibt den Datensatz selbst, nicht eine Kopie. Das Ziel darf ihn nicht ändern, auch
+// nicht die Reihenfolge seiner Werte.
 func (l *lauf) veroeffentliche(d ergebnis.Datensatz) error {
 	vorher := d.Kopie()
 	err := l.Ziel.Veroeffentliche(d)
 
-	if !gleicherDatensatz(vorher, d) {
+	if !reflect.DeepEqual(vorher, d) {
 		l.p.melde("Datensatz des Aufrufers geändert: Soll %+v, Ist %+v", vorher, d)
 	}
 

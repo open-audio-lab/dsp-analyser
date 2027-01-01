@@ -31,7 +31,7 @@ func aufbau(fehler string) func(auftraege ...string) vertrag.Ergebnisaufbau {
 			Ausfall: func(auftrag string) {
 				a.ausgefallen[auftrag] = true
 
-				if fehler == "fällt für alle aus" {
+				if fehler == "fällt für alle aus" || fehler == "fällt für andere kurz aus" {
 					for _, jeder := range auftraege {
 						a.ausgefallen[jeder] = true
 					}
@@ -84,6 +84,8 @@ func (a *attrappe) ausfall(d ergebnis.Datensatz) error {
 		return nil
 	case "erholt sich nach Ausfall":
 		a.ausgefallen[d.Auftrag] = false
+	case "fällt für andere kurz aus":
+		a.ausgefallen[d.Auftrag] = d.Auftrag == a.auftraege[0]
 	case "übernimmt beim Ausfall":
 		a.uebernimm(d)
 	case "falscher Fehler beim Ausfall":
@@ -109,6 +111,10 @@ func (a *attrappe) stau(d ergebnis.Datensatz, abschluss bool) error {
 func (a *attrappe) uebernimm(d ergebnis.Datensatz) {
 	if a.fehler == "ändert den Datensatz" && len(d.Werte) > 0 {
 		d.Werte[0].Name = "anders"
+	}
+
+	if a.fehler == "sortiert beim Aufrufer" {
+		slices.SortFunc(d.Werte, func(x, y modul.Messwert) int { return strings.Compare(x.Name, y.Name) })
 	}
 
 	if a.fehler != "teilt Werte mit dem Aufrufer" {
@@ -250,7 +256,7 @@ func TestVerstoesse(t *testing.T) {
 			"vergisst den Grund", "vergisst die Art des Abschlusses", "ersetzt frühere Revision", "neueste zuerst",
 			"mischt Aufträge", "kennt jeden Auftrag", "ohne leeren Stand", "zählt falsch", "nur einmal lesbar",
 			"verwirft Lücken", "Lücke wird Messung", "Kanal 0 statt keinem", "immer ausgeführt", "Abschluss ohne Werte",
-			"rundet auf 32 Bit", "hält zwei Revisionen",
+			"rundet auf 32 Bit", "hält zwei Revisionen", "sortiert beim Aufrufer",
 		},
 		"Abschluss": {"nimmt nach Abschluss", "nimmt zweiten Abschluss", "falscher Fehler nach Abschluss"},
 		"Rückstau":  {"staut nie", "staut für immer", "übernimmt beim Stau", "schließt beim Stau"},
@@ -303,6 +309,10 @@ func TestUnvollstaendigeProbe(t *testing.T) {
 		vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), OhneStandNachAusfall: true}))
 	verlange(t, "Schreibfehler",
 		vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), GemeinsamerAusfall: true}))
+
+	// Ein gemeinsamer Ausfall ist für jeden Auftrag dauerhaft.
+	verlange(t, "Schreibfehler", vertrag.ErgebniszielBefunde(
+		vertrag.Ergebnisprobe{Neu: aufbau("fällt für andere kurz aus"), GemeinsamerAusfall: true}))
 
 	// ZUSAGE: Ein Ziel, das nie staut, ist mit Angabe der Ausnahme zulässig.
 	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: ohneStau, OhneRueckstau: true})
