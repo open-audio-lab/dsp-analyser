@@ -22,7 +22,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port),
 [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) · ARC-011 (Architektur §1 und §3)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -43,6 +43,10 @@ Stand unverändert zurück.
 **Ausdrücklich NICHT in diesem Slice** — je Punkt mit Begründung:
 
 - Versand durch den Dienst — übernimmt `slice-pegel-lauf`. Hier ruft der Vertragstest das Ziel direkt auf.
+- Anlegen und Entfernen eines Stands über einen Port — braucht erst der Dienst, der Aufträge annimmt
+  (`slice-pegel-lauf` und `slice-pegel-auftrag`). Hier sind es Methoden des Adapters.
+- Anzeige der Grenze in der Oberfläche — übernimmt `slice-pegel-ansicht` mit der Dateiwahl. Hier nennt sie der
+  Modulabruf.
 - Ausgabe als JSON, JSONL oder CSV — geplant in `wave-auftrag-im-browser`. Jedes weitere Ziel besteht denselben
   Vertragstest.
 
@@ -94,7 +98,8 @@ Aussagen-Berührung steht hier gar nicht.
 | `src/hexagon/ports/driven` | neu | Beide Ports, der Vertragstest nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
 | `src/adapters/driven` | neu | Ergebnisziel im Speicher |
 | `src/adapters/driving/web` | update | Der Modulabruf nennt die Grenze der Ergebnisablage, ihr Feld kommt in die Tabelle zum Modulabruf der Spezifikation |
-| `.golangci.yml` | update | Eintrag für das Paket des Vertragstests |
+| `src/bootstrap/full` | update | Gibt die Grenze an den Webzugang |
+| `.golangci.yml` | update | Eintrag für das Paket des Vertragstests, nur falls das Profil ihn braucht |
 | `spec/specification.md` | update | Zählweise der Ergebnisablage |
 | Testdateien | neu | [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering): Vertragsprobe mit Rückstau und Schreibfehler. [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten): Stand genau an und über der Grenze |
 
@@ -104,7 +109,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
 **Start** (`next` → `in-progress`): `slice-pegel-modulauswahl` liegt in `done/`. Zählweise und Umgang mit langen
-Aufnahmen sind mit dem Auftraggeber entschieden.
+Aufnahmen sind mit dem Auftraggeber entschieden (2027-01-01): Jeder Messwert zählt mit einer festen Bytezahl. Die
+Grenze bleibt bei 64 MiB, darüber endet der Auftrag als unvollständig mit lesbarem Teilstand.
 
 **Rückführungen:**
 
@@ -161,6 +167,8 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** `harness/conventions.md` führt genau eine Sub-Area, den Default für das
 gesamte Repo. Dieser Slice legt keine weitere an.
 
-**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Kein offener Eintrag betrifft diesen Slice.
+**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Der neue Vertragstest fällt
+unter `BEO-GES/pruefung-laesst-umwege-offen` und `BEO-GES/pruefung-sperrt-zulaessigen-code`. Er besteht deshalb neben
+fehlerhaften Zielen auch zulässige Ziele anderer Bauart.
 
 **Modus:** alle berührten Sub-Areas GF.
