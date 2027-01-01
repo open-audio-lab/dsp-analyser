@@ -150,6 +150,17 @@ func TestUmfangZuKlein(t *testing.T) {
 	p := probe()
 	p.OhneTeilstand = true
 
+	// Die Probe ist 4096 Frames lang.
+	abweichend := func(stelle, ersatz int64) func(frames int64) int64 {
+		return func(frames int64) int64 {
+			if frames == stelle {
+				return ersatz
+			}
+
+			return frames
+		}
+	}
+
 	for name, fall := range map[string]struct {
 		umfang func(frames int64) int64
 		soll   string
@@ -160,15 +171,10 @@ func TestUmfangZuKlein(t *testing.T) {
 		"reicht nur für ein Signal": {
 			func(frames int64) int64 { return frames/7 + 2 }, "Umfang: bei 4096 Frames angegeben",
 		},
-		"fällt an einem Frame": {
-			func(frames int64) int64 {
-				if frames == 3000 {
-					return 2000
-				}
-
-				return frames
-			}, "Umfang: bei 3000 Frames {",
-		},
+		"fällt in der Probe":      {abweichend(3000, 2000), "Umfang: bei 3000 Frames {"},
+		"fällt nach Verdopplung":  {abweichend(8193, 8000), "Umfang: bei 8193 Frames {"},
+		"zu hoch vor Verdopplung": {abweichend(8191, 9000), "Umfang: bei 8192 Frames {"},
+		"fällt bei großer Länge":  {abweichend(1<<39, 1<<38), "Umfang: bei 549755813888 Frames {"},
 	} {
 		befunde := vertrag.Befunde(durchgaenge{umfang: fall.umfang}, p)
 		if !slices.ContainsFunc(befunde, func(b string) bool { return strings.HasPrefix(b, fall.soll) }) {

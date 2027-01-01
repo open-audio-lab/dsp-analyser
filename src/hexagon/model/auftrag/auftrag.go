@@ -64,11 +64,12 @@ type Modulplan struct {
 	Plan    modul.Plan
 }
 
-// Platzhinweis heißt, dass die Ergebnisse der ganzen Quelle nicht in den Platz passen. Der Auftrag darf
-// trotzdem starten und endet an der Grenze mit einem Teilstand (SPEC-067).
+// Platzhinweis heißt, dass die erwarteten Ergebnisse der ganzen Quelle nicht in den Platz passen. Der
+// Auftrag darf trotzdem starten und endet an der Grenze mit einem Teilstand (SPEC-067). Das gilt ab einem
+// Platz von ergebnis.Abschlussreserve, darunter lehnt die Ablage den Stand ab.
 type Platzhinweis struct {
 	// Reicht ist die größte Zahl der Frames ab Beginn der Quelle, deren Ergebnisse nach dem Umfang der
 	// Module ganz in den Platz passen. Nennt ein Modul nur eine Obergrenze, kann auch mehr passen. Bei
-	// null passt kein Frame, unter ergebnis.Abschlussreserve nicht einmal der Abschluss.
+	// null passt kein Frame.
 	Reicht int64
 }

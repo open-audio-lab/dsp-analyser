@@ -11065,9 +11065,9 @@ zwei Kanälen und den Vorgaben aus SPEC-121 fasst eine leere Ablage 113 352 Mess
 
 **Lange Aufnahmen.** Passen die erwarteten Ergebnisse einer Aufnahme bekannter Länge nicht in die Ablage, lehnt die
 Planung den Auftrag nicht ab. Der Plan trägt einen Hinweis mit der größten Länge ab Beginn der Aufnahme, deren
-Ergebnisse vollständig hineinpassen. Der Auftragsstatus nennt den Hinweis ab der Annahme. Die erwartete Zahl setzt
-einen Lauf ohne Lücken voraus. Im Lauf gilt die Grenze wie bei unbekannter Länge: Der Auftrag endet mit SPEC-014 und
-dem bestätigten Teilstand.
+erwartete Ergebnisse vollständig hineinpassen. Der Auftragsstatus nennt den Hinweis ab der Annahme. Die erwartete
+Zahl setzt einen Lauf ohne Lücken voraus. Hängt sie vom Signal ab, rechnet die Planung mit der Obergrenze des Moduls.
+Im Lauf gilt die Grenze wie bei unbekannter Länge: Der Auftrag endet mit SPEC-014 und dem bestätigten Teilstand.
 
 Für konfigurierte Grenzwerte gelten die kleineren wirksamen Grenzen je Ressource. Der Modulabruf enthält
 die geltenden Limits. Ein blockierter oder geschlossener Ereignisstrom belegt keinen Ausführungsplatz.

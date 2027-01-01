@@ -7,7 +7,8 @@
 // Paket modul führt. Eine zu kleine Latenz fällt nur auf, wenn das Modul in den geprüften Frames
 // misst, eine zu große gar nicht. Den Umfang vergleicht er mit Läufen über höchstens das Dreifache der
 // Probenlänge und mit zwei Signalen. Ob er bei langen Aufnahmen oder für jedes Signal reicht, prüft das
-// Modul selbst, ein zu großer fällt nicht auf. Texte über ergebnis.FreierText meldet er nicht.
+// Modul selbst, ein zu großer fällt nicht auf. Dass der Umfang wächst, prüft er über der Probenlänge nur
+// um jede Verdopplung. Texte über ergebnis.FreierText meldet er nicht.
 //
 // Bedarf.Frames und Angaben.Speicher prüft er nur auf negative Werte.
 // Ob Messwerte stimmen und ob Messungen fehlen, prüft das Modul selbst: Hier genügt je Kanal eine im
