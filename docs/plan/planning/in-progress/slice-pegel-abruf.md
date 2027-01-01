@@ -54,29 +54,29 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] `GET /api/jobs/{id}` und `GET /api/jobs/{id}/result` folgen
+- [x] `GET /api/jobs/{id}` und `GET /api/jobs/{id}/result` folgen
   [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156).
   Der Referenzauftrag liefert die Werte aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl), auch nach
   dem Neuladen.
-- [ ] Nach der Annahme stimmen: unbekannter oder ersetzter Auftrag (404), laufender Auftrag (409), Teilstand (200),
+- [x] Nach der Annahme stimmen: unbekannter oder ersetzter Auftrag (404), laufender Auftrag (409), Teilstand (200),
   erreichte Ablagegrenze ([`SPEC-014`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) und
   Decoderfehler ([`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) im Status.
-- [ ] Der Status nennt Phase, übernommene und erwartete Frames, den Hinweis des Plans bei langen Aufnahmen,
+- [x] Der Status nennt Phase, übernommene und erwartete Frames, den Hinweis des Plans bei langen Aufnahmen,
   Modulversionen und die Programmversion. Sie stammt aus den Angaben, die Go beim Bau in das Programm schreibt.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: Spezifikation nur bei geklärten Lücken.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Doku-Update: Spezifikation nur bei geklärten Lücken.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -123,12 +123,18 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Ein großes Ergebnis wird als eine Antwort im Speicher aufgebaut — **Ausgang:** offen bis zur Closure
-- Der Bau ohne Angaben aus dem Repo liefert keine aussagekräftige Programmversion — **Ausgang:** offen bis zur Closure
+- Ein großes Ergebnis wird als eine Antwort im Speicher aufgebaut — **Ausgang:** entfallen. Der Server sendet die
+  Datensätze fortlaufend über einen kleinen Puffer. Ein Abruf, der nicht gelesen wird, endet mit der Annahme des
+  nächsten Auftrags. `TestStockenderAbruf` prüft beides.
+- Der Bau ohne Angaben aus dem Repo liefert keine aussagekräftige Programmversion — **Ausgang:** entfallen.
+  `make full-check` trägt den Commit ein und prüft ihn. Ein Bau ohne Repo nennt `(devel)`, das legt die Spezifikation
+  so fest.
 - Während ein Auftrag den vorigen ersetzt, nennt `last_job` für kurze Zeit einen Lauf, dessen Ergebnis schon entfernt
-  ist. Ein Abruf erhält dann 404 — **Ausgang:** offen bis zur Closure
+  ist. Ein Abruf erhält dann 404 — **Ausgang:** entfallen. Die Spezifikation legt das Verhalten fest, die Ansicht liest
+  den Auftragsstand dann erneut.
 - Der Platz bleibt nach dem Ende der Messung belegt, bis die Datei gelöscht ist. Ein Start unmittelbar nach dem
-  gemeldeten Endzustand erhält dann 409 — **Ausgang:** offen bis zur Closure
+  gemeldeten Endzustand erhält dann 409 — **Ausgang:** entfallen. Der Status meldet das Ende erst, wenn der Platz frei
+  ist. `TestEndeNachFreigabe` prüft die Reihenfolge, 400 Starts unmittelbar nach dem Ende ergaben kein 409.
 
 ## 7. Closure-Notiz
 
@@ -144,7 +150,29 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Status und Ergebnis lesen denselben bestätigten Stand unter einem Schloss. Review und
+  Verifikation fanden daran keinen Fehler: rund 660.000 Datensätze entsprachen dem Schema, und bei Läufen, die einander
+  ersetzten, gab es weder ein Datenrennen noch eine fallende Statusnummer.
+- **Was ging anders als geplant:** Ein Abruf, den die Gegenseite nicht las, hielt sein ersetztes Ergebnis ohne Frist im
+  Speicher. Im Versuch des Reviewers wuchs das Programm auf 633 MB. Jetzt beendet das Ersetzen solche Abrufe. Das
+  Programm aus `make full-check` nannte nur `(devel)`, weil der Bau den Quellstand abschaltete. Der Test hatte ihn für
+  sich selbst eingeschaltet und merkte es deshalb nicht.
+- **Steering-Loop-Eintrag:** Spec-Lücken benannt und geschlossen: Felder des Status, Form des Ergebnisabrufs, Zeitpunkt
+  des gemeldeten Endes und Abbruch laufender Abrufe in
+  [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156).
+  Neuer Sensor: `make full-check` prüft den Commit im Programm. Lehre: Ein Test, der das Programm anders baut als
+  `make`, prüft ein anderes Programm. Und was ein Abruf festhält, braucht ein Ende, das nicht von der Gegenseite
+  abhängt.
+- **Beobachtungs-Register (`../observations/`):** Weitere Belege haben `BEO-GES/pruefung-laesst-umwege-offen`
+  (18×, verkörpert) und `BEO-GES/formatierung-ohne-gate` (4×, Entscheidung bei der Closure der Welle).
+- **Folge-Slices:** keine neuen.
+- **Risiken aus §6:** alle vier entfallen, mit den dort genannten Gründen.
+- **Nicht geprüft:** Ausführung auf arm64, echte Browser beim Abruf und beim Abbruch eines Abrufs, Bau in einem
+  Arbeitsbaum von `git worktree`, Ausfall der Ergebnisablage im Lauf. Abbruch, unbekannte Länge und Modulfehler prüfen
+  nur Tests des Webadapters, nicht das gebaute Programm. Nach der Nachprüfung kamen `TestVerbindungNachAbruf` und die
+  Beschreibung der Commit-Prüfung hinzu. Beides hat kein unabhängiger Agent mehr gelesen, der Test wurde in zwei
+  Gegenproben rot.
+- **Belege:** Reports `2027-01-01-slice-pegel-abruf`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
