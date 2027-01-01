@@ -2,6 +2,7 @@ package steuerung_test
 
 import (
 	"errors"
+	"fmt"
 	"runtime"
 	"sync"
 	"testing"
@@ -12,14 +13,18 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/auftrag"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/lauf"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
 )
 
 // TestFehlercode hält die Codes der Modulfehler. Die Ursache ist nicht in der Fehlerkette, damit ein
 // Aufrufer sie nicht für die Ablehnung eines Blocks hält.
 func TestFehlercode(t *testing.T) {
 	for soll, ursache := range map[string]error{
-		"SPEC-088 NO_PROGRESS":   lauf.Stillstand{},
-		"SPEC-122 MODULE_FAILED": audio.Eingabefehler{},
+		"SPEC-088 NO_PROGRESS":    lauf.Stillstand{},
+		"SPEC-122 MODULE_FAILED":  errors.New("gescheitert"),
+		"SPEC-011 INVALID_CONFIG": modul.Konfigurationsfehler{},
+		"SPEC-014 LIMIT_REACHED":  fmt.Errorf("im Modul: %w", ergebnis.Grenzfehler{}),
+		"SPEC-012 INVALID_INPUT":  audio.Eingabefehler{},
 	} {
 		f := lauf.Modulfehler{Modul: "probe", Ursache: ursache}
 		if f.Code() != soll {
@@ -37,6 +42,8 @@ type laufende struct {
 	antwort func(int, ergebnis.Datensatz) error
 	modul   error
 	abbruch bool
+	// offen heißt, dass der Abschluss am Ende noch aussteht.
+	offen bool
 }
 
 // fuehreAus startet den Lauf, übergibt zehn Frames und beendet ihn. Das Probemodul hält danach nur noch der
@@ -53,7 +60,7 @@ func (l laufende) fuehreAus(t *testing.T, m *probemodul) *probe {
 		aufruf = p.BrichAb
 	}
 
-	if stand, _ := aufruf(p.kennung); stand.Phase != lauf.Beendet {
+	if stand, _ := aufruf(p.kennung); stand.Phase == lauf.Analyse || stand.Blockiert != l.offen {
 		t.Fatalf("Ist %+v", stand)
 	}
 
@@ -95,6 +102,7 @@ func TestFreigabe(t *testing.T) {
 		"Modulfehler": {modul: errors.New("x")},
 		"Grenze":      {antwort: lehneAb(ergebnis.Grenzfehler{}, 0)},
 		"Ausfall":     {antwort: lehneAb(ergebnis.Ausgabefehler{}, 0)},
+		"Rückstau":    {antwort: lehneAb(ergebnis.Rueckstau{}, 1), offen: true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			m := &probemodul{}

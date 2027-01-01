@@ -476,6 +476,20 @@ func TestModulPausiert(t *testing.T) {
 }
 
 func TestModulfehlerAmEnde(t *testing.T) {
+	// Das Modul b scheitert im Schritt, a danach beim Teilstand.
+	t.Run("nach Fehler im Schritt", func(t *testing.T) {
+		p := starte(t, &ziel{},
+			auftrag.Modulplan{Kennung: "a", Plan: &probemodul{ende: errors.New("gescheitert")}},
+			auftrag.Modulplan{Kennung: "b", Plan: &probemodul{verarbeite: func(int, int) (modul.Fortschritt, error) {
+				return modul.Fortschritt{}, errors.New("gescheitert")
+			}}})
+
+		_, err := p.Uebergib(p.kennung, block(t, 0, 10), 0)
+		if f := new(lauf.Modulfehler); !errors.As(err, f) || f.Modul != "b" {
+			t.Errorf("Diagnose %v", err)
+		}
+	})
+
 	t.Run("zwei Module", func(t *testing.T) {
 		p := starte(t, &ziel{},
 			auftrag.Modulplan{Kennung: "a", Plan: &probemodul{ende: errors.New("gescheitert")}},

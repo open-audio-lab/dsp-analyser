@@ -10323,7 +10323,8 @@ endet der Lauf ohne bestätigten Abschluss. Das Intervall des Abschlusses endet 
 Der Dienst verarbeitet Frames in Schritten, die bis zur nächsten fälligen Ausgabe oder zum Ende des Blocks reichen.
 Scheitert ein Modul, endet der Lauf nach diesem Schritt. Ausgaben der übrigen Module bleiben nach SPEC-030 erhalten,
 ihre angefangenen Fenster folgen wie bei einem Abbruch. Danach kommt der Abschluss `failed`, die Diagnose nennt das
-gescheiterte Modul. Scheitert es erst am Laufende, schließen die übrigen Module regulär ab.
+gescheiterte Modul. Der Schritt zählt als verbraucht, auch wenn kein Modul ihn ganz verarbeitet hat. Scheitert ein
+Modul erst am Laufende, schließen die übrigen regulär ab. Scheitern mehrere, nennt die Diagnose das erste.
 
 Mit dem Laufende stehen die Ausgaben fest. Ein späterer Aufruf von Abschluss oder Abbruch stellt nur noch
 Ausstehendes zu, PCM erhält SPEC-086 auch vor der Bestätigung des Abschlusses. Ein zurückgewiesener Block ändert den
@@ -10339,7 +10340,7 @@ Exitcode 0, auch bei fachlich unbestimmten Werten. Eine überbrückte Lücke nac
 |        1 | Technischer Ein-, Ausgabe- oder Ablauffehler  | SPEC-012, SPEC-015, SPEC-086, SPEC-087, SPEC-088, SPEC-105, SPEC-111, SPEC-117, SPEC-122 |
 |        2 | Ungültige Argumente, Konfiguration, Ressource | SPEC-011, SPEC-016                               |
 |        3 | Unvollständiger Abschluss durch ein Limit     | SPEC-014                                         |
-|        4 | Bestätigter Benutzerabbruch                   | keiner                                           |
+|        4 | Bestätigter Benutzerabbruch                   | keiner, SPEC-014 als Hinweis                     |
 
 Eine Grenze, die schon die Planung überschritten sieht, führt zu SPEC-011 und Exitcode 2. Erst eine im Lauf
 erreichte Grenze führt zu SPEC-014. Die Ergebnisablage ist davon ausgenommen: Ihre absehbare Überschreitung
@@ -12099,7 +12100,7 @@ ganzen Lauf unverändert.
 | SPEC-086 | INVALID_STATE      | Aufruf im unzulässigen Laufzustand, etwa PCM nach Laufende | Aufruf ohne Verbrauch zurückweisen        |
 | SPEC-087 | EXPORT_PRECISION   | Exportraster verletzt die geforderte Zeitgenauigkeit   | Export vor Freigabe stoppen und Ereignis nennen |
 | SPEC-088 | NO_PROGRESS        | Modul verbraucht nichts und nennt keinen Bedarf oder verbraucht denselben Rest zweimal nicht | Verarbeitung mit Modulkennung beenden |
-| SPEC-122 | MODULE_FAILED      | Modul scheitert beim Start oder im Lauf, außer nach SPEC-088 | Start ablehnen oder Lauf mit Modulkennung beenden |
+| SPEC-122 | MODULE_FAILED      | Modul scheitert beim Start oder im Lauf, und die Ursache hat keinen eigenen Code aus dieser Tabelle | Start ablehnen oder Lauf mit Modulkennung beenden |
 | SPEC-105 | TIMEBASE_LOST      | Verlust mit unbekannter Dauer, Position nicht ableitbar | Auftrag beenden und letzte gesicherte Position nennen |
 | SPEC-111 | PROJECT_CONFLICT | Projektdatei seit dem Öffnen durch einen anderen Vorgang geändert | Speichern abbrechen und vorhandene Datei erhalten |
 | SPEC-117 | LISTEN_FAILED | Lokaler Zugang startet ohne lokale Pflichtressourcen nicht, lässt sich nicht binden, ist im Betrieb gestört oder bricht ab | Ursache nennen, bei Bindefehler und Abbruch die Sitzung beenden |

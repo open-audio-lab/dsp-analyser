@@ -52,10 +52,11 @@ type Modulfehler struct {
 	Ursache error
 }
 
-// Code liefert Kennung und Namen des Fehlers aus der Spezifikation.
+// Code liefert Kennung und Namen des Fehlers aus der Spezifikation. Hat die Ursache einen Code, gilt dieser.
 func (f Modulfehler) Code() string {
-	if s := new(Stillstand); errors.As(f.Ursache, s) {
-		return s.Code()
+	var ursache interface{ Code() string }
+	if errors.As(f.Ursache, &ursache) {
+		return ursache.Code()
 	}
 
 	return "SPEC-122 MODULE_FAILED"
