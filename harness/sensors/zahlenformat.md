@@ -48,6 +48,9 @@ zusammen mit dem Paket.
 Architektur und Grundstufe, `GOAMD64=v1` oder `GOARM64=v8.0`. Es wertet die Datei unter `bin/`
 aus, nicht die Umgebung des Baus.
 
+`make full-check` verlangt zusätzlich in jedem Full-Programm den Commit, auf dem das Repo steht
+(`SPEC-118`).
+
 ## Grenze — was das Grün nicht abdeckt
 
 1. **Testdateien.** Die Typprüfung liest keine Tests, sie dürfen in Float32 rechnen.
@@ -76,6 +79,8 @@ aus, nicht die Umgebung des Baus.
 12. **Gleiche Ergebnisse eines Auftrags.** Die Regeln schließen Ursachen für Abweichungen aus. Den
     Vergleich bei `GOMAXPROCS` 1, 3 und 4 gibt es für das Pegelmodul und für den Referenzauftrag mit
     diesem einen Modul, nicht für Aufträge mit paralleler Berechnung.
+13. **Commit im Full-Programm.** Ohne git-Repo, in einem Repo ohne Commit und ohne das Programm
+    `git` entfällt die Prüfung ohne Meldung, der Lauf bleibt grün. Für Core gibt es sie nicht.
 
 ## Bindung
 

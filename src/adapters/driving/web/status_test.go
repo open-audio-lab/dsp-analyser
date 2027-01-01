@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -424,4 +425,55 @@ func TestEndeNachFreigabe(t *testing.T) {
 			t.Fatal("Lauf endet nicht")
 		}
 	}
+}
+
+// TestVerbindungNachAbruf holt mehrere Antworten über eine Verbindung. Das Ersetzen eines Laufs trifft nur Abrufe,
+// die noch senden, keine spätere Antwort.
+func TestVerbindungNachAbruf(t *testing.T) {
+	k := neuerKern()
+	l := starteAuftraege(t, k)
+	v := l.verbinde(t, "")
+	leser := bufio.NewReader(v)
+
+	hole := func(pfad string, soll int) {
+		t.Helper()
+
+		if _, err := io.WriteString(v, "GET "+pfad+" HTTP/1.1\r\nHost: "+l.host+"\r\nAuthorization: Bearer "+l.token+"\r\n\r\n"); err != nil {
+			t.Fatal(err)
+		}
+
+		antwort, err := http.ReadResponse(leser, nil)
+		if err != nil {
+			t.Fatalf("%s: %v", pfad, err)
+		}
+
+		defer func() { _ = antwort.Body.Close() }()
+
+		if text, err := io.ReadAll(antwort.Body); err != nil || antwort.StatusCode != soll || !json.Valid(text) {
+			t.Fatalf("%s: Soll %d, Ist %d: %s, %v", pfad, soll, antwort.StatusCode, text, err)
+		}
+	}
+
+	l.beginneLauf(t, 1)
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Vollstaendig}, ergebnis.Datensatz{})
+	l.beendeLauf(t, lauf1)
+
+	// Der Abruf ist vor dem Ersetzen fertig.
+	hole(lauf1+"/result", http.StatusOK)
+	l.beginneLauf(t, 2)
+	hole(lauf1, http.StatusNotFound)
+	l.beendeLauf(t, "/api/jobs/lauf-2")
+
+	// Das Ersetzen kommt, bevor das erste Byte hinausgeht. Die kleine Antwort ist danach trotzdem vollständig.
+	k.schloss.Lock()
+	k.folge = func(weiter func(ergebnis.Datensatz) bool) {
+		weiter(ergebnis.Datensatz{})
+		l.beginneLauf(t, 3)
+	}
+	k.schloss.Unlock()
+
+	hole("/api/jobs/lauf-2/result", http.StatusOK)
+	hole("/api/jobs/lauf-2", http.StatusNotFound)
+
+	k.fertig <- struct{}{}
 }
