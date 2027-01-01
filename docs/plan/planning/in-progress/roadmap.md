@@ -18,7 +18,7 @@ Closure-Kriterien stehen in der Welle-Datei, nicht hier.
 
 - [wave-pegel-im-browser](../wave-pegel-im-browser.md)
 
-In Arbeit: [slice-pegel-auftrag](../done/slice-pegel-auftrag.md).
+Nichts in Arbeit.
 
 ## Nächste Wellen
 
