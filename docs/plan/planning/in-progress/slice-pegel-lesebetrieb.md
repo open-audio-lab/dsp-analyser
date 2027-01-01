@@ -60,27 +60,27 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Öffnen liefert das Quellprofil mit Rate, Kanälen und Länge, falls bekannt. ARC-004 übergibt es der Planung. Der
+- [x] Öffnen liefert das Quellprofil mit Rate, Kanälen und Länge, falls bekannt. ARC-004 übergibt es der Planung. Der
   Driven Port „Audio lesen“ liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler nach
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering). Die
   Vertragsprobe mit 1024 und 1 Frames ergibt dieselben Werte wie die direkte Übergabe.
-- [ ] Je Spur gilt genau eine Betriebsart. Eine gleichzeitige Übergabe wird abgelehnt. Bei Rückstau und nach einem
+- [x] Je Spur gilt genau eine Betriebsart. Eine gleichzeitige Übergabe wird abgelehnt. Bei Rückstau und nach einem
   Abbruch liest der Dienst nicht weiter.
-- [ ] Ein wiederverwendbarer Vertragstest prüft jede Quelle. Je Zusage wird eine absichtlich fehlerhafte Quelle
+- [x] Ein wiederverwendbarer Vertragstest prüft jede Quelle. Je Zusage wird eine absichtlich fehlerhafte Quelle
   gemeldet.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: keine öffentliche Schnittstelle berührt.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Doku-Update: keine öffentliche Schnittstelle berührt.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -131,8 +131,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Der Port ist auf WAV zugeschnitten und passt nicht zu Formaten ohne bekannte Länge — **Ausgang:** offen bis zur
-  Closure
+- Der Port ist auf WAV zugeschnitten und passt nicht zu Formaten ohne bekannte Länge — **Ausgang:** entfallen. Der Port
+  kennt eine unbekannte Länge, Lücken und eine Längengrenze im Lauf, und Tests lesen Quellen ohne bekannte Länge.
 
 ## 7. Closure-Notiz
 
@@ -148,7 +148,29 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Der Lesebetrieb verwendet dieselben Schritte wie die direkte Übergabe. Die Ergebnisse
+  gleichen sich deshalb für jede Blockteilung. Zwei Prüfer bauten eigene Quellen gegen den Vertragstest und fanden so
+  Lücken, die die eigenen Gegenproben nicht zeigten.
+- **Was ging anders als geplant:** Die Spezifikation regelte Ablauf und Ende nach einem Lesefehler nicht. Die erste
+  Ergänzung behandelte eine erreichte Längengrenze als Fehler und widersprach
+  [`SPEC-026`](../../../../spec/specification.md#spec-026--betriebsgrenzen). Ein Abbruch stoppte das Lesen zunächst
+  nicht zuverlässig, weil die Leseschleife die Sperre sofort wieder nahm. Das Gate `make race-check` entstand vor dem
+  Slice und wurde hier mitgeprüft.
+- **Steering-Loop-Eintrag:** Spec-Lücke benannt und geschlossen: Lesebetrieb in
+  [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering), Ende nach
+  Lesefehler, Längengrenze und Modulfehler in
+  [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port). Neuer
+  Sensor: Vertragstest für Quellen in `make test`. Erweiterter Sensor: `make race-check` erfasst Dateien unter
+  Baubedingungen und den Webzugang.
+- **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/spezifikation-ergaenzung-widerspricht-bestand` mit
+  zwei Belegen (2×). Weitere Belege haben `BEO-GES/pruefung-laesst-umwege-offen` (14×) und
+  `BEO-GES/pruefung-sperrt-zulaessigen-code` (5×).
+- **Folge-Slices:** keine neuen. `slice-pegel-wav` bringt den ersten echten Leser.
+- **Risiken aus §6:** eines entfallen.
+- **Nicht geprüft:** Ausführung auf arm64, Livequellen, mehrere verschiedene Module an Lücken. Ein Abbruch wartet auf
+  die laufende Leseanforderung, ihre Dauer begrenzt der Adapter. Die Korrekturen nach der Nachprüfung decken Tests,
+  Gegenproben und Gates, ein weiteres Review gab es dazu nicht.
+- **Belege:** Reports `2027-01-01-slice-pegel-lesebetrieb`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
