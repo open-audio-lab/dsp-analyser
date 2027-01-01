@@ -197,24 +197,32 @@ func legeAufnahme(t *testing.T, lauf string) string {
 	return pfad
 }
 
-// TestFullOhneAblage nimmt dem Programm jede Angabe zum Cache-Verzeichnis.
+// TestFullOhneAblage startet ohne jede Angabe zum Cache-Verzeichnis und mit einem relativen Pfad.
 func TestFullOhneAblage(t *testing.T) {
 	programm := baue(t, startFull, runtime.GOARCH)
-	leitung, terminal := oeffneTerminal(t)
 
-	frist, freigeben := context.WithTimeout(t.Context(), 10*time.Second)
-	defer freigeben()
+	for name, umgebung := range map[string][]string{
+		"ohne Angabe": {}, "relativer Pfad": {"HOME=" + t.TempDir(), "XDG_CACHE_HOME=ablage"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			leitung, terminal := oeffneTerminal(t)
 
-	befehl := exec.CommandContext(frist, programm, "web")
-	befehl.Env, befehl.Stderr = []string{}, terminal
+			frist, freigeben := context.WithTimeout(t.Context(), 10*time.Second)
+			defer freigeben()
 
-	aus, err := befehl.Output()
-	if err == nil || befehl.ProcessState.ExitCode() != 1 || len(aus) > 0 {
-		t.Errorf("Soll Exitcode 1 ohne Ausgabe, Ist %v, %q", err, aus)
-	}
+			befehl := exec.CommandContext(frist, programm, "web")
+			befehl.Env, befehl.Stderr, befehl.Dir = umgebung, terminal, t.TempDir()
 
-	if ist := liesZeile(t, bufio.NewReader(leitung)); !strings.Contains(ist, "SPEC-117 LISTEN_FAILED: lokaler Auftragsbereich") {
-		t.Errorf("Diagnose: Ist %q", ist)
+			aus, err := befehl.Output()
+			if err == nil || befehl.ProcessState.ExitCode() != 1 || len(aus) > 0 {
+				t.Errorf("Soll Exitcode 1 ohne Ausgabe, Ist %v, %q", err, aus)
+			}
+
+			const soll = "SPEC-117 LISTEN_FAILED: lokaler Auftragsbereich ohne Ort"
+			if ist := liesZeile(t, bufio.NewReader(leitung)); !strings.Contains(ist, soll) {
+				t.Errorf("Diagnose: Ist %q", ist)
+			}
+		})
 	}
 }
 

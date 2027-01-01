@@ -9831,8 +9831,9 @@ verwaiste Auftragsdateien beim nächsten Start nach Prüfung der eigenen Besitzm
 `$XDG_CACHE_HOME` oder ohne diese Angabe in `~/.cache`. Ein relativer Pfad in `$XDG_CACHE_HOME` ist
 ungültig. Das Verzeichnis muss dem Nutzer gehören, und andere Nutzer dürfen darin nicht schreiben. Jeder Serverlauf
 legt darin ein eigenes Verzeichnis mit den Rechten 0700 an. Seine Dateien haben die Rechte 0600 und eine zufällige
-Kennung als Namen. Die Besitzmarke ist eine Datei mit festem Inhalt, auf der der Lauf bis zu
-seinem Ende eine exklusive Sperre hält. Unter ihrem Namen erscheint sie erst mit bestehender Sperre. Lässt sich der
+Kennung als Namen. Die Besitzmarke ist eine Datei mit festem Inhalt, auf der der Lauf
+eine exklusive Sperre hält, bis er am Ende alle empfangenen Dateien entfernt hat. Unter ihrem Namen erscheint sie erst
+mit bestehender Sperre. Lässt sich der
 Bereich nicht anlegen oder sperren, startet der lokale Zugang nicht und meldet SPEC-117.
 
 Das Aufräumen beim Start betrifft nur Verzeichnisse mit dem Namen eines Serverlaufs, die dem Nutzer gehören, kein
