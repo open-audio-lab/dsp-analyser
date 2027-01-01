@@ -116,6 +116,18 @@ func TestZulaessigeContainer(t *testing.T) {
 	}
 }
 
+// TestKennungZwischenSamples hält, dass nur die Stelle mit festem Abstand zum Dateiende zählt.
+func TestKennungZwischenSamples(t *testing.T) {
+	w := einfach()
+	w.daten = append([]byte("TAG3DI"), make([]byte, 300)...)
+	copy(w.daten[200:], "APETAGEX")
+
+	q := mussOeffnen(t, offen(w.formatabschnitt(), platzhalter(abschnitt("data", w.daten))))
+	if n := q.Profil().Laenge; n != 153 {
+		t.Errorf("%d Frames", n)
+	}
+}
+
 // TestLinksbuendig liest 24 gültige von 32 Bit.
 func TestLinksbuendig(t *testing.T) {
 	w := wav{
@@ -148,6 +160,13 @@ func TestAblehnung(t *testing.T) {
 
 	ganz := w.datei()
 
+	mitEnde := func(kennung string, bytes int) []byte {
+		anhang := make([]byte, bytes)
+		copy(anhang, kennung)
+
+		return append(offen(form, platzhalter(daten)), anhang...)
+	}
+
 	// Das Füllbyte hinter „abc“ zählt der Container nicht, das Byte danach gehört zu nichts.
 	leerUngezaehlt := append(riff(form, abschnitt("data", nil), abschnitt("bext", []byte("abc"))), 1)
 	copy(leerUngezaehlt[4:], le(uint32(len(leerUngezaehlt)-10)))
@@ -165,6 +184,13 @@ func TestAblehnung(t *testing.T) {
 		"nur data unbekannt":      {riff(form, platzhalter(daten)), `Byte 36: Abschnitt "data" nennt 4294967295 Bytes`},
 		"Zusatz unbekannt":        {offen(form, daten, platzhalter(abschnitt("LIST", nil))), `Byte 52: Abschnitt "LIST" nennt`},
 		"unbekannt, angefangen":   {append(offen(form, platzhalter(daten)), 1), "Byte 52: nach 4 ganzen Frames bleiben 1"},
+		"unbekannt mit ID3v1":     {mitEnde("TAG", 128), `Byte 52: Anhang "TAG" bei unbekannter`},
+		"unbekannt mit APE":       {mitEnde("APETAGEX", 32), `Byte 52: Anhang "APETAGEX" bei unbekannter`},
+		"unbekannt mit ID3v2":     {mitEnde("3DI", 10), `Byte 52: Anhang "3DI" bei unbekannter`},
+		"Kennung im Anhang":       {append(ganz[:52:52], "xxTAGxxx"...), "Byte 52: nach dem Container folgen 8"},
+		"halbe Kennung":           {append(ganz[:52:52], "APETAG"...), "Byte 52: nach dem Container folgen 6"},
+		"Kennung mit 0x1F":        {riff(form, abschnitt("abc\x1f", nil), daten), `Byte 36: Kennung "abc\x1f" gehört`},
+		"Kennung mit 0x01":        {riff(form, abschnitt("\x01abc", nil), daten), `Byte 36: Kennung "\x01abc" gehört`},
 		"unbekannt, data fehlt":   {offen(form), "Byte 36: data-Abschnitt fehlt"},
 		"veraltete Länge":         {append(ganz[:52:52], 5, 0, 6, 0), "Byte 52: nach dem Container folgen 4 Bytes ohne"},
 		"Stille nach Container":   {append(ganz[:52:52], make([]byte, 16)...), "Byte 52: nach dem Container folgen 16"},

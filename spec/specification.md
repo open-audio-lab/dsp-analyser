@@ -149,9 +149,10 @@ erhalten.
 
 ##### Leseposition
 
-Im PCM-Pfad prüft der Leser zuerst die deklarierte Datenlänge gegen die verfügbaren Bytes. Bei Zielposition n
-und Blocklänge H liest er min(H, N − n) Frames. Bei n = N endet die Ausgabe. Bei n > N scheitert die
-Positionierung. Für 1025 Frames und H = 512 folgen 512, 512 und 1. Die Kanalindizes starten bei null.
+Im PCM-Pfad prüft der Leser zuerst die deklarierte Datenlänge gegen die verfügbaren Bytes. Eine unbekannte Länge
+regelt LH-FA-26.a. Bei Zielposition n und Blocklänge H liest er min(H, N − n) Frames. Bei n = N endet die Ausgabe.
+Bei n > N scheitert die Positionierung. Für 1025 Frames und H = 512 folgen 512, 512 und 1. Die Kanalindizes starten
+bei null.
 
 Die Gegenprobe für den Durchsatz erfasst die Zeit t vom Start bis zur vereinbarten Ergebnisgrenze nach
 LH-QA-01 und gibt t · fₛ / N als Echtzeitfaktor bei N > 0 aus. Bei 30 Sekunden gültigem Eingang und 6
@@ -1465,7 +1466,7 @@ ab. Alle Zahlen sind Little Endian, auf einen Abschnitt ungerader Länge folgt e
 
 | Merkmal | Angenommen | Abgelehnt mit SPEC-012 |
 | ------- | ---------- | ---------------------- |
-| Format | Code 1 mit 16, 24 oder 32 Bit, Code 3 mit 32 Bit, Extensible mit einem dieser beiden Formate | Jedes andere Format unter Angabe von Code und Bitzahl |
+| Format | Code 1 mit 16, 24 oder 32 Bit, Code 3 mit 32 Bit, Extensible mit einem dieser beiden Formate | Jedes andere Format unter Angabe von Code und Bitzahl, fmt-Abschnitt mit fehlenden Feldern |
 | Gültige Bits bei Extensible | 16, 24 oder 32 Bit, höchstens so viele wie gespeichert, bei Float32 genau 32 | Jede andere Zahl |
 | Kanäle und Rate | Mono und Stereo ab 8 kHz, mehr Kanäle nach geliefertem Mehrkanalprofil | Kein Kanal, Rate unter 8 kHz, nicht geliefertes Mehrkanalprofil mit Kanalzahl |
 | Framegröße und Datenrate | Passend zu Kanälen, Bitzahl und Rate | Widerspruch |
@@ -1474,10 +1475,13 @@ ab. Alle Zahlen sind Little Endian, auf einen Abschnitt ungerader Länge folgt e
 | Andere Abschnitte | Kennung aus vier druckbaren ASCII-Zeichen, Inhalt innerhalb des Containers | Andere Kennung, etwa aus Nullbytes, angefangener Abschnitt oder Inhalt über den Container hinaus |
 | Bytes nach dem Container | Anhang, der mit `ID3`, `TAG` oder `APETAGEX` beginnt | Alles andere, weil eine nicht abgeschlossene Aufnahme sonst verkürzt oder leer erscheint |
 
-**Unbekannte Länge.** Schreibt ein Programm in eine Pipe, kennt es die Größen beim Schreiben des Kopfes nicht. Nennen
-Container und data-Abschnitt beide den Platzhalter 0xFFFFFFFF, reicht der data-Abschnitt bis zum Dateiende. Dann ist
-ein vorzeitiges Ende der Aufnahme nur an einem angefangenen Frame erkennbar. Mit dem Platzhalter nur im Container
-reicht dieser bis zum Dateiende, nur im data-Abschnitt ist er ein Widerspruch.
+**Unbekannte Länge.** Beim Schreiben des Kopfes kennt ein Programm die Größen noch nicht. In einer Pipe oder nach einem
+Abbruch bleibt der Platzhalter 0xFFFFFFFF stehen. Nennen ihn Container und data-Abschnitt beide, reicht der
+data-Abschnitt bis zum Dateiende. Dann ist ein vorzeitiges Ende der Aufnahme nur an einem angefangenen Frame
+erkennbar. Endet eine solche Datei mit einem Anhang nach ID3 oder APE, steht das Ende der Samples nicht fest, und der
+Leser lehnt sie mit SPEC-012 ab. Erkannt wird `TAG` 128 Bytes, `APETAGEX` 32 Bytes und `3DI` 10 Bytes vor dem
+Dateiende. Andere angehängte Bytes sind von Samples nicht zu unterscheiden. Mit dem Platzhalter nur im Container reicht
+dieser bis zum Dateiende, nur im data-Abschnitt ist er ein Widerspruch.
 
 Diese Prüfungen laufen vor dem ersten Sample, nach SPEC-064 erst Format, Rate und Kanäle, dann die Größen.
 Speicher richtet sich nicht nach Größenangaben der Datei. Sind bei Extensible weniger Bits gültig als gespeichert,
@@ -10900,6 +10904,7 @@ Der Dateiauftrag behandelt die im Header angekündigte Länge als ungeprüfte Ei
 Rate und Kanalbelegung, dann die aus Größenangaben berechneten Bereiche. Für eine Feldposition a und eine
 bekannte Gesamtlänge L gilt zunächst $0\le a\le L$. Eine Länge n ist nur bei $0\le n\le L-a$ zulässig.
 Diese Reihenfolge erlaubt die Prüfung auch bei einer absichtlich übergroßen Längenangabe.
+Der Platzhalter für eine unbekannte Länge nach LH-FA-26.a ist keine Längenangabe, für ihn gilt n = L − a.
 
 Der Import prüft die tatsächliche Dateigröße unabhängig von der Größe des Audiochunks. Das Full-Profil
 vergleicht die Dateigröße in Bytes gegen $4\cdot1024^3$ und prüft die Obergrenzen von acht Kanälen und 192 000 Hz

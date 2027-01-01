@@ -140,6 +140,10 @@ func (d *durchgang) liesAbschnitt() error {
 	laenge := int64(binary.LittleEndian.Uint32(kopf[4:]))
 
 	if d.offen && kennung == "data" && laenge == platzhalter {
+		if err := d.pruefeDateiende(beginn); err != nil {
+			return err
+		}
+
 		laenge = grenze - beginn
 	}
 
@@ -196,6 +200,31 @@ func (d *durchgang) uebernimmDaten(beginn, laenge int64) error {
 	d.hatDaten = true
 	d.container.daten = beginn
 	d.container.laenge = laenge / frame
+
+	return nil
+}
+
+// pruefeDateiende weist bei unbekannter Länge einen Anhang ab, der sonst als Samples zählt. ID3v1, APE und ID3v2
+// haben am Dateiende eine Kennung mit festem Abstand.
+func (d *durchgang) pruefeDateiende(beginn int64) error {
+	for _, anhang := range []struct {
+		kennung string
+		abstand int64
+	}{{"TAG", 128}, {"APETAGEX", 32}, {"3DI", 10}} {
+		ab := d.groesse - anhang.abstand
+		if ab < beginn {
+			continue
+		}
+
+		ist := make([]byte, len(anhang.kennung))
+		if err := d.lies(ist, ab); err != nil {
+			return err
+		}
+
+		if string(ist) == anhang.kennung {
+			return formatfehler(ab, "Anhang %q bei unbekannter Länge des data-Abschnitts", ist)
+		}
+	}
 
 	return nil
 }
