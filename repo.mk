@@ -53,6 +53,12 @@ test: ## Alle Go-Tests ausfuehren — IN gates
 
 GATE_CHECKS += build test
 
+# Ein gefundener Fall landet unter testdata/fuzz und laeuft danach in make test mit.
+WAV_FUZZ_TIME ?= 30s
+.PHONY: wav-fuzz
+wav-fuzz: environment-check pin-check ## WAV-Leser mit zufaellig veraenderten Dateien pruefen — kein Gate
+	@go test -run='^$$' -fuzz='^FuzzWAV$$' -fuzztime='$(WAV_FUZZ_TIME)' -parallel=2 ./src/adapters/driven/medien
+
 .PHONY: core-check
 core-check: environment-check pin-check ## Core ohne CGO bauen und testen, Programme unter bin/core — IN gates
 	@bash tools/harness/core-check.sh

@@ -118,11 +118,6 @@ func TestSpeicherquelle(t *testing.T) {
 func liesReferenz(t *testing.T, blocklaenge int, luecken ...vertrag.Fehlstelle) (lauf.Stand, []ergebnis.Datensatz) {
 	t.Helper()
 
-	angebot, err := planung.NeuesAngebot(pegel.Modul{})
-	if err != nil {
-		t.Fatal(err)
-	}
-
 	samples := make([]float64, 0, 1025)
 	for _, wert := range referenz() {
 		samples = append(samples, float64(wert))
@@ -132,15 +127,30 @@ func liesReferenz(t *testing.T, blocklaenge int, luecken ...vertrag.Fehlstelle) 
 		inhalt:      vertrag.Quellinhalt{Rate: 48_000, Kanaele: [][]float64{samples}, Luecken: luecken},
 		blocklaenge: blocklaenge,
 	}
+
+	return missQuelle(t, quellen, "da", quellen.inhalt.Laenge())
+}
+
+// missQuelle misst eine Quelle mit bekannter Länge.
+func missQuelle(
+	t *testing.T, quellen driven.Audioquellen, verweis string, laenge int64,
+) (lauf.Stand, []ergebnis.Datensatz) {
+	t.Helper()
+
+	angebot, err := planung.NeuesAngebot(pegel.Modul{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	ablage := speicher.NeueAblage(speicher.Sitzungsgrenze)
 	dienst := ergebnisse.NeuerDienst(ablage, ablage, ablage)
 	laeufe := steuerung.NeueSteuerung(dienst, func() string { return "A" })
 	betrieb := steuerung.NeuerLesebetrieb(laeufe, angebot, quellen)
 
-	kennung, plan, err := betrieb.StarteQuelle("da", auftrag.Auftrag{
+	kennung, plan, err := betrieb.StarteQuelle(verweis, auftrag.Auftrag{
 		Module: []auftrag.Modulwahl{{Kennung: "level"}}, Ergebnisplatz: speicher.Sitzungsgrenze,
 	})
-	if err != nil || plan.Quelle.Laenge != quellen.inhalt.Laenge() {
+	if err != nil || plan.Quelle.Laenge != laenge {
 		t.Fatalf("Plan %+v: %v", plan, err)
 	}
 

@@ -75,6 +75,7 @@ Diese Datei dupliziert sie nicht.
 |---|---|---|
 | `make docs-check` | prüft Doku-Referenzen (d-check) als Einzellauf; in den Gates läuft dieselbe Prüfung als `docs-check-host` | kein Gate |
 | `make acheck-fetch` | holt a-check ohne Docker nach `.harness/state/bin/` und prüft es gegen den Digest in `a-check.mk`, braucht Netz | kein Gate |
+| `make wav-fuzz` | sucht Abstürze des WAV-Lesers in zufällig veränderten Dateien, Dauer über `WAV_FUZZ_TIME` (30 s). In den Gates prüft `make test` jedes einzeln veränderte Byte kleiner Dateien | kein Gate |
 | `make web-install` | installiert die Pakete der Web-Oberfläche genau nach Lockfile, braucht Netz | kein Gate |
 | `make web-lock` | erzeugt das Lockfile oder passt es an `package.json` an, braucht Netz | kein Gate |
 | `make browser-fetch` | holt die Browser des Browsertests und prüft sie gegen die Prüfsummen in `web.mk`, braucht Netz | kein Gate |
@@ -108,7 +109,7 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 
 - Der Produktcode umfasst den Rahmen der Kommandozeile und den lokalen Webzugang mit der Ansicht
   „Sitzung öffnen“ und der Ansicht „Einrichten“, die Vorgaben und Grenzen des Pegelmoduls zeigt. Die
-  Pegelmessung besteht als Modul im Kern, kein Programm führt sie aus.
+  Pegelmessung besteht als Modul im Kern, der Leser für WAV-Dateien als Adapter. Kein Programm führt sie aus.
   Zahlenwerte im Lastenheft sind Abnahmeziele, keine gemessenen Leistungen.
 - Analyse und Ergebnisbereitstellung funktionieren ohne Netz und ohne
   Cloud-Dienst (`LH-RB-03`).
