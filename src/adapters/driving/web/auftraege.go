@@ -171,7 +171,8 @@ func (a *auftraege) gibFrei() {
 	a.arbeit.Done()
 }
 
-// starte übergibt dem Kern die vollständig empfangene Datei. Nach einem Fehler ist sie entfernt.
+// starte übergibt dem Kern die vollständig empfangene Datei. Nach einem Fehler ist sie entfernt, oder der
+// Löschfehler ist gemeldet.
 func (a *auftraege) starte(r *http.Request, nummer int64) (auftragsstand, error) {
 	eingang, err := a.dateien.nimmFormular(r, a.grenzen.InputFileBytes)
 	if err != nil {
