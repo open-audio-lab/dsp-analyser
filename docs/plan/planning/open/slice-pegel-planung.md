@@ -23,7 +23,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 (Ressourcennachweis), [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) · ARC-003 (Architektur
 §1 und §2)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -45,6 +45,9 @@ zusammen mit der Begründungs-Pflicht je Punkt.
 - Start und Lauf — übernimmt `slice-pegel-lauf`.
 - Öffnen der Quelle — übernimmt `slice-pegel-lesebetrieb`. Hier nennt der Aufrufer das Quellprofil.
 - Ressourcen, Projektdatei und Seeds — kein Modul dieser Welle verwendet sie.
+- Auflösen von Abhängigkeiten zwischen Modulen — kein Modul dieser Welle hat welche. Die Planung lehnt ein solches
+  Modul ab.
+- Anzeige des Hinweises bei langen Aufnahmen — übernehmen `slice-pegel-abruf` und `slice-pegel-ansicht`.
 
 ## 2. Definition of Done
 
@@ -61,9 +64,10 @@ alles unter *Abnahme und Closure* zählt nicht mit.
   [`SPEC-011`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder) vor dem Start.
 - [ ] Das Quellprofil mit Rate, Kanälen und Länge, falls bekannt, erhält die Planung vom Aufrufer. Einen Medienport
   verwendet sie nicht. Ein Profil außerhalb der Modulgrenzen lehnt sie ab.
-- [ ] Aus Länge, Fenster und Kanälen folgt die erwartete Zahl der Messungen. Passen sie neben dem bestehenden Stand
-  nicht in die Ablage nach [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten), endet die
-  Planung nach der Regel aus der Spezifikation. Bei unbekannter Länge greift die Grenze im Lauf.
+- [ ] Aus Länge, Fenster und Kanälen folgt die erwartete Zahl der Messungen. Passen sie nicht in den Platz der
+  Ablage nach [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten), den der Aufrufer nennt, trägt
+  der Plan einen Hinweis mit der Länge, deren Ergebnisse hineinpassen. Bei unbekannter Länge greift die Grenze im
+  Lauf.
 
 ### Abnahme und Closure
 
@@ -71,7 +75,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: keins, die Planung hat noch keinen Aufrufer außerhalb der Tests.
+- [ ] Doku-Update: Umgang mit langen Aufnahmen in der Spezifikation. Sonst keins, die Planung hat noch keinen Aufrufer
+  außerhalb der Tests.
 - [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
 - [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
@@ -89,7 +94,9 @@ Aussagen-Berührung steht hier gar nicht.
 
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
-| `src/hexagon/model` | update | Auftrag, Quellprofil und Plan |
+| `src/hexagon/model` | update | Auftrag, Quellprofil und Plan. Der Plan eines Moduls nennt die Zahl seiner Ausgaben je Länge, der Vertragstest für Module prüft sie |
+| `src/hexagon/services/analyse/pegel` | update | Zahl der Messungen je Länge |
+| `spec/specification.md` | update | Hinweis statt Ablehnung bei langen Aufnahmen |
 | `src/hexagon/ports/driving` | update | Port für die Planung |
 | `src/hexagon/services/planung` | update | Prüfung und Bindung (ARC-003) |
 | Testdateien | neu | [`LH-FA-03`](../../../../spec/lastenheft.md#lh-fa-03--analysemodule-auswählen-und-erweitern): unbekanntes und doppeltes Modul, ungültige Parameter. [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten): erwartete Messungen genau an und über der Grenze |
@@ -99,7 +106,9 @@ Aussagen-Berührung steht hier gar nicht.
 Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 §Trigger je Lifecycle-Übergang und WIP-Limit.
 
-**Start** (`next` → `in-progress`): `slice-pegel-ergebnisziel` liegt in `done/`.
+**Start** (`next` → `in-progress`): `slice-pegel-ergebnisziel` liegt in `done/`. Der Umgang mit
+langen Aufnahmen ist mit dem Auftraggeber entschieden (2027-01-01): Der Auftrag startet mit Hinweis und liefert ein
+Teilergebnis bis zur Grenze.
 
 **Rückführungen:**
 
@@ -157,6 +166,9 @@ nicht mehr.
 **Vorgelagert — Sub-Area-Wahl prüfen:** `harness/conventions.md` führt genau eine Sub-Area, den Default für das
 gesamte Repo. Dieser Slice legt keine weitere an.
 
-**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Kein offener Eintrag betrifft diesen Slice.
+**Vorgelagert — offene Beobachtungen sichten:** Register durchgegangen. Die Erweiterung des Vertragstests
+für Module fällt unter `BEO-GES/pruefung-laesst-umwege-offen` und `BEO-GES/pruefung-sperrt-zulaessigen-code`. Sie
+besteht deshalb auch mit einem Modul, dessen Ausgaben vom Signal abhängen. `BEO-GES/zaehlung-unter-speicherbedarf`
+bleibt unberührt, die Planung rechnet mit derselben Zählweise wie die Ablage.
 
 **Modus:** alle berührten Sub-Areas GF.

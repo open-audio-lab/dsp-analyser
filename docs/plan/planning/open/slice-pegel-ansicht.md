@@ -59,7 +59,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Einrichten: Die Ansicht aus `slice-pegel-modulauswahl` erhält Dateiwahl und Dateiwechsel, Dateiangaben oder
   „Noch ungeprüft“ und Start. Vor dem Versand zeigt sie die Grenzen für Datei und Ergebnisablage aus dem
   Modulabruf. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
-- [ ] Verlauf: Schrittnavigation, Phase, Fortschritt in Prozent aus dem abgefragten Status, Verbindungsverlust mit
+- [ ] Verlauf: Schrittnavigation, Phase, Fortschritt in Prozent aus dem abgefragten Status, Hinweis bei einer
+  Aufnahme, deren Ergebnisse nicht ganz in die Ablage passen, Verbindungsverlust mit
   „Erneut verbinden“, Neuladen ohne zweiten Start, fehlgeschlagener Lauf mit Teilstand und „Neue Analyse“ folgen
   [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui).
 - [ ] Ergebnis: Eine Tabelle nennt Zeit, Kanal, Wert, Einheit und Status und ist per Tastatur bedienbar. Der

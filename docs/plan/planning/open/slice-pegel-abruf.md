@@ -62,8 +62,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 - [ ] Nach der Annahme stimmen: unbekannter oder ersetzter Auftrag (404), laufender Auftrag (409), Teilstand (200),
   erreichte Ablagegrenze ([`SPEC-014`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) und
   Decoderfehler ([`SPEC-012`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder)) im Status.
-- [ ] Der Status nennt Phase, übernommene und erwartete Frames, Modulversionen und die Programmversion. Sie stammt aus
-  den Angaben, die Go beim Bau in das Programm schreibt.
+- [ ] Der Status nennt Phase, übernommene und erwartete Frames, den Hinweis des Plans bei langen Aufnahmen,
+  Modulversionen und die Programmversion. Sie stammt aus den Angaben, die Go beim Bau in das Programm schreibt.
 
 ### Abnahme und Closure
 
