@@ -100,13 +100,16 @@ func startfehler(err error) error {
 	return eigene
 }
 
-// teilZu nennt den Teil, aus dem die Angabe stammt. Rate und Kanäle kommen aus der Mediendatei.
+// teilZu nennt den Teil, aus dem die Angabe stammt. Rate, Kanäle und Größe kommen aus der Mediendatei.
+//
+// KOPPLUNG: Den Schlüssel der Größe vergibt der Leser für WAV-Dateien.
 func teilZu(schluessel string) string {
-	if schluessel == modul.SchluesselRate || schluessel == modul.SchluesselKanaele {
+	switch schluessel {
+	case modul.SchluesselRate, modul.SchluesselKanaele, "bytes":
 		return teilDatei
+	default:
+		return teilProfil
 	}
-
-	return teilProfil
 }
 
 // antworteGanz nennt die Länge der Antwort. Die Gegenseite hat sie damit vollständig, auch wenn der Server

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -141,7 +142,7 @@ func (a *auftraege) reserviere(nummer int64) (auftragsstand, bool, error) {
 
 	switch {
 	case a.endet:
-		return auftragsstand{}, false, lehneAb(http.StatusServiceUnavailable, "", "Programm wird beendet")
+		return auftragsstand{}, false, lehneNachEndeAb()
 	case nummer == a.reserviert || a.letzter != nil && nummer == a.letzter.Start:
 		return a.lies(), false, nil
 	case nummer != a.naechste:
@@ -157,6 +158,10 @@ func (a *auftraege) reserviere(nummer int64) (auftragsstand, bool, error) {
 	return a.lies(), true, nil
 }
 
+func lehneNachEndeAb() error {
+	return lehneAb(http.StatusServiceUnavailable, "", "Programm wird beendet")
+}
+
 // gibFrei hebt die Reservierung auf. Ihre Nummer ist verbraucht.
 func (a *auftraege) gibFrei() {
 	a.schloss.Lock()
@@ -170,7 +175,16 @@ func (a *auftraege) gibFrei() {
 func (a *auftraege) starte(r *http.Request, nummer int64) (auftragsstand, error) {
 	eingang, err := a.dateien.nimmFormular(r, a.grenzen.InputFileBytes)
 	if err != nil {
+		a.meldeLoeschfehler(err)
+
 		return auftragsstand{}, err
+	}
+
+	// Das Ende des Programms kann während der Übertragung begonnen haben.
+	if a.amEnde() {
+		a.entferne(eingang.datei)
+
+		return auftragsstand{}, lehneNachEndeAb()
 	}
 
 	wunsch := auftrag.Auftrag{Module: eingang.module, Ergebnisplatz: a.grenzen.ResultStoreBytes}
@@ -208,7 +222,7 @@ func (a *auftraege) nimmAn(kennung string, nummer int64) auftragsstand {
 func (a *auftraege) fuehreAus(kennung, datei string) {
 	defer a.arbeit.Done()
 
-	// Das Ende des Programms kann vor der Annahme begonnen haben.
+	// Das Ende des Programms kann während des Starts begonnen haben.
 	if a.amEnde() {
 		_, _ = a.steuerung.BrichAb(kennung)
 	}
@@ -223,8 +237,12 @@ func (a *auftraege) fuehreAus(kennung, datei string) {
 }
 
 func (a *auftraege) entferne(datei string) {
-	if err := entferneDatei(a.dateien.wurzel, datei); err != nil {
-		a.meldungen.Printf("hochgeladene Datei nicht entfernt: %v", err)
+	a.meldeLoeschfehler(a.dateien.entferne(datei))
+}
+
+func (a *auftraege) meldeLoeschfehler(err error) {
+	if f := new(loeschfehler); errors.As(err, f) {
+		a.meldungen.Printf("hochgeladene Datei nicht entfernt: %v", *f)
 	}
 }
 

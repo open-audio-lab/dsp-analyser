@@ -43,7 +43,7 @@ func starteMit(t *testing.T, profile angebot) lauf {
 	return starteZugang(t, web.Zugang{Profile: profile, Ergebnisgrenze: 5_000_000_000, Dateigrenze: 6_000_000_000})
 }
 
-// starteZugang ergänzt Auftragsbereich und Meldungen.
+// starteZugang ergänzt den Auftragsbereich. Ohne eigenes Ziel für Meldungen ist jede ein Fehler.
 func starteZugang(t *testing.T, zugang web.Zugang) lauf {
 	t.Helper()
 
@@ -55,7 +55,10 @@ func starteZugang(t *testing.T, zugang web.Zugang) lauf {
 
 	ort := neuerOrt(t)
 
-	zugang.Auftragsbereich, zugang.Meldungen = ort, &meldungen
+	zugang.Auftragsbereich = ort
+	if zugang.Meldungen == nil {
+		zugang.Meldungen = &meldungen
+	}
 
 	go func() {
 		ende <- zugang.Betreiben(ctx, func(adresse, code string) error {

@@ -68,7 +68,8 @@ type einreichung struct {
 	module  []auftrag.Modulwahl
 }
 
-// nimmFormular liest alle Teile bis zum Ende des Formulars. Nach einem Fehler ist die Datei entfernt.
+// nimmFormular liest alle Teile bis zum Ende des Formulars. Nach einem Fehler ist die Datei entfernt, sonst
+// enthält er einen loeschfehler.
 func (b *bereich) nimmFormular(r *http.Request, dateigrenze int64) (*einreichung, error) {
 	zaehler := &formularzaehler{quelle: r.Body, rest: formulargrenze}
 	r.Body = io.NopCloser(zaehler)
@@ -87,7 +88,7 @@ func (b *bereich) nimmFormular(r *http.Request, dateigrenze int64) (*einreichung
 	err = errors.Join(err, zaehler.fehler)
 
 	if e.datei != "" {
-		err = errors.Join(err, entferneDatei(b.wurzel, e.datei))
+		err = errors.Join(err, b.entferne(e.datei))
 	}
 
 	return nil, err
@@ -131,7 +132,7 @@ func (e *einreichung) nimmTeil(teil *multipart.Part) (err error) {
 		// GRENZE: Kein Modul im Repo verwendet Ressourcen. Ein Profil, das welche nennt, lehnt liesProfil ab.
 		err = ablehnung{http.StatusUnprocessableEntity, fehlerangabe{
 			Code: wahlweise(modul.Konfigurationsfehler{}.Code()), Part: wahlweise(name),
-			Message: "Auftragsprofil nennt keine Ressource zu diesem Formularteil",
+			Message: "Formularteil ist unbekannt, Ressourcen werden nicht unterstützt",
 		}}
 	}
 

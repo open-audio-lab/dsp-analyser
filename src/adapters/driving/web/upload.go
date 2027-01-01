@@ -52,7 +52,8 @@ func (s speicherziel) Write(inhalt []byte) (int, error) {
 }
 
 // empfange schreibt den Inhalt bis zu seinem Ende in eine neue Datei und liefert ihre Kennung. Ohne
-// vollständigen Inhalt oder über der Grenze ist die Datei wieder entfernt.
+// vollständigen Inhalt oder über der Grenze ist die Datei wieder entfernt, sonst enthält der Fehler einen
+// loeschfehler.
 func (b *bereich) empfange(inhalt io.Reader, grenze int64) (string, error) {
 	datei, kennung, err := b.neueDatei()
 	if err != nil {
@@ -67,7 +68,7 @@ func (b *bereich) empfange(inhalt io.Reader, grenze int64) (string, error) {
 
 	if err != nil {
 		// Nach schliesse ist die Datei schon entfernt, das meldet hier fs.ErrClosed.
-		return "", errors.Join(err, entferneDatei(b.wurzel, kennung))
+		return "", errors.Join(err, b.entferne(kennung))
 	}
 
 	return kennung, nil

@@ -433,7 +433,7 @@ func TestFormularfehler(t *testing.T) {
 		"Profil doppelt": {[]teil{profil, profil, datei}, 400, fehlertext("profile", "Formularteil kommt mehrfach vor")},
 		"Teil ohne Name": {[]teil{datei, {"", "x"}, profil}, 400, fehlertext("", "Formularteil ohne Namen")},
 		"Ressource": {[]teil{datei, {"resource.a", "x"}, profil}, 422, `{"code":"SPEC-011 INVALID_CONFIG",` +
-			`"part":"resource.a","module":null,"field":null,"message":"Auftragsprofil nennt keine Ressource zu diesem Formularteil"}`},
+			`"part":"resource.a","module":null,"field":null,"message":"Formularteil ist unbekannt, Ressourcen werden nicht unterstützt"}`},
 		"Datei zu groß": {[]teil{{"file", strings.Repeat("x", dateigrenze+1)}, profil}, 413, fehlertext("file", "Datei ist zu groß")},
 
 		"kein JSON": {mit("x"), 422,
@@ -544,6 +544,8 @@ func TestKernfehler(t *testing.T) {
 			`{"code":"SPEC-011 INVALID_CONFIG","part":"file","module":"level","field":"rate_hz","message":"zu klein"}`},
 		"Kanäle der Datei": {modul.Konfigurationsfehler{Schluessel: "channels", Grund: "zu viele"}, 422,
 			`{"code":"SPEC-011 INVALID_CONFIG","part":"file","module":null,"field":"channels","message":"zu viele"}`},
+		"Größe der Datei": {modul.Konfigurationsfehler{Schluessel: "bytes", Grund: "zu groß"}, 422,
+			`{"code":"SPEC-011 INVALID_CONFIG","part":"file","module":null,"field":"bytes","message":"zu groß"}`},
 		"Datei": {errors.Join(audio.Eingabefehler{Kanal: audio.OhneKanal, Grund: "kein WAV"}), 422,
 			fmt.Sprintf(ohneFeld, `"SPEC-012 INVALID_INPUT"`, `"file"`, "kein WAV")},
 		"Modul": {messung.Modulfehler{Modul: "level", Ursache: modul.Konfigurationsfehler{Grund: "x"}}, 500,
@@ -755,6 +757,77 @@ func TestAblehnungWaehrendUebertragung(t *testing.T) {
 	}
 }
 
+// TestRestBegrenzt sendet nach einer Ablehnung weit mehr als die Dateigrenze. Der Server trennt vorher.
+func TestRestBegrenzt(t *testing.T) {
+	const angebot = 64 << 20
+
+	l := starteAuftraege(t, neuerKern())
+	v := l.beginne(t, 7, angebot, "multipart/form-data; boundary=x", "")
+
+	if n, err := io.Copy(v, io.LimitReader(strings.NewReader(strings.Repeat("x", angebot)), angebot)); err == nil {
+		t.Errorf("Server liest %d Bytes", n)
+	} else if errors.Is(err, os.ErrDeadlineExceeded) {
+		t.Errorf("Server trennt nicht: %v", err)
+	}
+}
+
+// TestLoeschfehler nimmt dem Verzeichnis das Schreibrecht, damit das Löschen scheitert. Die Meldung nennt weder
+// Dateinamen noch Ort.
+func TestLoeschfehler(t *testing.T) {
+	art, inhalt := formular(t, teil{"file", strings.Repeat("x", 50_000)}, teil{"profile", leeresProfil})
+
+	for name, ende := range map[string]func(*testing.T, *kern, net.Conn){
+		"nach dem Lauf": func(t *testing.T, k *kern, v net.Conn) {
+			if _, err := io.WriteString(v, inhalt[20_000:]); err != nil {
+				t.Fatal(err)
+			}
+
+			k.fertig <- struct{}{}
+		},
+		"nach Abbruch": func(t *testing.T, _ *kern, v net.Conn) {
+			if err := v.Close(); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"nach Ablehnung": func(t *testing.T, k *kern, v net.Conn) {
+			if _, err := io.WriteString(v, strings.Replace(inhalt[20_000:], "config", "konfig", 1)); err != nil {
+				t.Fatal(err)
+			}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			k, meldungen := neuerKern(), make(melder, 1)
+			l := starteZugang(t, web.Zugang{
+				Profile: angebot(nil), Lesebetrieb: k, Laufsteuerung: k, Ergebnisgrenze: ergebnisgrenze,
+				Dateigrenze: dateigrenze, Meldungen: meldungen,
+			})
+			a := auftragslauf{l, k, l.oeffne(t)}
+			ort := a.verzeichnis(t)
+			v := a.beginne(t, 1, len(inhalt), art, inhalt[:20_000])
+			warteAufDateien(t, ort, 1)
+
+			if err := os.Chmod(ort, 0o500); err != nil {
+				t.Fatal(err)
+			}
+
+			// Das Aufräumen am Ende braucht das Recht wieder. Es beginnt mit dem Ende von t.Context, vor t.Cleanup.
+			defer func() { _ = os.Chmod(ort, 0o700) }()
+
+			ende(t, k, v)
+
+			select {
+			case text := <-meldungen:
+				if !strings.Contains(text, "SPEC-117 LISTEN_FAILED: hochgeladene Datei nicht entfernt: ") ||
+					strings.Contains(text, l.ort) || strings.Contains(text, "geheim") {
+					t.Errorf("Meldung: Ist %q", text)
+				}
+			case <-time.After(5 * time.Second):
+				t.Error("Meldung fehlt")
+			}
+		})
+	}
+}
+
 // TestEndeWaehrendAuftrag beendet den Zugang während der Übertragung, während des Starts und während der
 // Messung. Die Dateien prüft das Aufräumen von starteZugang.
 func TestEndeWaehrendAuftrag(t *testing.T) {
@@ -788,6 +861,37 @@ func TestEndeWaehrendAuftrag(t *testing.T) {
 		}
 	})
 
+	// Der Listener schließt, nachdem das Ende begonnen hat.
+	warteAufEnde := func(l auftragslauf) {
+		for v, err := net.Dial("tcp4", l.host); err == nil; v, err = net.Dial("tcp4", l.host) {
+			_ = v.Close()
+		}
+	}
+
+	t.Run("Übertragung wird noch fertig", func(t *testing.T) {
+		l := starteAuftraege(t, neuerKern())
+		v := l.beginne(t, 1, len(inhalt), art, inhalt[:20_000])
+		warteAufDateien(t, l.verzeichnis(t), 1)
+
+		go func() { _ = l.beenden() }()
+
+		warteAufEnde(l)
+
+		if _, err := io.WriteString(v, inhalt[20_000:]); err != nil {
+			t.Fatal(err)
+		}
+
+		if ist := liesStatus(t, v); ist != http.StatusServiceUnavailable {
+			t.Errorf("Soll 503, Ist %d", ist)
+		}
+
+		beende(t, l)
+
+		if ist := l.kern.gestartet(); len(ist) != 0 {
+			t.Errorf("Starts: Ist %+v", ist)
+		}
+	})
+
 	t.Run("Start", func(t *testing.T) {
 		k := neuerKern()
 		k.betreten, k.freigabe = make(chan struct{}), make(chan struct{})
@@ -795,13 +899,9 @@ func TestEndeWaehrendAuftrag(t *testing.T) {
 		l.beginne(t, 1, len(inhalt), art, inhalt)
 		<-k.betreten
 
-		// Der Listener schließt nach dem Abbruch des laufenden Auftrags.
 		go func() { _ = l.beenden() }()
 
-		for v, err := net.Dial("tcp4", l.host); err == nil; v, err = net.Dial("tcp4", l.host) {
-			_ = v.Close()
-		}
-
+		warteAufEnde(l)
 		close(k.freigabe)
 		beende(t, l)
 	})

@@ -166,6 +166,20 @@ func (b *bereich) neueDatei() (*os.File, string, error) {
 // pfad ist der Ort einer empfangenen Datei. Er geht nur an den Leser im eigenen Programm.
 func (b *bereich) pfad(kennung string) string { return filepath.Join(b.ablage.Name(), b.name, kennung) }
 
+// loeschfehler heißt, dass eine empfangene Datei bis zum Ende des Serverlaufs liegen bleibt.
+type loeschfehler struct{ error }
+
+func (f loeschfehler) Unwrap() error { return f.error }
+
+// entferne löscht eine empfangene Datei. Der Fehler ist ein loeschfehler.
+func (b *bereich) entferne(kennung string) error {
+	if err := entferneDatei(b.wurzel, kennung); err != nil {
+		return loeschfehler{err}
+	}
+
+	return nil
+}
+
 // raeumeAuf entfernt die Verzeichnisse beendeter Läufe. Was nicht alle Merkmale aus SPEC-024 trägt,
 // bleibt unberührt.
 func raeumeAuf(ablage *os.Root) error {

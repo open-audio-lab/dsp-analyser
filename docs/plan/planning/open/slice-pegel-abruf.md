@@ -125,6 +125,10 @@ dasteht.
 
 - Ein großes Ergebnis wird als eine Antwort im Speicher aufgebaut — **Ausgang:** offen bis zur Closure
 - Der Bau ohne Angaben aus dem Repo liefert keine aussagekräftige Programmversion — **Ausgang:** offen bis zur Closure
+- Während ein Auftrag den vorigen ersetzt, nennt `last_job` für kurze Zeit einen Lauf, dessen Ergebnis schon entfernt
+  ist. Ein Abruf erhält dann 404 — **Ausgang:** offen bis zur Closure
+- Der Platz bleibt nach dem Ende der Messung belegt, bis die Datei gelöscht ist. Ein Start unmittelbar nach dem
+  gemeldeten Endzustand erhält dann 409 — **Ausgang:** offen bis zur Closure
 
 ## 7. Closure-Notiz
 
