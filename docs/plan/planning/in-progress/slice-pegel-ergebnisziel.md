@@ -59,29 +59,29 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Die Driven Ports „Ergebnis veröffentlichen“ und „Ergebnisstand lesen“ folgen
+- [x] Die Driven Ports „Ergebnis veröffentlichen“ und „Ergebnisstand lesen“ folgen
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering). Das
   Ziel im Speicher bestätigt eine Revision oder meldet einen Schreibfehler. Rückstau vor der Übernahme belegt eine
   Attrappe, die ihn einmal auslöst.
-- [ ] Die Grenze aus [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) gilt für laufenden und
+- [x] Die Grenze aus [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) gilt für laufenden und
   letzten Stand zusammen. Wie die Bytes zählen, steht in der Spezifikation. Der Platz für den Abschluss ist
   reserviert. Eine Überschreitung wird gemeldet, der bestätigte Stand bleibt lesbar.
-- [ ] Ein wiederverwendbarer Vertragstest prüft Bestätigung, Rückstau, Schreibfehler und unveränderliche Sicht. Je
+- [x] Ein wiederverwendbarer Vertragstest prüft Bestätigung, Rückstau, Schreibfehler und unveränderliche Sicht. Je
   Zusage wird ein absichtlich fehlerhaftes Ziel gemeldet.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: Zählweise zu [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) in der
+- [x] Doku-Update: Zählweise zu [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten) in der
   Spezifikation.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -135,9 +135,11 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Die Zählung weicht vom tatsächlichen Speicherbedarf ab — **Ausgang:** offen bis zur Closure
-- Bei Stereo mit 48 kHz ist die Grenze nach grober Rechnung in rund 20 Minuten erreicht — **Ausgang:** offen bis zur
-  Closure
+- Die Zählung weicht vom tatsächlichen Speicherbedarf ab — **Ausgang:** weiter offen. Bei Pegelmessungen belegt eine
+  volle Ablage 49 MB statt der gezählten 67 MB, mit vielen eigenen Texten je Datensatz etwa das Doppelte der Zählung.
+  Register: `BEO-GES/zaehlung-unter-speicherbedarf`
+- Bei Stereo mit 48 kHz ist die Grenze nach grober Rechnung in rund 20 Minuten erreicht — **Ausgang:** entfallen, der
+  Auftraggeber hat die Grenze am 2027-01-01 so bestätigt
 
 ## 7. Closure-Notiz
 
@@ -153,7 +155,25 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Ablage, Zählweise und Grenze hielten allen Gegenproben stand. Ablegen in Seiten macht
+  Sichten billig und unveränderlich, ohne Datensätze umzukopieren.
+- **Was ging anders als geplant:** Für den Abschluss sind 4096 Byte reserviert, weil er den Stand je Modul tragen kann.
+  Der Vertragstest brauchte nach dem ersten Review Lücken, Datensätze ohne Kanal und zulässige Ziele mit gemeinsamem
+  Ausgabestrom.
+- **Steering-Loop-Eintrag:** Regel geschärft: Ein Vertragstest wird gegen die Bauart geprüft, die als Nächstes kommt,
+  hier ein Ziel für JSONL. Der Eintrag ist gezählt, nicht verkörpert. Neuer Sensor: Vertragstest für Ergebnisziele in
+  `make test`.
+- **Beobachtungs-Register (`../observations/`):** Neu sind `BEO-GES/datenrennen-ungeprueft` und
+  `BEO-GES/zaehlung-unter-speicherbedarf`. Weitere Belege haben `BEO-GES/pruefung-laesst-umwege-offen` (11×) und
+  `BEO-GES/pruefung-sperrt-zulaessigen-code` (4×). Der zweite verlangt bei der Closure der Welle einen Ausgang.
+- **Folge-Slices:** keine neuen. `slice-pegel-auftrag` führt als Risiko, dass der alte Stand dem neuen Lauf kaum Platz
+  lässt.
+- **Risiken aus §6:** eines weiter offen im Register, eines entfallen.
+- **Offene fachliche Frage:** Bei bekannter Länge lehnt die Spezifikation eine zu lange Aufnahme vor dem Start ab. Ob
+  sie stattdessen einen Teilstand liefert, entscheidet der Auftraggeber vor `slice-pegel-planung`.
+- **Nicht geprüft:** Ausführung auf arm64 und der Arbeitsspeicher des ganzen Programms. Die Korrekturen zu N-1 bis N-3
+  der Nachprüfung decken die Gates, ein weiteres Review gab es dazu nicht.
+- **Belege:** Reports `2027-01-01-slice-pegel-ergebnisziel`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
