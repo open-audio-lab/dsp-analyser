@@ -57,7 +57,7 @@ func TestModule(t *testing.T) {
 		`"sample_rate_hz":{"minimum":8000,"maximum":192000},"dependencies":["a"]},` +
 		`{"id":"a","name":"A","version":"1","ports":[],"parameters":[],"constraints":[],` +
 		`"channels":{"minimum":0,"maximum":0},"sample_rate_hz":{"minimum":0,"maximum":0},"dependencies":[]}],` +
-		`"limits":{"result_store_bytes":5000000000}}`
+		`"limits":{"input_file_bytes":6000000000,"result_store_bytes":5000000000}}`
 
 	if ist := l.module(t); ist != soll {
 		t.Errorf("Soll %s\nIst  %s", soll, ist)
@@ -65,7 +65,8 @@ func TestModule(t *testing.T) {
 }
 
 func TestOhneModule(t *testing.T) {
-	if ist := starte(t).module(t); ist != `{"modules":[],"limits":{"result_store_bytes":5000000000}}` {
+	soll := `{"modules":[],"limits":{"input_file_bytes":6000000000,"result_store_bytes":5000000000}}`
+	if ist := starte(t).module(t); ist != soll {
 		t.Errorf("Ist %s", ist)
 	}
 }

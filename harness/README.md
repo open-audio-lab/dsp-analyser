@@ -110,6 +110,8 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 - Der Produktcode umfasst den Rahmen der Kommandozeile und den lokalen Webzugang mit der Ansicht
   „Sitzung öffnen“ und der Ansicht „Einrichten“, die Vorgaben und Grenzen des Pegelmoduls zeigt. Die
   Pegelmessung besteht als Modul im Kern, der Leser für WAV-Dateien als Adapter. Kein Programm führt sie aus.
+  Der Webzugang führt je Lauf einen privaten Auftragsbereich im Cache-Verzeichnis des Nutzers, seine Annahme für
+  Dateien ist noch mit keiner Route verbunden.
   Zahlenwerte im Lastenheft sind Abnahmeziele, keine gemessenen Leistungen.
 - Analyse und Ergebnisbereitstellung funktionieren ohne Netz und ohne
   Cloud-Dienst (`LH-RB-03`).

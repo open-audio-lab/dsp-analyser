@@ -152,6 +152,7 @@ func TestLizenzhinweis(t *testing.T) {
 // den Fehler und gibt keine Adresse frei (SPEC-067).
 func TestPflichtdateien(t *testing.T) {
 	freigabe := errors.New("Adresse freigegeben")
+	ort := neuerOrt(t)
 	starteMit := func(name string, inhalt []byte) error {
 		bestand := fstest.MapFS{}
 		for datei, text := range buendel(t) {
@@ -164,7 +165,7 @@ func TestPflichtdateien(t *testing.T) {
 			bestand[name] = &fstest.MapFile{Data: inhalt}
 		}
 
-		return web.Zugang{Profile: angebot(nil), Meldungen: io.Discard}.
+		return web.Zugang{Profile: angebot(nil), Auftragsbereich: ort, Meldungen: io.Discard}.
 			BetreibeMit(t.Context(), bestand, func(_, _ string) error { return freigabe })
 	}
 

@@ -45,8 +45,13 @@ func starteMit(t *testing.T, profile angebot) lauf {
 
 	var meldungen bytes.Buffer
 
+	ort := neuerOrt(t)
+
 	go func() {
-		zugang := web.Zugang{Profile: profile, Ergebnisgrenze: 5_000_000_000, Meldungen: &meldungen}
+		zugang := web.Zugang{
+			Profile: profile, Ergebnisgrenze: 5_000_000_000, Dateigrenze: 6_000_000_000,
+			Auftragsbereich: ort, Meldungen: &meldungen,
+		}
 		ende <- zugang.Betreiben(ctx, func(adresse, code string) error {
 			bereit <- [2]string{adresse, code}
 
@@ -67,6 +72,8 @@ func starteMit(t *testing.T, profile angebot) lauf {
 		if meldungen.Len() > 0 {
 			t.Errorf("Meldungen im Betrieb: %q", meldungen.String())
 		}
+
+		pruefeVerzeichnis(t, ort)
 	})
 
 	select {
@@ -634,7 +641,10 @@ func TestStartfehler(t *testing.T) {
 
 	soll := errors.New("Ziel voll")
 
-	err := web.Zugang{Profile: angebot(nil), Meldungen: io.Discard}.Betreiben(t.Context(), func(a, _ string) error {
+	ort := neuerOrt(t)
+	zugang := web.Zugang{Profile: angebot(nil), Auftragsbereich: ort, Meldungen: io.Discard}
+
+	err := zugang.Betreiben(t.Context(), func(a, _ string) error {
 		adresse = a
 
 		return soll
@@ -652,6 +662,7 @@ func TestStartfehler(t *testing.T) {
 		t.Error("Listener ist nach gescheiterter Ausgabe offen")
 	}
 
+	pruefeVerzeichnis(t, ort)
 }
 
 // TestNurEineAdresse wählt eine andere Adresse des eigenen Rechners. Ein Listener auf allen
@@ -700,8 +711,10 @@ func TestBetriebsmeldung(t *testing.T) {
 	bereit := make(chan string, 1)
 	ende := make(chan error, 1)
 
+	zugang := web.Zugang{Profile: angebot(nil), Auftragsbereich: neuerOrt(t), Meldungen: meldungen}
+
 	go func() {
-		ende <- web.Zugang{Profile: angebot(nil), Meldungen: meldungen}.Betreiben(ctx, func(adresse, _ string) error {
+		ende <- zugang.Betreiben(ctx, func(adresse, _ string) error {
 			bereit <- adresse
 
 			return nil

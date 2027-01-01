@@ -11202,7 +11202,7 @@ führt einen solchen Lauf als fehlgeschlagen mit dem Grund „Limit erreicht“.
 Die Eingabedatei wird nach der letzten Nutzung freigegeben. Ein neuer angenommener Lauf ersetzt den alten
 Ergebnisstand und entfernt dessen Bindung. Ein kontrolliertes Serverende per Strg+C sperrt neue Starts,
 bricht aktive Arbeit ab, schließt Ereignisströme und entfernt temporäre Dateien und Sitzungszugang. Es endet mit
-Exitcode 0.
+Exitcode 0. SIGTERM und das Schließen des Terminals wirken ebenso.
 Bereits heruntergeladene Dateien gehören dem Nutzer.
 
 **Fehlerzuordnung und Kontrolle gemäß LH-QA-75**

@@ -15,6 +15,7 @@ type (
 	}
 
 	grenzangabe struct {
+		InputFileBytes   int64 `json:"input_file_bytes"`
 		ResultStoreBytes int64 `json:"result_store_bytes"`
 	}
 

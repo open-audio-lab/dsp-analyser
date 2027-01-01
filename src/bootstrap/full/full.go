@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 
+	"github.com/open-audio-lab/dsp-analyser/src/adapters/driven/medien"
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driven/speicher"
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/cli"
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
@@ -29,17 +31,25 @@ func Ausfuehren(argumente []string) int {
 	return int(cli.Ausfuehren(angebot, argumente, os.Stdout, os.Stderr))
 }
 
-// betreibeWeb beendet den lokalen Zugang bei Strg+C und SIGTERM geordnet.
+// betreibeWeb beendet den lokalen Zugang bei Strg+C, SIGTERM und dem Schließen des Terminals geordnet.
 func betreibeWeb(bereit func(adresse, startcode string) error) error {
 	angebot, err := planung.NeuesAngebot(pegel.Modul{})
 	if err != nil {
 		return fmt.Errorf("ungültiges Modulangebot: %w", err)
 	}
 
-	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ablage, err := os.UserCacheDir()
+	if err != nil {
+		return fmt.Errorf("lokaler Auftragsbereich ohne Ort: %w", err)
+	}
+
+	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer freigeben()
 
-	zugang := web.Zugang{Profile: angebot, Ergebnisgrenze: speicher.Sitzungsgrenze, Meldungen: os.Stderr}
+	zugang := web.Zugang{
+		Profile: angebot, Ergebnisgrenze: speicher.Sitzungsgrenze, Dateigrenze: medien.GroessteDatei,
+		Auftragsbereich: filepath.Join(ablage, "dsp-analyser"), Meldungen: os.Stderr,
+	}
 
 	return zugang.Betreiben(ctx, bereit)
 }

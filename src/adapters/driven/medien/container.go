@@ -10,9 +10,10 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
 )
 
+// GroessteDatei ist die Grenze aus SPEC-026 in Bytes.
+const GroessteDatei int64 = 4 << 30
+
 const (
-	// groessteDatei ist die Grenze aus SPEC-026 in Bytes.
-	groessteDatei = 4 << 30
 	// meisteAbschnitte begrenzt den Durchgang durch eine Datei aus lauter leeren Abschnitten.
 	meisteAbschnitte = 1024
 
@@ -108,8 +109,8 @@ func (d *durchgang) liesKopf() error {
 // pruefeGroessen folgt auf das Format. Ein Byte über das Dateiende hinaus kann das fehlende Füllbyte sein. Ist es
 // das nicht, scheitert der letzte Abschnitt.
 func (d *durchgang) pruefeGroessen() error {
-	if d.groesse > groessteDatei {
-		return ueberGrenze("bytes", "%d Bytes sind mehr als %d", d.groesse, int64(groessteDatei))
+	if d.groesse > GroessteDatei {
+		return ueberGrenze("bytes", "%d Bytes sind mehr als %d", d.groesse, GroessteDatei)
 	}
 
 	if d.ende < d.position || d.ende > d.groesse+1 {
