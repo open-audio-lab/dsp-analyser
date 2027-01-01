@@ -10089,7 +10089,7 @@ Der HTTP-Adapter übergibt dem Auftragsdienst die lokale Medienreferenz gemäß 
 Status und Ergebnisabfrage ändern weder die Zahl verbrauchter Frames noch die letzte bestätigte Revision.
 Die Bibliothek und die CLI können dieselben Operationen ohne aktive Browsersitzung aufrufen.
 
-**Eingabehoheit.** Beim Planen bindet der Dienst je Eingabespur genau eine Betriebsart.
+**Eingabehoheit.** Beim Start bindet der Dienst je Eingabespur genau eine Betriebsart für den ganzen Lauf.
 Bei direkter Übergabe ruft der Driving Adapter den Driving Port für PCM auf. Im Lesebetrieb fordert der Dienst über
 den Driven Port für Quellen Blöcke an. Gleichzeitige Einspeisung auf derselben Spur scheitert mit SPEC-011.
 Ein Adapter für Gerätedaten kann intern einen Puffer verwenden. Verluste folgen SPEC-013 und LH-FA-02.a.
@@ -10097,6 +10097,8 @@ Ein Adapter für Gerätedaten kann intern einen Puffer verwenden. Verluste folge
 **Lesebetrieb.** Öffnen liefert Quellprofil, Strom, Abschnitt und erste Position. Mit dem Quellprofil plant der Dienst
 den Auftrag und startet den Lauf. Danach fordert er Blöcke an, bis die Quelle das reguläre Ende oder einen Fehler
 meldet. Nur die Quelle bestimmt das reguläre Ende, ein Abschluss durch den Aufrufer scheitert vorher mit SPEC-011.
+Ein regulärer Stop einer Aufnahme wirkt auf die Quelle, sie liefert noch die übernommenen Frames und dann das Ende.
+Nach einem Abbruch endet höchstens die laufende Leseanforderung, eine weitere folgt nicht.
 Nennt das Quellprofil eine Länge, umfasst sie auch gemeldete Lücken. Endet die Quelle an einer anderen Position, gilt
 das als Lesefehler. Der Dienst gibt die Quelle frei, sobald die Ausgaben feststehen oder der Start scheitert.
 
@@ -10335,6 +10337,7 @@ Modul erst am Laufende, schließen die übrigen regulär ab. Scheitern mehrere, 
 Meldet die Quelle im Lesebetrieb einen technischen Fehler, folgen die angefangenen Fenster wie bei einem Abbruch und
 danach der Abschluss `failed`. Dasselbe gilt für einen Block oder eine Lücke, die nicht an die letzte Position
 anschließt. Die Diagnose nennt den ersten nicht gelesenen Frame und den Code der Ursache, ohne eigenen Code SPEC-012.
+Erreicht die Quelle im Lauf die Längengrenze aus SPEC-026, ist der Abschluss stattdessen `incomplete` mit SPEC-014.
 
 Mit dem Laufende stehen die Ausgaben fest. Ein späterer Aufruf von Abschluss oder Abbruch stellt nur noch
 Ausstehendes zu, PCM erhält SPEC-086 auch vor der Bestätigung des Abschlusses. Ein zurückgewiesener Block ändert den
@@ -12173,7 +12176,7 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | SPEC-118 | `make full-check` | Baut das Startprogramm von Full für Linux amd64 und arm64 und führt die Tests aller Pakete des Projekts, die es erreicht, auf der Plattform des Hosts aus. Für die gebauten Programme gilt dieselbe Prüfung der Bauangaben wie in SPEC-116. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Übersetzungsfehler und ein fehlgeschlagener Test enden mit einem Fehler. |
 | SPEC-119 | `make web-check` und `make web-bundle-check` | Prüfen die Quellen der Web-Oberfläche auf ausgeschlossene Namen, Typfehler und Warnungen und führen ihre Komponententests aus. Der zweite Aufruf baut die Oberfläche neu und meldet jede Abweichung vom eingecheckten Bündel. Beide starten erst nach erfolgreichem `make environment-check` und `make pin-check`, laden nichts aus dem Netz und enden mit einem Fehler, wenn installierte Pakete und Lockfile nicht zusammenpassen. |
 | SPEC-120 | `make browser-check` | Startet das gebaute Full-Programm an einem Pseudoterminal und bedient seine Seite in Chromium und Firefox bei 1280 und 360 CSS-Pixeln über die Tastatur. Programm und Browser laufen in einem Netzraum, der nur Loopback enthält. Jeder Fall muss in jeder Kombination aus Browser und Breite genau einmal laufen und bestehen. Ein übersprungener Fall, eine unerwartete Meldung der Seite, eine andere Browserversion und ein erreichbares externes Netz sind Fehler. Der Lauf startet erst nach erfolgreichem `make environment-check`, `make pin-check` und `make full-check` und lädt nichts nach. `make browser-fetch` holt beide Browser und entpackt nur Archive mit der festgelegten Prüfsumme. |
-| SPEC-123 | `make race-check` | Führt die Tests der Pakete mit gleichzeitigen Zugriffen unter dem Race Detector von Go aus, auf der Plattform des Hosts und mit CGO. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Datenrennen und ein fehlgeschlagener Test enden mit einem Fehler. Jedes Paket, dessen Code `sync` oder `sync/atomic` importiert, ist als geprüft oder mit Grund als ausgenommen eingetragen, jede Abweichung ist ein Befund. Rennen, die kein Test auslöst, erkennt diese Prüfung nicht. |
+| SPEC-123 | `make race-check` | Führt die Tests der Pakete mit gleichzeitigen Zugriffen unter dem Race Detector von Go aus, auf der Plattform des Hosts und mit CGO. Der Lauf startet erst nach erfolgreichem `make environment-check` und `make pin-check`. Ein Datenrennen und ein fehlgeschlagener Test enden mit einem Fehler. Jedes Paket, dessen Code `sync` oder `sync/atomic` importiert, ist als geprüft eingetragen, auch wenn der Import nur unter einer Baubedingung gilt. Jede Abweichung und ein Paket ohne Tests sind Befunde. Rennen, die kein Test auslöst, erkennt diese Prüfung nicht. |
 
 ## 8. Historie
 
@@ -12194,4 +12197,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Feld `result_fit_frames` im Auftragsstatus in SPEC-067, Platz der Ergebnisablage bei der Planung in SPEC-044. |
 | 2027-01-01 | Ende eines Laufs durch Grenze, Modulfehler oder Zielausfall in SPEC-052, wiederholter Stillstand in SPEC-033, Port „Ergebnisstand anlegen“ in SPEC-044, Code SPEC-122 für ein gescheitertes Modul. |
 | 2027-01-01 | SPEC-123 für die Prüfung auf Datenrennen. |
-| 2027-01-01 | Ablauf und Ende des Lesebetriebs in SPEC-044, Lesefehler im Lauf in SPEC-052 und SPEC-012. |
+| 2027-01-01 | Ablauf und Ende des Lesebetriebs in SPEC-044, Lesefehler und Längengrenze im Lauf in SPEC-052 und SPEC-012, Umfang von SPEC-123. |

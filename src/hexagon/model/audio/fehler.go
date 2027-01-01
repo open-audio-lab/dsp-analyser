@@ -24,6 +24,14 @@ func (f Eingabefehler) Error() string {
 	return fmt.Sprintf("Kanal %d, Frame %d: %s", f.Kanal, f.Frame, f.Grund)
 }
 
+// Laengengrenze heißt nach SPEC-026, dass eine Quelle unbekannter Länge im Lauf ihre Grenze in Bytes erreicht.
+type Laengengrenze struct{ Grenze int64 }
+
+// Code liefert Kennung und Namen des Fehlers aus der Spezifikation.
+func (Laengengrenze) Code() string { return "SPEC-014 LIMIT_REACHED" }
+
+func (g Laengengrenze) Error() string { return fmt.Sprintf("mehr als %d Bytes", g.Grenze) }
+
 func ungueltig(form string, werte ...any) error {
 	return Eingabefehler{Kanal: OhneKanal, Grund: fmt.Sprintf(form, werte...)}
 }

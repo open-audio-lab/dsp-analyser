@@ -1,6 +1,7 @@
 package steuerung
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
@@ -101,8 +102,8 @@ func (e *eingabe) pruefeEnde(position int64) error {
 	return nil
 }
 
-// lies verarbeitet höchstens eine Lesung. Zwischen zwei Aufrufen ist die Sperre frei, damit ein Abbruch vor
-// der nächsten Leseanforderung wirkt. Der zweite Wert sagt, ob weiter zu lesen ist.
+// lies verarbeitet höchstens eine Lesung. Ein verlangter Abbruch geht der nächsten Leseanforderung vor. Der
+// zweite Wert sagt, ob weiter zu lesen ist.
 func (a *ausfuehrung) lies() (lauf.Stand, bool, error) {
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
@@ -111,11 +112,15 @@ func (a *ausfuehrung) lies() (lauf.Stand, bool, error) {
 		return a.stand, false, falscheBetriebsart("Frames kommen vom Aufrufer")
 	}
 
-	a.stelleZu()
+	if a.abbruch.Load() {
+		a.fuehreAbbruchAus()
+	} else {
+		a.stelleZu()
+	}
 
 	if a.offen() && a.eingabe.block == nil {
 		if err := a.fordereAn(); err != nil {
-			a.scheitere(lauf.Lesefehler{Position: a.achse.Position(), Ursache: err})
+			a.beendeLesen(err)
 		}
 	}
 
@@ -126,6 +131,16 @@ func (a *ausfuehrung) lies() (lauf.Stand, bool, error) {
 	return a.stand, a.offen(), a.stand.Diagnose
 }
 
+// beendeLesen endet unvollständig, wenn die Quelle ihre Längengrenze erreicht hat, sonst fehlerhaft.
+func (a *ausfuehrung) beendeLesen(ursache error) {
+	ende := ergebnis.Fehlerhaft
+	if errors.As(ursache, new(audio.Laengengrenze)) {
+		ende = ergebnis.Unvollstaendig
+	}
+
+	a.beendeVorzeitig(lauf.Lesefehler{Position: a.achse.Position(), Ursache: ursache}, ende)
+}
+
 // verbraucheLesung verarbeitet den Rest des gelesenen Blocks. Bei Rückstau bleibt der Rest für den nächsten
 // Aufruf liegen. Ein Block, der nicht zum Lauf passt, ist ein Lesefehler.
 func (a *ausfuehrung) verbraucheLesung(block *audio.Block) {
@@ -133,7 +148,7 @@ func (a *ausfuehrung) verbraucheLesung(block *audio.Block) {
 
 	frames, err := a.verbrauche(block, e.ab)
 	if err != nil {
-		a.scheitere(lauf.Lesefehler{Position: a.achse.Position(), Ursache: err})
+		a.beendeLesen(err)
 
 		return
 	}

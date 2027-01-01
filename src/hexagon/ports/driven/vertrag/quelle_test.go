@@ -22,6 +22,8 @@ type quellbau struct {
 	start       int64
 	unbekannt   bool
 	ausgefallen bool
+	// offen zählt geöffnete, noch nicht geschlossene Quellen.
+	offen int
 	// letzte ist die zuletzt geöffnete Quelle, puffer gehört beim Verstoß „teilt Puffer“ allen gemeinsam.
 	letzte *quellattrappe
 	puffer []float32
@@ -35,6 +37,7 @@ type quellattrappe struct {
 	zu, beendet       bool
 	eigener           []float32
 	meldungen         int
+	enden             int
 }
 
 func quellprobe(bau quellbau) vertrag.Quellprobe {
@@ -44,9 +47,16 @@ func quellprobe(bau quellbau) vertrag.Quellprobe {
 			b.inhalt = inhalt
 			b.puffer = make([]float32, 2*b.blocklaenge)
 
-			return vertrag.Quellaufbau{Quellen: &b, Verweis: "da", Ausfall: func() { b.ausgefallen = true }}
+			return vertrag.Quellaufbau{
+				Quellen: &b, Verweis: "da", Ausfall: func() { b.ausgefallen = true }, Offen: func() int { return b.offen },
+			}
 		},
-		Ungueltig: func() (driven.Audioquellen, []string) { return &bau, []string{"fehlt"} },
+		Ungueltig: func() []vertrag.Quellaufbau {
+			return []vertrag.Quellaufbau{
+				{Quellen: &bau, Verweis: "fehlt", Offen: func() int { return bau.offen }},
+				{Quellen: &bau, Verweis: "zu groß", Offen: func() int { return bau.offen }},
+			}
+		},
 	}
 }
 
@@ -61,6 +71,12 @@ func (b *quellbau) Oeffne(verweis string) (driven.Audioquelle, error) {
 			return nil, errors.New("fehlt")
 		case "Quelle trotz Ablehnung":
 			return neu, audio.Eingabefehler{}
+		case "bleibt nach Ablehnung offen":
+			b.offen++
+		}
+
+		if verweis == "zu groß" {
+			return nil, modul.Konfigurationsfehler{Schluessel: "input", Grund: "mehr als 4 GiB"}
 		}
 
 		return nil, audio.Eingabefehler{Kanal: audio.OhneKanal, Grund: "Quelle fehlt"}
@@ -75,6 +91,7 @@ func (b *quellbau) Oeffne(verweis string) (driven.Audioquelle, error) {
 	}
 
 	b.letzte = neu
+	b.offen++
 
 	return neu, nil
 }
@@ -124,6 +141,11 @@ func (q *quellattrappe) Schliesse() {
 		panic("schon geschlossen")
 	}
 
+	bleibtOffen := q.fehler == "gibt nichts frei" || q.fehler == "bleibt nach Ausfall offen" && q.ausgefallen
+	if !q.zu && !bleibtOffen {
+		q.offen--
+	}
+
 	q.zu = !q.zu || q.fehler != "zweites Schließen öffnet"
 }
 
@@ -138,6 +160,8 @@ func (q *quellattrappe) Lies() (audio.Lesung, error) {
 
 		switch {
 		case q.fehler == "Ende statt Lesefehler":
+			return audio.Lesung{Ende: true}, nil
+		case q.fehler == "Ende nach zwei Lesefehlern" && q.meldungen > 2:
 			return audio.Lesung{Ende: true}, nil
 		case q.fehler == "liest nach Lesefehler weiter" && q.meldungen > 1, q.fehler == "übergeht den Ausfall":
 		default:
@@ -234,6 +258,9 @@ func (q *quellattrappe) block() (audio.Lesung, error) {
 	}
 
 	namen := []string{"L", "R"}[:len(kanaele)]
+	if q.fehler == "wechselt Kanalbezeichnungen" && q.position > 0 {
+		slices.Reverse(namen)
+	}
 
 	b, err := audio.NeuerBlock(audio.Kopf{
 		Ort: o, Kanaele: namen, Quelle: audio.Zeitbezug{Quellrate: q.inhalt.Rate},
@@ -264,14 +291,19 @@ func (q *quellattrappe) verfaelsche(o *audio.Ort, kanaele [][]float32) {
 		o.Abschnitt = "1"
 	case q.fehler == "ändert einen Wert":
 		kanaele[0][len(kanaele[0])-1] += 1.0 / 32_768
+	case q.fehler == "ändert den zweiten Kanal" && len(kanaele) == 2:
+		kanaele[1][0] += 1.0 / 32_768
 	}
 }
 
 func (q *quellattrappe) amEnde() (audio.Lesung, error) {
 	wiederholt := q.beendet
 	q.beendet = true
+	q.enden++
 
 	switch {
+	case q.fehler == "Ende nur dreimal" && q.enden > 3:
+		return audio.Lesung{}, errors.New("EOF")
 	case q.fehler == "leere Lesung am Ende":
 		return audio.Lesung{}, nil
 	case q.fehler == "Fehler am Ende":
@@ -293,16 +325,23 @@ func TestQuellverstoesse(t *testing.T) {
 			"Rate des Orts weicht ab", "Ort wandert", "scheitert im Lesen", "verliert den letzten Frame",
 			"liefert einen Kanal", "wiederholt den ersten Block", "Block und Ende zugleich", "vertauscht Kanäle",
 			"verschiebt Blöcke", "wechselt den Strom", "wechselt den Abschnitt", "ändert einen Wert",
-			"leere Lesung am Ende", "Fehler am Ende", "Ende nur einmal", "leere Quelle scheitert",
+			"leere Lesung am Ende", "Fehler am Ende", "Ende nur einmal", "Ende nur dreimal",
+			"leere Quelle scheitert", "wechselt Kanalbezeichnungen", "ändert den zweiten Kanal",
 		},
 		"Lücken": {
 			"Länge ohne Lücken", "verschweigt Lücken", "Lücke zu kurz", "Lücke am falschen Ort",
 			"Lücke in anderem Abschnitt", "Lücke und Ende zugleich",
 		},
 		"Unabhängigkeit": {"teilt Position", "teilt Puffer"},
-		"Ablehnung":      {"nimmt jeden Verweis", "falscher Fehler beim Öffnen", "Quelle trotz Ablehnung"},
-		"Lesefehler":     {"Ende statt Lesefehler", "liest nach Lesefehler weiter", "übergeht den Ausfall"},
+		"Ablehnung": {
+			"nimmt jeden Verweis", "falscher Fehler beim Öffnen", "Quelle trotz Ablehnung", "bleibt nach Ablehnung offen",
+		},
+		"Lesefehler": {
+			"Ende statt Lesefehler", "liest nach Lesefehler weiter", "übergeht den Ausfall", "Ende nach zwei Lesefehlern",
+			"bleibt nach Ausfall offen",
+		},
 		"Freigabe": {
+			"gibt nichts frei",
 			"liest nach dem Schließen", "Ende nach dem Schließen", "zweites Schließen bricht ab", "zweites Schließen öffnet",
 		},
 	} {
@@ -331,8 +370,22 @@ func TestUnvollstaendigeQuellprobe(t *testing.T) {
 	ohneVerweis.Ungueltig = nil
 	verlange(t, "Ablehnung", vertrag.AudioquellenBefunde(ohneVerweis))
 
-	ohneVerweis.Ungueltig = func() (driven.Audioquellen, []string) { return nil, nil }
+	ohneVerweis.Ungueltig = func() []vertrag.Quellaufbau { return nil }
 	verlange(t, "Ablehnung", vertrag.AudioquellenBefunde(ohneVerweis))
+
+	beides := quellprobe(quellbau{blocklaenge: 1024})
+	beides.OhneRessourcen = true
+	verlange(t, "Freigabe", vertrag.AudioquellenBefunde(beides))
+
+	ohneZaehlung := quellprobe(quellbau{blocklaenge: 1024})
+	gezaehlt := ohneZaehlung.Neu
+	ohneZaehlung.Neu = func(inhalt vertrag.Quellinhalt) vertrag.Quellaufbau {
+		a := gezaehlt(inhalt)
+		a.Offen = nil
+
+		return a
+	}
+	verlange(t, "Freigabe", vertrag.AudioquellenBefunde(ohneZaehlung))
 }
 
 // TestZulaessigeQuellen hält, dass Blocklänge, erste Position und fehlende Länge frei sind.

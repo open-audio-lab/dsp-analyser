@@ -2,8 +2,8 @@
 
 ## Vertrag
 
-Rot heißt: Der Race Detector von Go meldet beim Testlauf ein Datenrennen, ein Test schlägt fehl, oder die Listen in
-`tools/harness/race-check.sh` passen nicht zum Code. Vorher laufen
+Rot heißt: Der Race Detector von Go meldet beim Testlauf ein Datenrennen, ein Test schlägt fehl, oder die Liste in
+`tools/harness/race-check.sh` passt nicht zum Code. Vorher laufen
 [`make environment-check`](environment-check.md) und [`make pin-check`](pin-check.md), auch beim Einzelaufruf.
 
 Festlegung: `SPEC-123` in [`spec/specification.md`](../../spec/specification.md) §7.
@@ -11,14 +11,16 @@ Gebundene Anforderung: `LH-QA-05`.
 
 ## Umfang
 
-Geprüft werden die Tests von `src/hexagon/services/steuerung` und `src/adapters/driven/speicher`. Ausgenommen ist
-`src/adapters/driving/web`, der Grund steht im Skript.
+Geprüft werden die Tests von `src/hexagon/services/steuerung`, `src/adapters/driven/speicher` und
+`src/adapters/driving/web`.
 
 Ein Befund ist auch:
 
-- ein Paket, dessen Code `sync` oder `sync/atomic` importiert und das in keiner der beiden Listen steht
+- ein Paket unter `src/`, dessen Code `sync` oder `sync/atomic` importiert und das nicht in der Liste steht
+- eine Datei mit solchem Import, die der Lauf übergeht, etwa wegen `//go:build !race`, `!cgo` oder einer Endung wie
+  `_arm64.go`
 - eine Zeile zu einem Paket, das beides nicht importiert
-- ein geprüftes Paket ohne Tests oder mit einer Go-Datei, die der Lauf übergeht, etwa wegen `//go:build !race`
+- ein geprüftes Paket ohne Testfunktion oder mit einer anderen Go-Datei, die der Lauf übergeht
 
 **Voraussetzung am Host:** `gcc`, weil der Race Detector CGO braucht. Die gebauten Programme entstehen weiter ohne CGO.
 
@@ -37,8 +39,8 @@ Ein Befund ist auch:
 
 | Exit | Bedeutung |
 |---|---|
-| 0 | Kein Datenrennen, alle Tests bestehen, die Listen passen |
-| ungleich 0 | Datenrennen, fehlgeschlagener Test oder Befund zu den Listen, je Fall mit Meldung |
+| 0 | Kein Datenrennen, alle Tests bestehen, die Liste passt |
+| ungleich 0 | Datenrennen, fehlgeschlagener Test oder Befund zur Liste, je Fall mit Meldung |
 
 ## Bindung
 

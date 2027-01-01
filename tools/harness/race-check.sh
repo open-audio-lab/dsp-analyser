@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # race-check — startet die Tests der Pakete mit gleichzeitigen Zugriffen unter dem Race Detector von Go.
 #
-# ZUSAGE: Jedes Paket des eigenen Moduls, dessen Code sync oder sync/atomic importiert, steht in genau
-# einer der beiden Listen. Ein Paket ohne Zeile, eine Zeile ohne solches Paket und eine Datei, die der
-# Lauf uebergeht, sind Befunde.
+# ZUSAGE: Jedes Paket unter src/, dessen Code sync oder sync/atomic importiert, steht in der Liste. Ein Paket
+# ohne Zeile, eine Zeile ohne solches Paket, eine Datei, die der Lauf uebergeht, und ein Paket ohne Test sind
+# Befunde.
 #
 # GRENZE: harness/sensors/race-check.md.
 set -euo pipefail
@@ -15,16 +15,9 @@ export GORACE=halt_on_error=0
 # Pfade relativ zu src/.
 geprueft=(
 	adapters/driven/speicher
+	adapters/driving/web
 	hexagon/services/steuerung
 )
-# Why: Die Sitzung schuetzt mit einem Mutex nur Startcode und Sitzungstoken, kein Messergebnis.
-ausgenommen=(
-	adapters/driving/web
-)
-
-modul="$(go list -m)"
-form='{{.ImportPath}}|{{range .Imports}}{{.}} {{end}}|{{range .IgnoredGoFiles}}{{.}} {{end}}|{{len .TestGoFiles}}{{len .XTestGoFiles}}'
-liste="$(go list -race -f "$form" ./...)"
 
 befunde=0
 befund() {
@@ -41,24 +34,45 @@ enthaelt() {
 	return 1
 }
 
-gefunden=()
-while IFS='|' read -r paket importe uebergangen tests; do
-	kurz="${paket#"$modul"/src/}"
-	case " $importe" in
-	*" sync "* | *" sync/atomic "*) gefunden+=("$kurz") ;;
-	*) continue ;;
-	esac
+modul="$(go list -m)"
+form='{{$p := .ImportPath}}{{range .GoFiles}}{{$p}}/{{.}} {{end}}{{range .CgoFiles}}{{$p}}/{{.}} {{end}}|{{range .Imports}}{{.}} {{end}}|{{$p}}'
+liste="$(go list -race -f "$form" ./...)"
 
-	if enthaelt "$kurz" "${geprueft[@]}"; then
-		[ -z "$uebergangen" ] || befund "$kurz: der Lauf uebergeht ${uebergangen% }"
-		[ "$tests" != 00 ] || befund "$kurz: keine Tests"
-	elif ! enthaelt "$kurz" "${ausgenommen[@]}"; then
-		befund "$kurz verwendet sync und steht in keiner Liste von tools/harness/race-check.sh"
-	fi
+# Pakete, deren gebaute Dateien sync importieren.
+gefunden=()
+gebaut=()
+while IFS='|' read -r dateien importe paket; do
+	for datei in $dateien; do
+		gebaut+=("${datei#"$modul"/src/}")
+	done
+	case " $importe" in
+	*" sync "* | *" sync/atomic "*) gefunden+=("${paket#"$modul"/src/}") ;;
+	esac
 done <<<"$liste"
 
-for eintrag in "${geprueft[@]}" "${ausgenommen[@]}"; do
-	enthaelt "$eintrag" "${gefunden[@]}" || befund "$eintrag steht in einer Liste, verwendet aber kein sync"
+# Dateien, die der Lauf uebergeht, liest nur die Textsuche. Ein Paket aus lauter solchen Dateien nennt go list nicht.
+texte="$(grep -rlE --include='*.go' --exclude='*_test.go' --exclude-dir=node_modules "[\"\`]sync(/atomic)?[\"\`]" src || [ $? -eq 1 ])"
+for datei in $texte; do
+	kurz="${datei#src/}"
+	enthaelt "$kurz" "${gebaut[@]}" || {
+		befund "$kurz verwendet sync und entfaellt im Lauf"
+		gefunden+=("$(dirname "$kurz")")
+	}
+done
+
+for paket in "${gefunden[@]}"; do
+	enthaelt "$paket" "${geprueft[@]}" || befund "$paket verwendet sync und fehlt in der Liste von tools/harness/race-check.sh"
+done
+
+for paket in "${geprueft[@]}"; do
+	enthaelt "$paket" "${gefunden[@]}" || {
+		befund "$paket steht in der Liste, verwendet aber kein sync"
+		continue
+	}
+	uebergangen="$(go list -race -f '{{range .IgnoredGoFiles}}{{.}} {{end}}' "./src/$paket")"
+	[ -z "$uebergangen" ] || befund "$paket: der Lauf uebergeht ${uebergangen% }"
+	tests="$(go test -race -list '^Test' "./src/$paket")"
+	grep -q '^Test' <<<"$tests" || befund "$paket: kein Test"
 done
 [ "$befunde" -eq 0 ] || exit 1
 

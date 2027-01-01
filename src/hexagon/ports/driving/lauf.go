@@ -28,8 +28,8 @@ type Pcmuebergabe interface {
 	// Uebergib liest den Block ab dem Frame mit dem Index ab. Der Aufruf endet, wenn der Block verbraucht
 	// ist, das Ziel Rückstau meldet oder der Lauf endet. Der Block gilt nur bis zur Rückkehr. Fehler sind:
 	//   - audio.Eingabefehler: Der Block passt nicht zum Lauf, der Lauf ist unverändert.
-	//   - modul.Konfigurationsfehler: Der Lauf liest aus einer Quelle, er ist unverändert.
 	//   - modul.Zustandsfehler: Der Lauf nimmt keine Frames mehr an.
+	//   - modul.Konfigurationsfehler: Der Lauf liest noch aus einer Quelle, er ist unverändert.
 	//   - lauf.Unbekannt: Zu der Kennung gibt es keinen Lauf.
 	//   - sonst die Diagnose, mit der dieser Aufruf den Lauf beendet hat.
 	//
@@ -42,8 +42,9 @@ type Pcmuebergabe interface {
 // Lesebetrieb ist die Operation „Lauf steuern“ für Läufe, deren Frames aus einer Quelle kommen.
 type Lesebetrieb interface {
 	// StarteQuelle öffnet die Quelle, plant den Auftrag mit ihrem Profil und beginnt den Lauf. Das Feld
-	// Quelle des Auftrags setzt der Dienst. Fehler sind audio.Eingabefehler zur Quelle und die Fehler von
-	// Auftragsplanung und Laufsteuerung.Starte. Danach besteht kein Lauf, und die Quelle ist freigegeben.
+	// Quelle des Auftrags setzt der Dienst. Fehler sind ein audio.Eingabefehler oder bei überschrittener
+	// Betriebsgrenze ein modul.Konfigurationsfehler zur Quelle, dazu die Fehler von Auftragsplanung und
+	// Laufsteuerung.Starte. Danach besteht kein Lauf, und die Quelle ist freigegeben.
 	StarteQuelle(verweis string, auftrag auftrag.Auftrag) (string, auftrag.Plan, error)
 	// Lies verarbeitet Frames der Quelle, bis der Lauf endet oder das Ziel Rückstau meldet. Solange der
 	// Stand blockiert ist, stellt ein erneuter Aufruf Ausstehendes zu und liest danach weiter. Scheitert die

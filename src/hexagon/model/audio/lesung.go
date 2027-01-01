@@ -10,8 +10,13 @@ type Lesung struct {
 	Ende bool
 }
 
-// Pruefe verlangt genau eine Angabe, sonst ist die Lesung ein Eingabefehler.
+// Pruefe verlangt genau eine Angabe und im Block mindestens einen Frame, sonst ist die Lesung ein
+// Eingabefehler.
 func (l Lesung) Pruefe() error {
+	if l.Block != nil && l.Block.Frames() < 1 {
+		return ungueltig("Lesung mit leerem Block")
+	}
+
 	angaben := 0
 
 	for _, gesetzt := range []bool{l.Block != nil, l.Luecke != Luecke{}, l.Ende} {

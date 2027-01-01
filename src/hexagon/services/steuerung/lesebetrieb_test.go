@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/auftrag"
@@ -217,7 +218,7 @@ func TestRueckstauAmBlockende(t *testing.T) {
 }
 
 // TestAbbruchBeimLesen bricht während der zweiten Leseanforderung ab. Der Block daraus geht noch ein, eine
-// dritte Anforderung folgt nicht.
+// dritte Anforderung folgt nicht. Die Anforderung dauert lang genug, dass der Abbruch verlangt ist.
 func TestAbbruchBeimLesen(t *testing.T) {
 	var (
 		gruppe  sync.WaitGroup
@@ -225,10 +226,11 @@ func TestAbbruchBeimLesen(t *testing.T) {
 		abbruch = make(chan struct{})
 	)
 
-	q := &quelle{laenge: auftrag.UnbekannteLaenge, lesungen: bloecke(t, 0, slices.Repeat([]int{1}, 100_000)...)}
+	q := &quelle{laenge: auftrag.UnbekannteLaenge, lesungen: bloecke(t, 0, slices.Repeat([]int{1}, 100)...)}
 	q.vorher = func(nummer int) {
 		if nummer == 1 {
 			close(abbruch)
+			time.Sleep(300 * time.Millisecond)
 		}
 	}
 	p = startePegelquelle(t, &ziel{}, q)
@@ -244,15 +246,9 @@ func TestAbbruchBeimLesen(t *testing.T) {
 	stand, err := p.Lies(p.kennung)
 	gruppe.Wait()
 
-	if err != nil || stand.Ende != ergebnis.Abgebrochen || stand.Position != int64(q.anforderungen) {
-		t.Errorf("nach %d Anforderungen %+v, %v", q.anforderungen, stand, err)
-	}
-
-	p.gelesen(q.anforderungen, 1)
-
-	vorher := q.anforderungen
-	p.ruft(p.Lies, beendet(stand.Position, ergebnis.Abgebrochen, nil), nil)
-	p.gelesen(vorher, 1)
+	p.stimmt(beendet(2, ergebnis.Abgebrochen, nil), stand, nil, err)
+	p.ruft(p.Lies, beendet(2, ergebnis.Abgebrochen, nil), nil)
+	p.gelesen(2, 1)
 }
 
 // TestAbbruchVorDemLesen gibt die Quelle frei, ohne sie anzufordern.
@@ -272,7 +268,7 @@ func TestBetriebsart(t *testing.T) {
 	p.ruft(p.Schliesse, aktiv(0), falsch)
 	p.gelesen(0, 0)
 	p.ruft(p.Lies, beendet(1025, ergebnis.Vollstaendig, nil), nil)
-	p.uebergibt(block(t, 1025, 5), 0, 0, beendet(1025, ergebnis.Vollstaendig, nil), falsch)
+	p.uebergibt(block(t, 1025, 5), 0, 0, beendet(1025, ergebnis.Vollstaendig, nil), modul.Zustandsfehler{})
 	p.ruft(p.Schliesse, beendet(1025, ergebnis.Vollstaendig, nil), nil)
 
 	direkt := startePegel(t, &ziel{})
@@ -338,6 +334,41 @@ func (l *lueckenmodul) Starten(o audio.Ort) (modul.Instanz, error) {
 
 func (*lueckenmodul) Luecke(audio.Luecke) ([]modul.Ausgabe, error) { return nil, errors.New("Lücke") }
 
+// sparmodul verwendet den Speicher seiner Lückenmeldung beim Abbruch erneut.
+type sparmodul struct{ probemodul }
+
+func (s *sparmodul) Starten(o audio.Ort) (modul.Instanz, error) {
+	_, err := s.probemodul.Starten(o)
+
+	return s, err
+}
+
+func (s *sparmodul) Luecke(l audio.Luecke) ([]modul.Ausgabe, error) {
+	s.werte[0].Zahl = 7
+
+	return []modul.Ausgabe{{Ereignis: "gap", Art: modul.ArtLuecke, Ende: l.Dauer(), Werte: s.werte}}, nil
+}
+
+func (s *sparmodul) Abbrechen(string, int64) ([]modul.Ausgabe, error) {
+	s.werte[0].Zahl = -1
+
+	return nil, nil
+}
+
+// TestLueckenmeldungGehoertDemLauf hält, dass eine bei Rückstau zurückgehaltene Meldung unverändert ankommt.
+func TestLueckenmeldungGehoertDemLauf(t *testing.T) {
+	q := &quelle{laenge: 10, lesungen: []audio.Lesung{fehlstelle(t, 0, 10)}}
+	z := &ziel{antwort: lehneAb(ergebnis.Rueckstau{}, 0)}
+	p := starteQuelle(t, z, q, auftrag.Modulplan{Kennung: "probe", Plan: &sparmodul{}})
+
+	p.ruft(p.Lies, blockiert(lauf.Analyse, 10), nil)
+	p.ruft(p.BrichAb, beendet(10, ergebnis.Abgebrochen, nil), nil)
+
+	if len(z.bestaetigt) != 2 || z.bestaetigt[0].Werte[0].Zahl != 7 {
+		t.Errorf("Ist %+v", z.bestaetigt)
+	}
+}
+
 // TestModulfehlerAnLuecke beendet den Lauf hinter der Lücke, das andere Modul liefert seine Meldung noch.
 func TestModulfehlerAnLuecke(t *testing.T) {
 	q := &quelle{laenge: 30, lesungen: []audio.Lesung{fehlstelle(t, 0, 10)}}
@@ -372,7 +403,8 @@ func TestLesefehlerImLauf(t *testing.T) {
 		lesungen int
 	}{
 		"Quelle scheitert":      {nil, errors.New("Gerät fehlt"), "SPEC-012 INVALID_INPUT", 1},
-		"Ursache mit Code":      {nil, ergebnis.Grenzfehler{}, "SPEC-014 LIMIT_REACHED", 1},
+		"Ursache mit Code":      {nil, ergebnis.Ausgabefehler{}, "SPEC-015 OUTPUT_FAILED", 1},
+		"leerer Block":          {[]audio.Lesung{{Block: new(audio.Block)}}, nil, "SPEC-012 INVALID_INPUT", 1},
 		"leere Lesung":          {[]audio.Lesung{{}}, nil, "SPEC-012 INVALID_INPUT", 1},
 		"Block mit Ende":        {[]audio.Lesung{{Block: block(t, 1025, 5), Ende: true}}, nil, "SPEC-012 INVALID_INPUT", 1},
 		"Block ohne Anschluss":  {bloecke(t, 1026, 5), nil, "SPEC-012 INVALID_INPUT", 1},
@@ -413,6 +445,20 @@ func TestLesefehlerImLauf(t *testing.T) {
 				p.enthaelt(erstes, zweites+"*", "analysis end [0,1025)failed")
 			}
 		})
+	}
+}
+
+// TestLaengengrenze folgt SPEC-026: Überschreitet die Quelle im Lauf ihre Grenze, ist der Abschluss unvollständig.
+func TestLaengengrenze(t *testing.T) {
+	q := &quelle{laenge: auftrag.UnbekannteLaenge, lesungen: bloecke(t, 0, 1025), fehler: audio.Laengengrenze{Grenze: 9}}
+	p := startePegelquelle(t, &ziel{}, q)
+
+	p.ruft(p.Lies, beendet(1025, ergebnis.Unvollstaendig, lauf.Lesefehler{}), lauf.Lesefehler{})
+	p.enthaelt(erstes, zweites+"*", "analysis end [0,1025)incomplete")
+
+	stand, _ := p.Beobachte(p.kennung)
+	if f := new(lauf.Lesefehler); !errors.As(stand.Diagnose, f) || f.Code() != "SPEC-014 LIMIT_REACHED" {
+		t.Errorf("Diagnose %v", stand.Diagnose)
 	}
 }
 

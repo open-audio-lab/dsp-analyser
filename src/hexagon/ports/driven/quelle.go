@@ -8,7 +8,9 @@ import (
 // Audioquellen öffnet Quellen für die Operation „Audio lesen“.
 type Audioquellen interface {
 	// Oeffne prüft Format und Angaben der Quelle, auf die der Verweis zeigt. Jeder Aufruf liefert eine
-	// unabhängige Leseposition. Eine Ablehnung ist ein audio.Eingabefehler, dann ist nichts freizugeben.
+	// unabhängige Leseposition. Eine unlesbare oder ungültige Quelle ergibt einen audio.Eingabefehler, eine
+	// schon hier erkannte Überschreitung der Betriebsgrenzen einen modul.Konfigurationsfehler. Nach einer
+	// Ablehnung ist nichts freizugeben.
 	Oeffne(verweis string) (Audioquelle, error)
 }
 
@@ -22,9 +24,12 @@ type Audioquelle interface {
 	// Ort nennt Strom, Abschnitt, Rate und den ersten Frame.
 	Ort() audio.Ort
 	// Lies liefert den nächsten Block, die nächste Lücke oder das Ende. Blöcke und Lücken schließen ohne
-	// Abstand aneinander an. Nach dem Ende liefert jeder Aufruf wieder das Ende. Ein Fehler ist technisch
-	// und endgültig, auch jeder weitere Aufruf liefert dann einen. Der Block gilt bis zum nächsten Aufruf
-	// von Lies oder Schliesse.
+	// Abstand aneinander an. Eine zusammenhängende Lücke meldet die Quelle in einer Lesung, die
+	// Kanalbezeichnungen bleiben gleich. Nach dem Ende liefert jeder Aufruf wieder das Ende.
+	//
+	// Ein Fehler ist technisch und endgültig, auch jeder weitere Aufruf liefert dann einen. Ist er eine
+	// audio.Laengengrenze, endet der Lauf unvollständig, sonst fehlerhaft. Der Block gilt bis zum nächsten
+	// Aufruf von Lies oder Schliesse.
 	//
 	// KOPPLUNG: Ein Abbruch wartet auf den laufenden Aufruf. Er kehrt deshalb in begrenzter Zeit zurück.
 	Lies() (audio.Lesung, error)

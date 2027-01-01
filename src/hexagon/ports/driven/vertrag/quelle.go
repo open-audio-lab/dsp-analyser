@@ -41,23 +41,33 @@ type Quellaufbau struct {
 	Quellen driven.Audioquellen
 	Verweis string
 	// Ausfall lässt geöffnete Quellen zum Verweis scheitern, bevor sie das Ende melden. Frames, die sie schon
-	// im Speicher halten, dürfen sie noch liefern.
+	// im Speicher halten, dürfen sie noch liefern. Der Inhalt umfasst dann vorausgelesenFrei Frames, eine
+	// Quelle liest also höchstens so weit voraus.
 	Ausfall func()
+	// Offen zählt, was geöffnete Quellen zum Verweis noch halten, etwa offene Dateien. Fehlt die Funktion, ist
+	// Quellprobe.OhneRessourcen gesetzt.
+	Offen func() int
 }
+
+// vorausgelesenFrei ist die Länge der Quelle im Fall „Lesefehler“, mit 16 Bit sind das 2 MiB.
+const vorausgelesenFrei = 1 << 20
 
 // Quellprobe nennt, wie eine Quelle entsteht und wovon sie ausgenommen ist.
 type Quellprobe struct {
 	Neu func(inhalt Quellinhalt) Quellaufbau
 	// Ungueltig liefert Verweise, die das Öffnen ablehnt, etwa auf eine fehlende oder beschädigte Quelle.
-	Ungueltig func() (driven.Audioquellen, []string)
+	Ungueltig func() []Quellaufbau
 	// OhneLuecken gilt für Quellen, deren Format keine Lücken kennt.
 	OhneLuecken bool
+	// OhneRessourcen gilt für Quellen, die nur eigenen Speicher verwenden.
+	OhneRessourcen bool
 }
 
 // PruefeAudioquellen meldet jeden Befund als Testfehler.
 //
-// GRENZE: Die längste Quelle hat 20 000 Frames, mehr als zwei Kanäle kommen nicht vor. Grenzen für Größe
-// und Format, den Zeitbezug zur Originalaufnahme und gleichzeitige Zugriffe prüft der Adapter selbst.
+// GRENZE: Ganz gelesen werden höchstens 20 000 Frames, mehr als zwei Kanäle kommen nicht vor. Was eine Quelle
+// hält, erfährt der Test nur über Quellaufbau.Offen. Grenzen für Größe und Format, den Zeitbezug zur
+// Originalaufnahme, gleichzeitige Zugriffe und die Dauer einer Leseanforderung prüft der Adapter selbst.
 func PruefeAudioquellen(t testing.TB, probe Quellprobe) {
 	t.Helper()
 
@@ -95,6 +105,9 @@ func signal(rate, kanaele, frames int, luecken ...Fehlstelle) Quellinhalt {
 
 	return inhalt
 }
+
+// wiederholungen ist die Zahl der Aufrufe, mit denen ein bleibender Zustand geprüft wird.
+const wiederholungen = 3
 
 type quellpruefer struct {
 	probe   Quellprobe
@@ -148,7 +161,11 @@ func (p *quellpruefer) lesung(inhalt Quellinhalt) {
 	defer l.quelle.Schliesse()
 
 	l.liesAlles()
-	l.liesEnde("erneuter Aufruf nach dem Ende")
+
+	for range wiederholungen {
+		l.liesEnde("erneuter Aufruf nach dem Ende")
+	}
+
 	l.pruefeAngaben("nach dem Ende")
 }
 
@@ -172,34 +189,49 @@ func (p *quellpruefer) unabhaengigkeit() {
 	erste.liesAlles()
 }
 
-// ablehnung verlangt einen Eingabefehler ohne Quelle.
+// ablehnung verlangt einen Eingabefehler oder Konfigurationsfehler ohne Quelle.
 func (p *quellpruefer) ablehnung() {
-	if p.probe.Ungueltig == nil {
-		p.melde("Probe nennt keinen ungültigen Verweis")
-
-		return
+	var faelle []Quellaufbau
+	if p.probe.Ungueltig != nil {
+		faelle = p.probe.Ungueltig()
 	}
 
-	quellen, verweise := p.probe.Ungueltig()
-	if len(verweise) == 0 {
+	if len(faelle) == 0 {
 		p.melde("Probe nennt keinen ungültigen Verweis")
 	}
 
-	for _, verweis := range verweise {
-		quelle, err := quellen.Oeffne(verweis)
-		if !errors.As(err, new(audio.Eingabefehler)) {
-			p.melde("%q: Soll Eingabefehler, Ist %v", verweis, err)
+	for _, fall := range faelle {
+		quelle, err := fall.Quellen.Oeffne(fall.Verweis)
+		if !errors.As(err, new(audio.Eingabefehler)) && !errors.As(err, new(modul.Konfigurationsfehler)) {
+			p.melde("%q: Soll Eingabefehler oder Konfigurationsfehler, Ist %v", fall.Verweis, err)
 		}
 
 		if quelle != nil {
-			p.melde("%q: Quelle trotz Ablehnung", verweis)
+			p.melde("%q: Quelle trotz Ablehnung", fall.Verweis)
+		}
+
+		p.nichtsOffen(fall, "nach der Ablehnung")
+	}
+}
+
+// nichtsOffen verlangt, dass alle Quellen zum Verweis freigegeben sind.
+func (p *quellpruefer) nichtsOffen(aufbau Quellaufbau, wann string) {
+	switch {
+	case p.probe.OhneRessourcen && aufbau.Offen != nil:
+		p.melde("Probe zählt Ressourcen und nimmt sie zugleich aus")
+	case p.probe.OhneRessourcen:
+	case aufbau.Offen == nil:
+		p.melde("Probe zählt keine Ressourcen")
+	default:
+		if n := aufbau.Offen(); n != 0 {
+			p.melde("%s sind %d Ressourcen offen", wann, n)
 		}
 	}
 }
 
 // lesefehler verlangt nach einem Ausfall richtige Frames bis zum Fehler und danach nur noch Fehler.
 func (p *quellpruefer) lesefehler() {
-	inhalt := signal(48_000, 1, 20_000)
+	inhalt := signal(48_000, 1, vorausgelesenFrei)
 	aufbau := p.probe.Neu(inhalt)
 
 	if aufbau.Ausfall == nil {
@@ -213,7 +245,10 @@ func (p *quellpruefer) lesefehler() {
 		return
 	}
 
-	defer l.quelle.Schliesse()
+	defer func() {
+		l.quelle.Schliesse()
+		p.nichtsOffen(aufbau, "nach Ausfall und Schließen")
+	}()
 
 	l.lies()
 	aufbau.Ausfall()
@@ -236,12 +271,15 @@ func (p *quellpruefer) lesefehler() {
 	}
 }
 
-// freigabe schließt mitten im Lesen und nach dem Ende, jeweils zweimal.
+// freigabe schließt mitten im Lesen und nach dem Ende, jeweils zweimal. Schon nach dem ersten Mal hält die
+// Quelle nichts mehr.
 func (p *quellpruefer) freigabe() {
 	inhalt := signal(48_000, 1, 20_000)
 
 	for _, ganz := range []bool{false, true} {
-		l := p.oeffne(p.probe.Neu(inhalt), inhalt)
+		aufbau := p.probe.Neu(inhalt)
+
+		l := p.oeffne(aufbau, inhalt)
 		if l == nil {
 			return
 		}
@@ -253,6 +291,7 @@ func (p *quellpruefer) freigabe() {
 		}
 
 		l.quelle.Schliesse()
+		p.nichtsOffen(aufbau, "nach dem Schließen")
 		l.verlangeFehler("nach dem Schließen")
 		l.quelle.Schliesse()
 		l.verlangeFehler("nach erneutem Schließen")
@@ -269,6 +308,8 @@ type leser struct {
 	// position zählt ab dem ersten Frame der Quelle, gelesen ohne Lücken.
 	position int64
 	gelesen  int
+	// namen sind die Kanalbezeichnungen des ersten Blocks.
+	namen []string
 	// fertig heißt, dass die Quelle am Ende ist oder ein Befund weitere Lesungen entwertet.
 	fertig bool
 }
@@ -342,8 +383,10 @@ func (l *leser) liesEnde(wann string) {
 }
 
 func (l *leser) verlangeFehler(wann string) {
-	if lesung, err := l.quelle.Lies(); err == nil {
-		l.p.melde("%s: Soll Fehler, Ist %+v", wann, lesung)
+	for range wiederholungen {
+		if lesung, err := l.quelle.Lies(); err == nil {
+			l.p.melde("%s: Soll Fehler, Ist %+v", wann, lesung)
+		}
 	}
 }
 
@@ -416,6 +459,15 @@ func (l *leser) pruefeBlock(block *audio.Block) {
 
 			return
 		}
+	}
+
+	namen := block.Kopf().Kanaele
+	if l.gelesen == 0 {
+		l.namen = namen
+	}
+
+	if !slices.Equal(l.namen, namen) {
+		l.p.melde("ab Frame %d: Kanalbezeichnungen %q statt %q", l.position, namen, l.namen)
 	}
 
 	l.pruefeOrt(block.Ort())

@@ -16,7 +16,7 @@ import (
 // abbruchgrund ist der Vorbehalt der Messungen, die ein Abbruch vorzeitig beendet.
 const abbruchgrund = "cancelled"
 
-// ausfuehrung ist ein Lauf. Die Sperre gilt für alle Felder außer sicht.
+// ausfuehrung ist ein Lauf. Die Sperre gilt für alle Felder außer sicht und abbruch.
 type ausfuehrung struct {
 	sperre sync.Mutex
 	achse  *zeit.Achse
@@ -32,6 +32,8 @@ type ausfuehrung struct {
 	ende ergebnis.Abschluss
 
 	sicht atomic.Pointer[lauf.Stand]
+	// abbruch heißt, dass ein Abbruch verlangt ist.
+	abbruch atomic.Bool
 }
 
 // zeige gibt den Stand zur Beobachtung frei.
@@ -45,12 +47,12 @@ func (a *ausfuehrung) uebergib(block *audio.Block, ab int) (lauf.Rueckgabe, erro
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
 
-	if a.eingabe != nil {
-		return lauf.Rueckgabe{Stand: a.stand}, falscheBetriebsart("Frames kommen aus einer Quelle")
-	}
-
 	if a.stand.Phase != lauf.Analyse {
 		return lauf.Rueckgabe{Stand: a.stand}, modul.Zustandsfehler{Aufruf: "PCM übergeben"}
+	}
+
+	if a.eingabe != nil {
+		return lauf.Rueckgabe{Stand: a.stand}, falscheBetriebsart("Frames kommen aus einer Quelle")
 	}
 
 	if _, err := a.achse.Teile(block, ab, 0); err != nil {
@@ -108,18 +110,18 @@ func (a *ausfuehrung) beendeSchritt(err error) {
 	a.stand.Position = a.achse.Position()
 
 	if err != nil {
-		a.scheitere(err)
+		a.beendeVorzeitig(err, ergebnis.Fehlerhaft)
 	} else {
 		a.stelleZu()
 	}
 }
 
-// scheitere beendet den Lauf mit dem Teilstand der verbliebenen Module. Die Diagnose bleibt, auch wenn dabei
-// ein weiteres Modul scheitert.
-func (a *ausfuehrung) scheitere(err error) {
-	a.stand.Diagnose = err
+// beendeVorzeitig beendet den Lauf mit dem Teilstand der verbliebenen Module. Diagnose und Ende bleiben, auch
+// wenn dabei ein weiteres Modul scheitert.
+func (a *ausfuehrung) beendeVorzeitig(diagnose error, ende ergebnis.Abschluss) {
+	a.stand.Diagnose = diagnose
 	_ = a.sammle(a.teilstand)
-	a.beende(lauf.Abschluss, ergebnis.Fehlerhaft)
+	a.beende(lauf.Abschluss, ende)
 }
 
 // bedarf ist die kleinste Zahl der Frames bis zu einer Ausgabe oder null, wenn kein Modul eine nennt.
@@ -189,13 +191,21 @@ func (a *ausfuehrung) schliesse() (lauf.Stand, error) {
 
 func abschliessen(m *messung) ([]modul.Ausgabe, error) { return m.instanz.Abschliessen() }
 
+// brichAb meldet den Abbruch an, bevor es auf die Sperre wartet. Der Lesebetrieb führt ihn dann selbst aus,
+// statt weiter zu lesen.
 func (a *ausfuehrung) brichAb() (lauf.Stand, error) {
+	a.abbruch.Store(true)
+
 	a.sperre.Lock()
 	defer a.sperre.Unlock()
 
-	a.endeMit(lauf.Abbruch, ergebnis.Abgebrochen, a.teilstand)
+	a.fuehreAbbruchAus()
 
 	return a.stand, a.stand.Diagnose
+}
+
+func (a *ausfuehrung) fuehreAbbruchAus() {
+	a.endeMit(lauf.Abbruch, ergebnis.Abgebrochen, a.teilstand)
 }
 
 // endeMit bildet die letzten Ausgaben genau einmal. Hat der Lauf schon ein Ende, stellt es nur Ausstehendes

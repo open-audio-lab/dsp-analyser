@@ -105,7 +105,10 @@ func TestSpeicherquelle(t *testing.T) {
 
 			return vertrag.Quellaufbau{Quellen: s, Verweis: "da", Ausfall: func() { s.ausgefallen = true }}
 		},
-		Ungueltig: func() (driven.Audioquellen, []string) { return &speicherquellen{}, []string{"fehlt"} },
+		Ungueltig: func() []vertrag.Quellaufbau {
+			return []vertrag.Quellaufbau{{Quellen: &speicherquellen{}, Verweis: "fehlt"}}
+		},
+		OhneRessourcen: true,
 	})
 }
 
