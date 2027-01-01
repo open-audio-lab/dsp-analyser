@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/auftrag"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
@@ -71,7 +72,14 @@ func (a *auftraege) bedieneLauf(w http.ResponseWriter, r *http.Request, pfad str
 		return
 	}
 
-	status, bestaetigt, vorhanden := a.beobachte(kennung)
+	var abruf *http.ResponseController
+
+	if mitErgebnis {
+		abruf = http.NewResponseController(w)
+		defer a.beendeAbruf(abruf)
+	}
+
+	status, bestaetigt, vorhanden := a.beobachte(kennung, abruf)
 
 	switch {
 	case !vorhanden:
@@ -85,9 +93,28 @@ func (a *auftraege) bedieneLauf(w http.ResponseWriter, r *http.Request, pfad str
 	}
 }
 
+// beendeAbruf hebt auch die Frist eines Abbruchs auf, damit sie keine spätere Antwort dieser Verbindung trifft.
+func (a *auftraege) beendeAbruf(abruf *http.ResponseController) {
+	a.schloss.Lock()
+	defer a.schloss.Unlock()
+
+	delete(a.abrufe, abruf)
+
+	_ = abruf.SetWriteDeadline(time.Time{})
+}
+
+// brichAbrufeAb beendet alle laufenden Abrufe. Ein Abruf hält sein Ergebnis sonst im Speicher, solange die
+// Gegenseite nicht liest. Das Schloss ist vorausgesetzt.
+func (a *auftraege) brichAbrufeAb() {
+	for abruf := range a.abrufe {
+		_ = abruf.SetWriteDeadline(time.Now())
+	}
+}
+
 // beobachte liefert Status und bestätigte Datensätze des letzten angenommenen Laufs. Zu jeder anderen Kennung
 // und während der Kern den Lauf ersetzt, ist der dritte Wert falsch.
-func (a *auftraege) beobachte(kennung string) (laufstatus, ergebnis.Stand, bool) {
+// Ist der Lauf beendet, bricht sein Ersetzen den genannten Abruf ab, bis beendeAbruf folgt.
+func (a *auftraege) beobachte(kennung string, abruf *http.ResponseController) (laufstatus, ergebnis.Stand, bool) {
 	// Das Schloss hält die Reihenfolge der Statusnummern. Beide Abfragen warten auf keine Messung.
 	a.schloss.Lock()
 	defer a.schloss.Unlock()
@@ -105,6 +132,10 @@ func (a *auftraege) beobachte(kennung string) (laufstatus, ergebnis.Stand, bool)
 
 	if a.aktiv == kennung {
 		stand = vorEnde(stand)
+	}
+
+	if abruf != nil && stand.Phase == lauf.Beendet {
+		a.abrufe[abruf] = struct{}{}
 	}
 
 	return a.beschreibe(stand, bestaetigt.Anzahl), bestaetigt, true

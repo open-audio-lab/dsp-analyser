@@ -11172,7 +11172,8 @@ auf keinen belegten Platz.
 **Ergebnisabruf.** `GET /jobs/{id}/result` liefert die bestätigten Datensätze als Array in der Form von SPEC-022, in der
 Reihenfolge ihrer Bestätigung. Der letzte trägt `completion_status`. Fehlt er, ist das Ergebnis unvollständig. Während
 ein neuer Start den letzten Lauf ersetzt, kann dessen Kennung noch in `last_job` stehen und schon 404 liefern. Die
-Ansicht liest den Auftragsstand dann erneut. Die Antworten 404 und 409 auf Status und Ergebnis tragen das Objekt der
+Ansicht liest den Auftragsstand dann erneut. Mit der Annahme des neuen Laufs bricht der Server laufende Abrufe des
+ersetzten Ergebnisses ab. Die Antworten 404 und 409 auf Status und Ergebnis tragen das Objekt der
 Ablehnung eines Starts, der Grund steht in `message`.
 
 **Ablehnung eines Starts.** Antworten auf `POST /jobs` ab Status 400, die nach der Prüfung von Herkunft und Sitzung
@@ -11247,8 +11248,9 @@ sofort.
 **Zustände und Fortschritt.** Die Oberfläche unterscheidet Übertragung, Planung, Analyse, Abschlussphase,
 laufenden Abbruch und die Endzustände erfolgreich, abgebrochen oder fehlgeschlagen. Die Ansicht zeigt beim Upload
 die vom Browser versandten Bytes relativ zur Uploadgröße. Die Annahme bestätigt erst der Server.
-Während der Analyse zählt n die lückenlos übernommenen Eingabeframes nach SPEC-052 genau einmal über alle
-Kanäle. Für bekannte positive Länge N gilt 100 · n / N in Prozent.
+Während der Analyse zählt n die übernommenen Eingabeframes nach SPEC-052 genau einmal über alle Kanäle, markierte
+Lücken eingeschlossen. Das ist der Wert `frames` im Auftragsstatus. Für bekannte positive Länge N gilt 100 · n / N in
+Prozent.
 Bei unbekannter Länge zeigt die Ansicht die verarbeitete Zeit und die Phase. Bei leerem gültigem Eingang
 gilt der Abschluss aus SPEC-050. Ein unbestimmtes fachliches Urteil bleibt ein auswertbarer Modulstatus.
 

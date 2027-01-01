@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"iter"
 	"math"
 	"mime/multipart"
 	"net"
@@ -61,6 +62,8 @@ type kern struct {
 	plan   auftrag.Plan
 	stand  *messung.Stand
 	saetze []ergebnis.Datensatz
+	// folge ersetzt beim Lesen die Folge aus saetze.
+	folge iter.Seq[ergebnis.Datensatz]
 }
 
 func neuerKern() *kern {
@@ -109,7 +112,12 @@ func (k *kern) Ergebnis(string) (ergebnis.Stand, bool) {
 	k.schloss.Lock()
 	defer k.schloss.Unlock()
 
-	return ergebnis.Stand{Anzahl: len(k.saetze), Datensaetze: slices.Values(k.saetze)}, k.saetze != nil
+	folge := k.folge
+	if folge == nil {
+		folge = slices.Values(k.saetze)
+	}
+
+	return ergebnis.Stand{Anzahl: len(k.saetze), Datensaetze: folge}, k.saetze != nil
 }
 
 // Lies hält fest, wenn die Datei vor dem Ende des Laufs fehlt.

@@ -95,6 +95,7 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 	platz := &auftraege{
 		betrieb: z.Lesebetrieb, steuerung: z.Laufsteuerung, beobachtung: z.Laufbeobachtung, abruf: z.Ergebnisabruf,
 		version: z.Programmversion, dateien: dateien, meldungen: meldungen, naechste: 1,
+		abrufe:  map[*http.ResponseController]struct{}{},
 		grenzen: grenzangabe{InputFileBytes: z.Dateigrenze, ResultStoreBytes: z.Ergebnisgrenze},
 	}
 

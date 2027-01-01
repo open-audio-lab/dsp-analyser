@@ -6,10 +6,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/audio"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/auftrag"
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
@@ -261,7 +264,7 @@ func TestLaufadressen(t *testing.T) {
 		"Schrägstrich":       {anfrage{"GET", lauf1 + "/", "", map[string][]string{"Authorization": token}, ""}, 404},
 		"doppeltes Ergebnis": {anfrage{"GET", lauf1 + "/result/result", "", map[string][]string{"Authorization": token}, ""}, 404},
 		"Abbruch":            {anfrage{"POST", lauf1 + "/cancel", "", map[string][]string{"Authorization": token, "Origin": l.herkunft()}, ""}, 404},
-		"Ereignisse":       {anfrage{"GET", lauf1 + "/events", "", map[string][]string{"Authorization": token}, ""}, 404},
+		"Ereignisse":         {anfrage{"GET", lauf1 + "/events", "", map[string][]string{"Authorization": token}, ""}, 404},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if antwort, text := l.sende(t, fall.anfrage); antwort.StatusCode != fall.status {
@@ -319,5 +322,106 @@ func TestLangsamerAbruf(t *testing.T) {
 
 	if err != nil || len(gelesen) != anzahl || gelesen[anzahl-1].Start != anzahl-1 {
 		t.Errorf("Ist %d Datensätze in %d Bytes, %v", len(gelesen), len(text), err)
+	}
+}
+
+// TestStockenderAbruf holt ein großes Ergebnis, ohne es zu lesen. Der Server hält davon nur einen kleinen Teil
+// bereit, und der nächste Auftrag beendet den Abruf.
+func TestStockenderAbruf(t *testing.T) {
+	// Zusammen rund 100 MB. Die Puffer der Verbindung fassen wenige MB.
+	const anzahl = 250_000
+
+	k := neuerKern()
+	l := starteAuftraege(t, k)
+	l.beginneLauf(t, 1)
+
+	var gesendet atomic.Int64
+
+	beendet := make(chan struct{})
+	k.folge = func(weiter func(ergebnis.Datensatz) bool) {
+		defer close(beendet)
+
+		for gesendet.Load() < anzahl && weiter(ergebnis.Datensatz{Auftrag: "lauf-1", Modul: "level", Art: modul.ArtMessung}) {
+			gesendet.Add(1)
+		}
+	}
+
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Vollstaendig}, ergebnis.Datensatz{})
+	l.beendeLauf(t, lauf1)
+
+	v := l.verbinde(t, "GET "+lauf1+"/result HTTP/1.1\r\nHost: "+l.host+"\r\nAuthorization: Bearer "+l.token+"\r\n\r\n")
+
+	// Der Abruf stockt, sobald sich die Zahl nicht mehr ändert.
+	for vorher := int64(-1); vorher != gesendet.Load() || vorher == 0; time.Sleep(200 * time.Millisecond) {
+		vorher = gesendet.Load()
+	}
+
+	if ist := gesendet.Load(); ist > anzahl/2 {
+		t.Errorf("Server hat %d von %d Datensätzen übernommen", ist, anzahl)
+	}
+
+	l.beginneLauf(t, 2)
+
+	select {
+	case <-beendet:
+	case <-time.After(5 * time.Second):
+		t.Error("Abruf hält das ersetzte Ergebnis")
+	}
+
+	if text, _ := io.ReadAll(v); strings.HasSuffix(strings.TrimSpace(string(text)), "]\r\n0") {
+		t.Error("abgebrochener Abruf sieht vollständig aus")
+	}
+
+	k.fertig <- struct{}{}
+}
+
+// haltendesZiel hält jede Meldung an, bis frei geschlossen ist.
+type haltendesZiel struct{ betreten, frei chan struct{} }
+
+func (z haltendesZiel) Write(text []byte) (int, error) {
+	z.betreten <- struct{}{}
+	<-z.frei
+
+	return len(text), nil
+}
+
+// TestEndeNachFreigabe hält das Löschen der Datei an. Bis es vorbei ist, gilt der Lauf nicht als beendet.
+func TestEndeNachFreigabe(t *testing.T) {
+	k := neuerKern()
+	ziel := haltendesZiel{make(chan struct{}, 1), make(chan struct{})}
+	l := starteZugang(t, web.Zugang{
+		Profile: angebot(nil), Lesebetrieb: k, Laufsteuerung: k, Laufbeobachtung: k, Ergebnisabruf: k,
+		Ergebnisgrenze: ergebnisgrenze, Dateigrenze: dateigrenze, Meldungen: ziel,
+	})
+	a := auftragslauf{l, k, l.oeffne(t)}
+	a.beginneLauf(t, 1)
+	k.zeige(messung.Stand{Phase: messung.Beendet, Ende: ergebnis.Vollstaendig})
+
+	// Ohne Schreibrecht scheitert das Löschen, und die Meldung darüber hält es an.
+	ort := a.verzeichnis(t)
+	if err := os.Chmod(ort, 0o500); err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = os.Chmod(ort, 0o700) }()
+
+	k.fertig <- struct{}{}
+
+	<-ziel.betreten
+
+	if _, text := a.hole(t, lauf1); !strings.Contains(text, `"phase":"completing","completion_status":null`) {
+		t.Errorf("vor der Freigabe: Ist %s", text)
+	}
+
+	close(ziel.frei)
+
+	for ende := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		if _, text := a.hole(t, lauf1); strings.Contains(text, `"phase":"finished"`) {
+			break
+		}
+
+		if time.Now().After(ende) {
+			t.Fatal("Lauf endet nicht")
+		}
 	}
 }

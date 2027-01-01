@@ -55,7 +55,9 @@ type auftraege struct {
 	letzter *laufangabe
 	verlauf verlauf
 	aktiv   string
-	endet   bool
+	// abrufe sind die Verbindungen, über die gerade das Ergebnis von letzter hinausgeht.
+	abrufe map[*http.ResponseController]struct{}
+	endet  bool
 }
 
 func (a *auftraege) bediene(w http.ResponseWriter, r *http.Request) {
@@ -219,6 +221,7 @@ func (a *auftraege) nimmAn(kennung string, nummer int64, plan auftrag.Plan) auft
 	a.reserviert, a.aktiv = 0, kennung
 	a.letzter = &laufangabe{ID: kennung, Start: nummer, StatusURL: auftragspfad + "/" + kennung}
 	a.verlauf = verlauf{plan: plan}
+	a.brichAbrufeAb()
 
 	return a.lies()
 }
