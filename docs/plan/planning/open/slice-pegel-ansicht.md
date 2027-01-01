@@ -57,7 +57,8 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 ### Liefer-Punkte
 
 - [ ] Einrichten: Die Ansicht aus `slice-pegel-modulauswahl` erhält Dateiwahl und Dateiwechsel, Dateiangaben oder
-  „Noch ungeprüft“ und Start. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
+  „Noch ungeprüft“ und Start. Vor dem Versand zeigt sie die Grenzen für Datei und Ergebnisablage aus dem
+  Modulabruf. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
 - [ ] Verlauf: Schrittnavigation, Phase, Fortschritt in Prozent aus dem abgefragten Status, Verbindungsverlust mit
   „Erneut verbinden“, Neuladen ohne zweiten Start, fehlgeschlagener Lauf mit Teilstand und „Neue Analyse“ folgen
   [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui).
