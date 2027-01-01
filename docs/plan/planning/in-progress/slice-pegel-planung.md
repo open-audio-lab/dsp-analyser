@@ -58,30 +58,30 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Der Driving Port „Auftrag planen“ folgt
+- [x] Der Driving Port „Auftrag planen“ folgt
   [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering) und
   bindet Module, wirksame Vorgaben und Versionen. Unbekannte und doppelte Module und ungültige Parameter enden mit
   [`SPEC-011`](../../../../spec/specification.md#4-fehler-codes-und-logging-felder) vor dem Start.
-- [ ] Das Quellprofil mit Rate, Kanälen und Länge, falls bekannt, erhält die Planung vom Aufrufer. Einen Medienport
+- [x] Das Quellprofil mit Rate, Kanälen und Länge, falls bekannt, erhält die Planung vom Aufrufer. Einen Medienport
   verwendet sie nicht. Ein Profil außerhalb der Modulgrenzen lehnt sie ab.
-- [ ] Aus Länge, Fenster und Kanälen folgt die erwartete Zahl der Messungen. Passen sie nicht in den Platz der
+- [x] Aus Länge, Fenster und Kanälen folgt die erwartete Zahl der Messungen. Passen sie nicht in den Platz der
   Ablage nach [`SPEC-070`](../../../../spec/specification.md#3-defaults-und-konstanten), den der Aufrufer nennt, trägt
   der Plan einen Hinweis mit der Länge, deren Ergebnisse hineinpassen. Bei unbekannter Länge greift die Grenze im
   Lauf.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: Umgang mit langen Aufnahmen in der Spezifikation. Sonst keins, die Planung hat noch keinen Aufrufer
+- [x] Doku-Update: Umgang mit langen Aufnahmen in der Spezifikation. Sonst keins, die Planung hat noch keinen Aufrufer
   außerhalb der Tests.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -135,8 +135,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 dasteht.
 
 - Die erwartete Zahl der Messungen weicht vom Lauf ab, und ein geplanter Auftrag überschreitet die Grenze doch —
-  **Ausgang:** offen bis zur Closure
-- Die Planung nimmt Verhalten späterer Module vorweg — **Ausgang:** offen bis zur Closure
+  **Ausgang:** entfallen. Beim Pegelmodul stimmen Plan und Lauf ohne Lücke genau überein, geprüft samt Ablage an der
+  Grenze und einen Frame darüber. Mit Lücken greift die Grenze im Lauf
+- Die Planung nimmt Verhalten späterer Module vorweg — **Ausgang:** weiter offen. Jedes Modul nennt einen Umfang, den
+  der Vertragstest nur bei kurzen Läufen prüft. Register: `BEO-GES/umfang-langer-laeufe-ungeprueft`
 
 ## 7. Closure-Notiz
 
@@ -152,7 +154,21 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Die Planung braucht weder Medienport noch Ergebnisport. Der Aufrufer nennt Quellprofil und
+  Platz, damit bleibt sie ohne Zustand und wiederholbar.
+- **Was ging anders als geplant:** Der bestehende Stand zählt nicht gegen den neuen Auftrag, weil dieser ihn bei der
+  Annahme ersetzt. Der Modulvertrag erhielt die Angabe `Umfang`, damit die Planung keine Fenster kennen muss.
+- **Steering-Loop-Eintrag:** Regel geschärft: Eine Angabe, die für beliebige Längen gilt, braucht im Modul einen
+  eigenen Test bei großer Länge, der Vertragstest allein genügt nicht. Der Eintrag ist gezählt, nicht verkörpert.
+  Erweiterter Sensor: Vertragstest für Module in `make test`.
+- **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/umfang-langer-laeufe-ungeprueft`. Einen weiteren
+  Beleg hat `BEO-GES/pruefung-laesst-umwege-offen` (12×).
+- **Folge-Slices:** keine neuen. `slice-pegel-auftrag` entfernt den ersetzten Stand vor dem neuen Lauf,
+  `slice-pegel-abruf` und `slice-pegel-ansicht` nennen den Hinweis.
+- **Risiken aus §6:** eines weiter offen im Register, eines entfallen.
+- **Nicht geprüft:** Ausführung auf arm64, gleichzeitige Aufrufe der Planung und Aufnahmen mit Lücken. Die Korrekturen
+  nach der Nachprüfung decken die Gates, ein weiteres Review gab es dazu nicht.
+- **Belege:** Reports `2027-01-01-slice-pegel-planung`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
