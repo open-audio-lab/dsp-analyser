@@ -26,7 +26,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-059`](../../../../spec/specification.md#spec-059--deterministische-wiederholung-und-modultests) · ARC-003,
 ARC-004, ARC-005 und ARC-011 (Architektur §1 und §2)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -51,7 +51,10 @@ bestätigte Ergebnis.
   Aufrufer, der ihn braucht.
 - Öffentliche Go-Bibliothek — die Ports verwenden Tests und Verdrahtung. Eine zugesagte Schnittstelle nach
   [`SPEC-022`](../../../../spec/specification.md#spec-022--bibliothek-und-cli) ist ein anderer Vorgang.
-- Lesen aus einer Quelle — übernimmt `slice-pegel-lesebetrieb`.
+- Lesen aus einer Quelle und Lücken — übernimmt `slice-pegel-lesebetrieb`. Erst dort meldet eine Quelle Lücken.
+- Entfernen eines Ergebnisstands und beendeter Läufe — übernimmt `slice-pegel-auftrag`, der einen alten Auftrag durch
+  einen neuen ersetzt.
+- Aufruf aus einem Programm — übernimmt `slice-pegel-auftrag`. Hier verbinden Tests die Dienste.
 
 ## 2. Definition of Done
 
@@ -98,7 +101,7 @@ Aussagen-Berührung steht hier gar nicht.
 |---|---|---|
 | `src/hexagon/ports/driving` und `src/hexagon/model` | update | Ports für Lauf, PCM und Ergebnis, dazu der Laufstatus |
 | `src/hexagon/services` | neu | Steuerung, Zeitaufbereitung und Ergebnisse, je Komponente ein Paket nach [ADR-0001](../../adr/0001-schichten-und-go-pakete.md). Ihre Tests verwenden Attrappen im eigenen Paket |
-| `.a-check.yml` | update | Nur falls die Architektur die Kante von ARC-004 nach ARC-006 erlaubt |
+| `src/hexagon/ports/driven` und `src/adapters/driven/speicher` | update | Port „Ergebnisstand anlegen“, die Ablage erfüllt ihn bereits |
 | `src/bootstrap` | update | Tests, die Dienste und Ergebnisziel verbinden, weil `make arch-check` auch Testdateien wertet. Erlaubnisliste von Core nur bei Bedarf nach [ADR-0002](../../adr/0002-trennung-von-core-und-full.md) |
 | Testdateien | neu | [`LH-FA-04`](../../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen): Referenzauftrag. [`SPEC-052`](../../../../spec/specification.md#spec-052--rückstau-abschluss-und-abbruch-am-driving-port): Zustandstabelle |
 
