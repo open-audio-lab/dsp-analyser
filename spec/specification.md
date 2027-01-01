@@ -9943,8 +9943,9 @@ registriert. Doppelte Kennungen und unaufgelöste Pflichtports werden bei der Pl
 
 Eine Übergabe darf weniger Frames verbrauchen als angeboten. Der Aufrufer behält den unverbrauchten Rest.
 Bei null Fortschritt weist das Modul den fehlenden Eingang oder die blockierte Ausgabe aus. Ohne solchen Grund
-endet die Verarbeitung mit SPEC-088. Samplefähige Module können intern auch einen einzelnen Frame
-verarbeiten. Ein blockgebundenes Modul erhält über die Zeitaufbereitung sein eigenes Raster.
+endet die Verarbeitung mit SPEC-088, ebenso beim zweiten Mal in Folge für denselben Rest.
+Samplefähige Module können intern auch einen einzelnen Frame verarbeiten.
+Ein blockgebundenes Modul erhält über die Zeitaufbereitung sein eigenes Raster.
 Der Erweiterungsnachweis aus LH-QA-06 verwendet dasselbe Profilformat wie die ausgelieferten Detektoren.
 
 ### SPEC-034 — Vergleichsprofile und Prüfgrößen
@@ -10074,6 +10075,7 @@ Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kan
 | Driving   | Profile abfragen         | Verfügbare Module, Fähigkeiten und wirksame Vorgaben aus SPEC-001 abrufen |
 | Driving   | Lauf beobachten          | Kennung liefert Phase, bestätigte Eingabeposition und Abschlussgrund nach SPEC-052 |
 | Driving   | Ergebnis lesen           | Auftragskennung liefert den bestätigten fachlichen Stand über den gebundenen Leseport |
+| Driven    | Ergebnisstand anlegen    | Ein Ziel mit eigener Ablage legt vor dem ersten Ereignis einen leeren Stand zur Auftragskennung an. Fehlt der Platz dafür, meldet es SPEC-014, und der Lauf beginnt nicht |
 | Driven    | Ergebnisstand lesen      | Lokales Ergebnisziel liefert eine unveränderliche Sicht auf bestätigte Revisionen |
 | Driving   | PCM übergeben            | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch      |
 | Driven    | Audio lesen              | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler, bei gebundener Prüfsumme am Dateiende auch Größe und SHA-256-Wert der ganzen Datei |
@@ -10312,6 +10314,15 @@ unabhängig voneinander. Der Dienst übernimmt ausstehende Resultate gemäß SPE
 | Aktiv, Benutzerabbruch                                    | Einlesen stoppen, vorläufige Befunde als Teilstand erhalten     | Abgebrochen bei erreichbarem Ziel                    |
 | Terminaler Zustand, weitere PCM-Übergabe                  | Block unverändert zurückweisen                                  | Null Verbrauch und SPEC-086                          |
 | Terminaler Zustand, Reset                                 | Historie leeren und neue Analysekennung vergeben                | Bereit gemäß SPEC-033                                |
+
+**Ende durch Grenze oder Fehler.** Weist das Ziel ein Ereignis mit SPEC-014 ab, entfallen alle noch nicht bestätigten
+Ereignisse. Der Dienst bietet den Abschluss an, bei einem regulären Lauf als `incomplete`. Scheitert ein Modul,
+verwirft der Dienst die Ausgaben aller Module aus diesem Schritt und schließt mit `failed`. Fällt das Ziel aus, endet
+der Lauf ohne bestätigten Abschluss. Das Intervall des Abschlusses endet an der bestätigten Eingabeposition.
+
+Mit dem Laufende stehen die Ausgaben fest. Ein späterer Aufruf von Abschluss oder Abbruch stellt nur noch
+Ausstehendes zu, PCM erhält SPEC-086 auch vor der Bestätigung des Abschlusses. Ein zurückgewiesener Block ändert den
+Lauf nicht. Der Aufrufer kann an derselben Position mit gültigen Frames fortfahren oder den Lauf beenden.
 
 Ein technischer Zielausfall hat Vorrang vor einem noch unbestätigten Abschluss. Die Bibliothek gibt SPEC-015
 an den Aufrufer zurück. Die CLI schreibt die Diagnose auf stderr. Bei vollständig bestätigtem Erfolg gilt
@@ -12163,3 +12174,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-31 | Anzeigenamen im Modulprofil in SPEC-001, Felder des Modulabrufs in SPEC-067. |
 | 2027-01-01 | Zählweise der Ergebnisablage und Feld `limits` im Modulabruf in SPEC-067, Ablehnung bei voller Ablage und nach dem Abschluss in SPEC-044. |
 | 2027-01-01 | Start langer Aufnahmen mit Hinweis statt Ablehnung in SPEC-067, SPEC-052 und SPEC-011, Feld `result_fit_frames` im Auftragsstatus in SPEC-067, Platz der Ergebnisablage bei der Planung in SPEC-044. |
+| 2027-01-01 | Ende eines Laufs durch Grenze, Modulfehler oder Zielausfall in SPEC-052, wiederholter Stillstand in SPEC-033, Port „Ergebnisstand anlegen“ in SPEC-044. |

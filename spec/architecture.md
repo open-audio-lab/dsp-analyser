@@ -158,7 +158,7 @@ Auftrag. Zwei Aufträge können dieselbe unveränderliche Profildarstellung verw
 | Driving | Auftrag planen und Lauf steuern | Driving Adapter für CLI, Bibliothek, Messlabor oder lokale Web-GUI | ARC-002, ARC-018 oder ARC-019 |
 | Driving | Module, Status und bestätigte Ergebnisse abrufen | CLI, Bibliothek und lokaler HTTP-Adapter | ARC-002 und ARC-019 |
 | Driving | Projekt verwalten | Driving Adapter für CLI | ARC-002 |
-| Driven | Bestätigte Revisionen bereitstellen | Lokaler Ergebnisadapter mit Lesezugriff | ARC-011 |
+| Driven | Ergebnisstand anlegen und bestätigte Revisionen bereitstellen | Lokaler Ergebnisadapter mit Lesezugriff | ARC-011 |
 | Driving | PCM direkt übergeben | Driving Adapter für Bibliotheksaufrufe | ARC-002 |
 | Driven | Audio lesen oder schreiben | Driven Adapter für Datei, Gerät oder Netzwerk | ARC-004 |
 | Driven | Ressourcen auflösen | Driven Adapter für lokale Profile und Sollreferenzen | ARC-003 |
