@@ -22,7 +22,7 @@ Kennung oder Grund, die Liefer-Punkte der DoD bleiben leer
 [`SPEC-067`](../../../../spec/specification.md#spec-067--lokale-browsersitzung-und-auftragssteuerung-nach-lh-fa-156) ·
 ARC-019 (Architektur §1)
 
-**Verantwortlich:** —
+**Verantwortlich:** Dietmar Burkard, Zweig `main`
 
 **Autor:** Dietmar Burkard (Entwurf mit Claude). **Datum:** 2026-12-31.
 
@@ -97,6 +97,7 @@ Aussagen-Berührung steht hier gar nicht.
 | `src/adapters/driving/web` | update | Routen, Startnummern, Zuordnung der Fehler |
 | `src/hexagon` | update | Ersetzen eines Auftrags: Lauf und Ergebnisstand des alten Auftrags entfernen, dafür ein Port |
 | `src/bootstrap/full` | update | Bindet Dienste, WAV-Leser und Ergebnisziel an den Webzugang, Abbruch beim Programmende |
+| `src/adapters/driving/web/ui` | update | Form von `last_job` im Auftragsstand. Ein Browserfall belegt, dass die Antwort auch während einer laufenden Übertragung ankommt |
 | Testdateien | neu | [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse): Referenzauftrag, Neuladen, jede genannte Fehlerzeile. [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz): keine Nutzdaten in Ausgaben |
 
 ## 4. Trigger
