@@ -3,17 +3,20 @@
 //
 // Das Paket gehört nicht zur öffentlichen API (ADR-0001).
 //
-// GRENZE: Jeder Auftrag erhält höchstens acht kurze Datensätze. Speichergrenzen und gleichzeitige
-// Zugriffe prüft der Adapter selbst. Wie ein Ziel seine Ausgabe schreibt, sieht der Test nur über den
-// Ergebnisleser.
+// GRENZE: Jeder Auftrag erhält weniger als zehn kurze Datensätze mit Messungen, Lücke und Abschluss.
+// Speichergrenzen und gleichzeitige Zugriffe prüft der Adapter selbst. Wie ein Ziel seine Ausgabe
+// schreibt, sieht der Test nur über den Ergebnisleser. Die Reihenfolge der Werte in einem Datensatz ist
+// frei, denn SPEC-003 führt sie nach Namen.
 package vertrag
 
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
@@ -41,6 +44,9 @@ type Ergebnisprobe struct {
 	OhneRueckstau bool
 	// OhneStandNachAusfall gilt für Ziele, bei denen nur das Entfernen des Stands zum Ausfall führt.
 	OhneStandNachAusfall bool
+	// GemeinsamerAusfall gilt für Ziele, deren Aufträge einen Ausgabestrom teilen. Ein Ausfall trifft
+	// dann alle Aufträge.
+	GemeinsamerAusfall bool
 }
 
 // PruefeErgebnisziel meldet jeden Befund als Testfehler.
@@ -71,25 +77,40 @@ const (
 )
 
 // messung liefert einen Datensatz, der sich in jedem Feld nach Auftrag oder Nummer richtet, soweit
-// SPEC-003 das zulässt.
+// SPEC-003 das zulässt. Der Wert 0,1 ist mit 32 Bit nicht darstellbar.
 func messung(auftrag string, nummer, revision int) ergebnis.Datensatz {
 	return ergebnis.Datensatz{
 		Auftrag: auftrag, Modul: "modul-" + auftrag, Ereignis: strconv.Itoa(nummer), Revision: revision,
 		Art: modul.ArtMessung, Abschnitt: "abschnitt-" + auftrag,
 		Start: int64(nummer) * 10, Ende: int64(nummer)*10 + 10, Rate: 48_000 + nummer, Kanal: nummer,
-		Ausfuehrung: ergebnis.Ausgefuehrt, Endgueltig: revision > 0,
+		Ausfuehrung: ergebnis.Ausgefuehrt, Endgueltig: revision == 2,
 		Werte: []modul.Messwert{
-			modul.Gueltig("wert", "FS", float64(nummer)+float64(revision)/2),
+			modul.Gueltig("wert", "FS", float64(nummer+revision)+0.1),
 			modul.Undefiniert("pegel", "dBFS", "Grund "+auftrag),
+			modul.Gueltig("null", "FS", 0),
 		},
 	}
 }
 
+// ohneWerte liefert einen Datensatz zu allen Kanälen, den eine Lücke oder ein nicht ausgeführtes Modul
+// hinterlässt.
+func ohneWerte(auftrag string, nummer int, art modul.Art, ausfuehrung ergebnis.Ausfuehrung) ergebnis.Datensatz {
+	d := messung(auftrag, nummer, 0)
+	d.Art, d.Ausfuehrung, d.Kanal, d.Werte = art, ausfuehrung, modul.OhneKanal, nil
+
+	return d
+}
+
 func abschluss(auftrag string, art ergebnis.Abschluss) ergebnis.Datensatz {
+	ausfuehrung := ergebnis.Ausgefuehrt
+	if art == ergebnis.Fehlerhaft {
+		ausfuehrung = ergebnis.TechnischerFehler
+	}
+
 	return ergebnis.Datensatz{
 		Auftrag: auftrag, Modul: "job", Ereignis: "completion", Art: ergebnis.ArtAbschluss, Abschnitt: "0",
-		Ende: 40, Rate: 48_000, Kanal: modul.OhneKanal, Ausfuehrung: ergebnis.Ausgefuehrt, Endgueltig: true,
-		Abschluss: art,
+		Ende: 40, Rate: 48_000, Kanal: modul.OhneKanal, Ausfuehrung: ausfuehrung, Endgueltig: true,
+		Werte: []modul.Messwert{modul.Gueltig("modules", "1", 1)}, Abschluss: art,
 	}
 }
 
@@ -116,8 +137,8 @@ func (p *pruefer) melde(form string, werte ...any) {
 	p.befunde = append(p.befunde, p.zusage+": "+fmt.Sprintf(form, werte...))
 }
 
-// bestaetigung mischt zwei Aufträge und mehrere Revisionen. Nach jeder Übernahme steht genau das
-// Bestätigte im Stand.
+// bestaetigung mischt zwei Aufträge, mehrere Revisionen und Datensätze ohne Werte und ohne Kanal. Nach
+// jeder Übernahme steht genau das Bestätigte im Stand.
 func (p *pruefer) bestaetigung() {
 	l := p.beginne(auftragA, auftragB)
 	l.stimmt("vor dem ersten Datensatz")
@@ -128,7 +149,9 @@ func (p *pruefer) bestaetigung() {
 
 	for _, d := range []ergebnis.Datensatz{
 		messung(auftragA, 1, 0), messung(auftragB, 1, 0), messung(auftragA, 0, 0), messung(auftragA, 1, 1),
-		messung(auftragB, 2, 0), messung(auftragA, 2, 0),
+		messung(auftragB, 2, 0), messung(auftragA, 2, 0), messung(auftragA, 1, 2),
+		ohneWerte(auftragA, 4, modul.ArtLuecke, ergebnis.Ausgefuehrt),
+		ohneWerte(auftragA, 5, modul.ArtMessung, ergebnis.NichtAusgefuehrt),
 	} {
 		l.uebernimm(d)
 	}
@@ -187,7 +210,8 @@ func (p *pruefer) schreibfehler() {
 }
 
 // ausfallBei verlangt, dass ein ausgefallenes Ziel ausgefallen bleibt und das Bestätigte nicht
-// verändert. Andere Aufträge und frühere Sichten bleiben unberührt.
+// verändert. Frühere Sichten bleiben unberührt. Ein anderer Auftrag läuft weiter oder fällt bei
+// GemeinsamerAusfall ebenso aus.
 func (p *pruefer) ausfallBei(erster ergebnis.Datensatz) {
 	l := p.beginne(auftragA, auftragB)
 	if l.Ausfall == nil {
@@ -210,7 +234,13 @@ func (p *pruefer) ausfallBei(erster ergebnis.Datensatz) {
 	}
 
 	l.gleich("Sicht von vor dem Ausfall", l.soll[auftragA], vorher)
-	l.uebernimm(messung(auftragB, 2, 0))
+
+	anderer := messung(auftragB, 2, 0)
+	if p.probe.GemeinsamerAusfall {
+		lehneAb[ergebnis.Ausgabefehler](l, "anderer Auftrag nach gemeinsamem Ausfall", anderer)
+	} else {
+		l.uebernimm(anderer)
+	}
 }
 
 // sicht ändert alles, was Aufrufer und Leser in der Hand haben. Weder der Stand noch eine frühere Sicht
@@ -245,6 +275,27 @@ func (p *pruefer) sicht() {
 	}
 
 	l.gleich("Sicht nach abgebrochenem Durchlauf", l.soll[auftragA], spaeter)
+	l.verschraenkt(l.soll[auftragA], spaeter)
+}
+
+// verschraenkt liest dieselbe Sicht in zwei Durchläufen abwechselnd.
+func (l *lauf) verschraenkt(soll []ergebnis.Datensatz, ist ergebnis.Stand) {
+	erster, beendeErsten := iter.Pull(ist.Datensaetze)
+	defer beendeErsten()
+
+	zweiter, beendeZweiten := iter.Pull(ist.Datensaetze)
+	defer beendeZweiten()
+
+	for i, d := range soll {
+		a, _ := erster()
+		b, _ := zweiter()
+
+		if !gleicherDatensatz(d, a) || !gleicherDatensatz(d, b) {
+			l.p.melde("zwei Durchläufe zugleich, Datensatz %d: Soll %+v, Ist %+v und %+v", i, d, a, b)
+
+			return
+		}
+	}
 }
 
 // lauf führt ein Ziel und hält daneben, was es bestätigt hat.
@@ -253,7 +304,7 @@ type lauf struct {
 
 	p    *pruefer
 	soll map[string][]ergebnis.Datensatz
-	// entfallen heißt, dass der Stand zu auftragA fehlen darf.
+	// entfallen heißt, dass zu auftragA kein Stand mehr besteht.
 	entfallen bool
 }
 
@@ -303,10 +354,12 @@ func (l *lauf) stimmt(wann string) {
 	for auftrag, soll := range l.soll {
 		stand, vorhanden := l.Leser.Stand(auftrag)
 
-		switch {
+		switch entfallen := l.entfallen && auftrag == auftragA; {
+		case vorhanden && entfallen:
+			l.p.melde("Stand zu %s besteht trotz Ausnahme %s", auftrag, wann)
 		case vorhanden:
 			l.gleich("Stand zu "+auftrag+" "+wann, soll, stand)
-		case !l.entfallen || auftrag != auftragA:
+		case !entfallen:
 			l.p.melde("Stand zu %s fehlt %s", auftrag, wann)
 		}
 	}
@@ -327,11 +380,15 @@ func (l *lauf) gleich(was string, soll []ergebnis.Datensatz, ist ergebnis.Stand)
 	}
 }
 
-// gleicherDatensatz unterscheidet fehlende und leere Werte nicht.
+// gleicherDatensatz vergleicht Werte nach Namen. Fehlende und leere Werte sind gleich.
 func gleicherDatensatz(a, b ergebnis.Datensatz) bool {
-	if len(a.Werte) == 0 && len(b.Werte) == 0 {
-		a.Werte, b.Werte = nil, nil
-	}
+	a.Werte, b.Werte = nachNamen(a.Werte), nachNamen(b.Werte)
 
 	return reflect.DeepEqual(a, b)
+}
+
+func nachNamen(werte []modul.Messwert) []modul.Messwert {
+	return slices.SortedStableFunc(slices.Values(werte), func(a, b modul.Messwert) int {
+		return strings.Compare(a.Name, b.Name)
+	})
 }

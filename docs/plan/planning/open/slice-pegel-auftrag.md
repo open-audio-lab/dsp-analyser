@@ -130,6 +130,8 @@ dasteht.
 
 - Zwei gleichzeitige Starts belegen denselben Platz — **Ausgang:** offen bis zur Closure
 - Die Messung startet, bevor die Datei vollständig geprüft ist — **Ausgang:** offen bis zur Closure
+- Der letzte Stand bleibt nach der Annahme in der Ablage und lässt dem neuen Lauf kaum Platz — **Ausgang:** offen bis
+  zur Closure
 
 ## 7. Closure-Notiz
 

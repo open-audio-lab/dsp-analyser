@@ -8,7 +8,7 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
 )
 
-// TestGroesse hält die Zählweise aus SPEC-070 mit ausgeschriebenen Zahlen.
+// TestGroesse hält die Zählweise aus SPEC-067 mit ausgeschriebenen Zahlen.
 func TestGroesse(t *testing.T) {
 	text := func(laenge int) string { return strings.Repeat("x", laenge) }
 	messung := func(grund string) ergebnis.Datensatz {

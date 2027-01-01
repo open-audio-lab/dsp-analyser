@@ -14,8 +14,9 @@ const Sitzungsgrenze = 64 << 20
 // Ablage ist Ergebnisziel und Ergebnisleser für mehrere Aufträge mit einer gemeinsamen Grenze. Sie
 // darf gleichzeitig beschrieben und gelesen werden.
 //
-// GRENZE: Gezählt wird nach SPEC-070, nicht der belegte Arbeitsspeicher. Eine ausgelieferte Sicht hält
-// ihre Datensätze auch nach Entferne fest.
+// GRENZE: Gezählt wird nach SPEC-067, nicht der belegte Arbeitsspeicher. Bei Pegelmessungen liegt er
+// darunter, bei vielen eigenen Texten je Datensatz darüber. Eine ausgelieferte Sicht hält ihre
+// Datensätze auch nach Entferne fest.
 type Ablage struct {
 	grenze int64
 
@@ -84,7 +85,7 @@ func (a *Ablage) Veroeffentliche(d ergebnis.Datensatz) error {
 		bedarf -= ergebnis.Abschlussreserve
 	}
 
-	// Nach der ersten Ablehnung bliebe vor einem kleineren Datensatz eine Lücke im Stand.
+	// Nach der ersten Ablehnung folgt nur noch der Abschluss. Der Stand ist damit bis dorthin lückenlos.
 	err := a.pruefe(bedarf)
 	if s.voll && !abschluss {
 		err = a.grenzfehler(bedarf)

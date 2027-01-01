@@ -10,7 +10,8 @@ func (Rueckstau) Error() string { return "Ergebnisziel nimmt gerade nichts an" }
 // Grenzfehler ist eine Ablehnung nach SPEC-014. Das Ziel hat nichts übernommen und nimmt von diesem
 // Auftrag nur noch den Abschluss an.
 type Grenzfehler struct {
-	// Bedarf ist die Größe, die nicht mehr passt, Frei der verbliebene Platz, beides in Bytes.
+	// Bedarf ist der nötige freie Platz in Bytes, beim Abschluss nur der Teil über der Abschlussreserve.
+	// Frei ist der verbliebene Platz.
 	Bedarf int64
 	Frei   int64
 	Grenze int64

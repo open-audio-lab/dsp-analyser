@@ -15,7 +15,7 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driven/vertrag"
 )
 
-// Größen nach SPEC-070, hier ausgeschrieben.
+// Größen nach SPEC-067, hier ausgeschrieben.
 const (
 	reserve          = 4096
 	groesseAbschluss = 256
@@ -127,7 +127,7 @@ func TestGrenze(t *testing.T) {
 		verlangeGrenze(t, a.Veroeffentliche(messung("x", 1)),
 			ergebnis.Grenzfehler{Bedarf: groesseMessung, Frei: groesseMessung - 1, Grenze: genau - 1})
 
-		// Ein kleinerer Datensatz passte noch, hinterließe aber eine Lücke.
+		// Auch ein kleinerer Datensatz, für den der Platz reicht, wird abgelehnt.
 		klein := messung("x", 2)
 		klein.Werte = nil
 		verlangeGrenze(t, a.Veroeffentliche(klein),
@@ -190,6 +190,16 @@ func TestAbschlussMitWerten(t *testing.T) {
 	eroeffne(t, knapp, "x")
 	verlangeGrenze(t, knapp.Veroeffentliche(mit(35)), ergebnis.Grenzfehler{Bedarf: 80, Frei: 79, Grenze: 4175})
 	uebernimm(t, knapp, mit(34))
+
+	// 38 Werte brauchen 416 Byte über der Reserve. Auch eine Messung, die in die freien 300 Byte passt,
+	// wird danach abgelehnt.
+	danach := speicher.NeueAblage(reserve + 300)
+	eroeffne(t, danach, "x")
+	verlangeGrenze(t, danach.Veroeffentliche(mit(38)), ergebnis.Grenzfehler{Bedarf: 416, Frei: 300, Grenze: 4396})
+
+	klein := messung("x", 0)
+	klein.Werte = nil
+	verlangeGrenze(t, danach.Veroeffentliche(klein), ergebnis.Grenzfehler{Bedarf: 256, Frei: 300, Grenze: 4396})
 
 	genau := speicher.NeueAblage(reserve + 80)
 	eroeffne(t, genau, "x")
@@ -264,6 +274,59 @@ func TestGleichzeitig(t *testing.T) {
 	}
 
 	gruppe.Wait()
+}
+
+// TestGleichzeitigeAuftraege legt Stände an, liest und entfernt sie in vielen Goroutinen. Danach ist die
+// Belegung auf das Byte genau die der verbliebenen Messungen.
+//
+// GRENZE: Eine fehlende Sperre fällt auf, weil Zugriffe sich überschneiden. Sicher ist das nur mit einer
+// Prüfung auf Datenrennen, die kein Target enthält.
+func TestGleichzeitigeAuftraege(t *testing.T) {
+	const (
+		goroutinen = 16
+		runden     = 3_000
+		grenze     = goroutinen * (2*reserve + 4*groesseMessung)
+	)
+
+	a := speicher.NeueAblage(grenze)
+
+	var gruppe sync.WaitGroup
+
+	for g := range goroutinen {
+		gruppe.Go(func() {
+			bleibt, geht := strconv.Itoa(g)+" bleibt", strconv.Itoa(g)+" geht"
+			if err := a.Eroeffne(bleibt); err != nil {
+				t.Error(err)
+			}
+
+			for i := range runden {
+				if err := a.Eroeffne(geht); err != nil {
+					t.Error(err)
+				}
+
+				if err := a.Veroeffentliche(messung(geht, i)); err != nil {
+					t.Error(err)
+				}
+
+				if stand, vorhanden := a.Stand(geht); !vorhanden || stand.Anzahl != 1 {
+					t.Errorf("Runde %d: Stand %v mit %d Datensätzen", i, vorhanden, stand.Anzahl)
+				}
+
+				a.Entferne(geht)
+			}
+
+			if err := a.Veroeffentliche(messung(bleibt, 0)); err != nil {
+				t.Error(err)
+			}
+		})
+	}
+
+	gruppe.Wait()
+
+	frei := int64(grenze - goroutinen*(reserve+groesseMessung))
+	gross := messung("0 bleibt", 1)
+	gross.Werte = slices.Repeat(gross.Werte, 1_000)
+	verlangeGrenze(t, a.Veroeffentliche(gross), ergebnis.Grenzfehler{Bedarf: 256 + 3_000*112, Frei: frei, Grenze: grenze})
 }
 
 // TestSpeicherbedarf hält den belegten Arbeitsspeicher einer vollen Ablage unter der gezählten Größe.

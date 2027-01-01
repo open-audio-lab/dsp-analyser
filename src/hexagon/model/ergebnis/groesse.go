@@ -1,6 +1,6 @@
 package ergebnis
 
-// Zählweise der Ergebnisablage nach SPEC-070 in Bytes.
+// Zählweise der Ergebnisablage nach SPEC-067 in Bytes.
 const (
 	GroesseDatensatz = 256
 	GroesseWert      = 112

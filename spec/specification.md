@@ -10099,7 +10099,7 @@ beendet die Ausgabe auf diesem Ziel, damit kein zweiter Versuch eine beschädigt
 Der Driving Adapter erhält den Fehler über den Rückgabekanal auch bei ausgefallenem Ergebnisziel.
 Ein Ziel mit eigener Speichergrenze weist ein Ereignis, das nicht mehr passt, vor der Übernahme mit SPEC-014 ab.
 Von diesem Auftrag nimmt es danach nur noch den Abschluss an. Nach dem Abschluss weist jedes Ziel weitere
-Ereignisse dieses Auftrags mit SPEC-086 ab.
+Ereignisse dieses Auftrags mit SPEC-086 ab. Hat ein Ziel den Stand eines Auftrags entfernt, meldet es SPEC-015.
 
 **Vertragsprobe.** Ein Speicheradapter liefert 1025 Frames als 1024 und 1, danach EOF. Der zweite Lauf
 übergibt dieselben Frames direkt. Beide Aufträge verwenden dieselben Analysefenster und liefern nach

@@ -132,6 +132,10 @@ func (a *attrappe) uebernimm(d ergebnis.Datensatz) {
 		})
 	}
 
+	if a.verfaelsche(&d) {
+		return
+	}
+
 	if a.fehler == "neueste zuerst" {
 		a.liste = slices.Insert(a.liste, 0, d)
 
@@ -139,6 +143,40 @@ func (a *attrappe) uebernimm(d ergebnis.Datensatz) {
 	}
 
 	a.liste = append(a.liste, d)
+}
+
+// verfaelsche ändert einzelne Felder oder meldet, dass der Datensatz verloren geht.
+func (a *attrappe) verfaelsche(d *ergebnis.Datensatz) bool {
+	luecke := d.Art == modul.ArtLuecke
+
+	switch a.fehler {
+	case "verwirft Lücken":
+		return luecke
+	case "Lücke wird Messung":
+		if luecke {
+			d.Art = modul.ArtMessung
+		}
+	case "Kanal 0 statt keinem":
+		d.Kanal = max(0, d.Kanal)
+	case "immer ausgeführt":
+		d.Ausfuehrung = ergebnis.Ausgefuehrt
+	case "Abschluss ohne Werte":
+		if d.Art == ergebnis.ArtAbschluss {
+			d.Werte = nil
+		}
+	case "rundet auf 32 Bit":
+		for i, w := range d.Werte {
+			d.Werte[i].Zahl = float64(float32(w.Zahl))
+		}
+	case "hält zwei Revisionen":
+		a.liste = slices.DeleteFunc(a.liste, func(alt ergebnis.Datensatz) bool {
+			return alt.Auftrag == d.Auftrag && alt.Ereignis == d.Ereignis && alt.Revision < d.Revision-1
+		})
+	case "sortiert Werte":
+		slices.SortFunc(d.Werte, func(x, y modul.Messwert) int { return strings.Compare(x.Name, y.Name) })
+	}
+
+	return false
 }
 
 func (a *attrappe) zu(auftrag string) []ergebnis.Datensatz {
@@ -166,6 +204,19 @@ func (a *attrappe) Stand(auftrag string) (ergebnis.Stand, bool) {
 	anzahl := len(eigene)
 	if a.fehler == "zählt falsch" {
 		anzahl++
+	}
+
+	stelle := 0
+	if a.fehler == "gemeinsame Leseposition" {
+		return ergebnis.Stand{Anzahl: anzahl, Datensaetze: func(weiter func(ergebnis.Datensatz) bool) {
+			for stelle = 0; stelle < len(eigene); {
+				stelle++
+
+				if !weiter(eigene[stelle-1].Kopie()) {
+					return
+				}
+			}
+		}}, true
 	}
 
 	return ergebnis.Stand{Anzahl: anzahl, Datensaetze: func(weiter func(ergebnis.Datensatz) bool) {
@@ -198,6 +249,8 @@ func TestVerstoesse(t *testing.T) {
 			"bricht ab", "ändert den Datensatz", "verwirft still", "übernimmt doppelt", "verwirft Abschluss",
 			"vergisst den Grund", "vergisst die Art des Abschlusses", "ersetzt frühere Revision", "neueste zuerst",
 			"mischt Aufträge", "kennt jeden Auftrag", "ohne leeren Stand", "zählt falsch", "nur einmal lesbar",
+			"verwirft Lücken", "Lücke wird Messung", "Kanal 0 statt keinem", "immer ausgeführt", "Abschluss ohne Werte",
+			"rundet auf 32 Bit", "hält zwei Revisionen",
 		},
 		"Abschluss": {"nimmt nach Abschluss", "nimmt zweiten Abschluss", "falscher Fehler nach Abschluss"},
 		"Rückstau":  {"staut nie", "staut für immer", "übernimmt beim Stau", "schließt beim Stau"},
@@ -206,7 +259,9 @@ func TestVerstoesse(t *testing.T) {
 			"falscher Fehler beim Ausfall", "fällt für alle aus", "verliert Stand beim Ausfall",
 			"schließt trotz Ausfall",
 		},
-		"Sicht": {"teilt Werte mit dem Aufrufer", "teilt Werte mit dem Leser", "Sicht wächst mit"},
+		"Sicht": {
+			"teilt Werte mit dem Aufrufer", "teilt Werte mit dem Leser", "Sicht wächst mit", "gemeinsame Leseposition",
+		},
 	} {
 		for _, fehler := range verstoesse {
 			t.Run(fehler, func(t *testing.T) {
@@ -243,11 +298,19 @@ func TestUnvollstaendigeProbe(t *testing.T) {
 	verlange(t, "Rückstau", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), OhneRueckstau: true}))
 	verlange(t, "Schreibfehler", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: ohneAusfall}))
 
+	// Ausnahmen, die das Ziel nicht braucht.
+	verlange(t, "Schreibfehler",
+		vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), OhneStandNachAusfall: true}))
+	verlange(t, "Schreibfehler",
+		vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), GemeinsamerAusfall: true}))
+
 	// ZUSAGE: Ein Ziel, das nie staut, ist mit Angabe der Ausnahme zulässig.
 	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: ohneStau, OhneRueckstau: true})
 }
 
-// TestZulaessig hält, dass ein fehlerfreies Ziel anderer Bauart als die Ablage ohne Befund bleibt.
+// TestZulaessig hält, dass fehlerfreie Ziele anderer Bauart als die Ablage ohne Befund bleiben.
 func TestZulaessig(t *testing.T) {
 	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: aufbau("")})
+	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: aufbau("sortiert Werte")})
+	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: aufbau("fällt für alle aus"), GemeinsamerAusfall: true})
 }
