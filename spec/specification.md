@@ -10123,11 +10123,11 @@ Das Lieferprofil bestimmt, welche optionalen Fähigkeiten die Planung binden kan
 | Portrolle | Operation                | Vertrag                                                                             |
 | --------- | ------------------------ | ----------------------------------------------------------------------------------- |
 | Driving   | Auftrag planen           | Modulwahl, Parameter, Quellprofil und Platz der Ergebnisablage ergeben Plan, auch mit Hinweis, oder Diagnose vor Start |
-| Driving   | Lauf steuern             | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037                    |
+| Driving   | Lauf steuern             | Start, Abschluss, Abbruch und Reset folgen SPEC-033 und SPEC-037. Ein Start kann einen beendeten Lauf ersetzen, dessen Kennung ist danach unbekannt. Bei einem laufenden meldet er SPEC-086 |
 | Driving   | Profile abfragen         | Verfügbare Module, Fähigkeiten und wirksame Vorgaben aus SPEC-001 abrufen |
 | Driving   | Lauf beobachten          | Kennung liefert Phase, bestätigte Eingabeposition und Abschlussgrund nach SPEC-052 |
 | Driving   | Ergebnis lesen           | Auftragskennung liefert den bestätigten fachlichen Stand über den gebundenen Leseport |
-| Driven    | Ergebnisstand anlegen    | Ein Ziel mit eigener Ablage legt vor dem ersten Ereignis einen leeren Stand zur Auftragskennung an. Fehlt der Platz dafür, meldet es SPEC-014, und der Lauf beginnt nicht |
+| Driven    | Ergebnisstand anlegen    | Ein Ziel mit eigener Ablage legt vor dem ersten Ereignis einen leeren Stand zur Auftragskennung an. Ersetzt der Auftrag einen beendeten Lauf, entfernt es dessen Stand im selben Schritt, der Platz zählt dabei als frei. Fehlt der Platz, meldet es SPEC-014, der Lauf beginnt nicht, und der alte Stand bleibt |
 | Driven    | Ergebnisstand lesen      | Lokales Ergebnisziel liefert eine unveränderliche Sicht auf bestätigte Revisionen |
 | Driving   | PCM übergeben            | Der Aufrufer liefert Block und Ereignisse und erhält den bestätigten Verbrauch      |
 | Driven    | Audio lesen              | Die Quelle liefert gültige Frames, Lücke, reguläres Ende oder technischen Fehler, bei gebundener Prüfsumme am Dateiende auch Größe und SHA-256-Wert der ganzen Datei |
@@ -11092,7 +11092,7 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 |---|---|
 | GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
 | GET /jobs | Reservierter Start in `reserved_start`, letzter angenommener Lauf in `last_job`, nächste freie Startnummer in `next_start`. Leere Einträge sind JSON-null |
-| POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil mit dieser `id`. Antwort 202 mit Kennung und Statusadresse nach Annahme |
+| POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil. Nach Annahme Antwort 202 mit dem neuen Lauf in `last_job` |
 | GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Bei langen Aufnahmen in `result_fit_frames` die Länge in Frames aus dem Hinweis des Plans, sonst JSON-null. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
 | GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
 | POST /jobs/{id}/cancel | 202 bei angenommenem Abbruch, bei bereits terminalem Lauf 200 mit bestehendem Endstand |
@@ -11120,11 +11120,55 @@ Neben `modules` enthält die Antwort in `limits` die Grenzen der Sitzung:
 | `input_file_bytes` | Größte Mediendatei nach SPEC-026 in Bytes |
 | `result_store_bytes` | Grenze der Ergebnisablage aus SPEC-070 in Bytes |
 
+**Auftragsformular.** Das Formular für `POST /jobs` hat diese Teile. Ihre Reihenfolge ist frei, jeder kommt genau
+einmal vor:
+
+| Name des Teils | Inhalt |
+|---|---|
+| `file` | Mediendatei, unverändert übernommen |
+| `profile` | Auftragsprofil als JSON in UTF-8 |
+| `resource.<id>` | Ressource mit dieser Kennung aus `resource_ids` |
+
+Alles außer Mediendatei und Ressourcen ist zusammen auf die Größe aus SPEC-125 begrenzt, auch Trennzeilen und
+Kopfzeilen der Teile. Das Auftragsprofil ist ein Objekt mit drei Pflichtfeldern:
+
+| Feld | Inhalt |
+|---|---|
+| `config` | Objekt mit der Liste `modules`. Je gewähltem Modul ein Objekt mit `id` und `parameters`. `parameters` ordnet der Kennung eines Parameters seine Zahl zu, für nicht genannte gilt die Vorgabe des Moduls |
+| `resource_ids` | Liste der Ressourcenkennungen, leer ohne Ressourcen |
+| `raw_format` | Angaben zu PCM RAW in der Form aus SPEC-110, sonst JSON-null |
+
+Ein unbekanntes, fehlendes oder mehrfaches Feld führt zur Ablehnung mit SPEC-011, ebenso JSON-null an anderer Stelle.
+
+**Auftragsstand.** `GET /jobs` und jede angenommene oder wiederholte Anfrage `POST /jobs` liefern dasselbe Objekt mit
+`reserved_start`, `last_job` und `next_start`. Startnummern sind ganze Zahlen. `last_job` ist ein Objekt:
+
+| Feld | Inhalt |
+|---|---|
+| `id` | Auftragskennung |
+| `start` | Startnummer, unter der dieser Lauf angenommen wurde |
+| `status_url` | Pfad der Statusadresse ab `/api` |
+
+**Ablehnung eines Starts.** Antworten auf `POST /jobs` ab Status 400, die nach der Prüfung von Herkunft und Sitzung
+entstehen, tragen ein JSON-Objekt mit diesen Feldern. Ohne passende Angabe steht dort JSON-null:
+
+| Feld | Inhalt |
+|---|---|
+| `code` | Kennung und Code aus Abschnitt 4, etwa `SPEC-011 INVALID_CONFIG`. JSON-null bei Fehlern der Übertragung oder Startnummer |
+| `part` | Name des betroffenen Formularteils |
+| `module` | Kennung des betroffenen Moduls |
+| `field` | Betroffener Parameter oder betroffene Angabe, bei Fehlern im Aufbau des Profils der JSON Pointer nach RFC 6901 |
+| `message` | Ursache als Anzeigetext, immer vorhanden |
+
+Nach der Antwort liest der Server den Rest der Übertragung bis zur Dateigrenze und verwirft ihn. Ein Browser, der noch
+sendet, erhält die Antwort dadurch auch bei einer großen Datei.
+
 **Wiederholung eines Starts.** Der Browser liest über `GET /api/jobs` den reservierten Start,
 den letzten angenommenen Lauf und die nächste freie Startnummer. Bei leerem Platz sind beide Einträge leer.
 Das Formular sendet die freie Nummer als `Idempotency-Key` und merkt sie sich vor dem Versand.
 Der Server beginnt bei eins. Er reserviert
-die Nummer atomar vor dem Lesen der Datei und erhöht den Zähler um eins. Bei fehlendem Schlüssel gilt 400.
+die Nummer atomar vor dem Lesen der Datei und erhöht den Zähler um eins. Bei fehlendem Schlüssel gilt 400,
+ebenso bei mehreren Schlüsseln und wenn der Schlüssel keine ganze Zahl ab eins ist.
 
 - Eine Wiederholung der reservierten oder zuletzt angenommenen Nummer liefert 200 mit dem vorhandenen
   Stand. Die zuerst gebundene Auswahl bleibt maßgeblich. Eine neue Auswahl benötigt die nächste freie Nummer.
@@ -11169,7 +11213,7 @@ gültiger Planung. Bei unterstütztem RAW verlangt das Formular die Metadaten na
 Auftragsprofil trägt sie im Feld `raw_format` in der Form aus SPEC-110, bei anderen Formaten JSON-null. Diagramme und
 Meldungen behandeln Nutztexte als Text.
 
-**Frist der Übertragung.** Die Annahme der Mediendatei endet, wenn für die Dauer aus SPEC-124 keine Nutzbytes
+**Frist der Übertragung.** Die Annahme des Formulars endet, wenn für die Dauer aus SPEC-124 keine Bytes davon
 eintreffen. Jedes Eintreffen beginnt die Frist neu, eine Gesamtdauer ist nicht begrenzt. Endet die Annahme ohne
 vollständige Datei, auch durch Trennung der Verbindung oder einen Schreibfehler, entfernt der Adapter den Teilinhalt
 sofort.
@@ -11215,10 +11259,12 @@ Bereits heruntergeladene Dateien gehören dem Nutzer.
 | Sitzung fehlt oder ist abgelaufen | 401 | Gesperrter Zugriff vor Nutzdatenannahme |
 | Fremder Host oder Ursprung, fehlender Ursprung bei schreibendem Aufruf | 403 | Null gestartete Aufträge |
 | Fehlendes Feld, defekte Konfiguration oder Medienfehler vor Annahme | 400 bzw. 422 mit fachlicher Diagnose | Fehlerort im Formular, erneuter Versuch möglich |
-| Upload überschreitet die Bytegrenze | 413 | Teilinhalt entfernt, kein Start |
+| Mediendatei überschreitet SPEC-026 oder das übrige Formular SPEC-125 | 413 | Teilinhalt entfernt, kein Start |
 | Upload stockt länger als SPEC-124 | 408 | Teilinhalt entfernt, kein Start |
 | Upload lässt sich nicht speichern, etwa bei vollem Datenträger | 507 | Teilinhalt entfernt, kein Start |
 | Falsche oder belegte Startnummer | 409 | Kein zusätzlicher Kernstart |
+| Modul oder Ergebnisablage scheitert beim Start | 500 mit fachlicher Diagnose | Upload entfernt, letzter Stand bleibt erhalten |
+| Serverende hat begonnen | 503 | Kein Start |
 | Unbekannter oder ersetzter Auftrag | 404 | Keine fremden Ergebniswerte |
 | Lauf noch nicht beendet | 409 bei Ergebnis und Export mit Grund „läuft“ | Weiterhin Statusabfrage möglich |
 | Lauf abgebrochen, unvollständig oder fehlgeschlagen | 200 beim Ergebnis mit Teilstand, 409 beim Export mit Abschlussgrund | Teilstand als unvollständig gekennzeichnet, leere Liste ohne bestätigte Daten |
@@ -12163,7 +12209,8 @@ ganzen Lauf unverändert.
 | SPEC-108 | Pulspfad         | λ = 5, Teilungen 2, 3 und 5, Teilungsabzug ½, Startschwelle 0,25, Fangbereich 20 ms, örtlicher Bezug ± 1,5 s mit 5 % Untergrenze, höchstens 25 % Maxima außerhalb des Rasters, Mehrdeutigkeit bis 20 %, Pause ab drei Beats oder vier von fünf ohne Einsatz | LH-FA-123 und LH-QA-66              |
 | SPEC-109 | Nachhallstatus | Leistungssprung 20 dB oder 10 dB vor ebenem Rest, Rauschboden ab 66 %, Lücke bis zehn Abschnitte, Abstand 10 dB, RT60 ab 0,1 s, EDT ab B · T = 50 und M · B · T = 400 | LH-FA-112 und LH-QA-62 |
 | SPEC-121 | Pegelfenster | Fenster und Hop je 1024 Frames, jeweils 1 bis 192 000 Frames, Fenster höchstens das 64-Fache des Hops | LH-FA-04, Blocklänge aus SPEC-005, längstes Fenster 1 s bei 192 kHz, begrenzter Aufwand je Frame |
-| SPEC-124 | Frist der Übertragung | 30 s ohne eintreffende Nutzbytes | LH-FA-156, Ressourcenschutz nach LH-QA-13 |
+| SPEC-124 | Frist der Übertragung | 30 s ohne eintreffende Bytes des Formulars | LH-FA-156, Ressourcenschutz nach LH-QA-13 |
+| SPEC-125 | Auftragsformular ohne Dateien | höchstens 64 KiB | LH-FA-156, Ressourcenschutz nach LH-QA-13 |
 
 ## 4. Fehler-Codes und Logging-Felder
 
@@ -12265,3 +12312,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | Ablauf und Ende des Lesebetriebs in SPEC-044, Lesefehler und Längengrenze im Lauf in SPEC-052 und SPEC-012, Umfang von SPEC-123. |
 | 2027-01-01 | Regeln zum WAV-Container in LH-FA-26.a. |
 | 2027-01-01 | Ort, Besitzmarke und Aufräumen des Auftragsbereichs in SPEC-024 und SPEC-117, Frist der Übertragung in SPEC-067 und SPEC-124, Feld `input_file_bytes` im Modulabruf. |
+| 2027-01-01 | Auftragsformular, Auftragsstand und Ablehnung eines Starts in SPEC-067, Formulargrenze in SPEC-125, Ersetzen eines beendeten Laufs in SPEC-044. |
