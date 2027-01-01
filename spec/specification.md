@@ -11093,7 +11093,7 @@ abrufbar. Die Anwendung führt diesen Stand im Speicher gemäß SPEC-024. Die Si
 | GET /modules | Verfügbare Dateimodule, Parameter mit Einheiten, Defaults, Abhängigkeiten und Grenzen aus SPEC-001 |
 | GET /jobs | Reservierter Start in `reserved_start`, letzter angenommener Lauf in `last_job`, nächste freie Startnummer in `next_start`. Leere Einträge sind JSON-null |
 | POST /jobs | Multipart mit genau einer Mediendatei, einem JSON-Auftragsprofil und je Eintrag der darin genannten Liste `resource_ids` einem weiteren Teil. Nach Annahme Antwort 202 mit dem neuen Lauf in `last_job` |
-| GET /jobs/{id} | Aktueller Status, laufende Nummer, gültige und insgesamt erwartete Frames, Revision und Diagnose. Bei langen Aufnahmen in `result_fit_frames` die Länge in Frames aus dem Hinweis des Plans, sonst JSON-null. Ab Annahme auch Programmversion, Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
+| GET /jobs/{id} | Aktueller Auftragsstatus mit Phase, Fortschritt, Revision, Diagnose und Versionen |
 | GET /jobs/{id}/events | Server-Sent Events (SSE) mit dem aktuellen Stand und anschließenden Änderungen |
 | POST /jobs/{id}/cancel | 202 bei angenommenem Abbruch, bei bereits terminalem Lauf 200 mit bestehendem Endstand |
 | GET /jobs/{id}/result | Freigegebene Datensätze aus SPEC-003 mit Zeitachse, Modulstatus und `completion_status`. Nach abgebrochenem, unvollständigem oder fehlgeschlagenem Lauf der bestätigte Teilstand |
@@ -11148,6 +11148,32 @@ Ein unbekanntes, fehlendes oder mehrfaches Feld führt zur Ablehnung mit SPEC-01
 | `id` | Auftragskennung |
 | `start` | Startnummer, unter der dieser Lauf angenommen wurde |
 | `status_url` | Pfad der Statusadresse ab `/api` |
+
+**Auftragsstatus.** `GET /jobs/{id}` liefert ab der Annahme ein Objekt mit diesen Feldern:
+
+| Feld | Inhalt |
+|---|---|
+| `id` | Auftragskennung |
+| `sequence` | Statusnummer ab eins. Sie steigt, wenn sich der Status seit der letzten Antwort geändert hat |
+| `phase` | Analyse `analysis`, Abschlussphase `completing`, laufender Abbruch `cancelling`, beendet `finished` |
+| `completion_status` | Abschluss in der Schreibweise von SPEC-003, vor dem Ende JSON-null |
+| `diagnosis` | Objekt mit `code`, `module` und `message`, ohne Diagnose JSON-null. `code` und `module` sind ohne passende Angabe JSON-null |
+| `rate_hz` | Abtastrate der Aufnahme |
+| `frames` | Übernommene Frames ab Beginn der Aufnahme, markierte Lücken eingeschlossen |
+| `expected_frames` | Länge der Aufnahme in Frames, bei unbekannter Länge JSON-null |
+| `revision` | Zahl der bestätigten Revisionen im Ergebnisstand |
+| `result_fit_frames` | Bei langen Aufnahmen die Länge in Frames aus dem Hinweis des Plans, sonst JSON-null |
+| `build_version` | Programmversion, die das Bauwerkzeug mit dem Quellstand einträgt. Ohne diese Angabe `(devel)` |
+| `module_versions`, `seeds` | Modulversionen und wirksame Seeds in der Form aus SPEC-110 |
+
+`finished` erscheint erst, wenn die Mediendatei freigegeben und der Ausführungsplatz frei ist. Ein Start danach trifft
+auf keinen belegten Platz.
+
+**Ergebnisabruf.** `GET /jobs/{id}/result` liefert die bestätigten Datensätze als Array in der Form von SPEC-022, in der
+Reihenfolge ihrer Bestätigung. Der letzte trägt `completion_status`. Fehlt er, ist das Ergebnis unvollständig. Während
+ein neuer Start den letzten Lauf ersetzt, kann dessen Kennung noch in `last_job` stehen und schon 404 liefern. Die
+Ansicht liest den Auftragsstand dann erneut. Die Antworten 404 und 409 auf Status und Ergebnis tragen das Objekt der
+Ablehnung eines Starts, der Grund steht in `message`.
 
 **Ablehnung eines Starts.** Antworten auf `POST /jobs` ab Status 400, die nach der Prüfung von Herkunft und Sitzung
 entstehen, tragen ein JSON-Objekt mit diesen Feldern. Ohne passende Angabe steht dort JSON-null:
@@ -12313,3 +12339,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | Regeln zum WAV-Container in LH-FA-26.a. |
 | 2027-01-01 | Ort, Besitzmarke und Aufräumen des Auftragsbereichs in SPEC-024 und SPEC-117, Frist der Übertragung in SPEC-067 und SPEC-124, Feld `input_file_bytes` im Modulabruf. |
 | 2027-01-01 | Auftragsformular, Auftragsstand und Ablehnung eines Starts in SPEC-067, Formulargrenze in SPEC-125, Ersetzen eines beendeten Laufs in SPEC-044. |
+| 2027-01-01 | Felder des Auftragsstatus, Form des Ergebnisabrufs und Zeitpunkt des gemeldeten Endes in SPEC-067. |
