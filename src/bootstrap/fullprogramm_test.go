@@ -181,12 +181,19 @@ func tausche(t *testing.T, adresse, code string) string {
 
 	var angebot struct {
 		Modules []struct{ ID, Version string }
+		Limits  struct {
+			Ergebnisablage int64 `json:"result_store_bytes"`
+		}
 	}
 
 	sende(t, http.MethodGet, adresse+"api/modules", "", map[string]string{"Authorization": "Bearer " + sitzung.Token}, &angebot)
 
 	if m := angebot.Modules; len(m) != 1 || m[0].ID != "level" || m[0].Version == "" {
 		t.Errorf("Module: Soll level mit Version, Ist %+v", m)
+	}
+
+	if ist := angebot.Limits.Ergebnisablage; ist != 64<<20 {
+		t.Errorf("Grenze der Ergebnisablage: Soll 64 MiB, Ist %d Bytes", ist)
 	}
 
 	return sitzung.Token

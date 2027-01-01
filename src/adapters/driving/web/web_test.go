@@ -46,7 +46,8 @@ func starteMit(t *testing.T, profile angebot) lauf {
 	var meldungen bytes.Buffer
 
 	go func() {
-		ende <- web.Zugang{Profile: profile, Meldungen: &meldungen}.Betreiben(ctx, func(adresse, code string) error {
+		zugang := web.Zugang{Profile: profile, Ergebnisgrenze: 5_000_000_000, Meldungen: &meldungen}
+		ende <- zugang.Betreiben(ctx, func(adresse, code string) error {
 			bereit <- [2]string{adresse, code}
 
 			return nil

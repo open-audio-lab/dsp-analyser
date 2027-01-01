@@ -15,6 +15,7 @@ type annahme struct {
 	zugang      *sitzung
 	oberflaeche seite
 	profile     driving.Profilabfrage
+	grenzen     grenzangabe
 }
 
 func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -41,7 +42,7 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case pfad == "/api/jobs":
 		zeigeAuftraege(w, r)
 	case pfad == "/api/modules":
-		zeigeModule(w, r, a.profile)
+		zeigeModule(w, r, a.profile, a.grenzen)
 	default:
 		http.Error(w, "nicht vorhanden", http.StatusNotFound)
 	}

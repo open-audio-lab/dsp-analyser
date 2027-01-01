@@ -11,6 +11,11 @@ import (
 type (
 	modulantwort struct {
 		Modules []modulangabe `json:"modules"`
+		Limits  grenzangabe   `json:"limits"`
+	}
+
+	grenzangabe struct {
+		ResultStoreBytes int64 `json:"result_store_bytes"`
 	}
 
 	modulangabe struct {
@@ -47,14 +52,14 @@ type (
 	}
 )
 
-func zeigeModule(w http.ResponseWriter, r *http.Request, abfrage driving.Profilabfrage) {
+func zeigeModule(w http.ResponseWriter, r *http.Request, abfrage driving.Profilabfrage, grenzen grenzangabe) {
 	if !lesend(r) {
 		falscheMethode(w, "GET, HEAD")
 
 		return
 	}
 
-	antworte(w, modulantwort{Modules: abbilde(abfrage.Profile(), beschreibe)})
+	antworte(w, modulantwort{Modules: abbilde(abfrage.Profile(), beschreibe), Limits: grenzen})
 }
 
 func beschreibe(p modul.Profil) modulangabe {

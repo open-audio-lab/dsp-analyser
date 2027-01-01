@@ -1,0 +1,253 @@
+package vertrag_test
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/modul"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/ports/driven/vertrag"
+)
+
+// attrappe ist ein Ergebnisziel mit einer gemeinsamen Liste für alle Aufträge. Fehler nennt den
+// eingebauten Verstoß, leer heißt keiner.
+type attrappe struct {
+	fehler      string
+	auftraege   []string
+	liste       []ergebnis.Datensatz
+	beendet     map[string]bool
+	ausgefallen map[string]bool
+	gestaut     bool
+}
+
+func aufbau(fehler string) func(auftraege ...string) vertrag.Ergebnisaufbau {
+	return func(auftraege ...string) vertrag.Ergebnisaufbau {
+		a := &attrappe{fehler: fehler, auftraege: auftraege, beendet: map[string]bool{}, ausgefallen: map[string]bool{}}
+
+		return vertrag.Ergebnisaufbau{
+			Ziel: a, Leser: a,
+			Rueckstau: func() { a.gestaut = true },
+			Ausfall: func(auftrag string) {
+				a.ausgefallen[auftrag] = true
+
+				if fehler == "fällt für alle aus" {
+					for _, jeder := range auftraege {
+						a.ausgefallen[jeder] = true
+					}
+				}
+
+				if fehler == "verliert Stand beim Ausfall" {
+					a.liste = slices.DeleteFunc(a.liste, func(d ergebnis.Datensatz) bool { return d.Auftrag == auftrag })
+				}
+			},
+		}
+	}
+}
+
+func (a *attrappe) Veroeffentliche(d ergebnis.Datensatz) error {
+	abschluss := d.Art == ergebnis.ArtAbschluss
+
+	if a.fehler == "bricht ab" {
+		panic("Fehler im Ziel")
+	}
+
+	if a.ausgefallen[d.Auftrag] && (!abschluss || a.fehler != "schließt trotz Ausfall") {
+		return a.ausfall(d)
+	}
+
+	if a.beendet[d.Auftrag] && !a.nimmtNachAbschluss(abschluss) {
+		if a.fehler == "falscher Fehler nach Abschluss" {
+			return ergebnis.Ausgabefehler{Grund: "zu"}
+		}
+
+		return modul.Zustandsfehler{Aufruf: "Veröffentlichen"}
+	}
+
+	if a.gestaut && a.fehler != "staut nie" {
+		return a.stau(d, abschluss)
+	}
+
+	a.beendet[d.Auftrag] = abschluss
+	a.uebernimm(d)
+
+	return nil
+}
+
+func (a *attrappe) nimmtNachAbschluss(abschluss bool) bool {
+	return a.fehler == "nimmt nach Abschluss" || a.fehler == "nimmt zweiten Abschluss" && abschluss
+}
+
+func (a *attrappe) ausfall(d ergebnis.Datensatz) error {
+	switch a.fehler {
+	case "meldet Ausfall als Erfolg":
+		return nil
+	case "erholt sich nach Ausfall":
+		a.ausgefallen[d.Auftrag] = false
+	case "übernimmt beim Ausfall":
+		a.uebernimm(d)
+	case "falscher Fehler beim Ausfall":
+		return ergebnis.Rueckstau{}
+	}
+
+	return ergebnis.Ausgabefehler{Grund: "Datenträger voll"}
+}
+
+func (a *attrappe) stau(d ergebnis.Datensatz, abschluss bool) error {
+	a.gestaut = a.fehler == "staut für immer"
+
+	switch a.fehler {
+	case "übernimmt beim Stau":
+		a.uebernimm(d)
+	case "schließt beim Stau":
+		a.beendet[d.Auftrag] = abschluss
+	}
+
+	return ergebnis.Rueckstau{}
+}
+
+func (a *attrappe) uebernimm(d ergebnis.Datensatz) {
+	if a.fehler == "ändert den Datensatz" && len(d.Werte) > 0 {
+		d.Werte[0].Name = "anders"
+	}
+
+	if a.fehler != "teilt Werte mit dem Aufrufer" {
+		d = d.Kopie()
+	}
+
+	switch {
+	case a.fehler == "verwirft still" && len(a.liste) > 0:
+		return
+	case a.fehler == "übernimmt doppelt":
+		a.liste = append(a.liste, d)
+	case a.fehler == "verwirft Abschluss" && d.Art == ergebnis.ArtAbschluss:
+		return
+	case a.fehler == "vergisst den Grund" && len(d.Werte) > 0:
+		d.Werte[1].Grund = ""
+	case a.fehler == "vergisst die Art des Abschlusses" && d.Abschluss != ergebnis.OhneAbschluss:
+		d.Abschluss = ergebnis.Vollstaendig
+	case a.fehler == "ersetzt frühere Revision" && d.Revision > 0:
+		a.liste = slices.DeleteFunc(a.liste, func(alt ergebnis.Datensatz) bool {
+			return alt.Auftrag == d.Auftrag && alt.Ereignis == d.Ereignis
+		})
+	}
+
+	if a.fehler == "neueste zuerst" {
+		a.liste = slices.Insert(a.liste, 0, d)
+
+		return
+	}
+
+	a.liste = append(a.liste, d)
+}
+
+func (a *attrappe) zu(auftrag string) []ergebnis.Datensatz {
+	var eigene []ergebnis.Datensatz
+
+	for _, d := range a.liste {
+		if d.Auftrag == auftrag || a.fehler == "mischt Aufträge" {
+			eigene = append(eigene, d)
+		}
+	}
+
+	return eigene
+}
+
+func (a *attrappe) Stand(auftrag string) (ergebnis.Stand, bool) {
+	if !slices.Contains(a.auftraege, auftrag) && a.fehler != "kennt jeden Auftrag" {
+		return ergebnis.Stand{}, false
+	}
+
+	eigene, gelesen := a.zu(auftrag), false
+	if len(eigene) == 0 && a.fehler == "ohne leeren Stand" {
+		return ergebnis.Stand{}, false
+	}
+
+	anzahl := len(eigene)
+	if a.fehler == "zählt falsch" {
+		anzahl++
+	}
+
+	return ergebnis.Stand{Anzahl: anzahl, Datensaetze: func(weiter func(ergebnis.Datensatz) bool) {
+		if a.fehler == "Sicht wächst mit" {
+			eigene = a.zu(auftrag)
+		}
+
+		if a.fehler == "nur einmal lesbar" && gelesen {
+			return
+		}
+
+		gelesen = true
+
+		for _, d := range eigene {
+			if a.fehler != "teilt Werte mit dem Leser" {
+				d = d.Kopie()
+			}
+
+			if !weiter(d) {
+				return
+			}
+		}
+	}}, true
+}
+
+// TestVerstoesse verlangt zu jedem fehlerhaften Ziel einen Befund unter der Zusage, die es bricht.
+func TestVerstoesse(t *testing.T) {
+	for zusage, verstoesse := range map[string][]string{
+		"Bestätigung": {
+			"bricht ab", "ändert den Datensatz", "verwirft still", "übernimmt doppelt", "verwirft Abschluss",
+			"vergisst den Grund", "vergisst die Art des Abschlusses", "ersetzt frühere Revision", "neueste zuerst",
+			"mischt Aufträge", "kennt jeden Auftrag", "ohne leeren Stand", "zählt falsch", "nur einmal lesbar",
+		},
+		"Abschluss": {"nimmt nach Abschluss", "nimmt zweiten Abschluss", "falscher Fehler nach Abschluss"},
+		"Rückstau":  {"staut nie", "staut für immer", "übernimmt beim Stau", "schließt beim Stau"},
+		"Schreibfehler": {
+			"meldet Ausfall als Erfolg", "erholt sich nach Ausfall", "übernimmt beim Ausfall",
+			"falscher Fehler beim Ausfall", "fällt für alle aus", "verliert Stand beim Ausfall",
+			"schließt trotz Ausfall",
+		},
+		"Sicht": {"teilt Werte mit dem Aufrufer", "teilt Werte mit dem Leser", "Sicht wächst mit"},
+	} {
+		for _, fehler := range verstoesse {
+			t.Run(fehler, func(t *testing.T) {
+				verlange(t, zusage, vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(fehler)}))
+			})
+		}
+	}
+}
+
+func verlange(t *testing.T, zusage string, befunde []string) {
+	t.Helper()
+
+	if !slices.ContainsFunc(befunde, func(b string) bool { return strings.HasPrefix(b, zusage+": ") }) {
+		t.Errorf("kein Befund unter %q: %q", zusage, befunde)
+	}
+}
+
+// TestUnvollstaendigeProbe verlangt einen Befund, wenn eine Probe eine Störung weder auslöst noch
+// ausnimmt, und wenn sie beides tut.
+func TestUnvollstaendigeProbe(t *testing.T) {
+	ohne := func(aendere func(*vertrag.Ergebnisaufbau)) func(...string) vertrag.Ergebnisaufbau {
+		return func(auftraege ...string) vertrag.Ergebnisaufbau {
+			a := aufbau("")(auftraege...)
+			aendere(&a)
+
+			return a
+		}
+	}
+
+	ohneStau := ohne(func(a *vertrag.Ergebnisaufbau) { a.Rueckstau = nil })
+	ohneAusfall := ohne(func(a *vertrag.Ergebnisaufbau) { a.Ausfall = nil })
+
+	verlange(t, "Rückstau", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: ohneStau}))
+	verlange(t, "Rückstau", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: aufbau(""), OhneRueckstau: true}))
+	verlange(t, "Schreibfehler", vertrag.ErgebniszielBefunde(vertrag.Ergebnisprobe{Neu: ohneAusfall}))
+
+	// ZUSAGE: Ein Ziel, das nie staut, ist mit Angabe der Ausnahme zulässig.
+	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: ohneStau, OhneRueckstau: true})
+}
+
+// TestZulaessig hält, dass ein fehlerfreies Ziel anderer Bauart als die Ablage ohne Befund bleibt.
+func TestZulaessig(t *testing.T) {
+	vertrag.PruefeErgebnisziel(t, vertrag.Ergebnisprobe{Neu: aufbau("")})
+}

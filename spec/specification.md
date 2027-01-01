@@ -10097,6 +10097,9 @@ mit demselben Schlüssel aus SPEC-003 offen. Ein Ziel bestätigt die vollständi
 Rückstau vor der ersten Übernahme. Nach einem teilweisen Schreibfehler meldet es SPEC-015. Der Dienst
 beendet die Ausgabe auf diesem Ziel, damit kein zweiter Versuch eine beschädigte Zeile verlängert.
 Der Driving Adapter erhält den Fehler über den Rückgabekanal auch bei ausgefallenem Ergebnisziel.
+Ein Ziel mit eigener Speichergrenze weist ein Ereignis, das nicht mehr passt, vor der Übernahme mit SPEC-014 ab.
+Von diesem Auftrag nimmt es danach nur noch den Abschluss an. Nach dem Abschluss weist jedes Ziel weitere
+Ereignisse dieses Auftrags mit SPEC-086 ab.
 
 **Vertragsprobe.** Ein Speicheradapter liefert 1025 Frames als 1024 und 1, danach EOF. Der zweite Lauf
 übergibt dieselben Frames direkt. Beide Aufträge verwenden dieselben Analysefenster und liefern nach
@@ -11023,6 +11026,12 @@ Ein Eintrag trägt diese Felder, eine leere Liste bleibt eine Liste:
 
 Block- und Samplefähigkeit, Beobachtungsbedarf und Latenz verwendet die Planung, sie gehören nicht zur Antwort.
 
+Neben `modules` enthält die Antwort in `limits` die Grenzen der Sitzung:
+
+| Feld | Inhalt |
+|---|---|
+| `result_store_bytes` | Grenze der Ergebnisablage aus SPEC-070 in Bytes |
+
 **Wiederholung eines Starts.** Der Browser liest über `GET /api/jobs` den reservierten Start,
 den letzten angenommenen Lauf und die nächste freie Startnummer. Bei leerem Platz sind beide Einträge leer.
 Das Formular sendet die freie Nummer als `Idempotency-Key` und merkt sie sich vor dem Versand.
@@ -11044,6 +11053,13 @@ Folgeplans berücksichtigt die Planung den bestehenden Stand beim Ressourcennach
 RSS-Grenzen des Auftrags gelten zusätzlich. Die Ansicht zeigt die wirksamen Grenzen vor dem Versand.
 Der Modulabruf liefert diese Grenzen zusammen mit der Profilversion. Bei vorzeitigem Ende bleibt der
 zuletzt bestätigte Teilstand gemäß SPEC-052 bis zum nächsten angenommenen Auftrag zugänglich.
+
+**Zählweise der Ergebnisablage.** Jede bestätigte Revision zählt mit 256 Byte und zusätzlich 112 Byte je Eintrag in
+`values`. Ein Text im Datensatz ist darin bis 64 Byte in UTF-8 enthalten, jedes weitere Byte zählt einzeln. Die
+Zählung hängt nur vom Inhalt ab und ist auf jedem Rechner gleich. Der belegte Arbeitsspeicher kann davon abweichen.
+Von Beginn eines Auftrags an sind 4096 Byte für seinen Abschluss reserviert. Ein Abschluss bis zu dieser Größe passt
+damit immer, danach zählt er mit seiner eigenen Größe. Eine Pegelmessung mit drei Werten zählt 592 Byte. Bei 48 kHz,
+zwei Kanälen und den Vorgaben aus SPEC-121 fasst eine leere Ablage 113 352 Messungen, das sind gut 20 Minuten.
 
 Für konfigurierte Grenzwerte gelten die kleineren wirksamen Grenzen je Ressource. Der Modulabruf enthält
 die geltenden Limits. Ein blockierter oder geschlossener Ereignisstrom belegt keinen Ausführungsplatz.
@@ -12024,7 +12040,7 @@ ganzen Lauf unverändert.
 | SPEC-008 | Gewichte R, C, P | 0,01 / 0,001 / 0,01                                            | LH-FA-47                                              |
 | SPEC-009 | Hypothesensuche  | 64 Strukturen, 256 Auswertungen, 3 Effektstufen                | LH-QA-27 je Auftrag                                   |
 | SPEC-010 | Netzwerk         | deaktiviert                                                    | LH-RB-03 und LH-QA-13                                 |
-| SPEC-070 | Ergebnisablage der Websitzung | 64 MiB für laufenden und letzten Stand zusammen   | LH-FA-156, Ressourcenschutz nach LH-QA-13             |
+| SPEC-070 | Ergebnisablage der Websitzung | 64 MiB für laufenden und letzten Stand zusammen, gezählt nach SPEC-067 | LH-FA-156, Ressourcenschutz nach LH-QA-13             |
 | SPEC-071 | Statusintervall im Browser | höchstens 1 s bei laufendem Fortschritt              | LH-FA-156, Takt der Zwischenergebnisse aus LH-QA-01   |
 | SPEC-072 | Exitcodes        | 0 bis 4 nach der Tabelle in SPEC-052                           | LH-FA-08                                              |
 | SPEC-073 | Mindestüberdeckung | größerer Wert aus 2 und halber kürzerer Länge, aufgerundet   | LH-FA-92                                              |
@@ -12137,3 +12153,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2026-12-31 | Prüfprofil der Umgebung nach LH-QA-78 in SPEC-034 und SPEC-042. Zahlenformat im Kern in SPEC-113, Bauangaben der Programme in SPEC-116 und SPEC-118, Laufzeit in Bruchteilen und getrennte Puffer in SPEC-002. |
 | 2026-12-31 | Vorgaben und Grenzen der Pegelfenster in SPEC-121, Fenster an Lücke und Abbruch in SPEC-050. |
 | 2026-12-31 | Anzeigenamen im Modulprofil in SPEC-001, Felder des Modulabrufs in SPEC-067. |
+| 2027-01-01 | Zählweise der Ergebnisablage und Feld `limits` im Modulabruf in SPEC-067, Ablehnung bei voller Ablage und nach dem Abschluss in SPEC-044. |

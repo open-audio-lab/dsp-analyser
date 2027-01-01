@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/open-audio-lab/dsp-analyser/src/adapters/driven/speicher"
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/cli"
 	"github.com/open-audio-lab/dsp-analyser/src/adapters/driving/web"
 	"github.com/open-audio-lab/dsp-analyser/src/bootstrap/core"
@@ -38,5 +39,7 @@ func betreibeWeb(bereit func(adresse, startcode string) error) error {
 	ctx, freigeben := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer freigeben()
 
-	return web.Zugang{Profile: angebot, Meldungen: os.Stderr}.Betreiben(ctx, bereit)
+	zugang := web.Zugang{Profile: angebot, Ergebnisgrenze: speicher.Sitzungsgrenze, Meldungen: os.Stderr}
+
+	return zugang.Betreiben(ctx, bereit)
 }

@@ -31,6 +31,9 @@ const (
 type Zugang struct {
 	// Profile liefert die Module, die der Zugang anbietet.
 	Profile driving.Profilabfrage
+	// Ergebnisgrenze ist die Grenze der Ergebnisablage in Bytes. Der Zugang nennt sie nur, die Ablage
+	// setzt sie durch.
+	Ergebnisgrenze int64
 	// Meldungen erhält Störungen im Betrieb.
 	Meldungen io.Writer
 }
@@ -71,7 +74,10 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 	}
 
 	return bediene(ctx, lauscher, zugang, &http.Server{
-		Handler: &annahme{host: host, zugang: zugang, oberflaeche: oberflaeche, profile: z.Profile},
+		Handler: &annahme{
+			host: host, zugang: zugang, oberflaeche: oberflaeche, profile: z.Profile,
+			grenzen: grenzangabe{ResultStoreBytes: z.Ergebnisgrenze},
+		},
 		// Gilt für Kopf und Inhalt zusammen.
 		ReadTimeout:    lesefrist,
 		IdleTimeout:    leerlauf,
