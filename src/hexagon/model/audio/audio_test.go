@@ -3,6 +3,7 @@ package audio_test
 import (
 	"errors"
 	"math"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -29,6 +30,46 @@ func puffer(kanaele, frames int) [][]float32 {
 
 func namen(anzahl int) []string {
 	return strings.Split("abcdefghijk"[:anzahl], "")
+}
+
+// TestAusschnitt hält Beginn, Länge und gemeinsame Puffer. Die übrigen Angaben bleiben gleich.
+func TestAusschnitt(t *testing.T) {
+	p := puffer(2, 10)
+	p[1][3] = 0.5
+
+	b, err := audio.NeuerBlock(kopf(), p)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	teil := b.Ausschnitt(3, 4)
+
+	soll := kopf()
+	soll.Start = 103
+
+	if k := teil.Kopf(); !reflect.DeepEqual(k, soll) || teil.Frames() != 4 || teil.Kanaele() != 2 {
+		t.Errorf("Ist %+v mit %d Frames", k, teil.Frames())
+	}
+
+	if &teil.Kanal(1)[0] != &p[1][3] || cap(teil.Kanal(1)) != 4 {
+		t.Error("anderer Puffer oder Zugriff über das Ende hinaus")
+	}
+
+	if b.Ort().Start != 100 || b.Frames() != 10 {
+		t.Errorf("Block geändert: %+v", b.Kopf())
+	}
+
+	for _, grenzen := range [][2]int{{-1, 2}, {0, 0}, {0, 11}, {9, 2}, {10, 1}} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("Ausschnitt %v angenommen", grenzen)
+				}
+			}()
+
+			b.Ausschnitt(grenzen[0], grenzen[1])
+		}()
+	}
 }
 
 // TestNeuerBlockZulaessig enthält die Grenzen aus LH-FA-27 und den Restblock aus SPEC-046.

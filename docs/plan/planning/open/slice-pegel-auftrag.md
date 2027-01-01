@@ -95,6 +95,7 @@ Aussagen-Berührung steht hier gar nicht.
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
 | `src/adapters/driving/web` | update | Routen, Startnummern, Zuordnung der Fehler |
+| `src/hexagon` | update | Ersetzen eines Auftrags: Lauf und Ergebnisstand des alten Auftrags entfernen, dafür ein Port |
 | `src/bootstrap/full` | update | Bindet Dienste, WAV-Leser und Ergebnisziel an den Webzugang, Abbruch beim Programmende |
 | Testdateien | neu | [`LH-FA-156`](../../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse): Referenzauftrag, Neuladen, jede genannte Fehlerzeile. [`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz): keine Nutzdaten in Ausgaben |
 

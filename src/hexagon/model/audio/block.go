@@ -4,6 +4,7 @@
 package audio
 
 import (
+	"fmt"
 	"math"
 	"slices"
 )
@@ -135,6 +136,24 @@ func (b *Block) Frames() int {
 // Kanal liefert den Puffer eines Kanals ohne Kopie. Werte schreibt nur das Paket umwandlung hinein,
 // weil es sie prüft. Ein Index außerhalb von 0 bis Kanaele()−1 bricht ab wie bei einem Slice.
 func (b *Block) Kanal(index int) []float32 { return slices.Clip(b.samples[index]) }
+
+// Ausschnitt liefert frames Frames ab dem Index ab als Block mit verschobenem Beginn. Er verwendet die Puffer
+// dieses Blocks und gilt nicht länger als er. Ein leerer Ausschnitt oder einer außerhalb des Blocks bricht ab
+// wie ein Index außerhalb eines Slice.
+func (b *Block) Ausschnitt(ab, frames int) *Block {
+	if ab < 0 || frames < 1 || frames > b.Frames()-ab {
+		panic(fmt.Sprintf("Ausschnitt ab %d mit %d Frames aus einem Block mit %d", ab, frames, b.Frames()))
+	}
+
+	teil := &Block{b.kopf, make([][]float32, len(b.samples))}
+	teil.kopf.Start += int64(ab)
+
+	for i, puffer := range b.samples {
+		teil.samples[i] = puffer[ab : ab+frames]
+	}
+
+	return teil
+}
 
 // Luecke steht für fehlende Frames mit bekannter Dauer in der Zeitbasis des Abschnitts.
 type Luecke struct {

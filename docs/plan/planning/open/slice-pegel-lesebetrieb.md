@@ -90,7 +90,7 @@ Aussagen-Berührung steht hier gar nicht.
 | Datei / Komponente | Änderungs-Art | Begründung |
 |---|---|---|
 | `src/hexagon/ports/driven` | update | Port „Audio lesen“ mit Vertragstest nach [ADR-0005](../../adr/0005-solid-nahes-lint-profil.md) in einem Paket darunter |
-| `src/hexagon/services/steuerung` | update | Lesebetrieb |
+| `src/hexagon/services/steuerung` und `src/hexagon/services/zeit` | update | Lesebetrieb, Lücken auf der Zeitachse, Ende nach einem Lesefehler |
 | `.golangci.yml` | update | Eintrag für das Paket des Vertragstests |
 | Testdateien | neu | [`SPEC-044`](../../../../spec/specification.md#spec-044--hexagonale-portverträge-für-analyse-und-rendering): Vertragsprobe. [`LH-FA-01`](../../../../spec/lastenheft.md#lh-fa-01--audiodateien-analysieren): Lücke, leere Quelle, Fehler mitten im Lesen |
 

@@ -19,6 +19,13 @@ type Ergebnisziel interface {
 	Veroeffentliche(datensatz ergebnis.Datensatz) error
 }
 
+// Ergebnisanlage ist die Operation „Ergebnisstand anlegen“ eines Ziels mit eigener Ablage.
+type Ergebnisanlage interface {
+	// Eroeffne legt vor dem ersten Datensatz einen leeren Stand an. Fehlt der Platz dafür, ist die
+	// Ablehnung ein ergebnis.Grenzfehler. Besteht schon ein Stand, ist sie ein ergebnis.Ausgabefehler.
+	Eroeffne(auftrag string) error
+}
+
 // Ergebnisleser ist die Operation „Ergebnisstand lesen“.
 type Ergebnisleser interface {
 	// Stand liefert das Bestätigte zu einem Auftrag. Ohne Stand zu diesem Auftrag ist der zweite Wert
