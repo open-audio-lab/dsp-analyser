@@ -457,8 +457,8 @@ sequenceDiagram
     U->>C: dsp-analyser web
     C->>W: Lokalen Listener und Sitzung starten
     W-->>C: Adresse und einmaliger Zugang
-    C-->>U: Adresse und Startcode am Terminal
-    U->>B: Adresse öffnen und Code eingeben
+    C-->>U: Adresse und Startcode am Terminal, auf Wunsch ohne Code
+    U->>B: Adresse öffnen und verlangten Code eingeben
     B->>W: Sitzung öffnen und Module abfragen
     W->>P: Verfügbare Profile anfordern
     P-->>W: Module, Einheiten und Grenzen

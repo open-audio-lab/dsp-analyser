@@ -9541,6 +9541,7 @@ erforderlichen Sollreferenz von der Ressourcenliste verhindert gemäß SPEC-049 
 
 Die erste Full-Auslieferung enthält die Ansicht und ihre lokalen Ressourcen. Der Nutzer startet
 `dsp-analyser web`, öffnet die ausgegebene Adresse und gibt den einmaligen Startcode aus dem Terminal ein.
+Mit `--ohne-startcode` entfällt die Eingabe.
 Die Auswahl bietet die verfügbaren Dateimodule mit Einheiten, Wertebereichen und wirksamen Grenzen an.
 Das Formular übernimmt die aufgelösten Vorgaben aus LH-FA-09.a. Explizite Formularwerte entsprechen der
 Priorität expliziter CLI-Werte. Die Vorschau zeigt vor dem Start das wirksame Profil.
@@ -11075,6 +11076,16 @@ Die Anfrage enthält den Code als JSON im Feld `code`, die Antwort das Token im 
 Fehlende oder ungültige Codes liefern 401 und lassen eine bestehende Sitzung gültig.
 Host und Origin werden auch beim Codeaustausch geprüft.
 
+`GET /session` nennt im booleschen Feld `start_code_required`, ob die Sitzung einen Startcode verlangt. Eine Seite ohne
+Token fragt das zuerst ab. Andere Methoden als GET, HEAD und POST liefern 405.
+
+**Start ohne Startcode.** Mit `dsp-analyser web --ohne-startcode` erzeugt der Server keinen Startcode. `POST /session`
+liefert dann mit beliebigem oder leerem Code bis zum Ende des Servers dasselbe Token, damit mehrere Tabs nebeneinander
+Zugang haben. Die Prüfung von Host, Origin und Token bleibt unverändert. Auf stderr steht statt des Codes ein Hinweis,
+dass jedes Programm und jeder Nutzer desselben Rechners Aufträge starten und Ergebnisse lesen kann. Ein Terminal an
+stderr ist dann nicht nötig. Die Option hat keinen Wert und gilt höchstens einmal. Jedes andere Argument nach `web`
+endet vor dem Binden mit SPEC-011 und Exitcode 2.
+
 Der Adapter prüft auf allen Routen den Host einschließlich gebundenem Port und bei vorhandenem Origin
 die exakte lokale Herkunft. Schreibende Aufrufe benötigen diesen Origin, ohne ihn gilt 403.
 Als lesend gelten GET und HEAD. Für die API unter `/api` prüft er zusätzlich vor dem Lesen der Nutzdaten die Sitzung.
@@ -11325,6 +11336,7 @@ Aktionen direkt bei der jeweiligen Aufgabe. Alle Zahlen der folgenden Beispielan
 **Sitzung öffnen.** Vor dem ersten Schritt zeigt die Seite ein beschriftetes Feld „Startcode“, die Herkunft
 des Codes und die Aktion „Sitzung öffnen“. Das Formular erlaubt Einfügen und Absenden mit Enter. Der Code
 verschwindet nach dem Austausch. Bei falschem Code erhält das Feld den Fokus und eine Korrekturmeldung.
+Verlangt die Sitzung keinen Startcode, öffnet die Seite sie ohne dieses Formular.
 Bei vorhandenem Zugang lädt die Seite nach SPEC-067 den Auftragsstand. Die leere Sitzung führt zur Einrichtung,
 ein laufender Auftrag zur Analyse und ein erfolgreicher Abschluss zu den Ergebnissen. Ein Abbruch oder
 Fehler öffnet den zugehörigen Endstand in der Laufansicht.
@@ -11496,6 +11508,7 @@ der drei Ansichten und den zugehörigen Auftragsstand. Bei jeder Variante müsse
 | Probe | Beobachtbares Ergebnis |
 |---|---|
 | Startcode erneut senden | Zugang verweigert, bisherige Sitzung bleibt gültig |
+| Start mit `--ohne-startcode`, zwei Tabs | Beide zeigen „Einrichten“ ohne Eingabe, keiner sperrt den anderen aus |
 | Modul suchen und Auswahl ändern | Ausgeblendete Auswahl bleibt erhalten, Vorschau zeigt alle aktiven Werte |
 | Ungültige Eingabe korrigieren | Feld mit Grund erreichbar, bisherige gültige Eingaben bleiben erhalten |
 | Neuladen und Doppelklick | Genau ein Kernstart, bestehende Auftragskennung und jüngster bestätigter Stand |
@@ -12343,3 +12356,4 @@ genannten Ort. Konkrete Bibliotheksversionen hält der reproduzierbare Build nac
 | 2027-01-01 | Auftragsformular, Auftragsstand und Ablehnung eines Starts in SPEC-067, Formulargrenze in SPEC-125, Ersetzen eines beendeten Laufs in SPEC-044. |
 | 2027-01-01 | Felder des Auftragsstatus, Form des Ergebnisabrufs und Zeitpunkt des gemeldeten Endes in SPEC-067. |
 | 2027-01-01 | Abbruch laufender Abrufe beim Ersetzen und Zählweise des Fortschritts in SPEC-067, Commit im Full-Programm in SPEC-118. |
+| 2027-01-02 | Start ohne Startcode und Auskunft über den Zugang in SPEC-067, Öffnen ohne Formular in SPEC-068. |

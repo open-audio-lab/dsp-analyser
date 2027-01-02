@@ -3409,6 +3409,11 @@ getrennt vom gemessenen Verlauf. Nutzer können abgeschlossene Ergebnisse als JS
 Beim Web-Start gibt die CLI zusätzlich einen einmaligen Zugangscode für den Browser aus. Nach Eingabe des
 Codes bleibt die Sitzung beim Neuladen im selben Tab aktiv. Die Sitzung verarbeitet jeweils einen Auftrag.
 Das Ergebnis bleibt bis zur Annahme des Folgeauftrags oder zum Serverende abrufbar.
+
+Mit der Option `--ohne-startcode` entfällt der Zugangscode, und die ausgegebene Adresse öffnet die Sitzung direkt.
+Die CLI weist dabei darauf hin, dass dann jedes Programm und jeder Nutzer desselben Rechners Zugriff hat.
+Ohne diese Option verlangt jeder Web-Start den Code.
+
 Für Übertragung und Diagnose gelten LH-FA-08, LH-FA-29 und LH-QA-13.
 
 **Akzeptanzkriterien:**
@@ -3420,10 +3425,12 @@ Für Übertragung und Diagnose gelten LH-FA-08, LH-FA-29 und LH-QA-13.
   Modellkurve. Die exportierten Analysewerte bleiben dabei erhalten.
 - **Boundary:** Beim Neuladen im selben Tab bleibt der laufende Auftrag unter derselben Kennung erreichbar.
   Die Ansicht übernimmt seinen aktuellen Stand. Ein Abbruch hat einen eigenen Abschlussstatus. Nach Ende
-  des Servers sind die Sitzung und ihre Ergebnisse über die bisherige Adresse unzugänglich.
+  des Servers sind die Sitzung und ihre Ergebnisse über die bisherige Adresse unzugänglich. Mit
+  `--ohne-startcode` öffnen mehrere Tabs dieselbe Sitzung ohne Eingabe.
 - **Negative:** Ein ungültiger Parameter, eine defekte oder zu große Datei und ein unzulässiger Browserzugriff
   liefern getrennt prüfbare Fehler. Der Nutzer kann nach einem korrigierbaren Eingabefehler erneut starten.
-  Fremde Webseiten und andere Geräte erhalten keinen Zugriff auf Aufträge oder Ergebnisse.
+  Fremde Webseiten und andere Geräte erhalten keinen Zugriff auf Aufträge oder Ergebnisse, auch nicht mit
+  `--ohne-startcode`.
 
 **Out-of-Scope:** Fernzugriff, dauerhafte Auftragshistorie und Mehrbenutzerbetrieb. Hörprobe,
 Klangwerkstatt, Messansicht und Bedienwege im Browser regelt LH-FA-157. Die Lieferpflichten der
@@ -4564,3 +4571,4 @@ dürfen nicht in Logs erscheinen.
 | 0.4.0 | 2026-12-29 | Lokale Projektdatei für Aufnahmen, Profile und Ergebnisse | LH-FA-158, LH-QA-77 |
 | 0.5.0 | 2026-12-30 | Build, Tests und Referenzmessungen in geprüfter Umgebung mit gepinnten Werkzeugen, Docker ist keine Voraussetzung | LH-QA-11, LH-RB-02, LH-RB-04 |
 | 0.6.0 | 2026-12-31 | Umgebungs-Zusage als eigene Qualitätsanforderung mit der Umgebungsprüfung als Messmethode | LH-QA-78 |
+| 0.7.0 | 2027-01-02 | Web-Start ohne Zugangscode mit der Option `--ohne-startcode` | LH-FA-156 |
