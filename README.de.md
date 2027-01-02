@@ -52,7 +52,8 @@ Analysemodule, Kurven, Abbruch und Export fehlen noch. Eine Bibliothek liegt nic
   Die Adresse im Browser desselben Rechners öffnen, den Startcode eingeben, eine WAV-Datei
   auswählen und „Analyse starten“ drücken. Die Datei bleibt auf dem Rechner.
   Mit `web --ohne-startcode` entfällt die Eingabe. Dann hat jedes Programm und jeder Nutzer
-  desselben Rechners Zugriff.
+  desselben Rechners Zugriff. WAV-Dateien zum Ausprobieren mit erwartetem Ergebnis liegen in
+  [`src/bootstrap/full/testdata/`](src/bootstrap/full/testdata/README.md).
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?

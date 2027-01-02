@@ -1,8 +1,5 @@
 // Datei wählen, messen und Werte lesen, bedient nur über die Tastatur.
-import { erwartePassendeBreite, expect, messe, oeffne, test, wav, type Page } from './umgebung';
-
-// Referenzdatei nach SPEC-050: 256-mal (−16384, 0, 16384, 0), danach ein Frame mit null.
-const referenz = wav('referenz.wav', [...Array.from({ length: 1024 }, (_, i) => [-16384, 0, 16384, 0][i % 4] ?? 0), 0]);
+import { erwartePassendeBreite, expect, messe, oeffne, test, type Page } from './umgebung';
 
 const zeilen = (seite: Page): Promise<string[][]> =>
   seite.locator('tbody tr').evaluateAll((z) => z.map((zeile) => [...zeile.children].map((f) => f.textContent ?? '')));
@@ -16,7 +13,7 @@ async function druecke(seite: Page, name: string): Promise<void> {
 
 test('misst die Referenzdatei und behält das Ergebnis beim Neuladen', async ({ page, programm }) => {
   await oeffne(page, programm);
-  await messe(page, referenz);
+  await messe(page, 'referenz.wav');
   await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
 
   await expect(page.locator('thead th')).toHaveText(['Zeit in s', 'Frames', 'Kanal', 'Größe', 'Wert', 'Einheit', 'Status']);
@@ -60,22 +57,22 @@ test('misst die Referenzdatei und behält das Ergebnis beim Neuladen', async ({ 
   expect(naechste).toBe(2);
 });
 
-test('lehnt eine defekte Datei ab und misst danach eine leere und eine stille', async ({ page, programm, meldungen }) => {
+test('lehnt eine abgeschnittene Datei ab und misst danach eine leere und eine stille', async ({ page, programm, meldungen }) => {
   meldungen.erwarte(/^error: Failed to load resource: the server responded with a status of 422 /);
   await oeffne(page, programm);
-  await messe(page, { ...referenz, name: 'defekt.wav', buffer: referenz.buffer.subarray(0, 1000) });
+  await messe(page, 'abgeschnitten.wav');
   await expect(page.getByRole('alert')).toContainText(/^Nicht gestartet: .+ Bitte eine andere Datei auswählen\.$/);
   await expect(ueberschrift(page, 'Einrichten')).toBeFocused();
   await erwartePassendeBreite(page);
 
-  await messe(page, wav('leer.wav', []));
+  await messe(page, 'leer.wav');
   await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
   await expect(page.getByRole('main')).toContainText('Die Aufnahme enthält keine Audiodaten');
   await expect(page.getByRole('table')).toHaveCount(0);
 
   await druecke(page, 'Neue Analyse');
   await expect(page.getByRole('main')).toContainText('verfällt das bisherige Ergebnis');
-  await messe(page, wav('stille.wav', Array.from({ length: 2048 }, () => 0), { kanaele: 2 }));
+  await messe(page, 'stille.wav');
   await expect(page.getByRole('main')).toContainText('stille.wav');
   await expect(page.getByRole('table')).toHaveCount(1);
   const pegel = (await zeilen(page)).filter((z) => z[3] === 'RMS-Pegel');
@@ -85,10 +82,23 @@ test('lehnt eine defekte Datei ab und misst danach eine leere und eine stille', 
   ]);
 });
 
+test('misst beide Kanäle eines hörbaren Stereosignals', async ({ page, programm }) => {
+  await oeffne(page, programm);
+  await messe(page, 'sinus-stereo.wav');
+  await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
+  const fenster = (await zeilen(page)).slice(0, 6);
+  expect(fenster.map((z) => [z[1], z[2], z[3]])).toEqual(
+    ['0', '1'].flatMap((kanal) => ['RMS', 'Spitzenwert', 'RMS-Pegel'].map((groesse) => ['0 bis 1.023', kanal, groesse])),
+  );
+  for (const [i, soll] of [Math.sqrt(1 / 8), 0.5, -9.0309, Math.sqrt(1 / 32), 0.25, -15.0515].entries()) {
+    const wert = fenster[i]?.[4] ?? '';
+    expect(Math.abs(Number(wert.replace(',', '.').replace('−', '-')) - soll), `Zeile ${i}: ${wert}`).toBeLessThanOrEqual(1e-4);
+  }
+});
+
 test('zeigt nach einem Fehler in der Messung Grund und Teilstand', async ({ page, programm }) => {
   await oeffne(page, programm);
-  const werte = Array.from({ length: 8000 }, (_, i) => (i === 5000 ? NaN : 0.25));
-  await messe(page, wav('nan.wav', werte, { gleitkomma: true }));
+  await messe(page, 'ungueltiger-wert.wav');
   await expect(page.getByRole('button', { name: 'Teilstand ansehen' })).toBeVisible();
   await expect(ueberschrift(page, 'Analyse')).toBeFocused();
   await expect(page.getByRole('main').getByRole('status')).toHaveText('Messung fehlgeschlagen');
@@ -115,7 +125,7 @@ test('zeigt den Fortschritt und verbindet nach einer Störung erneut', async ({ 
       json: { ...status, ...lage, expected_frames: 48000 * 1500, result_fit_frames: 58_036_224 },
     });
   });
-  await messe(page, referenz);
+  await messe(page, 'referenz.wav');
   await expect(page.getByRole('progressbar', { name: '20 % der Aufnahme gemessen' })).toBeVisible();
   await expect(page.getByRole('main')).toContainText('5:00 min von 25:00 min');
   await expect(page.getByRole('main')).toContainText('passen nur bis 20:09 min');
@@ -149,11 +159,11 @@ test('ordnet Werte aus einem duplizierten Tab nicht der eigenen Datei zu', async
   // window.open übergibt den Speicher des Tabs wie das Duplizieren im Browser.
   const [zweiter] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => void window.open('/'))]);
   zweiter.on('filechooser', () => undefined);
-  await messe(zweiter, referenz);
+  await messe(zweiter, 'referenz.wav');
   await expect(ueberschrift(zweiter, 'Ergebnisse')).toBeFocused();
   await zweiter.close();
 
-  await messe(page, wav('stille.wav', [0, 0, 0]));
+  await messe(page, 'stille.wav');
   await expect(page.getByRole('alert')).toContainText('Nicht gestartet: Ein anderer Tab hat inzwischen eine Messung gestartet');
   await expect(ueberschrift(page, 'Einrichten')).toBeFocused();
   await expect(page.getByRole('region', { name: 'Audiodatei' })).toContainText('stille.wav');
@@ -165,5 +175,5 @@ test('ordnet Werte aus einem duplizierten Tab nicht der eigenen Datei zu', async
   await druecke(page, 'Analyse starten');
   await expect(page.getByRole('main')).toContainText('stille.wav');
   await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
-  expect((await zeilen(page)).map((z) => z[4])).toEqual(['0,000000', '0,000000', '–']);
+  expect((await zeilen(page)).map((z) => z[4])).toEqual(['0,000000', '0,000000', '–', '0,000000', '0,000000', '–']);
 });

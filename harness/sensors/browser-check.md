@@ -58,8 +58,10 @@ Gegenproben laufen mit.
   wartet dann auf etwas, das erst durch sie entsteht, etwa die Anfrage.
 - `erwartePassendeBreite` meldet Inhalt über dem rechten Rand der Seite und Wörter, die mitten im Wort
   umbrechen. Es läuft nur, wo ein Fall es aufruft. Einen fehlenden Aufruf zeigt nur das Review.
-- `messe` wählt eine Datei über den Dateidialog und startet die Messung, `wav` baut die Datei dazu. Der Fall
-  prüft danach selbst, welche Ansicht erscheint.
+- `messe` wählt eine Datei über den Dateidialog und startet die Messung. Der Fall prüft danach selbst, welche
+  Ansicht erscheint. Die Dateien liegen in `src/bootstrap/full/testdata/`, die `README.md` dort nennt Inhalt, Ergebnis
+  und Herstellung. Eine neue Datei kommt in diese Beschreibung, in `TestBestandDerTestdateien` und in den Typ
+  `Testdatei`.
 - Trägt ein Fall das Kennzeichen `@ohne-startcode`, startet `umgebung.ts` das Programm mit `--ohne-startcode`. Es
   prüft in jedem Fall, ob am Terminal der Startcode oder der Hinweis steht.
 - Einen Ausfall der API stellt `page.route` nach. Das Ende des Programms prüft ein Fall mit `beende`.

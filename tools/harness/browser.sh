@@ -104,6 +104,7 @@ check)
 		node node_modules/@playwright/test/cli.js test --config browsertest/playwright.config.ts --forbid-only --retries=0'
 	rc=0
 	"${rein[@]}" AUSGABE="$ausgabe" ERGEBNIS="$arbeit/ergebnis.json" PROGRAMM="$wurzel/bin/full/linux-amd64/dsp-analyser" \
+		TESTDATEN="$wurzel/src/bootstrap/full/testdata" \
 		CHROMIUM_VERSION="$cr_version" CHROMIUM_PROGRAMM="$chromium/chrome-linux64/chrome" \
 		FIREFOX_VERSION="$ff_version" FIREFOX_PROGRAMM="$firefox/firefox/firefox" \
 		timeout --kill-after=2 "$frist" \

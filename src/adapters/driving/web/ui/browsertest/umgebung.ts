@@ -150,42 +150,22 @@ export async function erwartePassendeBreite(seite: Page): Promise<void> {
   expect(inhalt, 'Breite des Inhalts').toBeLessThanOrEqual(fenster ?? 0);
 }
 
-export interface Datei {
-  name: string;
-  mimeType: string;
-  buffer: Buffer;
-}
-
-// Baut eine WAV-Datei mit 48 kHz nach SPEC-050, 16 Bit PCM oder 32 Bit Float. Die Werte stehen je Frame und Kanal.
-export function wav(name: string, werte: number[], { kanaele = 1, gleitkomma = false } = {}): Datei {
-  const breite = gleitkomma ? 4 : 2;
-  const puffer = Buffer.alloc(44 + werte.length * breite);
-  puffer.write('RIFF', 0);
-  puffer.writeUInt32LE(puffer.length - 8, 4);
-  puffer.write('WAVEfmt ', 8);
-  puffer.writeUInt32LE(16, 16);
-  puffer.writeUInt16LE(gleitkomma ? 3 : 1, 20);
-  puffer.writeUInt16LE(kanaele, 22);
-  puffer.writeUInt32LE(48000, 24);
-  puffer.writeUInt32LE(48000 * kanaele * breite, 28);
-  puffer.writeUInt16LE(kanaele * breite, 32);
-  puffer.writeUInt16LE(8 * breite, 34);
-  puffer.write('data', 36);
-  puffer.writeUInt32LE(werte.length * breite, 40);
-  werte.forEach((w, i) => {
-    if (gleitkomma) puffer.writeFloatLE(w, 44 + i * breite);
-    else puffer.writeInt16LE(w, 44 + i * breite);
-  });
-  return { name, mimeType: 'audio/wav', buffer: puffer };
-}
+// Dateien aus src/bootstrap/full/testdata, dort stehen Inhalt und erwartetes Ergebnis.
+export type Testdatei =
+  | 'abgeschnitten.wav'
+  | 'leer.wav'
+  | 'referenz.wav'
+  | 'sinus-stereo.wav'
+  | 'stille.wav'
+  | 'ungueltiger-wert.wav';
 
 // Wählt eine Datei über den Dateidialog und startet die Messung, beides über die Tastatur.
-export async function messe(seite: Page, datei: Datei): Promise<void> {
+export async function messe(seite: Page, datei: Testdatei): Promise<void> {
   await seite.getByRole('button', { name: /^Datei (auswählen|wechseln)$/ }).focus();
   const dialog = seite.waitForEvent('filechooser');
   await seite.keyboard.press('Enter');
-  await (await dialog).setFiles(datei);
-  await expect(seite.getByRole('region', { name: 'Audiodatei' })).toContainText(datei.name);
+  await (await dialog).setFiles(`${process.env.TESTDATEN ?? ''}/${datei}`);
+  await expect(seite.getByRole('region', { name: 'Audiodatei' })).toContainText(datei);
   await seite.getByRole('button', { name: 'Analyse starten' }).focus();
   await seite.keyboard.press('Enter');
 }

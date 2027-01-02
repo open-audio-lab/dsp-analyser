@@ -155,8 +155,8 @@ func missQuelle(
 	}
 
 	stand, err := betrieb.Lies(kennung)
-	if err != nil {
-		t.Fatal(err)
+	if (err != nil) != (stand.Ende == ergebnis.Fehlerhaft) {
+		t.Fatalf("Stand %+v: %v", stand, err)
 	}
 
 	sicht, _ := dienst.Ergebnis(kennung)

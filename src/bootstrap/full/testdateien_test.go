@@ -1,0 +1,116 @@
+package full_test
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"math"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/open-audio-lab/dsp-analyser/src/adapters/driven/medien"
+	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
+)
+
+// TestBestandDerTestdateien hält die Liste der Testdateien. Die Beschreibung nennt jede mit ihrer Prüfsumme.
+func TestBestandDerTestdateien(t *testing.T) {
+	eintraege, err := os.ReadDir("testdata")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	beschreibung, err := os.ReadFile("testdata/README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	zeilen := strings.Split(string(beschreibung), "\n")
+
+	var ist []string
+
+	for _, eintrag := range eintraege {
+		name := eintrag.Name()
+		ist = append(ist, name)
+
+		if name == "README.md" {
+			continue
+		}
+
+		inhalt, err := os.ReadFile("testdata/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		summe := sha256.Sum256(inhalt)
+		ende := "| `" + hex.EncodeToString(summe[:]) + "` |"
+
+		if !slices.ContainsFunc(zeilen, func(zeile string) bool {
+			return strings.HasPrefix(zeile, "| `"+name+"` |") && strings.HasSuffix(zeile, ende)
+		}) {
+			t.Errorf("%s: Beschreibung ohne Zeile mit der Prüfsumme %x", name, summe)
+		}
+	}
+
+	if soll := []string{
+		"README.md", "abgeschnitten.wav", "leer.wav", "referenz.wav", "sinus-stereo.wav", "stille.wav",
+		"ungueltiger-wert.wav",
+	}; !slices.Equal(ist, soll) {
+		t.Errorf("Soll %v, Ist %v", soll, ist)
+	}
+}
+
+// TestWerteDerTestdateien misst die Dateien mit den Vorgaben des Moduls. Die Referenzdatei hält TestReferenzdatei.
+func TestWerteDerTestdateien(t *testing.T) {
+	gueltig := func(rms, spitze float64) []float64 { return []float64{rms, spitze, 20 * math.Log10(rms)} }
+	links, rechts := gueltig(math.Sqrt(1.0/8), 0.5), gueltig(math.Sqrt(1.0/32), 0.25)
+	still := []float64{0, 0}
+
+	for name, fall := range map[string]struct {
+		laenge int64
+		ende   ergebnis.Abschluss
+		werte  [][]float64
+	}{
+		"leer":             {0, ergebnis.Vollstaendig, nil},
+		"stille":           {1024, ergebnis.Vollstaendig, [][]float64{still, still}},
+		"sinus-stereo":     {98_304, ergebnis.Vollstaendig, slices.Repeat([][]float64{links, rechts}, 96)},
+		"ungueltiger-wert": {8000, ergebnis.Fehlerhaft, slices.Repeat([][]float64{gueltig(0.25, 0.25)}, 4)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stand, ist := missQuelle(t, medien.Dateien{}, "testdata/"+name+".wav", fall.laenge)
+			if stand.Ende != fall.ende || len(ist) != len(fall.werte)+1 || ist[len(ist)-1].Abschluss != fall.ende {
+				t.Fatalf("Stand %+v, %d Datensätze", stand, len(ist))
+			}
+
+			for i, soll := range fall.werte {
+				pruefeWerte(t, ist[i], i, soll)
+			}
+		})
+	}
+}
+
+// pruefeWerte erwartet je Fenster 1024 Frames. Ohne dritten Sollwert ist der Pegel nicht definiert.
+func pruefeWerte(t *testing.T, ist ergebnis.Datensatz, i int, soll []float64) {
+	t.Helper()
+
+	if len(ist.Werte) != 3 || ist.Ende-ist.Start != 1024 || ist.Rate != 48_000 {
+		t.Fatalf("Datensatz %d: %+v", i, ist)
+	}
+
+	if len(soll) == 2 && ist.Werte[2].Grund != "silence" {
+		t.Errorf("Datensatz %d: Pegel %+v", i, ist.Werte[2])
+	}
+
+	for j, wert := range soll {
+		if math.Abs(ist.Werte[j].Zahl-wert) > 1e-4 {
+			t.Errorf("Datensatz %d, Wert %d: Soll %v, Ist %v", i, j, wert, ist.Werte[j].Zahl)
+		}
+	}
+}
+
+// TestAbgeschnitteneDatei hält, dass der Leser die Datei vor der Messung ablehnt.
+func TestAbgeschnitteneDatei(t *testing.T) {
+	if _, err := (medien.Dateien{}).Oeffne("testdata/abgeschnitten.wav"); err == nil {
+		t.Error("abgeschnittene Datei angenommen")
+	}
+}

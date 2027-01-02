@@ -54,7 +54,8 @@ cancelling and export are still missing. A library does not exist yet.
   Open the address in a browser on the same computer, enter the start code, select a WAV
   file and press “Analyse starten” (start analysis). The page is in German. The file stays
   on your computer. With `web --ohne-startcode` no start code is needed.
-  Every program and user on the same computer then has access.
+  Every program and user on the same computer then has access. WAV files to try, with their
+  expected results, are in [`src/bootstrap/full/testdata/`](src/bootstrap/full/testdata/README.md).
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?
