@@ -24,7 +24,7 @@ const abstandMs = 500;
 const wiederholungen = 5;
 
 const unterbrochen =
-  'Die Übertragung wurde unterbrochen, es läuft keine Messung. Bitte die Datei auswählen und erneut starten.';
+  'Die Übertragung wurde unterbrochen, zu dieser Datei gibt es kein Ergebnis. Bitte die Datei auswählen und erneut starten.';
 
 export class Auftrag {
   ansicht = $state<Ansicht>('einrichten');
@@ -121,8 +121,11 @@ export class Auftrag {
     if (this.#beendet) return;
     if (antwort.art === 'ok') this.#uebernimm(antwort.inhalt, unterbrochen);
     else if (antwort.art === 'verweigert') this.#verweigert();
-    else if (antwort.art === 'abgelehnt') await this.verbinde(ablehnungstext(antwort), true);
-    else await this.verbinde(unterbrochen, false);
+    else if (antwort.art === 'abgelehnt') {
+      // Die Nummer gehört damit nicht zu dieser Datei, auch nach einem Neuladen.
+      this.#merke(new Map([...this.#starts].filter(([start]) => start !== nummer)));
+      await this.verbinde(ablehnungstext(antwort), true);
+    } else await this.verbinde(unterbrochen, false);
   }
 
   // verbinde liest den Auftragsstand neu. Ist der offene Start danach nicht angenommen, gilt grund als Ursache.
@@ -155,7 +158,6 @@ export class Auftrag {
 
   #uebernimm(stand: Auftragsstand, grund: string, abgelehnt = false): void {
     this.stoerung = '';
-    if (abgelehnt) this.#merke(new Map([...this.#starts].filter(([nummer]) => nummer !== this.#offen)));
     this.#naechste = stand.next_start;
     if (stand.reserved_start !== null) {
       if (this.schritt === 'frei') this.ansicht = 'analyse';
@@ -166,7 +168,9 @@ export class Auftrag {
     }
 
     const letzter = stand.last_job;
-    const gescheitert = abgelehnt || this.#hoechste() > (letzter?.start ?? 0);
+    // Ein Lauf mit anderer Nummer als der eigene offene Start stammt aus einem anderen Tab.
+    const fremd = this.#starts.has(this.#offen) && this.#offen !== letzter?.start;
+    const gescheitert = abgelehnt || fremd || this.#hoechste() > (letzter?.start ?? 0);
     this.#grund = unterbrochen;
     this.#abgelehnt = false;
     this.#offen = 0;

@@ -450,7 +450,7 @@ test('meldet nach dem Neuladen eine abgebrochene Übertragung', async () => {
   starte();
   server.next_start = 2;
   await neuLaden();
-  await finde('Die Übertragung wurde unterbrochen, es läuft keine Messung');
+  await finde('Die Übertragung wurde unterbrochen, zu dieser Datei gibt es kein Ergebnis');
   expect(schritt()).toBe('Einrichten');
 
   // Die Meldung gilt diesem Start, nicht jedem weiteren Neuladen.
@@ -831,4 +831,49 @@ test('nennt den Hinweis zum Platz nur während der Messung', async () => {
   server.status = beendet({ completion_status: 'incomplete', result_fit_frames: 48000 });
   await finde('Teilstand ansehen');
   expect(text()).not.toContain('passen nur bis');
+});
+
+test('behält die Ablehnung, bis der Auftragsstand wieder lesbar ist, auch beim Neuladen', async () => {
+  await oeffne();
+  const u = starte('eigene.wav');
+  server.last_job = lauf(1);
+  server.next_start = 2;
+  server.stattdessen.set('/api/jobs', null);
+  u.antwortet(200, stand());
+  await finde('Keine Antwort vom Programm');
+  const gemerkt = sessionStorage.getItem('dsp-analyser-starts');
+
+  server.stattdessen.clear();
+  knopf('Erneut verbinden').click();
+  await finde('Nicht gestartet: Ein anderer Tab');
+  await finde('25 %');
+  expect(text()).not.toContain('eigene.wav');
+
+  sessionStorage.setItem('dsp-analyser-starts', gemerkt ?? '');
+  await neuLaden();
+  await finde('25 %');
+  expect(text()).not.toContain('eigene.wav');
+});
+
+test('meldet eine unterbrochene Übertragung, wenn inzwischen ein anderer Tab gemessen hat', async () => {
+  await oeffne();
+  const u = starte('eigene.wav');
+  server.last_job = lauf(2);
+  server.next_start = 3;
+  server.status = beendet({ id: 'L2' });
+  u.onerror?.();
+  await vi.waitFor(() => expect(schritt()).toBe('Einrichten'), { timeout: 3000 });
+  expect(text()).toContain('Die Übertragung wurde unterbrochen, zu dieser Datei gibt es kein Ergebnis');
+  expect(text()).toContain('eigene.wav');
+});
+
+test('nennt beim Laden des vorigen Ergebnisses keine laufende Messung', async () => {
+  server.last_job = lauf(1);
+  server.status = beendet();
+  sessionStorage.setItem('dsp-analyser-starts', '{"1":"alt.wav","2":"neu.wav"}');
+  server.stattdessen.set('/api/jobs/L1/result', null);
+  await oeffne();
+  await finde('Der gezeigte Stand ist veraltet');
+  expect(text()).toContain('Die Übertragung wurde unterbrochen');
+  expect(text()).not.toContain('Hier läuft eine andere Messung');
 });

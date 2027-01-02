@@ -68,7 +68,7 @@
   <p class={gescheitert ? 'lage fehler' : 'lage'} role="status">{lage}</p>
 
   {#if auftrag.schritt === 'lauf' && auftrag.meldung !== ''}
-    <p class="fehler" role="alert">{auftrag.meldung} Hier läuft eine andere Messung.</p>
+    <p class="fehler" role="alert">{auftrag.meldung}{status !== null && abschluss === null ? ' Hier läuft eine andere Messung.' : ''}</p>
   {/if}
 
   {#if auftrag.stoerung !== ''}
