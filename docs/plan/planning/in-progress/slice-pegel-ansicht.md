@@ -56,31 +56,31 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Einrichten: Die Ansicht aus `slice-pegel-modulauswahl` erhält Dateiwahl und Dateiwechsel, Dateiangaben oder
+- [x] Einrichten: Die Ansicht aus `slice-pegel-modulauswahl` erhält Dateiwahl und Dateiwechsel, Dateiangaben oder
   „Noch ungeprüft“ und Start. Vor dem Versand zeigt sie die Grenzen für Datei und Ergebnisablage aus dem
   Modulabruf. Eine abgelehnte Datei nennt Grund und nächsten Schritt.
-- [ ] Verlauf: Schrittnavigation, Phase, Fortschritt in Prozent aus dem abgefragten Status, Hinweis bei einer
+- [x] Verlauf: Schrittnavigation, Phase, Fortschritt in Prozent aus dem abgefragten Status, Hinweis bei einer
   Aufnahme, deren Ergebnisse nicht ganz in die Ablage passen, Verbindungsverlust mit
   „Erneut verbinden“, Neuladen ohne zweiten Start, fehlgeschlagener Lauf mit Teilstand und „Neue Analyse“ folgen
   [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui).
-- [ ] Ergebnis: Eine Tabelle nennt Zeit, Kanal, Wert, Einheit und Status und ist per Tastatur bedienbar. Der
+- [x] Ergebnis: Eine Tabelle nennt Zeit, Kanal, Wert, Einheit und Status und ist per Tastatur bedienbar. Der
   Browsertest prüft die Referenzdatei mit den Werten aus
   [`SPEC-050`](../../../../spec/specification.md#spec-050--referenzauftrag-für-wav-pegelmessung-und-jsonl), Stille,
   eine leere und eine defekte Datei und Neuladen in beiden Browsern und Breiten.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md`, `README.de.md`, `harness/README.md` §Safety and scope boundaries und Sensor-Seite des
+- [x] Doku-Update: `README.md`, `README.de.md`, `harness/README.md` §Safety and scope boundaries und Sensor-Seite des
   Browsertests.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -129,8 +129,10 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Lange Aufnahmen liefern mehr Zeilen, als die Tabelle flüssig zeigt — **Ausgang:** offen bis zur Closure
-- Bei unbekannter Länge wirkt eine lange Messung wie ein Stillstand — **Ausgang:** offen bis zur Closure
+- Lange Aufnahmen liefern mehr Zeilen, als die Tabelle flüssig zeigt — **Ausgang:** entfallen. Die Tabelle zeigt je
+  Seite 50 Messungen. Mit 84.376 Messungen auf 1688 Seiten dauerte ein Seitenwechsel in der Verifikation unter 0,1 s.
+- Bei unbekannter Länge wirkt eine lange Messung wie ein Stillstand — **Ausgang:** entfallen. Statt eines Balkens steht
+  dort die gemessene Zeit, sie wächst mit jeder Abfrage. Ein Komponententest prüft das, das gebaute Programm nicht.
 
 ## 7. Closure-Notiz
 
@@ -146,7 +148,28 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Die Prüfung am echten Programm bestätigte alle drei Liefer-Punkte: 48 selbst nachgerechnete
+  Werte, 15 und 25 Minuten Stereo, Neuladen während Messung und Übertragung. Der Auftraggeber hat die Ansicht am
+  2027-01-02 mit einer eigenen WAV-Datei gesehen und bestätigt.
+- **Was ging anders als geplant:** Nach dem Duplizieren eines Tabs standen Werte einer Datei unter dem Namen einer
+  anderen. Die Ansicht behandelte die Antwort 200 wie 202. Jetzt gilt 200 als Ablehnung. Drei Review-Runden waren nötig,
+  weil die Korrektur selbst eine widersprüchliche Meldung brachte. Der Browsertest läuft mit drei statt zwei Browsern
+  zugleich, damit er in seiner Frist bleibt.
+- **Steering-Loop-Eintrag:** Neuer Sensor: `make browser-check` misst eine Datei vom Dateidialog bis zur Tabelle, auch
+  mit zwei Tabs. Lehre: Eine Ansicht, die Werte einer Datei zuordnet, prüft jede Antwort darauf, ob sie zum eigenen
+  Start gehört. Ein Erfolg nach Statuscode genügt dafür nicht.
+- **Beobachtungs-Register (`../observations/`):** Neu ist `BEO-GES/startnummer-ohne-tab` (1×). Weitere Belege haben
+  `BEO-GES/pruefung-laesst-umwege-offen` (19×, verkörpert) und `BEO-GES/rollbereich-ohne-namen` (2×).
+- **Folge-Slices:** keine neuen.
+- **Risiken aus §6:** beide entfallen, mit den dort genannten Gründen.
+- **Bewusst offen:** „Einstellungen prüfen“ aus
+  [`SPEC-068`](../../../../spec/specification.md#spec-068--bedienung-und-ansichten-der-lokalen-web-gui) fehlt, weil es
+  noch keine Parameterwahl gibt. Es gehört zum Parameterformular der Folgewelle. Bei 360 Pixeln sind Zeit und Wert einer
+  Zeile nicht zugleich sichtbar. Der Abbruchgrund bei voller Ablage nennt rohe Bytezahlen.
+- **Nicht geprüft:** Screenreader, unverändertes Firefox, arm64, Arbeitsspeicher des Browsers bei großen Ergebnissen.
+  Unbekannte Länge, voller Datenträger und stockende Übertragung prüfen nur Komponententests, nicht das gebaute
+  Programm.
+- **Belege:** Reports `2027-01-02-slice-pegel-ansicht`, `-verifikation`, `-r2` und `-r3` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
