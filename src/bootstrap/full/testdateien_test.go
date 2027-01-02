@@ -2,7 +2,7 @@ package full_test
 
 import (
 	"crypto/sha256"
-	"encoding/hex"
+	"fmt"
 	"math"
 	"os"
 	"slices"
@@ -13,51 +13,68 @@ import (
 	"github.com/open-audio-lab/dsp-analyser/src/hexagon/model/ergebnis"
 )
 
-// TestBestandDerTestdateien hält die Liste der Testdateien. Die Beschreibung nennt jede mit ihrer Prüfsumme.
+// TestBestandDerTestdateien hält die Liste der Testdateien. Die Beschreibung nennt genau diese, jede einmal und mit
+// ihrer Prüfsumme.
 func TestBestandDerTestdateien(t *testing.T) {
 	eintraege, err := os.ReadDir("testdata")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	beschreibung, err := os.ReadFile("testdata/README.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	zeilen := strings.Split(string(beschreibung), "\n")
-
-	var ist []string
+	var namen, summen []string
 
 	for _, eintrag := range eintraege {
-		name := eintrag.Name()
-		ist = append(ist, name)
+		namen = append(namen, eintrag.Name())
 
-		if name == "README.md" {
+		if eintrag.Name() == "README.md" {
 			continue
 		}
 
-		inhalt, err := os.ReadFile("testdata/" + name)
+		inhalt, err := os.ReadFile("testdata/" + eintrag.Name())
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		summe := sha256.Sum256(inhalt)
-		ende := "| `" + hex.EncodeToString(summe[:]) + "` |"
-
-		if !slices.ContainsFunc(zeilen, func(zeile string) bool {
-			return strings.HasPrefix(zeile, "| `"+name+"` |") && strings.HasSuffix(zeile, ende)
-		}) {
-			t.Errorf("%s: Beschreibung ohne Zeile mit der Prüfsumme %x", name, summe)
-		}
+		summen = append(summen, fmt.Sprintf("`%s` `%x`", eintrag.Name(), sha256.Sum256(inhalt)))
 	}
 
 	if soll := []string{
 		"README.md", "abgeschnitten.wav", "leer.wav", "referenz.wav", "sinus-stereo.wav", "stille.wav",
 		"ungueltiger-wert.wav",
-	}; !slices.Equal(ist, soll) {
-		t.Errorf("Soll %v, Ist %v", soll, ist)
+	}; !slices.Equal(namen, soll) {
+		t.Errorf("Soll %v, Ist %v", soll, namen)
 	}
+
+	if ist := beschriebeneDateien(t); !slices.Equal(ist, summen) {
+		t.Errorf("Beschreibung: Soll %v, Ist %v", summen, ist)
+	}
+}
+
+// beschriebeneDateien liefert Name und Prüfsumme aus jeder Tabellenzeile unter dem Kopf, nach Namen geordnet.
+func beschriebeneDateien(t *testing.T) []string {
+	t.Helper()
+
+	beschreibung, err := os.ReadFile("testdata/README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var zeilen []string
+
+	for zeile := range strings.Lines(string(beschreibung)) {
+		if felder := strings.Split(strings.TrimSpace(zeile), "|"); len(felder) > 1 {
+			zeilen = append(zeilen, strings.TrimSpace(felder[1])+" "+strings.TrimSpace(felder[len(felder)-2]))
+		}
+	}
+
+	if len(zeilen) < 2 {
+		t.Fatal("Beschreibung ohne Tabelle")
+	}
+
+	zeilen = zeilen[2:]
+	slices.Sort(zeilen)
+
+	return zeilen
 }
 
 // TestWerteDerTestdateien misst die Dateien mit den Vorgaben des Moduls. Die Referenzdatei hält TestReferenzdatei.
@@ -78,8 +95,13 @@ func TestWerteDerTestdateien(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			stand, ist := missQuelle(t, medien.Dateien{}, "testdata/"+name+".wav", fall.laenge)
-			if stand.Ende != fall.ende || len(ist) != len(fall.werte)+1 || ist[len(ist)-1].Abschluss != fall.ende {
+			if stand.Ende != fall.ende || len(ist) != len(fall.werte)+1 {
 				t.Fatalf("Stand %+v, %d Datensätze", stand, len(ist))
+			}
+
+			if d := ist[len(ist)-1]; d.Art != ergebnis.ArtAbschluss || d.Abschluss != fall.ende || d.Start != 0 ||
+				fall.ende == ergebnis.Vollstaendig && d.Ende != fall.laenge {
+				t.Errorf("Abschluss %+v", d)
 			}
 
 			for i, soll := range fall.werte {
@@ -108,9 +130,10 @@ func pruefeWerte(t *testing.T, ist ergebnis.Datensatz, i int, soll []float64) {
 	}
 }
 
-// TestAbgeschnitteneDatei hält, dass der Leser die Datei vor der Messung ablehnt.
+// TestAbgeschnitteneDatei hält, dass der Leser die Datei vor der Messung wegen ihrer Länge ablehnt.
 func TestAbgeschnitteneDatei(t *testing.T) {
-	if _, err := (medien.Dateien{}).Oeffne("testdata/abgeschnitten.wav"); err == nil {
-		t.Error("abgeschnittene Datei angenommen")
+	_, err := medien.Dateien{}.Oeffne("testdata/abgeschnitten.wav")
+	if err == nil || !strings.Contains(err.Error(), "bei Byte 2094, die Datei hat 1000") {
+		t.Errorf("Ist %v", err)
 	}
 }
