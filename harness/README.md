@@ -108,10 +108,10 @@ was das Repo über eines dieser Targets entscheidet, steht in dieser Zeile.
 ## Safety and scope boundaries
 
 - Der Produktcode umfasst den Rahmen der Kommandozeile und den lokalen Webzugang mit der Ansicht
-  „Sitzung öffnen“ und der Ansicht „Einrichten“, die Vorgaben und Grenzen des Pegelmoduls zeigt. Die
-  API des Webzugangs nimmt eine WAV-Datei mit Auftragsprofil an, misst ihren Pegel und liefert
-  Status und Ergebnis. Die Ansichten bieten keine Dateiwahl und zeigen kein Ergebnis. Die Datei liegt bis zum
-  Ende der Messung in einem privaten Auftragsbereich im Cache-Verzeichnis des Nutzers.
+  „Sitzung öffnen“ und den Ansichten „Einrichten“, „Analyse“ und „Ergebnisse“. Sie messen den Pegel einer
+  WAV-Datei mit den Vorgaben des Moduls und zeigen Verlauf und Messwerte. Den Verlauf fragt die Seite
+  regelmäßig ab. Parameterwahl, Ereignisstrom, Abbruch, Kurven und Export gibt es nicht. Die Datei liegt bis
+  zum Ende der Messung in einem privaten Auftragsbereich im Cache-Verzeichnis des Nutzers.
   Zahlenwerte im Lastenheft sind Abnahmeziele, keine gemessenen Leistungen.
 - Analyse und Ergebnisbereitstellung funktionieren ohne Netz und ohne
   Cloud-Dienst (`LH-RB-03`).

@@ -1,22 +1,99 @@
 <script lang="ts">
-  import { bereichstext, mitEinheit, type Modul } from './module';
+  import { tick } from 'svelte';
+
+  import { bereichstext, dauer, ganz, groesse, mitEinheit } from './anzeige';
+  import type { Auftrag } from './auftrag.svelte';
+  import { liesKopf, type Medienangaben } from './wav';
 
   interface Props {
-    module: Modul[];
+    auftrag: Auftrag;
     ueberschrift: HTMLElement | undefined;
   }
 
-  let { module, ueberschrift = $bindable() }: Props = $props();
+  let { auftrag, ueberschrift = $bindable() }: Props = $props();
+
+  const module = $derived(auftrag.angebot.module);
+  const grenzen = $derived(auftrag.angebot.grenzen);
+  const ungeprueft = 'Noch ungeprüft';
+
+  let feld: HTMLInputElement;
+  let wahl: HTMLButtonElement;
+  let kopf = $state.raw<Medienangaben | null>(null);
+
+  const sperre = $derived(auftrag.startsperre());
+  const zuGross = $derived(auftrag.datei !== null && sperre !== '' && module.length > 0);
+
+  $effect(() => {
+    const datei = auftrag.datei;
+    kopf = null;
+    if (datei === null) return;
+    void liesKopf(datei).then((angaben) => {
+      if (auftrag.datei === datei) kopf = angaben;
+    });
+  });
+
+  // Ohne bestätigte Wahl bleibt die bisherige Datei.
+  function waehle(): void {
+    const neu = feld.files?.[0];
+    if (neu === undefined) return;
+    auftrag.datei = neu;
+    auftrag.meldung = '';
+    // Danach meldet das Feld auch eine erneute Wahl derselben Datei.
+    feld.value = '';
+  }
+
+  async function starte(): Promise<void> {
+    if (sperre === '') {
+      await auftrag.starte();
+      return;
+    }
+    await tick();
+    wahl.focus();
+  }
 </script>
 
 <h1 tabindex="-1" bind:this={ueberschrift}>Einrichten</h1>
-<p>Diese Fassung zeigt die verfügbaren Analysemodule. Eine Datei auswählen und auswerten kann sie noch nicht.</p>
+<p id="meldung" class="fehler" role="alert">{auftrag.meldung}</p>
 
-<h2>Verfügbare Module</h2>
+<section aria-labelledby="datei">
+  <h2 id="datei">Audiodatei</h2>
+  {#if auftrag.datei !== null}
+    <dl>
+      <div class="angabe"><dt>Name</dt><dd class="name">{auftrag.datei.name}</dd></div>
+      <div class="angabe"><dt>Größe</dt><dd>{groesse(auftrag.datei.size)}</dd></div>
+      <div class="angabe"><dt>Format</dt><dd>{kopf?.format ?? ungeprueft}</dd></div>
+      <div class="angabe"><dt>Kanäle</dt><dd>{kopf === null ? ungeprueft : ganz(kopf.kanaele)}</dd></div>
+      <div class="angabe"><dt>Abtastrate</dt><dd>{kopf === null ? ungeprueft : mitEinheit(kopf.rate, 'Hz')}</dd></div>
+      <div class="angabe">
+        <dt>Dauer</dt>
+        <dd>
+          {#if kopf === null || kopf.frames === null}
+            {ungeprueft}
+          {:else}
+            {dauer(kopf.frames, kopf.rate)} · {mitEinheit(kopf.frames, 'frames')}
+          {/if}
+        </dd>
+      </div>
+    </dl>
+    <p class="leise">Ob sich die Datei messen lässt, prüft das Programm beim Start.</p>
+  {:else}
+    <p>Eine WAV-Datei von diesem Rechner. Sie bleibt auf diesem Rechner, das Original ändert sich nicht.</p>
+  {/if}
+  <input type="file" accept=".wav,audio/wav" hidden bind:this={feld} onchange={waehle} />
+  <button type="button" class="zweite" aria-describedby="meldung" bind:this={wahl} onclick={() => feld.click()}>
+    {auftrag.datei === null ? 'Datei auswählen' : 'Datei wechseln'}
+  </button>
+  <dl>
+    <div class="angabe"><dt>Größte Datei</dt><dd>{groesse(grenzen.input_file_bytes)}</dd></div>
+    <div class="angabe"><dt>Platz für Ergebnisse</dt><dd>{groesse(grenzen.result_store_bytes)}</dd></div>
+  </dl>
+</section>
+
+<h2>Messung mit diesen Vorgaben</h2>
 {#each module as m (m.id)}
   <section aria-labelledby={`modul-${m.id}`}>
     <h3 id={`modul-${m.id}`}>{m.name}</h3>
-    <p class="kennung">Kennung <code>{m.id}</code> · Version {m.version}</p>
+    <p class="leise">Kennung <code>{m.id}</code> · Version {m.version}</p>
     {#if m.parameters.length > 0}
       <div class="tabelle">
         <table>
@@ -50,70 +127,22 @@
 {:else}
   <p>Keine Module verfügbar.</p>
 {/each}
-<p>Zum Beenden im Terminal Strg+C drücken.</p>
+
+{#if auftrag.lauf !== null}
+  <p>Mit der Annahme der neuen Messung verfällt das bisherige Ergebnis.</p>
+{/if}
+<p id="startsperre" class={zuGross ? 'fehler' : 'leise'} aria-live="polite">{sperre}</p>
+<button type="button" aria-disabled={sperre !== ''} aria-describedby="startsperre" onclick={starte}>
+  Analyse starten
+</button>
+<p class="leise">Zum Beenden im Terminal Strg+C drücken.</p>
 
 <style>
-  section {
-    margin-bottom: 1rem;
-    padding: 1rem;
-    border: 1px solid #b9c8d0;
-    border-radius: 8px;
-    background: #ffffff;
-  }
-
   h3 {
     margin: 0;
   }
 
-  .kennung {
-    margin: 0.2rem 0 1rem;
-    color: #46606f;
-  }
-
-  /* Eine zu breite Tabelle läuft in ihrem eigenen Bereich, die Seite bleibt schmal (SPEC-068). */
-  .tabelle {
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-
-  caption {
-    padding-bottom: 0.3rem;
-    font-weight: 600;
-    text-align: left;
-  }
-
-  th,
-  td {
-    padding: 0.4rem 0.6rem 0.4rem 0;
-    border-bottom: 1px solid #dbe4e8;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  th[scope='row'] {
-    font-weight: 400;
-  }
-
-  dl {
-    margin: 1rem 0 0;
-  }
-
-  .angabe {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.6rem;
-  }
-
-  dt {
-    min-width: 6rem;
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0;
+  .name {
+    overflow-wrap: anywhere;
   }
 </style>

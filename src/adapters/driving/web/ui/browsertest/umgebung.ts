@@ -5,7 +5,7 @@ import { connect } from 'node:net';
 
 import { test as basis, expect, type BrowserContext, type Page } from '@playwright/test';
 
-export { expect };
+export { expect, type Page };
 
 export interface Programm {
   adresse: string;
@@ -116,6 +116,8 @@ export async function tippe(seite: Page, text: string): Promise<void> {
 
 // Öffnet die Sitzung und wartet auf die Ansicht „Einrichten“.
 export async function oeffne(seite: Page, programm: Programm): Promise<void> {
+  // Solange jemand auf den Dateidialog hört, fängt Playwright ihn ab. Ein Zuhörer erst beim Öffnen käme zu spät.
+  seite.on('filechooser', () => undefined);
   await seite.goto(programm.adresse);
   await expect(seite.getByLabel('Startcode')).toBeFocused();
   await tippe(seite, programm.code);
@@ -142,4 +144,44 @@ export async function erwartePassendeBreite(seite: Page): Promise<void> {
   const [inhalt, fenster] = await seite.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
   expect(fenster, 'Breite des Fensters').toBe(sollBreite(test.info().project.name));
   expect(inhalt, 'Breite des Inhalts').toBeLessThanOrEqual(fenster ?? 0);
+}
+
+export interface Datei {
+  name: string;
+  mimeType: string;
+  buffer: Buffer;
+}
+
+// Baut eine WAV-Datei mit 48 kHz nach SPEC-050, 16 Bit PCM oder 32 Bit Float. Die Werte stehen je Frame und Kanal.
+export function wav(name: string, werte: number[], { kanaele = 1, gleitkomma = false } = {}): Datei {
+  const breite = gleitkomma ? 4 : 2;
+  const puffer = Buffer.alloc(44 + werte.length * breite);
+  puffer.write('RIFF', 0);
+  puffer.writeUInt32LE(puffer.length - 8, 4);
+  puffer.write('WAVEfmt ', 8);
+  puffer.writeUInt32LE(16, 16);
+  puffer.writeUInt16LE(gleitkomma ? 3 : 1, 20);
+  puffer.writeUInt16LE(kanaele, 22);
+  puffer.writeUInt32LE(48000, 24);
+  puffer.writeUInt32LE(48000 * kanaele * breite, 28);
+  puffer.writeUInt16LE(kanaele * breite, 32);
+  puffer.writeUInt16LE(8 * breite, 34);
+  puffer.write('data', 36);
+  puffer.writeUInt32LE(werte.length * breite, 40);
+  werte.forEach((w, i) => {
+    if (gleitkomma) puffer.writeFloatLE(w, 44 + i * breite);
+    else puffer.writeInt16LE(w, 44 + i * breite);
+  });
+  return { name, mimeType: 'audio/wav', buffer: puffer };
+}
+
+// Wählt eine Datei über den Dateidialog und startet die Messung, beides über die Tastatur.
+export async function messe(seite: Page, datei: Datei): Promise<void> {
+  await seite.getByRole('button', { name: /^Datei (auswählen|wechseln)$/ }).focus();
+  const dialog = seite.waitForEvent('filechooser');
+  await seite.keyboard.press('Enter');
+  await (await dialog).setFiles(datei);
+  await expect(seite.getByRole('region', { name: 'Audiodatei' })).toContainText(datei.name);
+  await seite.getByRole('button', { name: 'Analyse starten' }).focus();
+  await seite.keyboard.press('Enter');
 }

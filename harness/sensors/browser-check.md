@@ -25,7 +25,7 @@ Vorher laufen [`make environment-check`](environment-check.md), [`make pin-check
   Nach einem Wechsel der Pins bleibt der alte Browser liegen und kann gelöscht werden.
 - Die Prüfsummen hat das Repo beim Festlegen selbst gebildet. Sie belegen gleiche Archive in jedem
   Klon, nicht die Herkunft des ersten.
-- Der Lauf dauert rund 20 Sekunden und braucht bis zu 1,3 GB Arbeitsspeicher. Playwright
+- Der Lauf dauert rund eine Minute und braucht bis zu 2 GB Arbeitsspeicher, drei Browser laufen zugleich. Playwright
   bricht nach 90 Sekunden ab, das Skript nach 120. Mit dem Lauf enden Programm und Browser, auch
   nach Strg+C.
 - Bilder gescheiterter Fälle liegen unter `.harness/state/browser/ergebnis`.
@@ -58,6 +58,8 @@ Gegenproben laufen mit.
   wartet dann auf etwas, das erst durch sie entsteht, etwa die Anfrage.
 - `erwartePassendeBreite` meldet Inhalt über dem rechten Rand der Seite und Wörter, die mitten im Wort
   umbrechen. Es läuft nur, wo ein Fall es aufruft. Einen fehlenden Aufruf zeigt nur das Review.
+- `messe` wählt eine Datei über den Dateidialog und startet die Messung, `wav` baut die Datei dazu. Der Fall
+  prüft danach selbst, welche Ansicht erscheint.
 - Einen Ausfall der API stellt `page.route` nach. Das Ende des Programms prüft ein Fall mit `beende`.
 - Eine erwartete Meldung trägt der Fall mit `meldungen.erwarte` ein, mit einem Ausdruck, der nur sie
   trifft.
@@ -78,6 +80,10 @@ Gegenproben laufen mit.
    der Lauf nur die Version.
 7. **Verbindungsversuche nach außen.** Der Netzraum verhindert sie. Gemeldet wird ein Versuch nur,
    wenn die Seite ihn in der Konsole zeigt.
+
+8. **Verlauf einer langen Messung.** Die Testdateien sind in Millisekunden gemessen. Fortschritt, Hinweis bei
+   langen Aufnahmen und Neuladen im Lauf prüft der Fall mit einem zurückversetzten Status. Eine Übertragung, die
+   der Nutzer durch Neuladen abbricht, prüfen nur die Komponententests.
 
 ## Ausgänge
 

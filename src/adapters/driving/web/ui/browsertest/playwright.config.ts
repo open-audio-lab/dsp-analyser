@@ -16,8 +16,8 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   fullyParallel: true,
-  // Zwei Browser zugleich begrenzen den Arbeitsspeicher.
-  workers: 2,
+  // Drei Browser zugleich begrenzen den Arbeitsspeicher.
+  workers: 3,
   timeout: 20_000,
   globalTimeout: 90_000,
   use: { screenshot: 'only-on-failure' },

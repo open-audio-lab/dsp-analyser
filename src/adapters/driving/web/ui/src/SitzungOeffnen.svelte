@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
 
-  import { stoerung, tauscheCode } from './api';
+  import { stoerungstext, tauscheCode } from './api';
 
   interface Props {
     abgelaufen: boolean;
@@ -55,7 +55,7 @@
     } else {
       // Ob der Austausch den Code verbraucht hat, ist ohne gültige Antwort offen.
       await melde(
-        `${stoerung(antwort)} Wird der richtige Startcode danach abgelehnt, ist er verbraucht. Dann das Programm neu starten.`,
+        `${stoerungstext(antwort)} Wird der richtige Startcode danach abgelehnt, ist er verbraucht. Dann das Programm neu starten.`,
         false,
       );
     }

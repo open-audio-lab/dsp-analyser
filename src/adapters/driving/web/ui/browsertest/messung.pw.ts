@@ -1,0 +1,139 @@
+// Datei wählen, messen und Werte lesen, bedient nur über die Tastatur.
+import { erwartePassendeBreite, expect, messe, oeffne, test, wav, type Page } from './umgebung';
+
+// Referenzdatei nach SPEC-050: 256-mal (−16384, 0, 16384, 0), danach ein Frame mit null.
+const referenz = wav('referenz.wav', [...Array.from({ length: 1024 }, (_, i) => [-16384, 0, 16384, 0][i % 4] ?? 0), 0]);
+
+const zeilen = (seite: Page): Promise<string[][]> =>
+  seite.locator('tbody tr').evaluateAll((z) => z.map((zeile) => [...zeile.children].map((f) => f.textContent ?? '')));
+
+const ueberschrift = (seite: Page, name: string) => seite.getByRole('heading', { name, level: 1 });
+
+async function druecke(seite: Page, name: string): Promise<void> {
+  await seite.getByRole('button', { name }).focus();
+  await seite.keyboard.press('Enter');
+}
+
+test('misst die Referenzdatei und behält das Ergebnis beim Neuladen', async ({ page, programm }) => {
+  await oeffne(page, programm);
+  await messe(page, referenz);
+  await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
+
+  for (const neuladen of [true, false]) {
+    await expect(page.getByRole('table')).toHaveCount(1);
+    await expect(page.getByRole('main')).toContainText('referenz.wav');
+    const ist = await zeilen(page);
+    expect(ist.map(([zeit, frames, kanal, groesse, , einheit, status]) => [zeit, frames, kanal, groesse, einheit, status])).toEqual([
+      ['0,00000 bis 0,02133', '0 bis 1.023', '0', 'RMS', 'FS', 'Gültig'],
+      ['0,00000 bis 0,02133', '0 bis 1.023', '0', 'Spitzenwert', 'FS', 'Gültig'],
+      ['0,00000 bis 0,02133', '0 bis 1.023', '0', 'RMS-Pegel', 'dBFS', 'Gültig'],
+      ['0,02133 bis 0,02135', '1.024 bis 1.024', '0', 'RMS', 'FS', 'Gültig'],
+      ['0,02133 bis 0,02135', '1.024 bis 1.024', '0', 'Spitzenwert', 'FS', 'Gültig'],
+      ['0,02133 bis 0,02135', '1.024 bis 1.024', '0', 'RMS-Pegel', 'dBFS', 'Nicht definiert: Stille'],
+    ]);
+    // Sollwerte und Fehlergrenzen aus SPEC-050.
+    const werte = ist.map((zeile) => zeile[4] ?? '');
+    for (const [i, soll, grenze] of [[0, Math.sqrt(1 / 8), 1e-6], [1, 0.5, 1e-6], [2, -9.030899869919436, 1e-5]] as const) {
+      expect(Math.abs(Number(werte[i]?.replace(',', '.')) - soll), `Zeile ${i}: ${werte[i]}`).toBeLessThanOrEqual(grenze);
+    }
+    expect(werte.slice(3)).toEqual(['0,000000', '0,000000', '–']);
+    await erwartePassendeBreite(page);
+    if (neuladen) await page.reload();
+  }
+
+  // Ist die Tabelle breiter als das Fenster, erreicht Tab ihren Bereich und Pfeil rechts verschiebt ihn.
+  const bereich = page.locator('.tabelle');
+  if (await bereich.evaluate((b) => b.scrollWidth > b.clientWidth)) {
+    await page.getByRole('button', { name: 'Neue Analyse' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(bereich).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => bereich.evaluate((b) => b.scrollLeft)).toBeGreaterThan(0);
+  }
+
+  // Zwei Ansichten und ein Neuladen ergaben genau einen Start.
+  const naechste = await page.evaluate(async () => {
+    const ausweis = { Authorization: `Bearer ${sessionStorage.getItem('dsp-analyser-token') ?? ''}` };
+    return ((await (await fetch('/api/jobs', { headers: ausweis })).json()) as { next_start: number }).next_start;
+  });
+  expect(naechste).toBe(2);
+});
+
+test('lehnt eine defekte Datei ab und misst danach eine leere und eine stille', async ({ page, programm, meldungen }) => {
+  meldungen.erwarte(/^error: Failed to load resource: the server responded with a status of 422 /);
+  await oeffne(page, programm);
+  await messe(page, { ...referenz, name: 'defekt.wav', buffer: referenz.buffer.subarray(0, 1000) });
+  await expect(page.getByRole('alert')).toContainText(/^Nicht gestartet: .+ Bitte eine andere Datei auswählen\.$/);
+  await expect(ueberschrift(page, 'Einrichten')).toBeFocused();
+  await erwartePassendeBreite(page);
+
+  await messe(page, wav('leer.wav', []));
+  await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
+  await expect(page.getByRole('main')).toContainText('Die Aufnahme enthält keine Audiodaten');
+  await expect(page.getByRole('table')).toHaveCount(0);
+
+  await druecke(page, 'Neue Analyse');
+  await expect(page.getByRole('main')).toContainText('verfällt das bisherige Ergebnis');
+  await messe(page, wav('stille.wav', Array.from({ length: 2048 }, () => 0), { kanaele: 2 }));
+  await expect(page.getByRole('main')).toContainText('stille.wav');
+  await expect(page.getByRole('table')).toHaveCount(1);
+  const pegel = (await zeilen(page)).filter((z) => z[3] === 'RMS-Pegel');
+  expect(pegel.map((z) => [z[2], z[4], z[6]])).toEqual([
+    ['0', '–', 'Nicht definiert: Stille'],
+    ['1', '–', 'Nicht definiert: Stille'],
+  ]);
+});
+
+test('zeigt nach einem Fehler in der Messung Grund und Teilstand', async ({ page, programm }) => {
+  await oeffne(page, programm);
+  const werte = Array.from({ length: 8000 }, (_, i) => (i === 5000 ? NaN : 0.25));
+  await messe(page, wav('nan.wav', werte, { gleitkomma: true }));
+  await expect(page.getByRole('button', { name: 'Teilstand ansehen' })).toBeVisible();
+  await expect(ueberschrift(page, 'Analyse')).toBeFocused();
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Messung fehlgeschlagen');
+  await expect(page.getByRole('main')).toContainText(/Grund: .*Frame 5000/);
+  await erwartePassendeBreite(page);
+
+  await druecke(page, 'Teilstand ansehen');
+  await expect(page.getByRole('main')).toContainText('Unvollständig, die Messung endete vorzeitig');
+  const teil = await zeilen(page);
+  expect(teil.length).toBeGreaterThan(0);
+  expect(teil[0]?.slice(3, 6)).toEqual(['RMS', '0,250000', 'FS']);
+});
+
+test('zeigt den Fortschritt und verbindet nach einer Störung erneut', async ({ page, programm, meldungen }) => {
+  meldungen.erwarte(/^error: Failed to load resource: net::ERR_FAILED$/);
+  await oeffne(page, programm);
+  // Die Messung ist zu kurz zum Beobachten. Der Status ist deshalb zurückversetzt, bis der Fall ihn freigibt.
+  await page.route(/\/api\/jobs\/[^/]+$/, async (weg) => {
+    const antwort = await weg.fetch();
+    const status = (await antwort.json()) as Record<string, unknown>;
+    const lage = { phase: 'analysis', completion_status: null, sequence: 0, frames: 48000 * 300 };
+    await weg.fulfill({
+      response: antwort,
+      json: { ...status, ...lage, expected_frames: 48000 * 1500, result_fit_frames: 58_036_224 },
+    });
+  });
+  await messe(page, referenz);
+  await expect(page.getByRole('progressbar', { name: '20 % der Aufnahme gemessen' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('5:00 min von 25:00 min');
+  await expect(page.getByRole('main')).toContainText('passen nur bis 20:09 min');
+  await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(0);
+  await erwartePassendeBreite(page);
+  const kennung = await page.getByRole('region', { name: 'Auftragsdetails' }).locator('code').textContent();
+
+  await page.reload();
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Auftragsdetails' })).toContainText(kennung ?? 'fehlt');
+
+  await page.route('**/api/**', (weg) => weg.abort());
+  await expect(page.getByRole('alert')).toContainText('Der gezeigte Stand ist veraltet');
+  await expect(page.getByRole('banner')).toContainText('Verbindung gestört');
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await erwartePassendeBreite(page);
+
+  await page.unrouteAll({ behavior: 'wait' });
+  await druecke(page, 'Erneut verbinden');
+  await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
+  await expect(page.getByRole('banner')).toContainText('Sitzung aktiv');
+});

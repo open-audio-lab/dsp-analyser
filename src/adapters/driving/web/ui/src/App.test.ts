@@ -19,13 +19,14 @@ const pegel = {
   sample_rate_hz: { minimum: 48000, maximum: 48000 },
   dependencies: ['spectrum', 'onset'],
 };
+const grenzen = { input_file_bytes: 4 * 1024 ** 3, result_store_bytes: 64 * 1024 ** 2 };
 const fetchProbe = vi.fn<typeof fetch>();
 let app: Record<string, unknown> | undefined;
 
 const json = (inhalt: unknown): Response => new Response(JSON.stringify(inhalt));
 const abgelehnt = (): Response => new Response('', { status: 401 });
 const text = (): string => document.body.textContent ?? '';
-const feld = (): HTMLInputElement | null => document.querySelector('input');
+const feld = (): HTMLInputElement | null => document.querySelector('input[type=text]');
 
 function zeige(): void {
   app = mount(App, { target: document.body });
@@ -49,7 +50,7 @@ beforeEach(() => {
   // Module. Ohne eigene Antwort für die Module gilt diese.
   fetchProbe.mockImplementation((pfad) =>
     pfad === '/api/modules'
-      ? Promise.resolve(json({ modules: [pegel] }))
+      ? Promise.resolve(json({ modules: [pegel], limits: grenzen }))
       : Promise.reject(new Error(`Antwort fehlt: ${String(pfad)}`)),
   );
   vi.stubGlobal('fetch', fetchProbe);
@@ -82,7 +83,7 @@ test('tauscht den Code gegen das Token und lädt Auftragsstand und Module', asyn
   fetchProbe.mockResolvedValueOnce(json({ token: 'T1' })).mockResolvedValueOnce(json(leererStand));
   zeige();
   sende(' abc ');
-  await finde('Verfügbare Module');
+  await finde('Messung mit diesen Vorgaben');
 
   const [[adresse, tausch], [stand, abruf], [module, modulabruf]] = fetchProbe.mock.calls as [
     [string, RequestInit],
@@ -100,7 +101,6 @@ test('tauscht den Code gegen das Token und lädt Auftragsstand und Module', asyn
 });
 
 test.each([
-  ['ein Lauf', { id: 'a', start: 1, status_url: '/api/jobs/a' }, 'Verfügbare Module'],
   ['nur eine Kennung', 'a', 'unerwartet geantwortet'],
   ['ein Lauf ohne Adresse', { id: 'a', start: 1 }, 'unerwartet geantwortet'],
   ['ein Lauf ohne Startnummer', { id: 'a', status_url: '/api/jobs/a' }, 'unerwartet geantwortet'],
@@ -123,7 +123,9 @@ test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
     ['Fensterlänge', '1.024 Frames', '1 bis 192.000 Frames'],
     ['Anteil', '0,25', '-0,5 bis 1'],
   ]);
-  const angaben = [...document.querySelectorAll('dl div')].map((z) => [...z.children].map((f) => f.textContent));
+  const angaben = [...document.querySelectorAll('[aria-labelledby=modul-level] dl div')].map((z) =>
+    [...z.children].map((f) => f.textContent),
+  );
   expect(angaben).toEqual([
     ['Bedingung', 'Anteil höchstens 1, Anteil unter Fensterlänge'],
     ['Kanäle', '1 bis 8'],
@@ -132,13 +134,13 @@ test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
   ]);
   expect(text()).toContain('Version 1.0.0');
   expect(document.querySelector('nav [aria-current=step]')?.textContent).toBe('Einrichten');
-  // Ohne Dateiwahl hat die Ansicht nichts zu bedienen.
-  expect(document.querySelectorAll('a, button, input, select')).toHaveLength(0);
+  expect(text()).toContain('Größte Datei4 GiB');
+  expect(text()).toContain('Platz für Ergebnisse64 MiB');
 });
 
 test('nennt ein leeres Angebot', async () => {
   sessionStorage.setItem(schluessel, 'T1');
-  fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json({ modules: [] }));
+  fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json({ modules: [], limits: grenzen }));
   zeige();
   await finde('Keine Module verfügbar');
 });
@@ -153,13 +155,15 @@ test('sperrt, wenn nur der Modulabruf die Sitzung ablehnt', async () => {
 
 test.each([
   ['ohne Liste', {}],
-  ['Eintrag null', { modules: [null] }],
-  ['ohne Version', { modules: [{ ...pegel, version: undefined }] }],
-  ['Parameter ohne Einheit', { modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], unit: '' }] }] }],
-  ['Vorgabe als Text', { modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], default: '1024' }] }] }],
-  ['Grenze fehlt', { modules: [{ ...pegel, channels: { minimum: 1 } }] }],
-  ['ohne Abhängigkeiten', { modules: [{ ...pegel, dependencies: undefined }] }],
-  ['Bedingung ist Zahl', { modules: [{ ...pegel, constraints: [1] }] }],
+  ['Eintrag null', { limits: grenzen, modules: [null] }],
+  ['ohne Version', { limits: grenzen, modules: [{ ...pegel, version: undefined }] }],
+  ['Parameter ohne Einheit', { limits: grenzen, modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], unit: '' }] }] }],
+  ['Vorgabe als Text', { limits: grenzen, modules: [{ ...pegel, parameters: [{ ...pegel.parameters[0], default: '1024' }] }] }],
+  ['Grenze fehlt', { limits: grenzen, modules: [{ ...pegel, channels: { minimum: 1 } }] }],
+  ['ohne Abhängigkeiten', { limits: grenzen, modules: [{ ...pegel, dependencies: undefined }] }],
+  ['Bedingung ist Zahl', { limits: grenzen, modules: [{ ...pegel, constraints: [1] }] }],
+  ['ohne Grenzen', { modules: [pegel] }],
+  ['Grenze als Text', { modules: [pegel], limits: { ...grenzen, input_file_bytes: '1' } }],
 ])('meldet ein unlesbares Angebot und behält das Token: %s', async (_, angebot) => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json(angebot));

@@ -23,9 +23,9 @@ No claim of success without runnable evidence.
 The repository contains the specification, the harness, an interactive prototype
 and the frame of the command line program `dsp-analyser` in the variants Core and Full.
 Core only shows its help so far. Full also starts the protected local web server. Its
-page can be unlocked with the start code and then lists the available analysis modules,
-so far the level measurement. The server's interface accepts a WAV file, measures it and
-delivers the result. The page does not offer this yet. A library does not exist yet.
+page can be unlocked with the start code, then measures the level of a selected WAV file
+and shows RMS and peak per time window as a table. Further analysis modules, curves,
+cancelling and export are still missing. A library does not exist yet.
 
 - [Read the specification](spec/specification.md) (German): calculation
   methods, data formats and a verifiable worked example for each function.
@@ -51,9 +51,9 @@ delivers the result. The page does not offer this yet. A library does not exist 
   exit code 2.
 - `make full-check` builds Full, for example `bin/full/linux-amd64/dsp-analyser`. Its
   command `web` prints a local address and a one-time start code and runs until Ctrl+C.
-  Open the address in a browser on the same computer and enter the start code. The page
-  then shows the level module (German) with its default settings and limits. It cannot
-  select or analyse a file yet.
+  Open the address in a browser on the same computer, enter the start code, select a WAV
+  file and press “Analyse starten” (start analysis). The page is in German. The file stays
+  on your computer.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?

@@ -1,67 +1,84 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
 
-  import { ladeAuftragsstand, ladeModule, stoerung } from './api';
+  import Analyse from './Analyse.svelte';
+  import { ladeAngebot, ladeAuftragsstand, stoerungstext } from './api';
+  import { Auftrag, type Ansicht } from './auftrag.svelte';
   import Einrichten from './Einrichten.svelte';
-  import type { Modul } from './module';
+  import Ergebnisse from './Ergebnisse.svelte';
   import SitzungOeffnen from './SitzungOeffnen.svelte';
-  import { leseToken, merkeToken, vergissToken } from './zugang';
+  import { leseToken, merkeToken, vergissZugang } from './zugang';
 
   let zustand = $state<'laden' | 'gesperrt' | 'offen' | 'gestoert'>('laden');
   let abgelaufen = $state(false);
   let meldung = $state('');
-  let module = $state.raw<Modul[]>([]);
+  let auftrag = $state.raw<Auftrag | null>(null);
   let token = '';
   let prueft = false;
   let ueberschrift = $state<HTMLElement>();
 
-  const sitzungsstatus = $derived(
-    { laden: 'Sitzung wird geprüft', gesperrt: 'Keine Sitzung', offen: 'Sitzung aktiv', gestoert: 'Verbindung gestört' }[
-      zustand
-    ],
-  );
+  const ansichten: [Ansicht, string][] = [
+    ['einrichten', 'Einrichten'],
+    ['analyse', 'Analyse'],
+    ['ergebnisse', 'Ergebnisse'],
+  ];
+
+  const sitzungsstatus = $derived.by((): string => {
+    if (zustand === 'laden') return 'Sitzung wird geprüft';
+    if (zustand === 'gesperrt') return 'Keine Sitzung';
+    return zustand === 'gestoert' || auftrag?.stoerung ? 'Verbindung gestört' : 'Sitzung aktiv';
+  });
 
   onMount(() => {
     const gemerkt = leseToken();
     if (gemerkt === null) {
       zustand = 'gesperrt';
-      return;
+    } else {
+      token = gemerkt;
+      void pruefe();
     }
-    token = gemerkt;
-    void pruefe();
+    return () => auftrag?.beende();
+  });
+
+  // Mit jeder neuen Ansicht beginnt der Fokus an ihrer Überschrift.
+  $effect(() => {
+    void auftrag?.ansicht;
+    if (zustand === 'offen' || zustand === 'gestoert') void tick().then(() => ueberschrift?.focus());
   });
 
   async function oeffne(neu: string): Promise<void> {
+    vergissZugang();
     token = neu;
     merkeToken(neu);
     await pruefe();
+  }
+
+  function sperre(): void {
+    auftrag?.beende();
+    auftrag = null;
+    vergissZugang();
+    abgelaufen = true;
+    zustand = 'gesperrt';
   }
 
   async function pruefe(): Promise<void> {
     if (prueft) return;
     prueft = true;
     zustand = 'laden';
-    const [stand, angebot] = await Promise.all([ladeAuftragsstand(token), ladeModule(token)]);
+    const [stand, angebot] = await Promise.all([ladeAuftragsstand(token), ladeAngebot(token)]);
     prueft = false;
     if (stand.art === 'verweigert' || angebot.art === 'verweigert') {
-      vergissToken();
-      abgelaufen = true;
-      zustand = 'gesperrt';
-      return;
-    }
-    if (stand.art !== 'ok') {
-      meldung = stoerung(stand);
+      sperre();
+    } else if (stand.art !== 'ok') {
+      meldung = stoerungstext(stand);
       zustand = 'gestoert';
     } else if (angebot.art !== 'ok') {
-      meldung = stoerung(angebot);
+      meldung = stoerungstext(angebot);
       zustand = 'gestoert';
     } else {
-      module = angebot.inhalt;
+      auftrag = new Auftrag(token, angebot.inhalt, stand.inhalt, sperre);
       zustand = 'offen';
     }
-    // Während des Ladens enthält die Seite kein bedienbares Element, der Fokus beginnt neu.
-    await tick();
-    ueberschrift?.focus();
   }
 </script>
 
@@ -69,21 +86,32 @@
   <span class="name">DSP-Analyser</span>
   <span role="status">Lokaler Betrieb · {sitzungsstatus}</span>
 </header>
-{#if zustand === 'offen'}
-  <!-- Analyse und Ergebnisse sind Text, solange kein Auftrag sie erreichbar macht (SPEC-068). -->
+{#if auftrag !== null}
   <nav aria-label="Schritte">
     <ol>
-      <li aria-current="step">Einrichten</li>
-      <li>Analyse</li>
-      <li>Ergebnisse</li>
+      {#each ansichten as [ansicht, name] (ansicht)}
+        <li aria-current={auftrag.ansicht === ansicht ? 'step' : undefined}>
+          {#if auftrag.ansicht !== ansicht && auftrag.erreichbar(ansicht)}
+            <button type="button" class="ziel" onclick={() => auftrag?.zeige(ansicht)}>{name}</button>
+          {:else}
+            {name}
+          {/if}
+        </li>
+      {/each}
     </ol>
   </nav>
 {/if}
 <main>
   {#if zustand === 'gesperrt'}
     <SitzungOeffnen {abgelaufen} geoeffnet={oeffne} />
-  {:else if zustand === 'offen'}
-    <Einrichten {module} bind:ueberschrift />
+  {:else if auftrag !== null}
+    {#if auftrag.ansicht === 'einrichten'}
+      <Einrichten {auftrag} bind:ueberschrift />
+    {:else if auftrag.ansicht === 'analyse'}
+      <Analyse {auftrag} bind:ueberschrift />
+    {:else}
+      <Ergebnisse {auftrag} bind:ueberschrift />
+    {/if}
   {:else if zustand === 'gestoert'}
     <h1 tabindex="-1" bind:this={ueberschrift}>Verbindung gestört</h1>
     <p>{meldung}</p>
@@ -109,13 +137,113 @@
   main :global(button) {
     min-height: 2.75rem;
     padding: 0.5rem 1.1rem;
-    border: 0;
+    border: 1px solid #006c64;
     border-radius: 6px;
     font: inherit;
     font-weight: 600;
     color: #ffffff;
     background: #006c64;
     cursor: pointer;
+  }
+
+  main :global(button.zweite) {
+    color: #006c64;
+    background: #ffffff;
+  }
+
+  main :global(button[aria-disabled='true']) {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  main :global(section) {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid #b9c8d0;
+    border-radius: 8px;
+    background: #ffffff;
+  }
+
+  main :global(section h2) {
+    margin: 0 0 0.6rem;
+    font-size: 1.2rem;
+  }
+
+  main :global(.leise) {
+    color: #46606f;
+  }
+
+  main :global(.fehler) {
+    font-weight: 600;
+    color: #a32020;
+  }
+
+  main :global(.hinweis) {
+    border-left: 4px solid #006c64;
+    padding-left: 0.8rem;
+  }
+
+  main :global(.aktionen) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0.8rem 0;
+  }
+
+  main :global(input[type='number']) {
+    min-height: 2.5rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #5b7685;
+    border-radius: 6px;
+    font: inherit;
+  }
+
+  main :global(dl) {
+    margin: 0.8rem 0;
+  }
+
+  main :global(.angabe) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+  }
+
+  main :global(dt) {
+    min-width: 6rem;
+    font-weight: 600;
+  }
+
+  main :global(dd) {
+    margin: 0;
+  }
+
+  /* Eine zu breite Tabelle läuft in ihrem eigenen Bereich, die Seite bleibt schmal (SPEC-068). */
+  main :global(.tabelle) {
+    overflow-x: auto;
+  }
+
+  main :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  main :global(caption) {
+    padding-bottom: 0.3rem;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  main :global(th),
+  main :global(td) {
+    padding: 0.4rem 0.6rem 0.4rem 0;
+    border-bottom: 1px solid #dbe4e8;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  main :global(tbody th) {
+    font-weight: 400;
   }
 
   header {
@@ -155,8 +283,17 @@
     text-underline-offset: 0.4rem;
   }
 
+  .ziel {
+    padding: 0;
+    border: 0;
+    font: inherit;
+    color: #006c64;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
   main {
-    max-width: 40rem;
+    max-width: 52rem;
     margin: 0 auto;
     padding: 1rem;
   }

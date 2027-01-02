@@ -5,7 +5,7 @@ import { erwartePassendeBreite, expect, oeffne, test } from './umgebung';
 const abgelehnt = /^error: Failed to load resource: the server responded with a status of 401 /;
 const ohneVerbindung = /^error: Failed to load resource: net::ERR_CONNECTION_REFUSED$/;
 
-test('zeigt das Pegelmodul mit Vorgaben und Grenzen', async ({ page, programm }) => {
+test('zeigt Dateiwahl, Grenzen und das Pegelmodul mit Vorgaben', async ({ page, programm }) => {
   await oeffne(page, programm);
   await expect(page.locator('body')).toMatchAriaSnapshot(`
     - banner:
@@ -17,7 +17,10 @@ test('zeigt das Pegelmodul mit Vorgaben und Grenzen', async ({ page, programm })
         - listitem: Ergebnisse
     - main:
       - heading "Einrichten" [level=1]
-      - heading "Verfügbare Module" [level=2]
+      - region "Audiodatei":
+        - heading "Audiodatei" [level=2]
+        - button "Datei auswählen"
+      - heading "Messung mit diesen Vorgaben" [level=2]
       - region "Pegel":
         - heading "Pegel" [level=3]
         - table "Einstellungen":
@@ -36,7 +39,17 @@ test('zeigt das Pegelmodul mit Vorgaben und Grenzen', async ({ page, programm })
   const schritt = page.getByRole('listitem').filter({ hasText: 'Einrichten' });
   await expect(schritt).toHaveAttribute('aria-current', 'step');
   await expect(schritt).toHaveCSS('text-decoration-line', 'underline');
-  await expect(page.locator('a, button, input, select')).toHaveCount(0);
+  // Ohne Auftrag sind die anderen Schritte nicht bedienbar.
+  await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(0);
+  const datei = page.getByRole('region', { name: 'Audiodatei' });
+  await expect(datei).toContainText(/Größte Datei\s*4 GiB/);
+  await expect(datei).toContainText(/Platz für Ergebnisse\s*64 MiB/);
+
+  const start = page.getByRole('button', { name: 'Analyse starten' });
+  await expect(start).toHaveAccessibleDescription('Bitte zuerst eine Datei auswählen.');
+  await start.focus();
+  await page.keyboard.press('Enter');
+  await expect(datei.getByRole('button')).toBeFocused();
   await erwartePassendeBreite(page);
 });
 

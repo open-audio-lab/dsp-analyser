@@ -22,9 +22,9 @@ geplant ist. Keine Erfolgsmeldung ohne lauffähigen Beleg.
 Das Repository enthält Spezifikation, Harness, einen Bedienprototyp und den Rahmen des
 Kommandozeilenprogramms `dsp-analyser` in den Varianten Core und Full. Core zeigt bisher
 nur seine Hilfe. Full startet auch den geschützten lokalen Webserver. Seine Seite
-lässt sich mit dem Startcode entsperren und nennt dann die verfügbaren Analysemodule,
-bisher die Pegelmessung. Die Schnittstelle des Servers nimmt eine WAV-Datei an, misst sie
-und liefert das Ergebnis. Die Seite bietet das noch nicht an. Eine Bibliothek liegt nicht vor.
+lässt sich mit dem Startcode entsperren, misst dann den Pegel einer ausgewählten
+WAV-Datei und zeigt Effektivwert (RMS) und Spitzenwert je Zeitfenster als Tabelle. Weitere
+Analysemodule, Kurven, Abbruch und Export fehlen noch. Eine Bibliothek liegt nicht vor.
 
 - [Spezifikation lesen](spec/specification.md): Rechenwege, Datenformate und
   je Fachaufgabe ein nachrechenbarer Kontrollfall.
@@ -49,9 +49,8 @@ und liefert das Ergebnis. Die Seite bietet das noch nicht an. Eine Bibliothek li
   Exitcode 2.
 - `make full-check` baut Full, etwa `bin/full/linux-amd64/dsp-analyser`. Der Befehl
   `web` gibt eine lokale Adresse und einen einmaligen Startcode aus und läuft bis Strg+C.
-  Die Adresse im Browser desselben Rechners öffnen und den Startcode eingeben. Danach zeigt
-  die Seite das Pegelmodul mit Vorgaben und Grenzen. Eine Datei auswählen oder auswerten
-  kann sie noch nicht.
+  Die Adresse im Browser desselben Rechners öffnen, den Startcode eingeben, eine WAV-Datei
+  auswählen und „Analyse starten“ drücken. Die Datei bleibt auf dem Rechner.
 - `make help` listet alle vorhandenen Targets.
 
 ## Warum der Modulare DSP-Analyser?

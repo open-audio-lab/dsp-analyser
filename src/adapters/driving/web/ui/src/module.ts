@@ -1,4 +1,5 @@
-// Module nach SPEC-067, geprüft beim Lesen und aufbereitet für die Anzeige.
+// Module und Grenzen nach SPEC-067, geprüft beim Lesen und aufbereitet für die Anzeige.
+import { alsListe, alsObjekt, alsText, type Roh } from './lesen';
 
 export interface Bereich {
   minimum: number;
@@ -23,22 +24,14 @@ export interface Modul {
   dependencies: string[];
 }
 
-type Roh = Record<string, unknown>;
+export interface Grenzen {
+  input_file_bytes: number;
+  result_store_bytes: number;
+}
 
-const alsObjekt = (wert: unknown): Roh | null => (typeof wert === 'object' && wert !== null ? (wert as Roh) : null);
-
-const alsText = (wert: unknown): string | null => (typeof wert === 'string' && wert !== '' ? wert : null);
-
-// alsListe liefert null, wenn ein Eintrag nicht lesbar ist.
-function alsListe<T>(wert: unknown, lies: (eintrag: unknown) => T | null): T[] | null {
-  if (!Array.isArray(wert)) return null;
-  const liste: T[] = [];
-  for (const eintrag of wert) {
-    const gelesen = lies(eintrag);
-    if (gelesen === null) return null;
-    liste.push(gelesen);
-  }
-  return liste;
+export interface Angebot {
+  module: Modul[];
+  grenzen: Grenzen;
 }
 
 function alsBereich(wert: unknown): Bereich | null {
@@ -67,19 +60,9 @@ function alsModul(wert: unknown): Modul | null {
   return { id, name, version, parameters, constraints, channels, sample_rate_hz, dependencies };
 }
 
-export const liesModule = (roh: Roh): Modul[] | null => alsListe(roh['modules'], alsModul);
-
-const zahl = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 20 });
-
-// Die Einheit 1 kennzeichnet einen Wert ohne Einheit.
-const einheiten: Record<string, string> = { frames: 'Frames', '1': '' };
-
-export function mitEinheit(wert: number | string, einheit: string): string {
-  const text = typeof wert === 'number' ? zahl.format(wert) : wert;
-  return `${text} ${einheiten[einheit] ?? einheit}`.trimEnd();
-}
-
-export function bereichstext({ minimum, maximum }: Bereich, einheit = '1'): string {
-  const text = minimum === maximum ? zahl.format(minimum) : `${zahl.format(minimum)} bis ${zahl.format(maximum)}`;
-  return mitEinheit(text, einheit);
+export function liesAngebot(roh: Roh): Angebot | null {
+  const module = alsListe(roh['modules'], alsModul);
+  const { input_file_bytes, result_store_bytes } = alsObjekt(roh['limits']) ?? {};
+  if (module === null || typeof input_file_bytes !== 'number' || typeof result_store_bytes !== 'number') return null;
+  return { module, grenzen: { input_file_bytes, result_store_bytes } };
 }
