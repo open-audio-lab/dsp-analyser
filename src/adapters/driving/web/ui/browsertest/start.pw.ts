@@ -118,7 +118,12 @@ test('sperrt ein fremdes Skript und meldet den Verstoß', async ({ page, program
   expect(await page.evaluate(() => 'fremd' in window)).toBe(false);
 });
 
-test('öffnet ohne Startcode sofort, in jedem Tab', { tag: '@ohne-startcode' }, async ({ page, context, programm }) => {
+test('öffnet ohne Startcode sofort, in jedem Tab', { tag: '@ohne-startcode' }, async ({
+  page,
+  context,
+  programm,
+  meldungen,
+}) => {
   await page.goto(programm.adresse);
   await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
   await expect(page.getByRole('status')).toContainText('Sitzung aktiv');
@@ -133,6 +138,7 @@ test('öffnet ohne Startcode sofort, in jedem Tab', { tag: '@ohne-startcode' }, 
   await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
 
   // Ein Token aus einem früheren Programmlauf ersetzt die Seite selbst.
+  meldungen.erwarte(abgelehnt);
   await page.evaluate(() => {
     for (const name of Object.keys(sessionStorage)) sessionStorage.setItem(name, 'alt');
   });
