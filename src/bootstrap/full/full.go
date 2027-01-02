@@ -36,7 +36,7 @@ func Ausfuehren(argumente []string) int {
 }
 
 // betreibeWeb beendet den lokalen Zugang bei Strg+C, SIGTERM und dem Schließen des Terminals geordnet.
-func betreibeWeb(bereit func(adresse, startcode string) error) error {
+func betreibeWeb(ohneStartcode bool, bereit func(adresse, startcode string) error) error {
 	angebot, err := planung.NeuesAngebot(pegel.Modul{})
 	if err != nil {
 		return fmt.Errorf("ungültiges Modulangebot: %w", err)
@@ -59,6 +59,7 @@ func betreibeWeb(bereit func(adresse, startcode string) error) error {
 		Laufsteuerung: laeufe, Laufbeobachtung: laeufe, Ergebnisabruf: dienst, Programmversion: programmversion(),
 		Ergebnisgrenze: speicher.Sitzungsgrenze, Dateigrenze: medien.GroessteDatei,
 		Auftragsbereich: filepath.Join(ablage, "dsp-analyser"), Meldungen: os.Stderr,
+		OhneStartcode: ohneStartcode,
 	}
 
 	return zugang.Betreiben(ctx, bereit)

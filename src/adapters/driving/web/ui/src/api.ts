@@ -35,6 +35,12 @@ type Leser<T> = (roh: Roh) => T | null;
 
 const ausweis = (token: string): RequestInit => ({ headers: { Authorization: `Bearer ${token}` } });
 
+// fragtStartcode nennt, ob die Sitzung einen Startcode verlangt.
+export function fragtStartcode(): Promise<Antwort<boolean>> {
+  return rufe('/session', {}, ({ start_code_required: verlangt }) => (typeof verlangt === 'boolean' ? verlangt : null));
+}
+
+// Ohne verlangten Startcode ist code leer.
 // Der Code steht im Inhalt der Anfrage, nie in der Adresse.
 export function tauscheCode(code: string): Promise<Antwort<string>> {
   return rufe(

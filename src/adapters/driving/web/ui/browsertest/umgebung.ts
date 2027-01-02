@@ -39,7 +39,7 @@ function sollBreite(projekt: string): number {
 }
 
 export const test = basis.extend<
-  { programm: Programm; meldungen: Meldungen; breite: void },
+  { optionen: string; programm: Programm; meldungen: Meldungen; breite: void },
   { geprueft: void }
 >({
   geprueft: [
@@ -60,9 +60,11 @@ export const test = basis.extend<
     { auto: true },
   ],
 
-  programm: async ({ browser, context: _ }, use, info) => {
+  optionen: [async ({}, use, info) => use(info.tags.includes('@ohne-startcode') ? ' --ohne-startcode' : ''), {}],
+
+  programm: async ({ browser, context: _, optionen }, use, info) => {
     // Das Programm nennt den Startcode nur an einem Terminal.
-    const prozess = spawn('script', ['-qec', 'exec "$PROGRAMM" web', '/dev/null'], { stdio: 'pipe' });
+    const prozess = spawn('script', ['-qec', `exec "$PROGRAMM" web${optionen}`, '/dev/null'], { stdio: 'pipe' });
     let ausgabe = '';
     prozess.stdout.on('data', (text) => (ausgabe += String(text)));
     prozess.stderr.on('data', (text) => (ausgabe += String(text)));
@@ -74,8 +76,10 @@ export const test = basis.extend<
 
     await expect.poll(() => ausgabe, { message: 'Ausgabe des Programms', timeout: 8000 }).toContain('Strg+C');
     const adresse = /http:\/\/127\.0\.0\.1:\d+\//.exec(ausgabe)?.[0] ?? '';
-    const code = /Startcode: (\S+)/.exec(ausgabe)?.[1] ?? '';
-    expect([adresse, code], 'Adresse und Startcode').not.toContain('');
+    const code = /^Startcode: (\S+)/m.exec(ausgabe)?.[1] ?? '';
+    expect(adresse, 'Adresse').not.toBe('');
+    expect(code !== '', 'Startcode am Terminal').toBe(optionen === '');
+    expect(ausgabe.includes('Jedes Programm und jeder Nutzer'), 'Hinweis am Terminal').toBe(optionen !== '');
     await use({ adresse, code, beende });
     // Die Seiten schließen vor dem Programm, damit keine noch lädt, wenn es endet. Nach einem Fehler
     // bleiben sie für das Bild offen.

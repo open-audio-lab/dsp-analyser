@@ -10,19 +10,35 @@ type Webstart struct {
 	// Terminal meldet, ob die Diagnose an ein interaktives Terminal geht.
 	Terminal func() bool
 	// Betreiben bindet den lokalen Zugang, ruft danach bereit einmal auf und kehrt am Ende der
-	// Sitzung zurück. Ein Fehler von bereit beendet den Lauf mit diesem Fehler.
-	Betreiben func(bereit func(adresse, startcode string) error) error
+	// Sitzung zurück. Ein Fehler von bereit beendet den Lauf mit diesem Fehler. Mit ohneStartcode
+	// ist der Startcode leer, und jeder Aufruf der Adresse erhält Zugang.
+	Betreiben func(ohneStartcode bool, bereit func(adresse, startcode string) error) error
 }
 
+const (
+	optionOhneStartcode  = "--ohne-startcode"
+	hinweisOhneStartcode = "Ohne Startcode: Jedes Programm und jeder Nutzer auf diesem Rechner kann Aufträge starten und " +
+		"Ergebnisse lesen."
+)
+
 // WebBefehl liefert den Befehl `web` nach SPEC-067. Der Startcode geht nur an die Diagnose und
-// nur an ein Terminal.
+// nur an ein Terminal. Ohne Startcode ist kein Terminal nötig.
 func WebBefehl(start Webstart) Befehl {
 	return Befehl{
 		Name:  "web",
-		Zweck: "startet die lokale Bedienung im Browser",
+		Zweck: "startet die lokale Bedienung im Browser, mit " + optionOhneStartcode + " ohne Zugangscode",
 		Ausfuehren: func(argumente []string, aus, diagnose io.Writer) Ausgang {
+			ohneStartcode := len(argumente) > 0 && argumente[0] == optionOhneStartcode
+			if ohneStartcode {
+				argumente = argumente[1:]
+			}
+
 			if len(argumente) > 0 {
 				return ungueltig(diagnose, fmt.Sprintf("unzulässiges Argument %q nach web", argumente[0]))
+			}
+
+			if ohneStartcode {
+				return betreibe(start.Betreiben, ohneStartcode, aus, diagnose)
 			}
 
 			if !start.Terminal() {
@@ -30,20 +46,27 @@ func WebBefehl(start Webstart) Befehl {
 					"web braucht Standardfehler an einem interaktiven Terminal, dort erscheint der Startcode")
 			}
 
-			return betreibe(start, aus, diagnose)
+			return betreibe(start.Betreiben, ohneStartcode, aus, diagnose)
 		},
 	}
 }
 
-func betreibe(start Webstart, aus, diagnose io.Writer) Ausgang {
+func betreibe(
+	betreiben func(bool, func(string, string) error) error, ohneStartcode bool, aus, diagnose io.Writer,
+) Ausgang {
 	var ausgabe error
 
-	err := start.Betreiben(func(adresse, startcode string) error {
+	err := betreiben(ohneStartcode, func(adresse, startcode string) error {
 		if _, ausgabe = fmt.Fprintln(aus, adresse); ausgabe != nil {
 			return ausgabe
 		}
 
-		_, ausgabe = fmt.Fprintf(diagnose, "Startcode: %s\nBeenden mit Strg+C\n", startcode)
+		zugang := "Startcode: " + startcode
+		if startcode == "" {
+			zugang = hinweisOhneStartcode
+		}
+
+		_, ausgabe = fmt.Fprintf(diagnose, "%s\nBeenden mit Strg+C\n", zugang)
 
 		return ausgabe
 	})

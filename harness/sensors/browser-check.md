@@ -60,6 +60,8 @@ Gegenproben laufen mit.
   umbrechen. Es läuft nur, wo ein Fall es aufruft. Einen fehlenden Aufruf zeigt nur das Review.
 - `messe` wählt eine Datei über den Dateidialog und startet die Messung, `wav` baut die Datei dazu. Der Fall
   prüft danach selbst, welche Ansicht erscheint.
+- Trägt ein Fall das Kennzeichen `@ohne-startcode`, startet `umgebung.ts` das Programm mit `--ohne-startcode`. Es
+  prüft in jedem Fall, ob am Terminal der Startcode oder der Hinweis steht.
 - Einen Ausfall der API stellt `page.route` nach. Das Ende des Programms prüft ein Fall mit `beende`.
 - Eine erwartete Meldung trägt der Fall mit `meldungen.erwarte` ein, mit einem Ausdruck, der nur sie
   trifft.
@@ -80,7 +82,6 @@ Gegenproben laufen mit.
    der Lauf nur die Version.
 7. **Verbindungsversuche nach außen.** Der Netzraum verhindert sie. Gemeldet wird ein Versuch nur,
    wenn die Seite ihn in der Konsole zeigt.
-
 8. **Verlauf einer langen Messung.** Die Testdateien sind in Millisekunden gemessen. Fortschritt, Hinweis bei
    langen Aufnahmen und Neuladen im Lauf prüft der Fall mit einem zurückversetzten Status. Eine Übertragung, die
    der Nutzer durch Neuladen abbricht, prüfen nur die Komponententests.

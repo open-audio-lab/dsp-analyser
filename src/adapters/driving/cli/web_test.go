@@ -13,12 +13,18 @@ import (
 func TestWebBefehl(t *testing.T) {
 	const adresse, code = "http://127.0.0.1:4711/", "geheimer-code"
 
-	bereitUndEnde := func(bereit func(string, string) error) error { return bereit(adresse, code) }
+	bereitUndEnde := func(ohne bool, bereit func(string, string) error) error {
+		if ohne {
+			return bereit(adresse, "")
+		}
+
+		return bereit(adresse, code)
+	}
 
 	for name, fall := range map[string]struct {
 		argumente  []string
 		keinTerm   bool
-		betreiben  func(func(string, string) error) error
+		betreiben  func(bool, func(string, string) error) error
 		ziel       io.Writer
 		ausgang    cli.Ausgang
 		aus        string
@@ -28,8 +34,24 @@ func TestWebBefehl(t *testing.T) {
 		"Start und Ende": {betreiben: bereitUndEnde, ausgang: 0, aus: adresse + "\n", diagnose: "Startcode: " + code + "\n"},
 		"kein Terminal":  {keinTerm: true, ausgang: 2, diagnose: "SPEC-011 INVALID_CONFIG: web braucht", ohneAufruf: true},
 		"Argument":       {argumente: []string{"--port"}, ausgang: 2, diagnose: `unzulässiges Argument "--port"`, ohneAufruf: true},
+		"ohne Startcode": {
+			argumente: []string{"--ohne-startcode"}, keinTerm: true, betreiben: bereitUndEnde, ausgang: 0, aus: adresse + "\n",
+			diagnose: "Ohne Startcode: Jedes Programm und jeder Nutzer auf diesem Rechner kann Aufträge starten und " +
+				"Ergebnisse lesen.\nBeenden mit Strg+C\n",
+		},
+		"Option doppelt": {
+			argumente: []string{"--ohne-startcode", "--ohne-startcode"}, ausgang: 2,
+			diagnose: `unzulässiges Argument "--ohne-startcode"`, ohneAufruf: true,
+		},
+		"Option mit Wert": {
+			argumente: []string{"--ohne-startcode=true"}, ausgang: 2,
+			diagnose: `unzulässiges Argument "--ohne-startcode=true"`, ohneAufruf: true,
+		},
+		"Option nach Argument": {
+			argumente: []string{"x", "--ohne-startcode"}, ausgang: 2, diagnose: `unzulässiges Argument "x"`, ohneAufruf: true,
+		},
 		"Bindefehler": {
-			betreiben: func(func(string, string) error) error { return errors.New("Adresse belegt") },
+			betreiben: func(bool, func(string, string) error) error { return errors.New("Adresse belegt") },
 			ausgang:   1, diagnose: "SPEC-117 LISTEN_FAILED: Adresse belegt",
 		},
 		"Ausgabe scheitert": {betreiben: bereitUndEnde, ziel: defekt{}, ausgang: 1, diagnose: "SPEC-015 OUTPUT_FAILED: Ziel voll"},
@@ -42,10 +64,10 @@ func TestWebBefehl(t *testing.T) {
 
 			befehl := cli.WebBefehl(cli.Webstart{
 				Terminal: func() bool { return !fall.keinTerm },
-				Betreiben: func(bereit func(string, string) error) error {
+				Betreiben: func(ohne bool, bereit func(string, string) error) error {
 					aufrufe++
 
-					return fall.betreiben(bereit)
+					return fall.betreiben(ohne, bereit)
 				},
 			})
 

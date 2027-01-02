@@ -117,3 +117,18 @@ test('sperrt ein fremdes Skript und meldet den Verstoß', async ({ page, program
   await expect.poll(() => meldungen.alle.some((text) => verstoss.test(text))).toBe(true);
   expect(await page.evaluate(() => 'fremd' in window)).toBe(false);
 });
+
+test('öffnet ohne Startcode sofort, in jedem Tab', { tag: '@ohne-startcode' }, async ({ page, context, programm }) => {
+  await page.goto(programm.adresse);
+  await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
+  await expect(page.getByRole('status')).toContainText('Sitzung aktiv');
+  await erwartePassendeBreite(page);
+
+  const zweite = await context.newPage();
+  await zweite.goto(programm.adresse);
+  await expect(zweite.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
+
+  // Der zweite Tab sperrt den ersten nicht aus.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
+});

@@ -10,6 +10,8 @@ import (
 // sitzung hält Startcode und Sitzungstoken eines Serverlaufs. Ein leerer Wert ist verbraucht
 // oder noch nicht vergeben und passt zu keiner Angabe.
 type sitzung struct {
+	// offen heißt, dass die Sitzung keinen Startcode verlangt.
+	offen   bool
 	schloss sync.Mutex
 	code    string
 	token   string
@@ -28,11 +30,19 @@ func neueSitzung() (*sitzung, string) {
 	return &sitzung{code: code}, code
 }
 
+// offeneSitzung liefert eine Sitzung ohne Startcode. Alle Tabs erhalten dasselbe Token, damit keiner den
+// anderen aussperrt.
+func offeneSitzung() *sitzung { return &sitzung{offen: true, token: rand.Text()} }
+
 // oeffnen verbraucht den Startcode und liefert das Sitzungstoken. Bei falschem oder verbrauchtem
-// Code bleibt der Stand unverändert.
+// Code bleibt der Stand unverändert. Eine offene Sitzung liefert ihr Token bis zum Ende.
 func (s *sitzung) oeffnen(code string) (string, bool) {
 	s.schloss.Lock()
 	defer s.schloss.Unlock()
+
+	if s.offen {
+		return s.token, s.token != ""
+	}
 
 	if !gleich(s.code, code) {
 		return "", false

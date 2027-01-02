@@ -251,6 +251,7 @@ func TestFullOhneTerminal(t *testing.T) {
 		"/dev/null":   {"web", null, 2, ""},
 		"Hilfe":       {"help", null, 0, "dsp-analyser (Full)"},
 		"Hilfe Web":   {"help", null, 0, "web        startet"},
+		"Hilfe Code":  {"help", null, 0, "mit --ohne-startcode"},
 		"unbekannter": {"analyse", null, 2, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -281,6 +282,56 @@ func TestFullOhneTerminal(t *testing.T) {
 
 	if !strings.Contains(puffer.String(), "SPEC-011 INVALID_CONFIG: web braucht") {
 		t.Errorf("Diagnose: Ist %q", puffer.String())
+	}
+}
+
+// TestFullOhneStartcode startet ohne Terminal und öffnet die Sitzung ohne Code (LH-FA-156).
+func TestFullOhneStartcode(t *testing.T) {
+	programm := baue(t, startFull, runtime.GOARCH)
+
+	frist, freigeben := context.WithTimeout(t.Context(), 10*time.Second)
+	defer freigeben()
+
+	var diagnose bytes.Buffer
+
+	befehl := exec.CommandContext(frist, programm, "web", "--ohne-startcode")
+	befehl.Env, befehl.Stderr = append(os.Environ(), "XDG_CACHE_HOME="+t.TempDir()), &diagnose
+
+	ausgabe, err := befehl.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := befehl.Start(); err != nil {
+		t.Fatal(err)
+	}
+
+	adresse := strings.TrimSpace(liesZeile(t, bufio.NewReader(ausgabe)))
+
+	anfrage, err := http.NewRequestWithContext(frist, http.MethodPost, adresse+"session", strings.NewReader(`{"code":""}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	anfrage.Header.Set("Origin", strings.TrimSuffix(adresse, "/"))
+
+	antwort, err := http.DefaultClient.Do(anfrage)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_ = antwort.Body.Close()
+
+	if err := befehl.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := befehl.Wait(); err != nil || antwort.StatusCode != http.StatusOK {
+		t.Errorf("Ende %v, Status %d", err, antwort.StatusCode)
+	}
+
+	if ist := diagnose.String(); !strings.HasPrefix(ist, "Ohne Startcode: ") || strings.Contains(ist, "Startcode: \n") {
+		t.Errorf("Diagnose: Ist %q", ist)
 	}
 }
 

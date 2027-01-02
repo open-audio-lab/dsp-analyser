@@ -363,7 +363,10 @@ func TestSchutzDerRouten(t *testing.T) {
 		"Datei oberhalb":            {anfrage{"GET", "/../web.go", "", nil, ""}, 404},
 		"Wurzel fremder Host":       {anfrage{"GET", "/", "example.org", nil, ""}, 403},
 		"Wurzel fremder Origin":     {anfrage{"GET", "/", "", map[string][]string{"Origin": {"null"}}, ""}, 403},
-		"Sitzung lesen":             {anfrage{"GET", "/session", "", nil, ""}, 405},
+		"Sitzung lesen":             {anfrage{"GET", "/session", "", nil, ""}, 200},
+		"Sitzung löschen": {
+			anfrage{"DELETE", "/session", "", map[string][]string{"Origin": l.herkunft()}, ""}, 405,
+		},
 		"Sitzung fremder Host":      {anfrage{"GET", "/session", "example.org", nil, ""}, 403},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -809,5 +812,54 @@ func TestBindefehler(t *testing.T) {
 
 	if !errors.Is(err, syscall.EMFILE) {
 		t.Errorf("Soll %v, Ist %v", syscall.EMFILE, err)
+	}
+}
+
+func (l lauf) auskunft(t *testing.T) string {
+	t.Helper()
+
+	antwort, text := l.sende(t, anfrage{methode: "GET", pfad: "/session"})
+	if antwort.StatusCode != http.StatusOK {
+		t.Errorf("Auskunft: Status %d", antwort.StatusCode)
+	}
+
+	return strings.TrimSpace(text)
+}
+
+// TestOhneStartcode öffnet die Sitzung ohne Code. Jeder Tab erhält Zugang, eine fremde Herkunft und ein fremder Host
+// nicht, und die API verlangt weiter ein Token (LH-FA-156, LH-QA-13).
+func TestOhneStartcode(t *testing.T) {
+	if ist := starte(t).auskunft(t); ist != `{"start_code_required":true}` {
+		t.Errorf("Auskunft mit Startcode: %s", ist)
+	}
+
+	l := starteZugang(t, web.Zugang{OhneStartcode: true})
+	if ist := l.auskunft(t); l.code != "" || ist != `{"start_code_required":false}` {
+		t.Errorf("Startcode %q, Auskunft %s", l.code, ist)
+	}
+
+	erstes, zweites := l.oeffne(t), l.oeffne(t)
+	for name, token := range map[string]string{"erster Tab": erstes, "zweiter Tab": zweites} {
+		if ist := l.auftraege(t, token); len(token) < 26 || ist != http.StatusOK {
+			t.Errorf("%s: Token mit %d Zeichen, Status %d", name, len(token), ist)
+		}
+	}
+
+	if ist := l.auftraege(t, ""); ist != http.StatusUnauthorized {
+		t.Errorf("ohne Token: Status %d", ist)
+	}
+
+	for name, aendere := range map[string]func(*anfrage){
+		"fremde Herkunft": func(a *anfrage) { a.kopf = map[string][]string{"Origin": {"http://example.org"}} },
+		"Herkunft null":   func(a *anfrage) { a.kopf = map[string][]string{"Origin": {"null"}} },
+		"ohne Herkunft":   func(a *anfrage) { a.kopf = nil },
+		"fremder Host":    func(a *anfrage) { a.host = "example.org" },
+	} {
+		versuch := l.tausch("")
+		aendere(&versuch)
+
+		if antwort, text := l.sende(t, versuch); antwort.StatusCode != http.StatusForbidden || strings.Contains(text, erstes) {
+			t.Errorf("%s: Status %d", name, antwort.StatusCode)
+		}
 	}
 }

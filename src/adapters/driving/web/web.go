@@ -47,6 +47,8 @@ type Zugang struct {
 	Auftragsbereich string
 	// Meldungen erhält Störungen im Betrieb.
 	Meldungen io.Writer
+	// OhneStartcode gibt jeder Seite der eigenen Adresse Zugang, der Startcode ist dann leer.
+	OhneStartcode bool
 }
 
 // Betreiben prüft die eingebettete Oberfläche, bindet einen freien Port auf 127.0.0.1, ruft danach
@@ -87,6 +89,9 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 
 	host := lauscher.Addr().String()
 	zugang, startcode := neueSitzung()
+	if z.OhneStartcode {
+		zugang, startcode = offeneSitzung(), ""
+	}
 
 	if err := bereit(schema+host+"/", startcode); err != nil {
 		return errors.Join(err, dateien.schliesse())

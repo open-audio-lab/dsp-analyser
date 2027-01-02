@@ -53,7 +53,8 @@ cancelling and export are still missing. A library does not exist yet.
   command `web` prints a local address and a one-time start code and runs until Ctrl+C.
   Open the address in a browser on the same computer, enter the start code, select a WAV
   file and press “Analyse starten” (start analysis). The page is in German. The file stays
-  on your computer.
+  on your computer. With `web --ohne-startcode` no start code is needed.
+  Every program and user on the same computer then has access.
 - `make help` lists all available targets.
 
 ## Why the Modular DSP Analyser?

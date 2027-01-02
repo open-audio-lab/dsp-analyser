@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte';
 
   import Analyse from './Analyse.svelte';
-  import { ladeAngebot, ladeAuftragsstand, stoerungstext } from './api';
+  import { fragtStartcode, ladeAngebot, ladeAuftragsstand, stoerungstext, tauscheCode, type Stoerung } from './api';
   import { Auftrag, type Ansicht } from './auftrag.svelte';
   import Einrichten from './Einrichten.svelte';
   import Ergebnisse from './Ergebnisse.svelte';
@@ -13,7 +13,7 @@
   let abgelaufen = $state(false);
   let meldung = $state('');
   let auftrag = $state.raw<Auftrag | null>(null);
-  let token = '';
+  let token: string | null = null;
   let prueft = false;
   let ueberschrift = $state<HTMLElement>();
 
@@ -30,13 +30,8 @@
   });
 
   onMount(() => {
-    const gemerkt = leseToken();
-    if (gemerkt === null) {
-      zustand = 'gesperrt';
-    } else {
-      token = gemerkt;
-      void pruefe();
-    }
+    token = leseToken();
+    void verbinde();
     return () => auftrag?.beende();
   });
 
@@ -46,37 +41,59 @@
     if (zustand === 'offen' || zustand === 'gestoert') void tick().then(() => ueberschrift?.focus());
   });
 
+  async function verbinde(): Promise<void> {
+    if (prueft) return;
+    prueft = true;
+    zustand = 'laden';
+    await (token === null ? beginne() : pruefe(token));
+    prueft = false;
+  }
+
+  // beginne öffnet die Sitzung selbst, wenn das Programm keinen Startcode verlangt.
+  async function beginne(): Promise<void> {
+    const verlangt = await fragtStartcode();
+    if (verlangt.art === 'ok' && verlangt.inhalt) {
+      zustand = 'gesperrt';
+      return;
+    }
+    const antwort = verlangt.art === 'ok' ? await tauscheCode('') : verlangt;
+    if (antwort.art === 'ok') await oeffne(antwort.inhalt);
+    else if (antwort.art === 'verweigert') sperre();
+    else stoere(antwort);
+  }
+
+  function stoere(antwort: Stoerung): void {
+    meldung = stoerungstext(antwort);
+    zustand = 'gestoert';
+  }
+
   async function oeffne(neu: string): Promise<void> {
     vergissZugang();
     token = neu;
     merkeToken(neu);
-    await pruefe();
+    await pruefe(neu);
   }
 
   function sperre(): void {
     auftrag?.beende();
     auftrag = null;
+    token = null;
     vergissZugang();
     abgelaufen = true;
     zustand = 'gesperrt';
   }
 
-  async function pruefe(): Promise<void> {
-    if (prueft) return;
-    prueft = true;
+  async function pruefe(ausweis: string): Promise<void> {
     zustand = 'laden';
-    const [stand, angebot] = await Promise.all([ladeAuftragsstand(token), ladeAngebot(token)]);
-    prueft = false;
+    const [stand, angebot] = await Promise.all([ladeAuftragsstand(ausweis), ladeAngebot(ausweis)]);
     if (stand.art === 'verweigert' || angebot.art === 'verweigert') {
       sperre();
     } else if (stand.art !== 'ok') {
-      meldung = stoerungstext(stand);
-      zustand = 'gestoert';
+      stoere(stand);
     } else if (angebot.art !== 'ok') {
-      meldung = stoerungstext(angebot);
-      zustand = 'gestoert';
+      stoere(angebot);
     } else {
-      auftrag = new Auftrag(token, angebot.inhalt, stand.inhalt, sperre);
+      auftrag = new Auftrag(ausweis, angebot.inhalt, stand.inhalt, sperre);
       zustand = 'offen';
     }
   }
@@ -115,7 +132,7 @@
   {:else if zustand === 'gestoert'}
     <h1 tabindex="-1" bind:this={ueberschrift}>Verbindung gestört</h1>
     <p>{meldung}</p>
-    <button type="button" onclick={pruefe}>Erneut verbinden</button>
+    <button type="button" onclick={verbinde}>Erneut verbinden</button>
   {:else}
     <p>Sitzung wird geprüft …</p>
   {/if}

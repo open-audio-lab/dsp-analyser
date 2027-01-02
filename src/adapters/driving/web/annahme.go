@@ -34,7 +34,7 @@ func (a *annahme) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case !a.lokal(r):
 		http.Error(w, "Zugriff nur über die ausgegebene Adresse", http.StatusForbidden)
 	case pfad == "/session":
-		a.oeffneSitzung(w, r)
+		a.bedieneSitzung(w, r)
 	case pfad != "/api" && !strings.HasPrefix(pfad, "/api/"):
 		a.oberflaeche.liefere(w, r)
 	case !a.zugang.gueltig(token(r)):
@@ -83,13 +83,21 @@ func token(r *http.Request) string {
 	return wert
 }
 
-func (a *annahme) oeffneSitzung(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		falscheMethode(w, http.MethodPost)
-
-		return
+// bedieneSitzung nennt lesend, ob die Sitzung einen Startcode verlangt, und öffnet sie mit POST.
+func (a *annahme) bedieneSitzung(w http.ResponseWriter, r *http.Request) {
+	switch {
+	case lesend(r):
+		antworte(w, struct {
+			Verlangt bool `json:"start_code_required"`
+		}{!a.zugang.offen})
+	case r.Method == http.MethodPost:
+		a.oeffneSitzung(w, r)
+	default:
+		falscheMethode(w, "GET, HEAD, POST")
 	}
+}
 
+func (a *annahme) oeffneSitzung(w http.ResponseWriter, r *http.Request) {
 	var eingabe struct {
 		Code string `json:"code"`
 	}

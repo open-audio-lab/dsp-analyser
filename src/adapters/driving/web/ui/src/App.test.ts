@@ -21,6 +21,9 @@ const pegel = {
 };
 const grenzen = { input_file_bytes: 4 * 1024 ** 3, result_store_bytes: 64 * 1024 ** 2 };
 const fetchProbe = vi.fn<typeof fetch>();
+const verlangt = (): Promise<Response> => Promise.resolve(json({ start_code_required: true }));
+// Auskunft des Programms, ob es einen Startcode verlangt.
+let auskunft = verlangt;
 let app: Record<string, unknown> | undefined;
 
 const json = (inhalt: unknown): Response => new Response(JSON.stringify(inhalt));
@@ -28,9 +31,20 @@ const abgelehnt = (): Response => new Response('', { status: 401 });
 const text = (): string => document.body.textContent ?? '';
 const feld = (): HTMLInputElement | null => document.querySelector('input[type=text]');
 
-function zeige(): void {
+async function zeige(): Promise<void> {
+  const gemerkt = merktToken();
   app = mount(App, { target: document.body });
   flushSync();
+  // Ohne Token fragt die Seite zuerst nach dem Startcode.
+  if (!gemerkt && auskunft === verlangt) await vi.waitFor(() => expect(feld()).not.toBeNull());
+}
+
+function merktToken(): boolean {
+  try {
+    return sessionStorage.getItem(schluessel) !== null;
+  } catch {
+    return false;
+  }
 }
 
 function sende(code: string): void {
@@ -53,7 +67,10 @@ beforeEach(() => {
       ? Promise.resolve(json({ modules: [pegel], limits: grenzen }))
       : Promise.reject(new Error(`Antwort fehlt: ${String(pfad)}`)),
   );
-  vi.stubGlobal('fetch', fetchProbe);
+  auskunft = verlangt;
+  vi.stubGlobal('fetch', (pfad: string, anfrage?: RequestInit) =>
+    pfad === '/session' && anfrage?.method === undefined ? auskunft() : fetchProbe(pfad, anfrage),
+  );
 });
 
 afterEach(async () => {
@@ -62,8 +79,8 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-test('zeigt ohne Zugang das beschriftete Feld mit Fokus', () => {
-  zeige();
+test('zeigt ohne Zugang das beschriftete Feld mit Fokus', async () => {
+  await zeige();
 
   expect(feld()?.labels?.[0]?.textContent).toBe('Startcode');
   expect(document.activeElement).toBe(feld());
@@ -81,7 +98,7 @@ test('zeigt ohne Zugang das beschriftete Feld mit Fokus', () => {
 
 test('tauscht den Code gegen das Token und lädt Auftragsstand und Module', async () => {
   fetchProbe.mockResolvedValueOnce(json({ token: 'T1' })).mockResolvedValueOnce(json(leererStand));
-  zeige();
+  await zeige();
   sende(' abc ');
   await finde('Messung mit diesen Vorgaben');
 
@@ -108,14 +125,14 @@ test.each([
 ])('prüft die Form des letzten Laufs: %s', async (_, letzter, soll) => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json({ reserved_start: null, last_job: letzter, next_start: 2 }));
-  zeige();
+  await zeige();
   await finde(soll);
 });
 
 test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand));
-  zeige();
+  await zeige();
   await finde('Pegel <b>');
 
   const zeilen = [...document.querySelectorAll('tbody tr')].map((z) => [...z.children].map((f) => f.textContent));
@@ -141,14 +158,14 @@ test('zeigt Vorgaben und Grenzen der Module als Text', async () => {
 test('nennt ein leeres Angebot', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json({ modules: [], limits: grenzen }));
-  zeige();
+  await zeige();
   await finde('Keine Module verfügbar');
 });
 
 test('sperrt, wenn nur der Modulabruf die Sitzung ablehnt', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(abgelehnt());
-  zeige();
+  await zeige();
   await finde('neu starten');
   expect(sessionStorage.length).toBe(0);
 });
@@ -167,7 +184,7 @@ test.each([
 ])('meldet ein unlesbares Angebot und behält das Token: %s', async (_, angebot) => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand)).mockResolvedValueOnce(json(angebot));
-  zeige();
+  await zeige();
   await finde('Status 200');
   expect(text()).toContain('Verbindung gestört');
   expect(sessionStorage.getItem(schluessel)).toBe('T1');
@@ -175,7 +192,7 @@ test.each([
 
 test('meldet einen falschen Code am Feld und lässt die Korrektur zu', async () => {
   fetchProbe.mockResolvedValueOnce(abgelehnt());
-  zeige();
+  await zeige();
   sende('falsch');
   document.querySelector<HTMLButtonElement>('button')?.focus();
   await finde('Startcode ungültig oder verbraucht');
@@ -193,7 +210,7 @@ test('meldet einen falschen Code am Feld und lässt die Korrektur zu', async () 
 
 test('sendet weder leere Eingaben noch denselben Code doppelt', async () => {
   let antworte: (antwort: Response) => void = () => undefined;
-  zeige();
+  await zeige();
   sende('  ');
   await finde('Bitte den Startcode eingeben');
   expect(document.activeElement).toBe(feld());
@@ -223,7 +240,7 @@ test('sendet weder leere Eingaben noch denselben Code doppelt', async () => {
 test('bleibt nach dem Neuladen im selben Tab entsperrt', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockResolvedValueOnce(json(leererStand));
-  zeige();
+  await zeige();
   expect(feld()).toBeNull();
   await finde('Sitzung aktiv');
 });
@@ -231,7 +248,7 @@ test('bleibt nach dem Neuladen im selben Tab entsperrt', async () => {
 test('nennt bei ungültigem Token den Neustart', async () => {
   sessionStorage.setItem(schluessel, 'alt');
   fetchProbe.mockResolvedValueOnce(abgelehnt());
-  zeige();
+  await zeige();
   await finde('neu starten');
 
   expect(sessionStorage.length).toBe(0);
@@ -243,7 +260,7 @@ test('nennt bei ungültigem Token den Neustart', async () => {
 test('behält das Token bei gestörter Verbindung und verbindet erneut', async () => {
   sessionStorage.setItem(schluessel, 'T1');
   fetchProbe.mockRejectedValueOnce(new TypeError('getrennt'));
-  zeige();
+  await zeige();
   await finde('Keine Antwort vom Programm');
   expect(sessionStorage.getItem(schluessel)).toBe('T1');
 
@@ -274,7 +291,7 @@ test.each([
       }),
   );
   if (token !== null) sessionStorage.setItem(schluessel, token);
-  zeige();
+  await zeige();
   if (token === null) sende('abc');
   await vi.waitFor(() => expect(fetchProbe).toHaveBeenCalledTimes(token === null ? 1 : 2));
   expect(timeout).toHaveBeenCalledWith(10_000);
@@ -294,7 +311,7 @@ test.each([
   ['JSON null', (): Response => json(null), 'Status 200'],
 ])('meldet eine unerwartete Antwort: %s', async (_, antwort, soll) => {
   fetchProbe.mockResolvedValueOnce(antwort());
-  zeige();
+  await zeige();
   sende('abc');
   await finde(soll);
 
@@ -310,7 +327,45 @@ test('öffnet auch bei gesperrtem Tabspeicher', async () => {
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(gesperrt);
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(gesperrt);
   fetchProbe.mockResolvedValueOnce(json({ token: 'T1' })).mockResolvedValueOnce(json(leererStand));
-  zeige();
+  await zeige();
   sende('abc');
   await finde('Sitzung aktiv');
+});
+
+test('öffnet die Sitzung ohne Eingabe, wenn das Programm keinen Startcode verlangt', async () => {
+  auskunft = () => Promise.resolve(json({ start_code_required: false }));
+  fetchProbe.mockResolvedValueOnce(json({ token: 'T9' })).mockResolvedValueOnce(json(leererStand));
+  await zeige();
+  await finde('Messung mit diesen Vorgaben');
+  expect(fetchProbe.mock.calls[0]).toMatchObject(['/session', { method: 'POST', body: '{"code":""}' }]);
+  expect(sessionStorage.getItem(schluessel)).toBe('T9');
+  expect(feld()).toBeNull();
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Einrichten'));
+});
+
+test.each([
+  ['keine Antwort', () => Promise.reject(new TypeError('getrennt')), 'Keine Antwort vom Programm'],
+  ['ohne Angabe', () => Promise.resolve(json({})), 'unerwartet geantwortet (Status 200)'],
+  ['als Text', () => Promise.resolve(json({ start_code_required: 'false' })), 'unerwartet geantwortet (Status 200)'],
+])('öffnet nach einer unlesbaren Auskunft nichts und verbindet erneut: %s', async (_, antwort, soll) => {
+  auskunft = antwort;
+  await zeige();
+  await finde(soll);
+  expect(feld()).toBeNull();
+  expect(fetchProbe).not.toHaveBeenCalled();
+
+  auskunft = verlangt;
+  document.querySelector<HTMLButtonElement>('main button')?.click();
+  await vi.waitFor(() => expect(document.activeElement).toBe(feld()));
+});
+
+test('verbindet erneut, wenn das Öffnen ohne Startcode scheitert', async () => {
+  auskunft = () => Promise.resolve(json({ start_code_required: false }));
+  fetchProbe.mockRejectedValueOnce(new TypeError('getrennt'));
+  await zeige();
+  await finde('Keine Antwort vom Programm');
+
+  fetchProbe.mockResolvedValueOnce(json({ token: 'T9' })).mockResolvedValueOnce(json(leererStand));
+  document.querySelector<HTMLButtonElement>('main button')?.click();
+  await finde('Messung mit diesen Vorgaben');
 });
