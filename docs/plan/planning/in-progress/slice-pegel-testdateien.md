@@ -50,23 +50,23 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Die Dateien zu Referenz, Stille, leerem Datenbereich, abgeschnittener Datei, ungültigem Wert und einem hörbaren
+- [x] Die Dateien zu Referenz, Stille, leerem Datenbereich, abgeschnittener Datei, ungültigem Wert und einem hörbaren
   Stereosignal liegen im Repo. Eine Beschreibung nennt je Datei Inhalt, erwartetes Ergebnis und Herstellung.
-- [ ] Der Browsertest misst genau diese Dateien. Ein Test hält Prüfsummen und Liste, eine geänderte, fehlende oder
+- [x] Der Browsertest misst genau diese Dateien. Ein Test hält Prüfsummen und Liste, eine geänderte, fehlende oder
   nicht beschriebene Datei ist ein Befund.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: `README.md`, `README.de.md` und Sensor-Seite des Browsertests nennen die Dateien.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Doku-Update: `README.md`, `README.de.md` und Sensor-Seite des Browsertests nennen die Dateien.
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -111,7 +111,8 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Binärdateien lassen das Repo wachsen — **Ausgang:** offen bis zur Closure
+- Binärdateien lassen das Repo wachsen — **Ausgang:** entfallen. Alle sechs Dateien belegen zusammen rund 430 KB, das
+  Skript in ihrer Beschreibung erzeugt sie bytegleich neu. Lange Aufnahmen bleiben außerhalb.
 
 ## 7. Closure-Notiz
 
@@ -127,7 +128,22 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Browsertest, Go-Test und Handprobe messen dieselben Dateien. Die Frequenzen des
+  Stereosignals passen genau in ein Fenster, deshalb hat jedes der 96 Fenster denselben bekannten Pegel. Review und
+  Verifikation rechneten alle Werte unabhängig nach.
+- **Was ging anders als geplant:** Die Beschreibung nannte für das Stereosignal die Werte eines idealen Sinus. Die Seite
+  zeigt in der letzten Stelle die der gerundeten Samples. Die Beschreibung nennt jetzt diese.
+- **Steering-Loop-Eintrag:** Neuer Sensor: `make test` hält Liste, Prüfsummen und Messwerte der Testdateien. Lehre: Ein
+  Sollwert, den ein Mensch mit der Anzeige vergleicht, stammt aus der Datei und nicht aus der Formel dahinter.
+- **Beobachtungs-Register (`../observations/`):** Einen weiteren Beleg hat `BEO-GES/pruefung-laesst-umwege-offen` (21×,
+  verkörpert).
+- **Folge-Slices:** keine neuen.
+- **Risiken aus §6:** entfallen, mit dem dort genannten Grund.
+- **Bewusst offen:** Eine echte Musik- oder Sprachaufnahme fehlt, sie braucht eine Lizenz zur Weitergabe. Den Text der
+  Spalte „Erwartetes Ergebnis“ vergleicht kein Test mit den Sollwerten im Go-Test.
+- **Nicht geprüft:** Anhören des Stereosignals, Erzeugung mit einer anderen Python-Version, arm64, unverändertes
+  Firefox. Die Korrekturen nach dem Review hat kein zweiter Kontext geprüft, drei Gegenproben dazu waren rot.
+- **Belege:** Reports `2027-01-02-slice-pegel-testdateien` und `-verifikation` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
