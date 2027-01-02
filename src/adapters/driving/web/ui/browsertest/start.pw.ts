@@ -133,9 +133,12 @@ test('öffnet ohne Startcode sofort, in jedem Tab', { tag: '@ohne-startcode' }, 
   await zweite.goto(programm.adresse);
   await expect(zweite.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
 
-  // Der zweite Tab sperrt den ersten nicht aus.
+  // Der zweite Tab sperrt den ersten nicht aus, dessen Token gilt nach dem Neuladen weiter.
+  const zugang = (): Promise<string> => page.evaluate(() => JSON.stringify({ ...sessionStorage }));
+  const vorher = await zugang();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
+  expect((await zugang()) === vorher, 'unverändertes Token').toBe(true);
 
   // Ein Token aus einem früheren Programmlauf ersetzt die Seite selbst.
   meldungen.erwarte(abgelehnt);
