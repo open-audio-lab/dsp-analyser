@@ -51,27 +51,27 @@ alles unter *Abnahme und Closure* zählt nicht mit.
 
 ### Liefer-Punkte
 
-- [ ] Kommandozeile: `--ohne-startcode` startet ohne Code und auch ohne Terminal. Ein Hinweis nennt, wer damit Zugriff
+- [x] Kommandozeile: `--ohne-startcode` startet ohne Code und auch ohne Terminal. Ein Hinweis nennt, wer damit Zugriff
   hat. Ohne die Option bleibt der Ablauf gleich. Andere, doppelte und falsch geschriebene Argumente enden mit
   Exitcode 2.
-- [ ] Zugang: Die Seite öffnet die Sitzung ohne Eingabe, auch in weiteren Tabs, die einander nicht aussperren. Fremde
+- [x] Zugang: Die Seite öffnet die Sitzung ohne Eingabe, auch in weiteren Tabs, die einander nicht aussperren. Fremde
   Herkunft und fremder Host bleiben ausgeschlossen
   ([`LH-QA-13`](../../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz)).
-- [ ] Der Browsertest prüft den Start ohne Code in beiden Browsern und Breiten.
+- [x] Der Browsertest prüft den Start ohne Code in beiden Browsern und Breiten.
 
 ### Abnahme und Closure
 
-- [ ] `make gates` grün.
-- [ ] Review durchgeführt, Report unter `docs/reviews/` liegt vor
+- [x] `make gates` grün.
+- [x] Review durchgeführt, Report unter `docs/reviews/` liegt vor
       (`.harness/skills/reviewer.md`) — Rollenwechsel nach Schritt 8 des
       Minimal Agent Workflow (`AGENTS.md` §6), kein Self-Review (Modul 8).
-- [ ] Doku-Update: Lastenheft, Spezifikation, Architektur, `README.md`, `README.de.md` und Sensor-Seite des
+- [x] Doku-Update: Lastenheft, Spezifikation, Architektur, `README.md`, `README.de.md` und Sensor-Seite des
   Browsertests.
-- [ ] Closure-Notiz mit Steering-Loop-Lerneintrag.
-- [ ] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
+- [x] Closure-Notiz mit Steering-Loop-Lerneintrag.
+- [x] Beobachtungs-Register (`../observations/`) fortgeschrieben — neues Verzeichnis `BEO-<KUERZEL>/<slug>/` oder eine
   weitere Datei in dessen `evidence/`; **kein Zaehler wird gesetzt**, er folgt aus den Dateien. Keine Beobachtung
   angefallen ist ebenfalls eine Antwort und wird in §7 notiert.
-- [ ] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
+- [x] Jedes Risiko aus §6 trägt einen Ausgang (eingetreten / entfallen / weiter offen).
 - [ ] Die drei Paarungen (Anker · Folge-Slice · Register) sind getragen — im Repo **ohne** Wellen-Betrieb hier
   geprüft, im Repo **mit** Wellen von der nächsten Welle-Closure (auch für Slices ohne Wellen-Zugehörigkeit).
 
@@ -119,9 +119,12 @@ Regeln dieser Sektion: Baseline-Regelwerk `modul-05-planning-harness.md`
 **einen** Ausgang, und kein Slice geht nach `done/`, während eines ohne Ausgang
 dasteht.
 
-- Ohne Code liest jeder Nutzer desselben Rechners Aufträge und Ergebnisse — **Ausgang:** offen bis zur Closure
-- Die Prüfung auf fremde Herkunft trägt den Schutz vor fremden Webseiten dann allein — **Ausgang:** offen bis zur
-  Closure
+- Ohne Code liest jeder Nutzer desselben Rechners Aufträge und Ergebnisse — **Ausgang:** entfallen als Risiko. Der
+  Auftraggeber hat die Option so freigegeben, das Lastenheft nennt die Folge, und das Programm weist bei jedem Start
+  darauf hin. Ohne die Option gilt weiter der Startcode.
+- Die Prüfung auf fremde Herkunft trägt den Schutz vor fremden Webseiten dann allein — **Ausgang:** entfallen. Review
+  und Verifikation versuchten den Zugriff mit fremder Webseite, fremdem Host, anderem Port und Einbettung in Chromium
+  und Firefox, keiner gelang. Ein Go-Test hält die Abwehr.
 
 ## 7. Closure-Notiz
 
@@ -137,7 +140,23 @@ aus §6 seinen Ausgang; die Liefer-Punkte der DoD bleiben leer
 (`modul-05-planning-harness.md` §Ein Slice, dessen Gegenstand ein anderer
 übernimmt).
 
-Wird bei der Closure gefüllt.
+- **Was hat funktioniert:** Ohne Code erhalten alle Tabs dasselbe Token. So blieb die Prüfung von Host, Herkunft und
+  Token für beide Startarten gleich, und der Ablauf mit Code änderte sich nicht.
+- **Was ging anders als geplant:** Ein Tab mit dem Token eines früheren Programmlaufs zeigte trotz der Option das
+  Codeformular. Die Seite fragt jetzt nach einer Ablehnung einmal nach und öffnet eine neue Sitzung.
+- **Steering-Loop-Eintrag:** Sensor ergänzt: `make browser-check` startet das Programm auch mit `--ohne-startcode`.
+  Lehre: Holt sich eine Ansicht einen verlorenen Zustand selbst zurück, verdeckt das den Fehler, der ihn verlor. Ein
+  Test vergleicht dann den Zustand selbst und nicht nur die Anzeige.
+- **Beobachtungs-Register (`../observations/`):** Einen weiteren Beleg hat `BEO-GES/pruefung-laesst-umwege-offen` (20×,
+  verkörpert). `BEO-GES/startnummer-ohne-tab` bleibt bei 1×, ein neuer Fall trat nicht auf.
+- **Folge-Slices:** keine neuen. `slice-pegel-testdateien` war schon geplant.
+- **Risiken aus §6:** beide entfallen, mit den dort genannten Gründen.
+- **Bewusst offen:** Startet das Programm neu und erhält zufällig denselben Port, verschwinden gewählte Datei und alte
+  Ergebnisse in einem offenen Tab ohne Hinweis. Scheitert nach einer Ablehnung auch die Nachfrage, rät die Seite zum
+  Neustart, obwohl Neuladen genügen kann. Schließt das Terminal, endet das Programm auch unter `nohup`.
+- **Nicht geprüft:** Zugriff durch einen zweiten Nutzer oder ein zweites Gerät, echter Neustart auf demselben Port,
+  arm64, unverändertes Firefox.
+- **Belege:** Reports `2027-01-02-slice-pegel-start-ohne-code`, `-verifikation` und `-r2` unter `docs/reviews/`.
 
 ## 8. Sub-Area-Prüfungen und Modus-Begründung
 
