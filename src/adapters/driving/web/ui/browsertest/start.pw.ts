@@ -131,4 +131,11 @@ test('öffnet ohne Startcode sofort, in jedem Tab', { tag: '@ohne-startcode' }, 
   // Der zweite Tab sperrt den ersten nicht aus.
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
+
+  // Ein Token aus einem früheren Programmlauf ersetzt die Seite selbst.
+  await page.evaluate(() => {
+    for (const name of Object.keys(sessionStorage)) sessionStorage.setItem(name, 'alt');
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Einrichten' })).toBeFocused();
 });

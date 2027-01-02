@@ -88,10 +88,13 @@ func (z Zugang) betreibe(ctx context.Context, inhalt fs.FS, bereit func(adresse,
 	}
 
 	host := lauscher.Addr().String()
-	zugang, startcode := neueSitzung()
+
+	beginne := neueSitzung
 	if z.OhneStartcode {
-		zugang, startcode = offeneSitzung(), ""
+		beginne = offeneSitzung
 	}
+
+	zugang, startcode := beginne()
 
 	if err := bereit(schema+host+"/", startcode); err != nil {
 		return errors.Join(err, dateien.schliesse())

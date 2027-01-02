@@ -11071,7 +11071,8 @@ endet der Befehl vor dem Binden mit SPEC-011 und Exitcode 2.
 Die Seite tauscht den Startcode per `POST /session` gegen ein zufälliges Sitzungstoken
 mit mindestens 128 Bit Entropie. Der Austausch verbraucht den Code atomar. Ein zweiter Versuch scheitert.
 Die Oberfläche hält das Token im sitzungsgebundenen Speicher des Tabs und sendet es als Bearer-Header.
-Dadurch übersteht der Zugang das Neuladen. Bei verlorenem Token startet der Nutzer den Server neu.
+Dadurch übersteht der Zugang das Neuladen. Bei verlorenem Token startet der Nutzer den Server neu,
+sofern die Sitzung einen Startcode verlangt.
 Die Anfrage enthält den Code als JSON im Feld `code`, die Antwort das Token im Feld `token`.
 Fehlende oder ungültige Codes liefern 401 und lassen eine bestehende Sitzung gültig.
 Host und Origin werden auch beim Codeaustausch geprüft.
@@ -11081,10 +11082,10 @@ Token fragt das zuerst ab. Andere Methoden als GET, HEAD und POST liefern 405.
 
 **Start ohne Startcode.** Mit `dsp-analyser web --ohne-startcode` erzeugt der Server keinen Startcode. `POST /session`
 liefert dann mit beliebigem oder leerem Code bis zum Ende des Servers dasselbe Token, damit mehrere Tabs nebeneinander
-Zugang haben. Die Prüfung von Host, Origin und Token bleibt unverändert. Auf stderr steht statt des Codes ein Hinweis,
-dass jedes Programm und jeder Nutzer desselben Rechners Aufträge starten und Ergebnisse lesen kann. Ein Terminal an
-stderr ist dann nicht nötig. Die Option hat keinen Wert und gilt höchstens einmal. Jedes andere Argument nach `web`
-endet vor dem Binden mit SPEC-011 und Exitcode 2.
+Zugang haben. Lehnt der Server ein Token ab, holt die Seite einmal ein neues. Die Prüfung von Host, Origin und
+Token bleibt unverändert. Auf stderr steht statt des Codes ein Hinweis, dass jedes Programm und jeder Nutzer desselben
+Rechners Aufträge starten und Ergebnisse lesen kann. Ein Terminal an stderr ist dann nicht nötig. Die Option hat keinen
+Wert und gilt höchstens einmal. Jedes andere Argument nach `web` endet vor dem Binden mit SPEC-011 und Exitcode 2.
 
 Der Adapter prüft auf allen Routen den Host einschließlich gebundenem Port und bei vorhandenem Origin
 die exakte lokale Herkunft. Schreibende Aufrufe benötigen diesen Origin, ohne ihn gilt 403.
@@ -11267,7 +11268,7 @@ gilt der Abschluss aus SPEC-050. Ein unbestimmtes fachliches Urteil bleibt ein a
 
 Der Browser liest SSE per Fetch mit Sitzungsheader. Die Ansicht zeigt bei Verbindungsverlust den
 letzten Stand mit Hinweis und bietet die Wiederverbindung an. Bei verlorenem Token (401) verweist die Seite
-auf den lokalen Neustart.
+auf den lokalen Neustart, sofern sie ohne Startcode kein neues erhält.
 Der Abbruchknopf sendet eine Abbruchanforderung für die ausgewählte Auftragskennung.
 
 Das Feld `id` steigt je veröffentlichtem Statuswechsel innerhalb des Auftrags.

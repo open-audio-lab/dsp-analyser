@@ -15,6 +15,7 @@
   let auftrag = $state.raw<Auftrag | null>(null);
   let token: string | null = null;
   let prueft = false;
+  let erneuert = false;
   let ueberschrift = $state<HTMLElement>();
 
   const ansichten: [Ansicht, string][] = [
@@ -56,7 +57,28 @@
       zustand = 'gesperrt';
       return;
     }
-    const antwort = verlangt.art === 'ok' ? await tauscheCode('') : verlangt;
+    if (verlangt.art === 'ok') await oeffneOhneCode();
+    else if (verlangt.art === 'verweigert') sperre();
+    else stoere(verlangt);
+  }
+
+  // erneuere ersetzt ein abgelehntes Token, wenn das Programm keinen Startcode verlangt. Je geladener Seite
+  // geschieht das einmal, danach endet der Weg beim Hinweis auf den Neustart.
+  async function erneuere(): Promise<void> {
+    if (erneuert) {
+      sperre();
+      return;
+    }
+    erneuert = true;
+    verwirf();
+    zustand = 'laden';
+    const verlangt = await fragtStartcode();
+    if (verlangt.art === 'ok' && !verlangt.inhalt) await oeffneOhneCode();
+    else sperre();
+  }
+
+  async function oeffneOhneCode(): Promise<void> {
+    const antwort = await tauscheCode('');
     if (antwort.art === 'ok') await oeffne(antwort.inhalt);
     else if (antwort.art === 'verweigert') sperre();
     else stoere(antwort);
@@ -75,25 +97,29 @@
   }
 
   function sperre(): void {
+    verwirf();
+    zustand = 'gesperrt';
+  }
+
+  function verwirf(): void {
     auftrag?.beende();
     auftrag = null;
     token = null;
     vergissZugang();
     abgelaufen = true;
-    zustand = 'gesperrt';
   }
 
   async function pruefe(ausweis: string): Promise<void> {
     zustand = 'laden';
     const [stand, angebot] = await Promise.all([ladeAuftragsstand(ausweis), ladeAngebot(ausweis)]);
     if (stand.art === 'verweigert' || angebot.art === 'verweigert') {
-      sperre();
+      await erneuere();
     } else if (stand.art !== 'ok') {
       stoere(stand);
     } else if (angebot.art !== 'ok') {
       stoere(angebot);
     } else {
-      auftrag = new Auftrag(ausweis, angebot.inhalt, stand.inhalt, sperre);
+      auftrag = new Auftrag(ausweis, angebot.inhalt, stand.inhalt, () => void erneuere());
       zustand = 'offen';
     }
   }

@@ -47,6 +47,13 @@ func TestWebBefehl(t *testing.T) {
 			argumente: []string{"--ohne-startcode=true"}, ausgang: 2,
 			diagnose: `unzulässiges Argument "--ohne-startcode=true"`, ohneAufruf: true,
 		},
+		"Option abgekürzt": {
+			argumente: []string{"--ohne"}, ausgang: 2, diagnose: `unzulässiges Argument "--ohne"`, ohneAufruf: true,
+		},
+		"Option mit einem Strich": {
+			argumente: []string{"-ohne-startcode"}, ausgang: 2,
+			diagnose: `unzulässiges Argument "-ohne-startcode"`, ohneAufruf: true,
+		},
 		"Option nach Argument": {
 			argumente: []string{"x", "--ohne-startcode"}, ausgang: 2, diagnose: `unzulässiges Argument "x"`, ohneAufruf: true,
 		},

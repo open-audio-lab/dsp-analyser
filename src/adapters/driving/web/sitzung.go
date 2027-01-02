@@ -30,9 +30,9 @@ func neueSitzung() (*sitzung, string) {
 	return &sitzung{code: code}, code
 }
 
-// offeneSitzung liefert eine Sitzung ohne Startcode. Alle Tabs erhalten dasselbe Token, damit keiner den
+// offeneSitzung liefert eine Sitzung und statt des Startcodes einen leeren Wert. Alle Tabs erhalten dasselbe Token, damit keiner den
 // anderen aussperrt.
-func offeneSitzung() *sitzung { return &sitzung{offen: true, token: rand.Text()} }
+func offeneSitzung() (*sitzung, string) { return &sitzung{offen: true, token: rand.Text()}, "" }
 
 // oeffnen verbraucht den Startcode und liefert das Sitzungstoken. Bei falschem oder verbrauchtem
 // Code bleibt der Stand unverändert. Eine offene Sitzung liefert ihr Token bis zum Ende.

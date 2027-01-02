@@ -877,3 +877,14 @@ test('nennt beim Laden des vorigen Ergebnisses keine laufende Messung', async ()
   expect(text()).toContain('Die Übertragung wurde unterbrochen');
   expect(text()).not.toContain('Hier läuft eine andere Messung');
 });
+
+test('öffnet ohne Startcode nach einer Ablehnung im Betrieb eine neue Sitzung', async () => {
+  await oeffne();
+  waehle(datei());
+  server.stattdessen.set('/session', () => new Response('{"start_code_required":false,"token":"T2"}'));
+  starte().antwortet(401, { message: 'x' });
+  await vi.waitFor(() => expect(Object.values({ ...sessionStorage })).toContain('T2'));
+  await finde('Sitzung aktiv');
+  expect(schritt()).toBe('Einrichten');
+  expect(text()).not.toContain('neu starten');
+});

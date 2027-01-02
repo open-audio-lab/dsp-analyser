@@ -369,3 +369,51 @@ test('verbindet erneut, wenn das Öffnen ohne Startcode scheitert', async () => 
   document.querySelector<HTMLButtonElement>('main button')?.click();
   await finde('Messung mit diesen Vorgaben');
 });
+
+test('verbindet nach dem Codeaustausch erneut, ohne den Code noch einmal zu verlangen', async () => {
+  fetchProbe.mockResolvedValueOnce(json({ token: 'T1' })).mockRejectedValueOnce(new TypeError('getrennt'));
+  await zeige();
+  sende('abc');
+  await finde('Keine Antwort vom Programm');
+
+  fetchProbe.mockResolvedValueOnce(json(leererStand));
+  document.querySelector<HTMLButtonElement>('main button')?.click();
+  await finde('Messung mit diesen Vorgaben');
+  expect(fetchProbe.mock.lastCall?.[1]?.headers).toEqual({ Authorization: 'Bearer T1' });
+});
+
+test('ersetzt ein veraltetes Token, wenn das Programm keinen Startcode verlangt', async () => {
+  sessionStorage.setItem(schluessel, 'alt');
+  auskunft = () => Promise.resolve(json({ start_code_required: false }));
+  fetchProbe.mockImplementation((pfad, anfrage) => {
+    if (pfad === '/session') return Promise.resolve(json({ token: 'T9' }));
+    const ausweis = (anfrage?.headers as Record<string, string>)['Authorization'];
+    if (ausweis !== 'Bearer T9') return Promise.resolve(abgelehnt());
+    return Promise.resolve(json(pfad === '/api/jobs' ? leererStand : { modules: [pegel], limits: grenzen }));
+  });
+  await zeige();
+  await finde('Messung mit diesen Vorgaben');
+  expect(sessionStorage.getItem(schluessel)).toBe('T9');
+  expect(feld()).toBeNull();
+});
+
+test.each([
+  ['beim Öffnen', () => [abgelehnt()]],
+  ['mit jedem neuen Token', () => [json({ token: 'T8' }), abgelehnt(), abgelehnt(), json({ token: 'T9' }), abgelehnt()]],
+])('nennt ohne Startcode nach einer Ablehnung den Neustart: %s', async (_, antworten) => {
+  auskunft = () => Promise.resolve(json({ start_code_required: false }));
+  for (const antwort of antworten()) fetchProbe.mockResolvedValueOnce(antwort);
+  await zeige();
+  await finde('neu starten');
+  expect(feld()?.getAttribute('aria-describedby')).toContain('neustart');
+  expect(sessionStorage.length).toBe(0);
+});
+
+test('nennt den Neustart, wenn nach der Ablehnung keine Auskunft kommt', async () => {
+  sessionStorage.setItem(schluessel, 'alt');
+  auskunft = () => Promise.reject(new TypeError('getrennt'));
+  fetchProbe.mockResolvedValueOnce(abgelehnt());
+  await zeige();
+  await finde('neu starten');
+  expect(feld()).not.toBeNull();
+});

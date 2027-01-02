@@ -845,8 +845,12 @@ func TestOhneStartcode(t *testing.T) {
 		}
 	}
 
-	if ist := l.auftraege(t, ""); ist != http.StatusUnauthorized {
-		t.Errorf("ohne Token: Status %d", ist)
+	// Das Token eines anderen Laufs ist so ungültig wie keines.
+	fremdes := starteZugang(t, web.Zugang{OhneStartcode: true}).oeffne(t)
+	for _, token := range []string{"", fremdes} {
+		if ist := l.auftraege(t, token); ist != http.StatusUnauthorized {
+			t.Errorf("Token mit %d Zeichen: Status %d", len(token), ist)
+		}
 	}
 
 	for name, aendere := range map[string]func(*anfrage){

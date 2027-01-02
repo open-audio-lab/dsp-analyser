@@ -1,9 +1,9 @@
 # Lastenheft — Modularer DSP-Analyser
 
-**Version:** 0.6.0<br>
+**Version:** 0.7.0<br>
 **Status:** Draft  
 **Autor:** Dietmar Burkard (Auftraggeber, Entwurf mit ChatGPT)  
-**Datum:** 2026-12-31
+**Datum:** 2027-01-02
 
 ---
 
