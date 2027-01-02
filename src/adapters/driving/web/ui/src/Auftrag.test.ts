@@ -271,6 +271,8 @@ test('zeigt Werte, Stille, Lücken und vorläufige Werte mit Status', async () =
 
   const zeilen = [...document.querySelectorAll('tbody tr')].map((z) => [...z.children].map((f) => f.textContent));
   const fenster = ['0,00000 bis 0,02133', '0 bis 1.023', '0'];
+  const koepfe = [...document.querySelectorAll('thead th')].map((k) => k.textContent);
+  expect(koepfe).toEqual(['Zeit in s', 'Frames', 'Kanal', 'Größe', 'Wert', 'Einheit', 'Status']);
   expect(zeilen).toEqual([
     [...fenster, 'RMS', '0,353553', 'FS', 'Gültig'],
     [...fenster, 'Spitzenwert', '0,500000', 'FS', 'Gültig'],
@@ -373,8 +375,18 @@ test('erhält das bisherige Ergebnis bei einer Ablehnung und ersetzt es nach der
   const u = starte('neu.wav');
   expect(text()).toContain('neu.wav');
   expect(waehlbar()).toEqual(['Ergebnisse']);
+  // Stand und Kennung des vorigen Laufs gehören nicht zum neuen Start.
+  const ohneAltes = (): void => {
+    for (const alt of ['100 %', 'L1', 'Auftragsdetails']) expect(text()).not.toContain(alt);
+  };
+  ohneAltes();
+  u.sendet(5000);
+  expect(text()).toContain('Auftrag wird geprüft');
+  ohneAltes();
   knopf('Ergebnisse').click();
   flushSync();
+  // Während der Übertragung ist kein weiterer Start möglich.
+  expect(text()).not.toContain('Neue Analyse');
   expect(text()).toContain('alt.wav');
   expect(text()).not.toContain('neu.wav');
 
@@ -571,8 +583,7 @@ test.each([
   ['Abschluss vor dem Ende', '/api/jobs/L1', laufend({ completion_status: 'complete' })],
   ['Rate null', '/api/jobs/L1', laufend({ rate_hz: 0 })],
   ['Diagnose als Text', '/api/jobs/L1', laufend({ diagnosis: 'x' })],
-  ['Ergebnis ohne Abschluss', '/api/jobs/L1/result', [messung(0)]],
-  ['leeres Ergebnis ohne Abschluss', '/api/jobs/L1/result', []],
+  ['Ergebnis ohne Liste', '/api/jobs/L1/result', { kind: 'completion', completion_status: 'complete' }],
   ['Messung ohne Werte', '/api/jobs/L1/result', [messung(0, { values: null }), ende()]],
   ['Wert als Text', '/api/jobs/L1/result', [messung(0, { values: { a: { value: '1', status: 'valid' } } }), ende()]],
 ])('zeigt keine Werte aus einer unlesbaren Antwort: %s', async (_, pfad, inhalt) => {
@@ -664,4 +675,160 @@ test('fragt nach dem Schließen der Ansicht nichts mehr ab', async () => {
   const bisher = abrufe.length;
   await new Promise((fertig) => setTimeout(fertig, 1200));
   expect(abrufe).toHaveLength(bisher);
+});
+
+test('ordnet die Messung eines anderen Tabs nicht der eigenen Datei zu', async () => {
+  await oeffne();
+  const u = starte('eigene.wav');
+  // Der andere Tab hat dieselbe Nummer zuerst verwendet, der Server wiederholt dessen Auftrag mit 200.
+  server.last_job = lauf(1);
+  server.next_start = 2;
+  u.antwortet(200, stand());
+  await finde('Ein anderer Tab hat inzwischen eine Messung gestartet. Bitte erneut starten.');
+  await finde('25 %');
+  expect(schritt()).toBe('Analyse');
+  expect(document.querySelector('main [role=alert]')?.textContent).toContain('Hier läuft eine andere Messung');
+  expect(text()).not.toContain('eigene.wav');
+
+  server.status = beendet();
+  await vi.waitFor(() => expect(schritt()).toBe('Einrichten'), { timeout: 3000 });
+  expect(text()).toContain('Nicht gestartet: Ein anderer Tab');
+  expect(text()).toContain('eigene.wav');
+  knopf('Ergebnisse').click();
+  flushSync();
+  expect(text()).not.toContain('eigene.wav');
+  knopf('Neue Analyse').click();
+  flushSync();
+  // Neue Analyse verlangt eine neue Wahl, auch wenn die abgelehnte Datei noch gewählt war.
+  expect(text()).not.toContain('eigene.wav');
+  expect(knopf('Datei auswählen')).toBeDefined();
+});
+
+test('meldet eine Ablehnung, während der Start eines anderen Tabs belegt ist', async () => {
+  server.last_job = lauf(1);
+  server.next_start = 2;
+  server.status = beendet();
+  sessionStorage.setItem('dsp-analyser-starts', '{"1":"alt.wav"}');
+  await oeffne();
+  await finde('alt.wav');
+  knopf('Einrichten').click();
+  flushSync();
+  const u = starte('eigene.wav');
+  server.reserved_start = 3;
+  server.next_start = 4;
+  u.antwortet(409, { part: null, message: 'Ausführungsplatz ist belegt' });
+  await vi.waitFor(() => expect(abrufe.filter((p) => p === '/api/jobs').length).toBeGreaterThan(2), { timeout: 3000 });
+  expect(text()).toContain('Auftrag wird geprüft');
+  expect(text()).not.toContain('eigene.wav');
+  expect(text()).not.toContain('alt.wav');
+
+  // Die Nummer des anderen Laufs ist höher als die eigene, die Ablehnung gilt trotzdem.
+  server.reserved_start = null;
+  server.last_job = lauf(3);
+  server.status = beendet({ id: 'L3' });
+  await vi.waitFor(() => expect(schritt()).toBe('Einrichten'), { timeout: 3000 });
+  expect(text()).toContain('Nicht gestartet: Ausführungsplatz ist belegt. Bitte erneut starten.');
+  expect(text()).toContain('eigene.wav');
+});
+
+test('zeigt nach dem Neuladen während der Prüfung die Analyse', async () => {
+  await oeffne();
+  starte('a.wav');
+  server.reserved_start = 1;
+  server.next_start = 2;
+  await neuLaden();
+  expect(schritt()).toBe('Analyse');
+  expect(text()).toContain('Auftrag wird geprüft');
+  expect(text()).toContain('a.wav');
+});
+
+test('verbindet je Versuch einmal, sagt jeden Fehlschlag an und behält den Fokus', async () => {
+  server.last_job = lauf(1);
+  await oeffne();
+  await finde('25 %');
+  server.stattdessen.set('/api/jobs/L1', null);
+  await finde('Der gezeigte Stand ist veraltet');
+
+  server.stattdessen.set('/api/jobs', null);
+  const ansage = document.querySelector('main [role=alert]');
+  const bisher = abrufe.length;
+  const erneut = knopf('Erneut verbinden');
+  erneut.click();
+  erneut.click();
+  flushSync();
+  expect(ansage?.textContent).toBe('');
+  await finde('Der gezeigte Stand ist veraltet');
+  expect(abrufe).toHaveLength(bisher + 1);
+
+  server.stattdessen.clear();
+  knopf('Erneut verbinden').focus();
+  knopf('Erneut verbinden').click();
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Analyse'));
+  expect(text()).toContain('25 %');
+});
+
+test('lässt Antworten nach dem Schließen der Ansicht ohne Wirkung', async () => {
+  server.last_job = lauf(1);
+  let antworte: (antwort: Response) => void = () => undefined;
+  const gewoehnlich = fetch;
+  vi.stubGlobal('fetch', (pfad: string) => {
+    if (pfad !== '/api/jobs/L1') return gewoehnlich(pfad);
+    abrufe.push(pfad);
+    return new Promise<Response>((fertig) => (antworte = fertig));
+  });
+  await oeffne();
+  await vi.waitFor(() => expect(abrufe).toContain('/api/jobs/L1'));
+  if (app !== undefined) await unmount(app);
+  app = undefined;
+  const bisher = abrufe.length;
+  antworte(new Response(JSON.stringify(beendet())));
+  await new Promise((fertig) => setTimeout(fertig, 100));
+  expect(abrufe).toHaveLength(bisher);
+});
+
+test('zeigt nach einem schnellen Wechsel die Angaben der neuen Datei', async () => {
+  server.grenze = 1e9;
+  await oeffne();
+  const alte = datei('alt.wav', wav({ code: 3 }));
+  let gibFrei: () => void = () => undefined;
+  const sperre = new Promise<void>((fertig) => (gibFrei = fertig));
+  const schneide = alte.slice.bind(alte);
+  alte.slice = (von, bis) => {
+    const teil = schneide(von, bis);
+    const lies = teil.arrayBuffer.bind(teil);
+    teil.arrayBuffer = () => sperre.then(lies);
+    return teil;
+  };
+  waehle(alte);
+  waehle(datei('neu.wav', wav({})));
+  await finde('WAV, PCM 16 Bit');
+  gibFrei();
+  await new Promise((fertig) => setTimeout(fertig, 200));
+  expect(text()).toContain('WAV, PCM 16 Bit');
+});
+
+test.each([
+  ['complete', [messung(0)], 'dem Ergebnis fehlt der Abschluss', '0,353553'],
+  ['failed', [], 'die Messung endete vorzeitig', 'Es liegen keine bestätigten Messwerte vor'],
+])('zeigt ein Ergebnis ohne Abschluss als unvollständig: %s', async (abschluss, inhalt, grund, werte) => {
+  server.last_job = lauf(1);
+  server.status = beendet({ completion_status: abschluss });
+  server.ergebnis = inhalt;
+  await oeffne();
+  await vi.waitFor(() => expect(waehlbar()).toContain('Einrichten'));
+  if (abschluss === 'failed') knopf('Ergebnisse').click();
+  flushSync();
+  expect(text()).toContain(grund);
+  expect(text()).toContain(werte);
+  expect(text()).not.toContain('Messung abgeschlossen.');
+});
+
+test('nennt den Hinweis zum Platz nur während der Messung', async () => {
+  server.last_job = lauf(1);
+  server.status = laufend({ result_fit_frames: 48000 });
+  await oeffne();
+  await finde('Voraussichtlich endet die Messung dort mit einem unvollständigen Ergebnis');
+  server.status = beendet({ completion_status: 'incomplete', result_fit_frames: 48000 });
+  await finde('Teilstand ansehen');
+  expect(text()).not.toContain('passen nur bis');
 });

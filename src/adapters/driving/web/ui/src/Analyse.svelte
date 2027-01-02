@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from 'svelte';
+
   import { dauer, ganz, groesse, mitEinheit } from './anzeige';
   import type { Auftrag } from './auftrag.svelte';
 
@@ -35,6 +37,13 @@
     return status?.phase === 'completing' ? 3 : 2;
   });
 
+  // Nach dem Verbinden verschwindet der Knopf, der Fokus geht dann an die Überschrift.
+  async function verbinde(): Promise<void> {
+    await auftrag.verbinde();
+    await tick();
+    if (auftrag.stoerung === '') ueberschrift?.focus();
+  }
+
   const schritte = ['Datei übertragen', 'Auftrag prüfen', 'Messung ausführen', 'Ergebnis abschließen'];
   const schrittlage = (i: number): string => {
     if (i < aktuell) return 'abgeschlossen';
@@ -58,10 +67,15 @@
   <h2 id="lage" class="name">{(offen ? auftrag.startname : auftrag.laufname) || 'Aufnahme'}</h2>
   <p class={gescheitert ? 'lage fehler' : 'lage'} role="status">{lage}</p>
 
+  {#if auftrag.schritt === 'lauf' && auftrag.meldung !== ''}
+    <p class="fehler" role="alert">{auftrag.meldung} Hier läuft eine andere Messung.</p>
+  {/if}
+
   {#if auftrag.stoerung !== ''}
     <div class="hinweis">
-      <p role="alert">{auftrag.stoerung} Der gezeigte Stand ist veraltet.</p>
-      <button type="button" aria-disabled={auftrag.verbindet} onclick={() => auftrag.verbinde()}>
+      <!-- Der Text ist während des Versuchs leer, damit auch eine gleiche Störung wieder angesagt wird. -->
+      <p role="alert">{auftrag.verbindet ? '' : `${auftrag.stoerung} Der gezeigte Stand ist veraltet.`}</p>
+      <button type="button" aria-disabled={auftrag.verbindet} onclick={verbinde}>
         {auftrag.verbindet ? 'Verbindung wird aufgebaut …' : 'Erneut verbinden'}
       </button>
     </div>
@@ -85,10 +99,11 @@
           : ''}
       </p>
     {/if}
-    {#if status.result_fit_frames !== null}
+    {#if status.result_fit_frames !== null && abschluss === null}
       <p class="hinweis">
-        Die Ergebnisse passen nur bis {dauer(status.result_fit_frames, status.rate_hz)} in den Speicher. Ist die
-        Aufnahme länger, endet die Messung dort mit einem unvollständigen Ergebnis.
+        Die Ergebnisse passen nur bis {dauer(status.result_fit_frames, status.rate_hz)} in den Speicher.
+        {status.expected_frames === null ? 'Ist die Aufnahme länger, endet' : 'Voraussichtlich endet'} die Messung dort
+        mit einem unvollständigen Ergebnis.
       </p>
     {/if}
   {/if}
@@ -96,7 +111,7 @@
   {#if gescheitert}
     <p><strong>Grund:</strong> {grund ?? 'nicht angegeben'}</p>
     {#if auftrag.ergebnis !== null}
-      <p><strong>Unvollständig:</strong> {ganz(auftrag.ergebnis.length)} Messungen bis zum Ende bestätigt.</p>
+      <p><strong>Unvollständig:</strong> {ganz(auftrag.ergebnis.messungen.length)} Messungen bis zum Ende bestätigt.</p>
       <div class="aktionen">
         <button type="button" onclick={() => auftrag.neueAnalyse()}>Neue Analyse</button>
         <button type="button" class="zweite" onclick={() => auftrag.zeige('ergebnisse')}>Teilstand ansehen</button>

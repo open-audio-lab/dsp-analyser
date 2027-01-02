@@ -10,7 +10,7 @@ import {
   type Laufangabe,
 } from './api';
 import { groesse } from './anzeige';
-import type { Laufstatus, Messung } from './lauf';
+import type { Ergebnis, Laufstatus } from './lauf';
 import type { Angebot } from './module';
 import { leseStarts, merkeStarts, type Starts } from './zugang';
 
@@ -38,21 +38,28 @@ export class Auftrag {
   verbindet = $state(false);
   lauf = $state.raw<Laufangabe | null>(null);
   status = $state.raw<Laufstatus | null>(null);
-  ergebnis = $state.raw<Messung[] | null>(null);
+  ergebnis = $state.raw<Ergebnis | null>(null);
 
   readonly angebot: Angebot;
   readonly #token: string;
   readonly #verweigert: () => void;
   #starts = $state.raw<Starts>(leseStarts());
   #naechste = 0;
+  // Nummer des offenen Starts, auch wenn ein anderer Tab ihn gesendet hat.
+  #offen = $state(0);
   #fehlend = 0;
   #beendet = false;
   #uhr: ReturnType<typeof setTimeout> | undefined;
 
   // startname gehört zum offenen Start, laufname zum letzten angenommenen Lauf. Kennt der Tab den Namen nicht,
   // ist er leer.
-  readonly startname = $derived(this.#starts.get(this.#hoechste()) ?? '');
+  readonly startname = $derived(this.#starts.get(this.#offen) ?? '');
   readonly laufname = $derived(this.#starts.get(this.lauf?.start ?? 0) ?? '');
+
+  // Ein Ergebnis ohne Abschluss am Ende ist unvollständig, auch wenn der Lauf als abgeschlossen gilt.
+  readonly vollstaendig = $derived(
+    this.status?.completion_status === 'complete' && this.ergebnis?.abgeschlossen === true,
+  );
 
   constructor(token: string, angebot: Angebot, stand: Auftragsstand, verweigert: () => void) {
     this.#token = token;
@@ -101,6 +108,7 @@ export class Auftrag {
     this.schritt = 'uebertragung';
     this.gesendet = 0;
     this.meldung = '';
+    this.#offen = nummer;
     // Die Nummer ist vor dem Versand gemerkt. Nach dem Neuladen zeigt sie, ob der Start angenommen ist.
     this.#merke(new Map(this.#starts).set(nummer, datei.name));
     this.ansicht = 'analyse';
@@ -113,24 +121,28 @@ export class Auftrag {
     if (this.#beendet) return;
     if (antwort.art === 'ok') this.#uebernimm(antwort.inhalt, unterbrochen);
     else if (antwort.art === 'verweigert') this.#verweigert();
-    else await this.verbinde(antwort.art === 'abgelehnt' ? ablehnungstext(antwort) : unterbrochen);
+    else if (antwort.art === 'abgelehnt') await this.verbinde(ablehnungstext(antwort), true);
+    else await this.verbinde(unterbrochen, false);
   }
 
   // verbinde liest den Auftragsstand neu. Ist der offene Start danach nicht angenommen, gilt grund als Ursache.
-  async verbinde(grund = this.#grund): Promise<void> {
+  // Nach einer Ablehnung steht das schon fest, ein Lauf im Auftragsstand stammt dann aus einem anderen Start.
+  async verbinde(grund = this.#grund, abgelehnt = this.#abgelehnt): Promise<void> {
     if (this.verbindet) return;
     this.verbindet = true;
     this.#grund = grund;
+    this.#abgelehnt = abgelehnt;
     clearTimeout(this.#uhr);
     const antwort = await ladeAuftragsstand(this.#token);
     this.verbindet = false;
     if (this.#beendet) return;
-    if (antwort.art === 'ok') this.#uebernimm(antwort.inhalt, grund);
+    if (antwort.art === 'ok') this.#uebernimm(antwort.inhalt, grund, abgelehnt);
     else if (antwort.art === 'verweigert') this.#verweigert();
     else this.stoerung = stoerungstext(antwort);
   }
 
   #grund = unterbrochen;
+  #abgelehnt = false;
 
   #hoechste(): number {
     return Math.max(0, ...this.#starts.keys());
@@ -141,19 +153,23 @@ export class Auftrag {
     merkeStarts(starts);
   }
 
-  #uebernimm(stand: Auftragsstand, grund: string): void {
+  #uebernimm(stand: Auftragsstand, grund: string, abgelehnt = false): void {
     this.stoerung = '';
-    this.#grund = grund;
+    if (abgelehnt) this.#merke(new Map([...this.#starts].filter(([nummer]) => nummer !== this.#offen)));
     this.#naechste = stand.next_start;
     if (stand.reserved_start !== null) {
       if (this.schritt === 'frei') this.ansicht = 'analyse';
       this.schritt = 'pruefung';
-      this.#plane(() => this.verbinde(grund));
+      this.#offen = stand.reserved_start;
+      this.#plane(() => this.verbinde(grund, abgelehnt));
       return;
     }
 
     const letzter = stand.last_job;
-    const gescheitert = this.#hoechste() > (letzter?.start ?? 0);
+    const gescheitert = abgelehnt || this.#hoechste() > (letzter?.start ?? 0);
+    this.#grund = unterbrochen;
+    this.#abgelehnt = false;
+    this.#offen = 0;
     if (gescheitert) this.meldung = grund;
     this.#merke(new Map([...this.#starts].filter(([nummer]) => nummer === letzter?.start)));
 

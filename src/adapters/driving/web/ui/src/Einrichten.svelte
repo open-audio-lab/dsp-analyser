@@ -79,8 +79,9 @@
   {:else}
     <p>Eine WAV-Datei von diesem Rechner. Sie bleibt auf diesem Rechner, das Original ändert sich nicht.</p>
   {/if}
+  <p id="zugross" class="fehler">{zuGross ? sperre : ''}</p>
   <input type="file" accept=".wav,audio/wav" hidden bind:this={feld} onchange={waehle} />
-  <button type="button" class="zweite" aria-describedby="meldung" bind:this={wahl} onclick={() => feld.click()}>
+  <button type="button" class="zweite" aria-describedby="meldung zugross" bind:this={wahl} onclick={() => feld.click()}>
     {auftrag.datei === null ? 'Datei auswählen' : 'Datei wechseln'}
   </button>
   <dl>
@@ -131,7 +132,7 @@
 {#if auftrag.lauf !== null}
   <p>Mit der Annahme der neuen Messung verfällt das bisherige Ergebnis.</p>
 {/if}
-<p id="startsperre" class={zuGross ? 'fehler' : 'leise'} aria-live="polite">{sperre}</p>
+<p id="startsperre" class={zuGross ? 'fehler' : 'leise'} aria-live="polite">{zuGross ? 'Die Datei ist zu groß.' : sperre}</p>
 <button type="button" aria-disabled={sperre !== ''} aria-describedby="startsperre" onclick={starte}>
   Analyse starten
 </button>

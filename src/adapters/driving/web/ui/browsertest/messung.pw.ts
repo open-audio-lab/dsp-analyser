@@ -19,6 +19,7 @@ test('misst die Referenzdatei und behält das Ergebnis beim Neuladen', async ({ 
   await messe(page, referenz);
   await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
 
+  await expect(page.locator('thead th')).toHaveText(['Zeit in s', 'Frames', 'Kanal', 'Größe', 'Wert', 'Einheit', 'Status']);
   for (const neuladen of [true, false]) {
     await expect(page.getByRole('table')).toHaveCount(1);
     await expect(page.getByRole('main')).toContainText('referenz.wav');
@@ -132,8 +133,37 @@ test('zeigt den Fortschritt und verbindet nach einer Störung erneut', async ({ 
   await expect(page.getByRole('progressbar')).toBeVisible();
   await erwartePassendeBreite(page);
 
-  await page.unrouteAll({ behavior: 'wait' });
+  // Läuft die Messung noch, geht der Fokus an die Überschrift.
+  await page.unroute('**/api/**');
   await druecke(page, 'Erneut verbinden');
+  await expect(ueberschrift(page, 'Analyse')).toBeFocused();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  await page.unrouteAll({ behavior: 'wait' });
   await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
   await expect(page.getByRole('banner')).toContainText('Sitzung aktiv');
+});
+
+test('ordnet Werte aus einem duplizierten Tab nicht der eigenen Datei zu', async ({ page, programm }) => {
+  await oeffne(page, programm);
+  // window.open übergibt den Speicher des Tabs wie das Duplizieren im Browser.
+  const [zweiter] = await Promise.all([page.waitForEvent('popup'), page.evaluate(() => void window.open('/'))]);
+  zweiter.on('filechooser', () => undefined);
+  await messe(zweiter, referenz);
+  await expect(ueberschrift(zweiter, 'Ergebnisse')).toBeFocused();
+  await zweiter.close();
+
+  await messe(page, wav('stille.wav', [0, 0, 0]));
+  await expect(page.getByRole('alert')).toContainText('Nicht gestartet: Ein anderer Tab hat inzwischen eine Messung gestartet');
+  await expect(ueberschrift(page, 'Einrichten')).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Audiodatei' })).toContainText('stille.wav');
+  await druecke(page, 'Ergebnisse');
+  await expect(page.getByRole('table')).toHaveCount(1);
+  await expect(page.getByRole('main')).not.toContainText('stille.wav');
+
+  await druecke(page, 'Einrichten');
+  await druecke(page, 'Analyse starten');
+  await expect(page.getByRole('main')).toContainText('stille.wav');
+  await expect(ueberschrift(page, 'Ergebnisse')).toBeFocused();
+  expect((await zeilen(page)).map((z) => z[4])).toEqual(['0,000000', '0,000000', '–']);
 });

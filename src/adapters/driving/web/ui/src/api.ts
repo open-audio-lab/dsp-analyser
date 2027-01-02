@@ -1,5 +1,5 @@
 // Nachrichten und Aufrufe des lokalen Servers nach SPEC-067.
-import { liesErgebnis, liesStatus, type Laufstatus, type Messung } from './lauf';
+import { liesErgebnis, liesStatus, type Ergebnis, type Laufstatus } from './lauf';
 import { alsObjekt, alsText, type Roh } from './lesen';
 import { liesAngebot, type Angebot, type Modul } from './module';
 
@@ -59,7 +59,7 @@ export function ladeStatus(token: string, lauf: Laufangabe): Promise<Antwort<Lau
   });
 }
 
-export function ladeErgebnis(token: string, lauf: Laufangabe): Promise<Antwort<Messung[]>> {
+export function ladeErgebnis(token: string, lauf: Laufangabe): Promise<Antwort<Ergebnis>> {
   return rufe(`${lauf.status_url}/result`, ausweis(token), liesErgebnis, ergebnisfristMs);
 }
 
@@ -82,6 +82,11 @@ export function sendeAuftrag(
     anfrage.upload.onprogress = ({ loaded }) => gesendet(loaded);
     anfrage.onload = () => {
       const { status, responseText } = anfrage;
+      // Mit 200 statt 202 nennt der Server den Lauf, der diese Nummer schon hat. Diese Datei misst er nicht.
+      if (status === 200) {
+        fertig({ art: 'abgelehnt', status, teil: null, grund: 'Ein anderer Tab hat inzwischen eine Messung gestartet' });
+        return;
+      }
       fertig((status === 401 ? null : liesAblehnung(status, responseText)) ?? deute(status, responseText, liesAuftragsstand));
     };
     anfrage.onerror = () => fertig({ art: 'getrennt' });

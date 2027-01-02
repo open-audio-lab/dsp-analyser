@@ -13,12 +13,11 @@
   // So viele Messungen zeigt eine Seite, auch bei einem vollen Ergebnis bleibt die Tabelle damit klein.
   const jeSeite = 50;
 
-  const messungen = $derived(auftrag.ergebnis ?? []);
+  const messungen = $derived(auftrag.ergebnis?.messungen ?? []);
   const seiten = $derived(Math.max(1, Math.ceil(messungen.length / jeSeite)));
   let gewaehlt = $state(1);
   const seite = $derived(Math.min(gewaehlt, seiten));
   const sichtbar = $derived(messungen.slice((seite - 1) * jeSeite, seite * jeSeite));
-  const vollstaendig = $derived(auftrag.status?.completion_status === 'complete');
 
   const groessen: Record<string, string> = { rms: 'RMS', peak: 'Spitzenwert', rms_dbfs: 'RMS-Pegel' };
   const rang = Object.keys(groessen);
@@ -54,14 +53,18 @@
 
 <div class="kopf">
   <h1 tabindex="-1" bind:this={ueberschrift}>Ergebnisse</h1>
-  <button type="button" onclick={() => auftrag.neueAnalyse()}>Neue Analyse</button>
+  {#if auftrag.erreichbar('einrichten')}
+    <button type="button" onclick={() => auftrag.neueAnalyse()}>Neue Analyse</button>
+  {/if}
 </div>
 
 <section aria-labelledby="aufnahme">
   <h2 id="aufnahme" class="name">{auftrag.laufname || 'Aufnahme'}</h2>
-  <p class={vollstaendig ? '' : 'fehler'}>
-    {#if vollstaendig}
+  <p class={auftrag.vollstaendig ? '' : 'fehler'}>
+    {#if auftrag.vollstaendig}
       Messung abgeschlossen.
+    {:else if auftrag.status?.completion_status === 'complete'}
+      Unvollständig, dem Ergebnis fehlt der Abschluss.
     {:else}
       Unvollständig, die Messung endete vorzeitig. Den Grund nennt die Ansicht „Analyse“.
     {/if}
@@ -73,13 +76,13 @@
 
 {#if messungen.length === 0}
   <p>
-    {vollstaendig ? 'Die Aufnahme enthält keine Audiodaten. Es gibt keine Messwerte.' : 'Es liegen keine bestätigten Messwerte vor.'}
+    {auftrag.vollstaendig ? 'Die Aufnahme enthält keine Audiodaten. Es gibt keine Messwerte.' : 'Es liegen keine bestätigten Messwerte vor.'}
   </p>
 {:else}
   <section aria-labelledby="werte">
     <h2 id="werte">Messwerte</h2>
     <p class="leise">
-      FS ist die Vollaussteuerung, dBFS der Pegel bezogen darauf. Kanäle zählen ab 0, bei Stereo ist 0 links und 1 rechts.
+      FS ist die Vollaussteuerung, dBFS der Pegel bezogen darauf. Kanäle zählen ab 0, bei Stereo ist 0 üblicherweise links und 1 rechts.
     </p>
     {#if seiten > 1}
       <div class="aktionen" role="group" aria-label="Seiten der Tabelle">

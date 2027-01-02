@@ -76,10 +76,16 @@ export interface Messung {
   werte: Wert[];
 }
 
+export interface Ergebnis {
+  messungen: Messung[];
+  // Der letzte Datensatz nennt den Abschluss des Laufs. Ohne ihn ist das Ergebnis unvollständig.
+  abgeschlossen: boolean;
+}
+
 // liesErgebnis liefert die Messungen in der Reihenfolge ihrer Bestätigung. Eine spätere Revision ersetzt die
-// frühere an deren Platz. Ohne Abschluss am Ende ist das Ergebnis unvollständig und damit nicht lesbar.
-export function liesErgebnis(roh: unknown): Messung[] | null {
-  if (!Array.isArray(roh) || alsText(alsObjekt(roh.at(-1))?.['completion_status']) === null) return null;
+// frühere an deren Platz.
+export function liesErgebnis(roh: unknown): Ergebnis | null {
+  if (!Array.isArray(roh)) return null;
   const messungen = new Map<string, Messung>();
   for (const eintrag of roh) {
     const satz = alsObjekt(eintrag);
@@ -89,7 +95,8 @@ export function liesErgebnis(roh: unknown): Messung[] | null {
     if (messung === null) return null;
     messungen.set(JSON.stringify([satz['module_id'], satz['event_id']]), messung);
   }
-  return [...messungen.values()];
+  const abgeschlossen = alsText(alsObjekt(roh.at(-1))?.['completion_status']) !== null;
+  return { messungen: [...messungen.values()], abgeschlossen };
 }
 
 function alsMessung(satz: Roh): Messung | null {
