@@ -81,7 +81,7 @@ Lifecycle-Verzeichnis und wird hier **nicht** gespiegelt.
 | [slice-pegel-upload](done/slice-pegel-upload.md) | Mediendatei privat entgegennehmen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
 | [slice-pegel-auftrag](done/slice-pegel-auftrag.md) | Datei über den Webzugang einreichen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
 | [slice-pegel-abruf](done/slice-pegel-abruf.md) | Status und Ergebnis abrufen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-QA-13`](../../../spec/lastenheft.md#lh-qa-13--sicherheit-und-datenschutz) |
-| [slice-pegel-ansicht](in-progress/slice-pegel-ansicht.md) | Datei im Browser messen und Werte lesen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen) |
+| [slice-pegel-ansicht](done/slice-pegel-ansicht.md) | Datei im Browser messen und Werte lesen | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-FA-04`](../../../spec/lastenheft.md#lh-fa-04--akustische-grundmerkmale-bestimmen) |
 | [slice-pegel-kurve](open/slice-pegel-kurve.md) | Pegel über der Zeit als Kurve | [`LH-FA-156`](../../../spec/lastenheft.md#lh-fa-156--lokale-web-gui-zur-dateianalyse), [`LH-FA-24`](../../../spec/lastenheft.md#lh-fa-24--visualisierung) |
 
 Die Reihenfolge der Tabelle ist die Reihenfolge der Umsetzung.
